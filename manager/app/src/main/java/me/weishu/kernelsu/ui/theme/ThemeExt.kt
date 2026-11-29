@@ -19,14 +19,14 @@ fun ColorScheme.amoledBackground(amoled: Boolean): ColorScheme =
     else copy(
         background = Color.Black,
         surface = Color.Black,
-        surfaceDim = Color(0xFF0D0D0D),
+        surfaceDim = Color.Black,
         surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF050505),
-        surfaceContainer = Color(0xFF0A0A0A),
-        surfaceVariant = Color(0xFF121212),
-        surfaceContainerHigh = Color(0xFF121212),
-        surfaceContainerHighest = Color(0xFF1A1A1A),
-        surfaceBright = Color(0xFF1F1F1F),
+        surfaceContainerLow = Color.Black,
+        surfaceContainer = Color(0xFF020202),
+        surfaceVariant = Color(0xFF080808),
+        surfaceContainerHigh = Color(0xFF080808),
+        surfaceContainerHighest = Color(0xFF0C0C0C),
+        surfaceBright = Color(0xFF101010),
     )
 
 /**
