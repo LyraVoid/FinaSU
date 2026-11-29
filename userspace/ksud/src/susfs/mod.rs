@@ -8,7 +8,9 @@ mod store;
 
 use anyhow::{Context, Result, bail};
 use serde::Serialize;
+use std::fs::{File, OpenOptions};
 use std::io::Read;
+use std::os::unix::fs::OpenOptionsExt;
 
 pub use model::Config;
 
@@ -78,6 +80,7 @@ pub struct Detection {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Capabilities {
     pub supported: Vec<&'static str>,
+    pub avc_spoof_unconfirmed: bool,
     pub static_kstat_fields: Vec<&'static str>,
     pub redirect_uid_schemes: Vec<u32>,
 }
@@ -93,15 +96,7 @@ fn capabilities(detection: &Detection) -> Capabilities {
             "hide_mounts",
         ),
         (detection.supports("CONFIG_KSU_SUSFS_ENABLE_LOG"), "logging"),
-        (
-            detection.status == "compatible"
-                && if detection.implementation == "lkm" {
-                    detection.proc("susfs_avc_spoof")
-                } else {
-                    true
-                },
-            "avc_spoof",
-        ),
+        (detection.proc("susfs_avc_spoof"), "avc_spoof"),
         (detection.supports("CONFIG_KSU_SUSFS_SPOOF_UNAME"), "uname"),
         (
             detection.supports("CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG"),
@@ -110,10 +105,7 @@ fn capabilities(detection: &Detection) -> Capabilities {
         (detection.supports("CONFIG_KSU_SUSFS_SUS_PATH"), "path"),
         (detection.supports("CONFIG_KSU_SUSFS_SUS_MAP"), "map"),
         (kstat, "dynamic_kstat"),
-        (
-            kstat && (detection.implementation != "lkm" || detection.proc("susfs_kstat")),
-            "full_clone",
-        ),
+        (detection.full_clone(), "full_clone"),
         (static_supported, "static_kstat"),
         (redirect, "redirect"),
         (
@@ -129,16 +121,10 @@ fn capabilities(detection: &Detection) -> Capabilities {
     }
     Capabilities {
         supported,
+        avc_spoof_unconfirmed: detection.status == "compatible"
+            && !detection.proc("susfs_avc_spoof"),
         static_kstat_fields: abi::static_kstat_fields(static_supported),
-        redirect_uid_schemes: if redirect {
-            if detection.implementation == "lkm" {
-                vec![0, 1, 2, 3, 4]
-            } else {
-                vec![0, 1, 2]
-            }
-        } else {
-            Vec::new()
-        },
+        redirect_uid_schemes: detection.redirect_uid_schemes().to_vec(),
     }
 }
 
@@ -148,9 +134,19 @@ impl Detection {
     }
 
     pub fn proc(&self, node: &str) -> bool {
-        self.status == "compatible"
-            && self.implementation == "lkm"
-            && self.proc_nodes.iter().any(|n| n == node)
+        self.status == "compatible" && self.proc_nodes.iter().any(|n| n == node)
+    }
+
+    fn full_clone(&self) -> bool {
+        self.supports("CONFIG_KSU_SUSFS_SUS_KSTAT") && self.proc("susfs_kstat")
+    }
+
+    fn redirect_uid_schemes(&self) -> &'static [u32] {
+        if self.supports("CONFIG_KSU_SUSFS_OPEN_REDIRECT") {
+            &[0, 1, 2, 3, 4]
+        } else {
+            &[]
+        }
     }
 }
 
@@ -163,6 +159,19 @@ pub const PROC_NODES: [&str; 7] = [
     "susfs_hide_mounts",
     "susfs_path",
 ];
+
+fn open_proc_control(node: &str) -> Result<File> {
+    let file = OpenOptions::new()
+        .write(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(format!("/proc/{node}"))?;
+    if rustix::fs::fstatfs(&file)?.f_type != rustix::fs::PROC_SUPER_MAGIC
+        || !file.metadata()?.is_file()
+    {
+        bail!("Not a SUSFS proc control: {node}");
+    }
+    Ok(file)
+}
 
 fn query<const N: usize>(command: u32) -> (i32, Option<String>) {
     let mut payload = abi::Text::<N>::empty();
@@ -240,15 +249,10 @@ pub fn detect() -> Detection {
         &query::<8192>(0x0005_55e2),
         &query::<16>(0x0005_55e3),
     );
-    if detection.status == "compatible" && detection.implementation == "lkm" {
+    if detection.status == "compatible" {
         detection.proc_nodes = PROC_NODES
             .iter()
-            .filter(|node| {
-                std::fs::OpenOptions::new()
-                    .write(true)
-                    .open(format!("/proc/{node}"))
-                    .is_ok()
-            })
+            .filter(|node| open_proc_control(node).is_ok())
             .map(|node| (*node).to_owned())
             .collect();
     }
@@ -815,14 +819,15 @@ mod tests {
         let builtin_capabilities = capabilities(&builtin);
         assert!(builtin_capabilities.supported.contains(&"path"));
         assert!(builtin_capabilities.supported.contains(&"dynamic_kstat"));
-        assert!(builtin_capabilities.supported.contains(&"full_clone"));
-        assert!(builtin_capabilities.supported.contains(&"avc_spoof"));
-        assert_eq!(builtin_capabilities.redirect_uid_schemes, [0, 1, 2]);
+        assert!(!builtin_capabilities.supported.contains(&"full_clone"));
+        assert!(!builtin_capabilities.supported.contains(&"avc_spoof"));
+        assert!(builtin_capabilities.avc_spoof_unconfirmed);
+        assert_eq!(builtin_capabilities.redirect_uid_schemes, [0, 1, 2, 3, 4]);
         assert!(!builtin_capabilities.supported.contains(&"hidden_modules"));
         assert!(builtin_capabilities.supported.contains(&"static_kstat"));
         assert_eq!(builtin_capabilities.static_kstat_fields.len(), 12);
 
-        let lkm = Detection {
+        let mut lkm = Detection {
             implementation: "lkm",
             features: vec![
                 "SUSFS_LKM_MODULES".to_owned(),
@@ -835,9 +840,17 @@ mod tests {
         let lkm_capabilities = capabilities(&lkm);
         assert!(!lkm_capabilities.supported.contains(&"full_clone"));
         assert!(!lkm_capabilities.supported.contains(&"avc_spoof"));
+        assert!(lkm_capabilities.avc_spoof_unconfirmed);
         assert!(lkm_capabilities.supported.contains(&"hidden_modules"));
         assert_eq!(lkm_capabilities.redirect_uid_schemes, [0, 1, 2, 3, 4]);
         assert!(lkm_capabilities.supported.contains(&"static_kstat"));
+
+        lkm.proc_nodes
+            .extend(["susfs_kstat".into(), "susfs_avc_spoof".into()]);
+        let with_proc = capabilities(&lkm);
+        assert!(with_proc.supported.contains(&"full_clone"));
+        assert!(with_proc.supported.contains(&"avc_spoof"));
+        assert!(!with_proc.avc_spoof_unconfirmed);
     }
 
     #[test]

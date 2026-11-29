@@ -25,9 +25,10 @@ class SusfsStatusTest {
         assertTrue(unknown.detected)
         assertFalse(unknown.supports("SUS_PATH"))
     }
-    @Test fun `GKI is not an LKM extension marker`() {
+    @Test fun `proc controls do not depend on the implementation label`() {
         val builtin = SusfsStatus(protocol = "compatible", implementation = "builtin", variant = "GKI", procNodes = listOf("susfs_kstat"))
-        assertFalse(builtin.proc("susfs_kstat"))
+        assertTrue(builtin.proc("susfs_kstat"))
+        assertFalse(builtin.copy(protocol = "unknown_protocol").proc("susfs_kstat"))
     }
     @Test fun `LKM without exposed proc controls disables extensions`() {
         val lkm = SusfsStatus(protocol = "compatible", implementation = "lkm", features = listOf("CONFIG_KSU_SUSFS_SUS_KSTAT"))
@@ -98,7 +99,8 @@ class SusfsStatusTest {
               "capabilities":{
                 "supported":["path","dynamic_kstat","full_clone","static_kstat","redirect","mount_prefixes"],
                 "static_kstat_fields":["size","ctime_sec"],
-                "redirect_uid_schemes":[0,1,2]
+                "redirect_uid_schemes":[0,1,2,3,4,5],
+                "avc_spoof_unconfirmed":true
               }
             }
         """)
@@ -107,7 +109,9 @@ class SusfsStatusTest {
         assertTrue(status.capabilities.fullClone)
         assertTrue(status.staticKstatSupported)
         assertEquals(listOf("size", "ctime_sec"), status.capabilities.staticKstatFields)
-        assertEquals(listOf(0, 1, 2), status.capabilities.redirectUidSchemes)
+        assertEquals(listOf(0, 1, 2, 3, 4), status.capabilities.redirectUidSchemes)
+        assertTrue(status.capabilities.avcSpoofUnconfirmed)
+        assertFalse(status.capabilities.avcSpoof)
         assertFalse(status.capabilities.hiddenModules)
         assertTrue(status.capabilities.mountPrefixes)
         assertEquals("partial", status.receipt?.status)

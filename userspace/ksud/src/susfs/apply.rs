@@ -84,11 +84,9 @@ fn require(detection: &Detection, feature: &str) -> Result<()> {
 
 fn proc_write(detection: &Detection, node: &str, command: &str) -> Result<()> {
     if !detection.proc(node) {
-        bail!("LKM proc extension unavailable: {node}");
+        bail!("Capability unavailable: SUSFS proc control {node}");
     }
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .open(format!("/proc/{node}"))?;
+    let mut file = super::open_proc_control(node)?;
     // One write: proc handlers parse a complete command. Never shell-evaluate rule input.
     let bytes = format!("{command}\n");
     if file.write(bytes.as_bytes())? != bytes.len() {
@@ -141,15 +139,8 @@ fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome>
             config.settings.logging.unwrap_or(false),
         ),
         "avc_spoof" => {
-            // LKM dispatches AVC but does not advertise an upstream feature for it.
-            if detection.implementation == "lkm" {
-                let enabled = config.settings.avc_spoof == Some(true);
-                if !detection.proc("susfs_avc_spoof") {
-                    return unavailable(
-                        enabled,
-                        "LKM proc extension unavailable: susfs_avc_spoof".to_owned(),
-                    );
-                }
+            let enabled = config.settings.avc_spoof == Some(true);
+            if detection.proc("susfs_avc_spoof") {
                 proc_write(
                     detection,
                     "susfs_avc_spoof",
@@ -157,11 +148,10 @@ fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome>
                 )
                 .map(|()| Outcome::Applied)
             } else {
-                // This command has no stable upstream CONFIG_* advertisement.
                 toggle_command(
                     0x0006_0010,
-                    config.settings.avc_spoof.unwrap_or(false),
-                    "SUSFS AVC log spoofing is unavailable",
+                    enabled,
+                    "Capability unavailable: SUSFS AVC log spoofing",
                 )
             }
         }
@@ -233,15 +223,15 @@ fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome>
 
 fn kstat(path: &str, full_clone: bool, detection: &Detection, update: bool) -> Result<()> {
     require(detection, "CONFIG_KSU_SUSFS_SUS_KSTAT")?;
-    if update && full_clone && detection.implementation == "lkm" {
+    if full_clone && !detection.full_clone() {
+        bail!("Capability unavailable: SUSFS kstat full clone");
+    }
+    if update && full_clone {
         return proc_write(
             detection,
             "susfs_kstat",
             &format!("update_sus_kstat_full_clone {path}"),
         );
-    }
-    if full_clone && detection.implementation == "lkm" && !detection.proc("susfs_kstat") {
-        bail!("LKM full-clone requires the proc extension; supercall ignores flags");
     }
     let md = fs::metadata(path)?;
     let mut payload = abi::Kstat {
@@ -259,7 +249,7 @@ fn kstat(path: &str, full_clone: bool, detection: &Detection, update: bool) -> R
         ctime_nsec: md.ctime_nsec() as libc::c_ulong,
         blocks: md.blocks() as i64,
         blksize: md.blksize() as libc::c_long,
-        flags: if full_clone && update { 0x0fff } else { 0x0ff3 },
+        flags: 0x0ff3,
         ..abi::Kstat::default()
     };
     abi::call(if update { 0x0005_5571 } else { 0x0005_5570 }, &mut payload);
@@ -287,7 +277,9 @@ fn rule(rule: &Rule, detection: &Detection) -> Result<()> {
             destination,
             uid_scheme,
         } => {
-            require(detection, "CONFIG_KSU_SUSFS_OPEN_REDIRECT")?;
+            if !detection.redirect_uid_schemes().contains(uid_scheme) {
+                bail!("Capability unavailable: SUSFS redirect UID scheme {uid_scheme}");
+            }
             let mut payload = abi::Redirect {
                 target: abi::bytes(path)?,
                 destination: abi::bytes(destination)?,
@@ -824,7 +816,7 @@ mod tests {
     }
 
     #[test]
-    fn extension_controls_need_the_explicit_marker_and_proc_node() {
+    fn extension_controls_require_a_compatible_protocol_and_proc_node() {
         let mut detection = Detection {
             status: "compatible",
             version: "v2.3.0".to_owned(),
@@ -834,13 +826,40 @@ mod tests {
             features: vec!["CONFIG_KSU_SUSFS_SUS_KSTAT".to_owned()],
             proc_nodes: vec!["susfs_kstat".to_owned()],
         };
-        assert!(!detection.proc("susfs_kstat"));
-        detection.implementation = "lkm";
         assert!(detection.proc("susfs_kstat"));
-        detection.proc_nodes.clear();
-        assert!(!detection.proc("susfs_kstat"));
+        assert!(!detection.proc("susfs_avc_spoof"));
         detection.status = "unknown_protocol";
+        assert!(!detection.proc("susfs_kstat"));
         assert!(!detection.supports("CONFIG_KSU_SUSFS_SUS_KSTAT"));
+    }
+
+    #[test]
+    fn redirect_rejects_unavailable_schemes_before_writing() {
+        let mut detection = super::super::classify(
+            &(0, Some("v2.4.0".into())),
+            &(0, Some("CONFIG_KSU_SUSFS_SUS_PATH".into())),
+            &(0, Some("GKI".into())),
+        );
+        let redirect = |uid_scheme| Rule::Redirect {
+            path: "/source".into(),
+            destination: "/destination".into(),
+            uid_scheme,
+        };
+        assert!(
+            rule(&redirect(4), &detection)
+                .unwrap_err()
+                .to_string()
+                .contains("UID scheme 4")
+        );
+        detection
+            .features
+            .push("CONFIG_KSU_SUSFS_OPEN_REDIRECT".into());
+        assert!(
+            rule(&redirect(5), &detection)
+                .unwrap_err()
+                .to_string()
+                .contains("UID scheme 5")
+        );
     }
 
     #[test]

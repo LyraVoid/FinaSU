@@ -25,10 +25,11 @@ import org.json.JSONObject
 @Composable
 internal fun SusfsBasicPage(config: JSONObject?, status: SusfsStatus, writable: Boolean, vm: SusfsViewModel) {
     var selected by remember { mutableStateOf<String?>(null) }
+    val avcUnconfirmed = status.capabilities.avcSpoofUnconfirmed
     val options = listOf(
         Triple("hide_mounts", R.string.susfs_hide_mounts, status.capabilities.hideMounts),
         Triple("logging", R.string.susfs_logging, status.capabilities.logging),
-        Triple("avc_spoof", R.string.susfs_avc, status.capabilities.avcSpoof),
+        Triple("avc_spoof", R.string.susfs_avc, status.capabilities.avcSpoof || avcUnconfirmed),
     )
     SegmentedColumn(title = stringResource(R.string.susfs_settings)) {
         options.forEach { (key, title, supported) -> item(key = key) {
@@ -37,7 +38,9 @@ internal fun SusfsBasicPage(config: JSONObject?, status: SusfsStatus, writable: 
             val managed = mode != 0
             SegmentedListItem(enabled = writable && (supported || managed), onClick = { selected = key },
                 headlineContent = { Text(stringResource(title)) },
-                supportingContent = { Text(susfsDisabledReason(status, supported, writable) ?: stringResource(R.string.susfs_three_state_hint)) },
+                supportingContent = { Text(susfsDisabledReason(status, supported, writable) ?: stringResource(
+                    if (key == "avc_spoof" && avcUnconfirmed) R.string.susfs_state_unknown else R.string.susfs_three_state_hint,
+                )) },
                 trailingContent = { Text(stringResource(listOf(R.string.susfs_unmanaged, R.string.susfs_on, R.string.susfs_off)[mode]),
                     color = MaterialTheme.colorScheme.primary) })
         } }
@@ -456,7 +459,6 @@ private fun SusfsRuleDialog(kind: String, original: String?, status: SusfsStatus
             SegmentedColumn { item { SegmentedSwitchItem(title = stringResource(R.string.susfs_clone),
                 summary = stringResource(when {
                     cloneSupported -> R.string.susfs_clone_hint
-                    status.implementation == "lkm" -> R.string.susfs_proc_hint
                     else -> R.string.susfs_unsupported
                 }),
                 checked = clone, enabled = cloneSupported || clone, onCheckedChange = { clone = it && cloneSupported }) } }
@@ -468,13 +470,6 @@ private fun SusfsRuleDialog(kind: String, original: String?, status: SusfsStatus
 
 @Composable
 internal fun SusfsExtensionsPage(config: JSONObject?, status: SusfsStatus, writable: Boolean, vm: SusfsViewModel) {
-    if (status.implementation != "lkm") {
-        SegmentedColumn(title = stringResource(R.string.susfs_lkm)) { item { SegmentedListItem(
-            headlineContent = { Text(susfsDisabledReason(status, false, writable)
-                ?: stringResource(R.string.susfs_lkm_only)) },
-            supportingContent = { Text(stringResource(R.string.susfs_lkm_only_hint)) }) } }
-        return
-    }
     SusfsExtensionSection("hidden_modules", R.string.susfs_modules, config, status, writable, vm)
     SusfsExtensionSection("mount_prefixes", R.string.susfs_prefixes, config, status, writable, vm)
 }
