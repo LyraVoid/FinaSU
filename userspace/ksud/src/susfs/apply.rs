@@ -191,11 +191,6 @@ fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome>
         }
         "priority_uid_filter" => {
             require(detection, "CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER")?;
-            if detection.implementation != "builtin" {
-                bail!(
-                    "Capability unavailable: priority UID filter ABI is not audited for this provider"
-                );
-            }
             let packages = config
                 .settings
                 .priority_uid_filter

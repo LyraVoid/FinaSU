@@ -117,8 +117,7 @@ fn capabilities(detection: &Detection) -> Capabilities {
         (static_supported, "static_kstat"),
         (redirect, "redirect"),
         (
-            detection.supports("CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER")
-                && detection.implementation == "builtin",
+            detection.supports("CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER"),
             "priority_uid_filter",
         ),
         (detection.proc("susfs_hide_modules"), "hidden_modules"),
@@ -759,6 +758,43 @@ mod tests {
         assert!(!detection.audited);
         assert_eq!(detection.implementation, "lkm");
         assert!(detection.supports("CONFIG_KSU_SUSFS_SUS_KSTAT"));
+    }
+
+    #[test]
+    fn priority_uid_filter_requires_compatible_protocol_and_feature() {
+        for (variant, features) in [
+            ("GKI", "CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER"),
+            (
+                "GKI-LKM",
+                "SUSFS_LKM_MODULES\nCONFIG_KSU_SUSFS_PRIORITY_UID_FILTER",
+            ),
+        ] {
+            let mut detection =
+                classify(&response("v2.4.0"), &response(features), &response(variant));
+            assert!(
+                capabilities(&detection)
+                    .supported
+                    .contains(&"priority_uid_filter")
+            );
+
+            detection.status = "unknown_protocol";
+            assert!(
+                !capabilities(&detection)
+                    .supported
+                    .contains(&"priority_uid_filter")
+            );
+        }
+
+        let old_lkm = classify(
+            &response("v2.3.0"),
+            &response("SUSFS_LKM_MODULES\nCONFIG_KSU_SUSFS_SUS_PATH"),
+            &response("GKI-LKM"),
+        );
+        assert!(
+            !capabilities(&old_lkm)
+                .supported
+                .contains(&"priority_uid_filter")
+        );
     }
 
     #[test]
