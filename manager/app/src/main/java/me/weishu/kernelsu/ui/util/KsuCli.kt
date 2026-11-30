@@ -325,12 +325,17 @@ fun install() {
 }
 
 fun listModules(): String {
-    val shell = getRootShell()
-
-    val out = shell.newJob()
-        .add("${getKsuDaemonPath()} module list").to(ArrayList(), null).exec().out
-    return out.joinToString("\n").ifBlank { "[]" }
+    return runModuleList(getRootShell()).out.joinToString("\n").ifBlank { "[]" }
 }
+
+internal suspend fun readModuleList(): String {
+    val result = runModuleList(awaitRootShell())
+    check(result.isSuccess) { "module list failed: code=${result.code}" }
+    return result.out.joinToString("\n")
+}
+
+private fun runModuleList(shell: Shell): Shell.Result = shell.newJob()
+    .add("${getKsuDaemonPath()} module list").to(ArrayList(), null).exec()
 
 fun getModuleCount(): Int {
     val result = listModules()

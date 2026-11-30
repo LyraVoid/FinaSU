@@ -7,7 +7,7 @@ import me.weishu.kernelsu.data.model.ModuleUpdateInfo
 import me.weishu.kernelsu.data.model.SuiStatus
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.util.isNetworkAvailable
-import me.weishu.kernelsu.ui.util.listModules
+import me.weishu.kernelsu.ui.util.readModuleList
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
@@ -22,7 +22,7 @@ class ModuleRepositoryImpl : ModuleRepository {
 
     override suspend fun getModules(): Result<List<Module>> = withContext(Dispatchers.IO) {
         runCatching {
-            val result = listModules()
+            val result = readModuleList()
             val array = JSONArray(result)
             (0 until array.length())
                 .asSequence()
