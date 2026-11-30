@@ -36,12 +36,14 @@
 #include "hook/patch_memory.h"
 #include "ksu.h"
 #include "policy/feature.h"
-#ifndef CONFIG_KSU_SUSFS
-#include "hook/lsm_hook.h"
-#endif
 #include "util.h"
 
-#define KSU_SELINUX_HIDE_AVAILABLE (!IS_ENABLED(CONFIG_KSU_SUSFS) || IS_ENABLED(KSU_SUSFS_HAS_SELINUX_HOOKS))
+#if !defined(CONFIG_KSU_SUSFS) || defined(KSU_SUSFS_HAS_NATIVE_SELINUX_HOOKS)
+#define KSU_SELINUX_HIDE_RUNTIME 1
+#include "hook/lsm_hook.h"
+#endif
+
+#define KSU_SELINUX_HIDE_AVAILABLE (IS_ENABLED(KSU_SELINUX_HIDE_RUNTIME) || IS_ENABLED(KSU_SUSFS_HAS_SELINUX_HOOKS))
 
 static DEFINE_MUTEX(selinux_hide_mutex);
 bool ksu_selinux_hide_enabled __read_mostly = false;
@@ -74,7 +76,7 @@ enum sel_inos {
 
 typedef ssize_t (*write_op_fn)(struct file *, char *, size_t);
 
-#ifndef CONFIG_KSU_SUSFS
+#ifdef KSU_SELINUX_HIDE_RUNTIME
 static write_op_fn *selinux_write_op;
 #endif
 
@@ -90,7 +92,7 @@ static void (*security_dump_masked_av_fn)(struct policydb *policydb, struct cont
 static void (*context_struct_compute_av_fn)(struct policydb *policydb, struct context *scontext,
                                             struct context *tcontext, u16 tclass, struct av_decision *avd,
                                             struct extended_perms *xperms) = NULL;
-#ifndef CONFIG_KSU_SUSFS
+#ifdef KSU_SELINUX_HIDE_RUNTIME
 static int (*cap_capable_fn)(const struct cred *cred, struct user_namespace *targ_ns, int cap,
                              unsigned int opts) = NULL;
 static void (*audit_log_n_untrustedstring_fn)(struct audit_buffer *ab, const char *string, size_t len) = NULL;
@@ -103,6 +105,7 @@ static int (*security_validate_transition_fn)(struct selinux_state *state, u32 o
 
 static write_op_fn *context_write, *access_write;
 static write_op_fn orig_context_write, orig_access_write;
+static bool context_hook_installed, access_hook_installed;
 #endif
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
@@ -121,9 +124,8 @@ static write_op_fn orig_context_write, orig_access_write;
 
 ssize_t my_write_context(struct file *file, char *buf, size_t size)
 {
-#ifndef CONFIG_KSU_SUSFS
-    // apply to all app uids
-    if (likely(current_uid().val < 10000)) {
+#ifdef KSU_SELINUX_HIDE_RUNTIME
+    if (!READ_ONCE(ksu_selinux_hide_running) || current_uid().val < 10000) {
         return orig_context_write(file, buf, size);
     }
 #endif
@@ -161,9 +163,8 @@ out:
 
 ssize_t my_write_access(struct file *file, char *buf, size_t size)
 {
-#ifndef CONFIG_KSU_SUSFS
-    // apply to all app uids
-    if (likely(current_uid().val < 10000)) {
+#ifdef KSU_SELINUX_HIDE_RUNTIME
+    if (!READ_ONCE(ksu_selinux_hide_running) || current_uid().val < 10000) {
         return orig_access_write(file, buf, size);
     }
 #endif
@@ -219,10 +220,15 @@ out:
 }
 
 #ifdef CONFIG_KSU_SUSFS
-int my_setprocattr(const char *name, void *value, size_t size);
+#define KSU_SETPROCATTR_LINKAGE
 #else
-static int __nocfi my_setprocattr(const char *name, void *value, size_t size);
-struct ksu_lsm_hook selinux_setprocattr_hook = KSU_LSM_HOOK_INIT(setprocattr, "selinux_setprocattr", my_setprocattr, 0);
+#define KSU_SETPROCATTR_LINKAGE static
+#endif
+
+KSU_SETPROCATTR_LINKAGE int __nocfi my_setprocattr(const char *name, void *value, size_t size);
+#ifdef KSU_SELINUX_HIDE_RUNTIME
+static struct ksu_lsm_hook selinux_setprocattr_hook =
+    KSU_LSM_HOOK_INIT(setprocattr, "selinux_setprocattr", my_setprocattr, 0);
 typedef int (*setprocattr_fn)(const char *name, void *value, size_t size);
 #endif
 
@@ -242,19 +248,15 @@ static u32 ksu_ptrace_parent_sid(void)
     return sid;
 }
 
-#ifdef CONFIG_KSU_SUSFS
-int my_setprocattr(const char *name, void *value, size_t size)
-#else
-static int __nocfi my_setprocattr(const char *name, void *value, size_t size)
-#endif
+KSU_SETPROCATTR_LINKAGE int __nocfi my_setprocattr(const char *name, void *value, size_t size)
 {
     struct ksu_task_security_struct *tsec;
     struct cred *new;
     int error, backup_error;
     u32 mysid, sid = 0, backup_sid, ptsid;
     char *str = value;
-#ifndef CONFIG_KSU_SUSFS
-    if (likely(current_uid().val < 10000)) {
+#ifdef KSU_SELINUX_HIDE_RUNTIME
+    if (!READ_ONCE(ksu_selinux_hide_running) || current_uid().val < 10000) {
         goto call_orig;
     }
 
@@ -311,18 +313,13 @@ abort_change:
     abort_creds(new);
     return error;
 
-#ifndef CONFIG_KSU_SUSFS
+#ifdef KSU_SELINUX_HIDE_RUNTIME
 call_orig:
     return ((setprocattr_fn)selinux_setprocattr_hook.original)(name, value, size);
 #endif
 }
 
-#ifdef CONFIG_KSU_SUSFS
-DEFINE_STATIC_KEY_FALSE(fake_status_initialize_key);
-struct page *fake_status = NULL;
-
-void initialize_fake_status(void)
-#else
+#ifdef KSU_SELINUX_HIDE_RUNTIME
 static int (*inode_doinit_with_dentry_fn)(struct inode *inode, struct dentry *dentry);
 static struct ksu_lsm_hook selinux_inode_setxattr_hook;
 typedef typeof(((union security_list_options *)0)->inode_setxattr) inode_setxattr_fn;
@@ -344,7 +341,7 @@ static int __nocfi my_inode_setxattr(struct dentry *dentry, const char *name, co
     u32 sid = current_sid(), newsid, backup_sid;
     int rc, backup_rc;
 
-    if (likely(current_uid().val < 10000) || strcmp(name, XATTR_NAME_SELINUX))
+    if (!READ_ONCE(ksu_selinux_hide_running) || current_uid().val < 10000 || strcmp(name, XATTR_NAME_SELINUX))
         goto call_orig;
 
     // Keep native force parsing for callers with CAP_MAC_ADMIN
@@ -443,7 +440,14 @@ static int selinux_hide_init_setxattr()
         return -ENOENT;
     return 0;
 }
+#endif
 
+#ifdef CONFIG_KSU_SUSFS
+DEFINE_STATIC_KEY_FALSE(fake_status_initialize_key);
+struct page *fake_status = NULL;
+
+void initialize_fake_status(void)
+#else
 static DEFINE_STATIC_KEY_FALSE(fake_status_initialize_key);
 static struct page *fake_status = NULL;
 
@@ -499,9 +503,10 @@ out:
 
 typedef int (*sel_open_handle_status_fn)(struct inode *inode, struct file *filp);
 static sel_open_handle_status_fn orig_sel_open_handle_status, *sel_open_handle_status_slot;
+static bool status_hook_installed;
 static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
 {
-    if (likely(current_uid().val >= 10000 && ksu_selinux_hide_enabled)) {
+    if (current_uid().val >= 10000 && READ_ONCE(ksu_selinux_hide_running)) {
         void *data = fake_status;
         if (data) {
             filp->private_data = data;
@@ -516,8 +521,16 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
     return ret;
 }
 
-static void __maybe_unused hook_selinux_status_open();
+static int __maybe_unused hook_selinux_status_open();
 static void ksu_selinux_hide_unhook();
+#ifdef KSU_SELINUX_HIDE_RUNTIME
+static bool selinux_hide_hooks_installed(void)
+{
+    return context_hook_installed || access_hook_installed || selinux_setprocattr_hook.entry ||
+           selinux_inode_setxattr_hook.entry;
+}
+#endif
+
 static int ksu_selinux_hide_enable()
 {
     pr_info("selinux_hide: init selinux hide\n");
@@ -525,7 +538,7 @@ static int ksu_selinux_hide_enable()
         pr_err("no backup sepolicy available, please save feature and reboot to retry!\n");
         return -EAGAIN;
     }
-#ifdef CONFIG_KSU_SUSFS
+#ifndef KSU_SELINUX_HIDE_RUNTIME
     if (!IS_ENABLED(KSU_SUSFS_HAS_TYPE_REGISTRATION))
         ksu_selinux_hide_keep_backup = true;
     return 0;
@@ -541,7 +554,19 @@ static int ksu_selinux_hide_enable()
         pr_err("selinux_hide: no write_op found!\n");
         return -ENOSYS;
     }
-    hook_selinux_status_open();
+    if (selinux_hide_hooks_installed()) {
+        ksu_selinux_hide_unhook();
+        if (selinux_hide_hooks_installed())
+            return -EBUSY;
+    }
+    if (!selinux_setprocattr_hook.original) {
+        selinux_setprocattr_hook.original = ksu_resolve_symbol_for_functable_hook("selinux_setprocattr");
+        if (!selinux_setprocattr_hook.original)
+            return -ENOENT;
+    }
+    ret = hook_selinux_status_open();
+    if (ret)
+        return ret;
 
     security_dump_masked_av_fn = find_kernel_symbol_exact("security_dump_masked_av");
     if (!security_dump_masked_av_fn) {
@@ -576,6 +601,7 @@ static int ksu_selinux_hide_enable()
         pr_err("selinux_hide: init: patch_text context_write err: %d\n", ret);
         goto unhook;
     }
+    context_hook_installed = true;
 
     access_write = &selinux_write_op[SEL_ACCESS];
     pr_info("selinux_hide: access_write: 0x%lx [%pSb]\n", (unsigned long)*access_write, *access_write);
@@ -586,6 +612,7 @@ static int ksu_selinux_hide_enable()
         pr_err("selinux_hide: init: patch_text access_write err: %d\n", ret);
         goto unhook;
     }
+    access_hook_installed = true;
 
     ret = ksu_lsm_hook(&selinux_setprocattr_hook);
     if (ret) {
@@ -603,40 +630,43 @@ static int ksu_selinux_hide_enable()
 
 unhook:
     ksu_selinux_hide_unhook();
-    return -ENOSYS;
+    return ret;
 #endif
 }
 
 static void ksu_selinux_hide_unhook()
 {
     int ret;
-#ifndef CONFIG_KSU_SUSFS
+#ifdef KSU_SELINUX_HIDE_RUNTIME
     ksu_lsm_unhook(&selinux_inode_setxattr_hook);
-    if (orig_context_write) {
+    if (context_hook_installed) {
         ret =
             ksu_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
-        orig_context_write = NULL;
         if (ret) {
             pr_err("selinux_hide: exit: patch_text context_write err: %d\n", ret);
+        } else {
+            context_hook_installed = false;
         }
     }
-    if (orig_access_write) {
+    if (access_hook_installed) {
         ret = ksu_patch_text(access_write, &orig_access_write, sizeof(orig_access_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
-        orig_access_write = NULL;
         if (ret) {
             pr_err("selinux_hide: exit: patch_text access_write err: %d\n", ret);
+        } else {
+            access_hook_installed = false;
         }
     }
 #endif
-    if (sel_open_handle_status_slot && orig_sel_open_handle_status) {
+    if (status_hook_installed) {
         ret = ksu_patch_text(sel_open_handle_status_slot, &orig_sel_open_handle_status,
                              sizeof(orig_sel_open_handle_status), KSU_PATCH_TEXT_FLUSH_DCACHE);
-        orig_sel_open_handle_status = NULL;
         if (ret) {
             pr_err("selinux_hide: exit: patch_text sel_open_handle_status err: %d\n", ret);
+        } else {
+            status_hook_installed = false;
         }
     }
-#ifndef CONFIG_KSU_SUSFS
+#ifdef KSU_SELINUX_HIDE_RUNTIME
     ksu_lsm_unhook(&selinux_setprocattr_hook);
 #endif
 }
@@ -659,20 +689,20 @@ static int selinux_hide_feature_set(u64 value)
     int ret = 0;
     pr_info("selinux_hide: set to %d\n", enable);
     mutex_lock(&selinux_hide_mutex);
-    ksu_selinux_hide_enabled = enable;
     if (enable) {
         if (!ksu_selinux_hide_running) {
             ret = ksu_selinux_hide_enable();
             if (!ret) {
-                ksu_selinux_hide_running = true;
+                WRITE_ONCE(ksu_selinux_hide_running, true);
             }
         }
     } else {
         if (ksu_selinux_hide_running) {
+            WRITE_ONCE(ksu_selinux_hide_running, false);
             ksu_selinux_hide_disable();
-            ksu_selinux_hide_running = false;
         }
     }
+    WRITE_ONCE(ksu_selinux_hide_enabled, ksu_selinux_hide_running || ret == -EAGAIN);
     mutex_unlock(&selinux_hide_mutex);
     return ret;
 }
@@ -703,15 +733,15 @@ void ksu_selinux_hide_handle_post_fs_data()
     }
 }
 
-static void __maybe_unused hook_selinux_status_open()
+static int __maybe_unused hook_selinux_status_open()
 {
-    if (orig_sel_open_handle_status)
-        return;
+    if (status_hook_installed)
+        return 0;
     if (!sel_open_handle_status_slot) {
         struct file_operations *ops = find_kernel_symbol_exact("sel_handle_status_ops");
         if (!ops) {
             pr_err("selinux_hide: sel_handle_status_ops not found, fake status will not work\n");
-            return;
+            return -ENOENT;
         }
         sel_open_handle_status_slot = &ops->open;
     }
@@ -720,9 +750,10 @@ static void __maybe_unused hook_selinux_status_open()
     int ret = ksu_patch_text(sel_open_handle_status_slot, &new_fn, sizeof(new_fn), KSU_PATCH_TEXT_FLUSH_DCACHE);
     if (ret) {
         pr_err("selinux_hide: init: patch_text sel_open_handle_status err: %d\n", ret);
-        sel_open_handle_status_slot = NULL;
-        orig_sel_open_handle_status = NULL;
+    } else {
+        status_hook_installed = true;
     }
+    return ret;
 }
 
 void __init ksu_selinux_hide_init()
@@ -737,7 +768,7 @@ void __init ksu_selinux_hide_init()
     } else {
         static_key_enable(&fake_status_initialize_key.key);
     }
-#ifndef CONFIG_KSU_SUSFS
+#ifdef KSU_SELINUX_HIDE_RUNTIME
     hook_selinux_status_open();
 #endif
 }
@@ -745,10 +776,8 @@ void __init ksu_selinux_hide_init()
 void __exit ksu_selinux_hide_exit()
 {
     mutex_lock(&selinux_hide_mutex);
-    if (ksu_selinux_hide_running) {
-        ksu_selinux_hide_disable();
-        ksu_selinux_hide_running = false;
-    }
+    WRITE_ONCE(ksu_selinux_hide_running, false);
+    ksu_selinux_hide_unhook();
     mutex_unlock(&selinux_hide_mutex);
     if (KSU_SELINUX_HIDE_AVAILABLE)
         ksu_unregister_feature_handler(KSU_FEATURE_SELINUX_HIDE);
