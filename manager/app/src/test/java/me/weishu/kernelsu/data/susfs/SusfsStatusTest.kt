@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SusfsStatusTest {
+    @Test fun `legacy kstat clone availability follows the control ABI`() {
+        val base = """{"detection":{"status":"compatible","version":"v2.4.0","variant":"%s","implementation":"%s","features":["CONFIG_KSU_SUSFS_SUS_KSTAT"%s],"proc_nodes":[%s]},"automatic":false,"management":"saved"}"""
+        val gki = SusfsStatus.parse(base.format("GKI", "builtin", "", ""))
+        assertTrue(gki.capabilities.fullClone)
+        assertTrue(gki.kstatCloneFlagsOnAdd)
+        val lkmMarker = ",\"SUSFS_LKM_MODULES\""
+        val lkm = SusfsStatus.parse(base.format("GKI", "lkm", lkmMarker, ""))
+        assertFalse(lkm.capabilities.fullClone)
+        assertFalse(lkm.kstatCloneFlagsOnAdd)
+        assertTrue(SusfsStatus.parse(base.format("GKI-LKM", "lkm", lkmMarker, "\"susfs_kstat\"")).capabilities.fullClone)
+    }
+
     @Test fun `priority capability preserves unknown and saved configuration`() {
         val feature = listOf("CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER")
         val unsupported = SusfsStatus(protocol = "compatible", version = "v2.3.0")

@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">Usa una ruta absoluta de menos de 256 bytes UTF-8; sin rutas exclusivas de root, espacios en blanco, caracteres de control, // ni segmentos . / ..</string>
     <string name="susfs_loop_hint">Vuelve a intentar resolver la ruta cuando el objetivo aún no está disponible. No oculta los elementos secundarios de forma recursiva.</string>
     <string name="susfs_clone_hint">Usa la instantánea completa de metadatos previa al montaje, incluidos el tamaño del archivo y el número de enlaces.</string>
+    <string name="susfs_clone_supercall_hint">Incluye el tamaño del archivo y el número de enlaces. El kernel vuelve a leer el tamaño del archivo al reasignar el destino tras el montaje.</string>
     <string name="susfs_uid_selection">Ámbito de redirección</string>
     <string name="susfs_uid_non_app">0 · UID que no son de aplicaciones</string>
     <string name="susfs_uid_root">1 · Root fuera del dominio de KernelSU</string>

@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">Используйте абсолютный путь менее 256 байт UTF-8; без пути только для root, пробелов, управляющих символов, // и сегментов . / ..</string>
     <string name="susfs_loop_hint">Повторять разрешение пути, пока цель недоступна. Не скрывает дочерние элементы рекурсивно.</string>
     <string name="susfs_clone_hint">Использовать полный снимок метаданных до монтирования, включая размер файла и число ссылок.</string>
+    <string name="susfs_clone_supercall_hint">Включает размер файла и число ссылок. При повторной привязке цели после монтирования ядро заново считывает размер файла.</string>
     <string name="susfs_uid_selection">Область перенаправления</string>
     <string name="susfs_uid_non_app">0 · UID, не относящиеся к приложениям</string>
     <string name="susfs_uid_root">1 · Root вне домена KernelSU</string>

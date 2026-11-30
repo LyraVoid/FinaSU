@@ -138,7 +138,16 @@ impl Detection {
     }
 
     fn full_clone(&self) -> bool {
-        self.supports("CONFIG_KSU_SUSFS_SUS_KSTAT") && self.proc("susfs_kstat")
+        self.supports("CONFIG_KSU_SUSFS_SUS_KSTAT")
+            && (self.proc("susfs_kstat") || self.kstat_add_accepts_clone_flags())
+    }
+
+    fn kstat_add_accepts_clone_flags(&self) -> bool {
+        matches!(self.variant.as_str(), "GKI" | "NON-GKI")
+            && !self
+                .features
+                .iter()
+                .any(|feature| feature == "SUSFS_LKM_MODULES")
     }
 
     fn redirect_uid_schemes(&self) -> &'static [u32] {
@@ -819,7 +828,8 @@ mod tests {
         let builtin_capabilities = capabilities(&builtin);
         assert!(builtin_capabilities.supported.contains(&"path"));
         assert!(builtin_capabilities.supported.contains(&"dynamic_kstat"));
-        assert!(!builtin_capabilities.supported.contains(&"full_clone"));
+        assert!(builtin_capabilities.supported.contains(&"full_clone"));
+        assert!(builtin.kstat_add_accepts_clone_flags());
         assert!(!builtin_capabilities.supported.contains(&"avc_spoof"));
         assert!(builtin_capabilities.avc_spoof_unconfirmed);
         assert_eq!(builtin_capabilities.redirect_uid_schemes, [0, 1, 2, 3, 4]);
@@ -839,6 +849,13 @@ mod tests {
         };
         let lkm_capabilities = capabilities(&lkm);
         assert!(!lkm_capabilities.supported.contains(&"full_clone"));
+        assert!(!lkm.kstat_add_accepts_clone_flags());
+        let mut lkm_variant_only = lkm.clone();
+        lkm_variant_only.variant = "GKI-LKM".into();
+        lkm_variant_only
+            .features
+            .retain(|feature| feature != "SUSFS_LKM_MODULES");
+        assert!(!lkm_variant_only.full_clone());
         assert!(!lkm_capabilities.supported.contains(&"avc_spoof"));
         assert!(lkm_capabilities.avc_spoof_unconfirmed);
         assert!(lkm_capabilities.supported.contains(&"hidden_modules"));

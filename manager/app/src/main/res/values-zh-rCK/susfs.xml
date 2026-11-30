@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">使少于 256 个 UTF-8 字节的绝对路子；不能光是个根目录，也不能带空白、控制字符、双斜杠或 . / .. 段。</string>
     <string name="susfs_loop_hint">目标还没影儿就再认回路子；不会连底下的东西一起藏。</string>
     <string name="susfs_clone_hint">使整份挂载前的元数据快照，连文件大小和链接数都算上。</string>
+    <string name="susfs_clone_supercall_hint">文件大小和链接数都算上。挂载后重新绑目标那会儿，内核会再读一遍文件大小。</string>
     <string name="susfs_uid_selection">转道范围</string>
     <string name="susfs_uid_non_app">0 · 非应用的 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 地界外头的大厨</string>

@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">استخدم مسارًا مطلقًا أقل من 256 بايت UTF-8؛ لا مسار الجذر وحده، ولا فراغات، ولا محارف تحكّم، ولا //، ولا مقاطع . أو ..</string>
     <string name="susfs_loop_hint">أعد محاولة تحليل المسار عندما لا يكون الهدف متاحًا بعد. لا يخفي العناصر الفرعية بشكل متكرر.</string>
     <string name="susfs_clone_hint">استخدم لقطة البيانات الوصفية الكاملة قبل التركيب، بما يشمل حجم الملف وعدد الروابط.</string>
+    <string name="susfs_clone_supercall_hint">يشمل حجم الملف وعدد الروابط. تعيد النواة قراءة حجم الملف عند إعادة ربط الهدف بعد التركيب.</string>
     <string name="susfs_uid_selection">نطاق إعادة التوجيه</string>
     <string name="susfs_uid_non_app">0 · UIDs غير التطبيقات</string>
     <string name="susfs_uid_root">1 · الجذر خارج نطاق KernelSU</string>

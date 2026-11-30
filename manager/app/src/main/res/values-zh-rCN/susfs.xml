@@ -189,6 +189,7 @@
     <string name="susfs_path_invalid">请使用少于 256 个 UTF-8 字节的绝对路径；不能仅为根目录，也不能含空白、控制字符、双斜杠或 . / .. 路径段。</string>
     <string name="susfs_loop_hint">新的非 Root 应用进程启动时会重新标记该路径；已存在的进程不会追溯变化，也不会递归隐藏子项。</string>
     <string name="susfs_clone_hint">使用完整的挂载前元数据快照，包括文件大小和链接数。</string>
+    <string name="susfs_clone_supercall_hint">包含文件大小和链接数；挂载后重新绑定目标时，内核会刷新文件大小。</string>
     <string name="susfs_uid_selection">重定向范围</string>
     <string name="susfs_uid_non_app">0 · 非应用 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 域之外的 root</string>

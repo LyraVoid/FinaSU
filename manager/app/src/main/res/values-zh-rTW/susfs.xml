@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">請使用少於 256 個 UTF-8 位元組的絕對路徑；不得為僅限 root 的路徑，且不得包含空白、控制字元、// 或 . / .. 區段。</string>
     <string name="susfs_loop_hint">當目標尚未就緒時重試路徑解析。不會遞迴隱藏子項目。</string>
     <string name="susfs_clone_hint">使用完整的掛載前中繼資料快照，包括檔案大小與連結數。</string>
+    <string name="susfs_clone_supercall_hint">包含檔案大小與連結數；掛載後重新繫結目標時，核心會重新讀取檔案大小。</string>
     <string name="susfs_uid_selection">重新導向範圍</string>
     <string name="susfs_uid_non_app">0 · 非應用程式 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 領域外的 Root</string>

@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">Gunakan jalur absolut kurang dari 256 byte UTF-8; tanpa jalur khusus root, spasi, karakter kontrol, //, atau segmen . / ..</string>
     <string name="susfs_loop_hint">Coba lagi penyelesaian jalur saat target belum tersedia. Tidak menyembunyikan anak secara rekursif.</string>
     <string name="susfs_clone_hint">Gunakan snapshot metadata lengkap sebelum mounting, termasuk ukuran berkas dan jumlah tautan.</string>
+    <string name="susfs_clone_supercall_hint">Mencakup ukuran berkas dan jumlah tautan. Kernel membaca ulang ukuran berkas saat menautkan kembali target setelah pemasangan.</string>
     <string name="susfs_uid_selection">Cakupan pengalihan</string>
     <string name="susfs_uid_non_app">0 · UID non-aplikasi</string>
     <string name="susfs_uid_root">1 · Root di luar domain KernelSU</string>

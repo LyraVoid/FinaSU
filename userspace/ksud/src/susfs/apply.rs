@@ -221,20 +221,48 @@ fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome>
     }
 }
 
-fn kstat(path: &str, full_clone: bool, detection: &Detection, update: bool) -> Result<()> {
+#[derive(Debug, PartialEq, Eq)]
+enum KstatControl {
+    Supercall { command: u32, clone_flags: bool },
+    CloneProc,
+}
+
+fn kstat_control(detection: &Detection, full_clone: bool, update: bool) -> Result<KstatControl> {
     require(detection, "CONFIG_KSU_SUSFS_SUS_KSTAT")?;
     if full_clone && !detection.full_clone() {
         bail!("Capability unavailable: SUSFS kstat full clone");
     }
-    if update && full_clone {
-        return proc_write(
+    let clone_in_add = full_clone && detection.kstat_add_accepts_clone_flags();
+    if update && full_clone && !clone_in_add {
+        return Ok(KstatControl::CloneProc);
+    }
+    Ok(KstatControl::Supercall {
+        command: if update { 0x0005_5571 } else { 0x0005_5570 },
+        clone_flags: clone_in_add && !update,
+    })
+}
+
+fn kstat(path: &str, full_clone: bool, detection: &Detection, update: bool) -> Result<()> {
+    match kstat_control(detection, full_clone, update)? {
+        KstatControl::CloneProc => proc_write(
             detection,
             "susfs_kstat",
             &format!("update_sus_kstat_full_clone {path}"),
-        );
+        ),
+        KstatControl::Supercall {
+            command,
+            clone_flags,
+        } => {
+            let mut payload = dynamic_kstat_payload(path, clone_flags)?;
+            abi::call(command, &mut payload);
+            abi::checked(payload.err)
+        }
     }
+}
+
+fn dynamic_kstat_payload(path: &str, clone_flags: bool) -> Result<abi::Kstat> {
     let md = fs::metadata(path)?;
-    let mut payload = abi::Kstat {
+    Ok(abi::Kstat {
         path: abi::bytes(path)?,
         target_ino: md.ino() as libc::c_ulong,
         ino: md.ino() as libc::c_ulong,
@@ -249,11 +277,9 @@ fn kstat(path: &str, full_clone: bool, detection: &Detection, update: bool) -> R
         ctime_nsec: md.ctime_nsec() as libc::c_ulong,
         blocks: md.blocks() as i64,
         blksize: md.blksize() as libc::c_long,
-        flags: 0x0ff3,
+        flags: if clone_flags { 0x0fff } else { 0x0ff3 },
         ..abi::Kstat::default()
-    };
-    abi::call(if update { 0x0005_5571 } else { 0x0005_5570 }, &mut payload);
-    abi::checked(payload.err)
+    })
 }
 
 fn rule(rule: &Rule, detection: &Detection) -> Result<()> {
@@ -547,6 +573,64 @@ const fn kstat_phase(phase: Stage, captured: bool, late: bool) -> Option<bool> {
 mod tests {
     use super::*;
     use std::cell::RefCell;
+
+    #[test]
+    fn saved_full_clone_uses_the_gki_boot_pair_without_proc() {
+        let reply = |text: &str| (0, Some(text.to_owned()));
+        for version in ["v2.3.0", "v2.4.0"] {
+            let gki = super::super::classify(
+                &reply(version),
+                &reply("CONFIG_KSU_SUSFS_SUS_KSTAT"),
+                &reply("GKI"),
+            );
+            assert!(gki.proc_nodes.is_empty());
+            assert_eq!(
+                kstat_control(&gki, true, false).unwrap(),
+                KstatControl::Supercall {
+                    command: 0x0005_5570,
+                    clone_flags: true,
+                }
+            );
+            assert_eq!(
+                kstat_control(&gki, true, true).unwrap(),
+                KstatControl::Supercall {
+                    command: 0x0005_5571,
+                    clone_flags: false,
+                }
+            );
+        }
+        let mut lkm = super::super::classify(
+            &reply("v2.4.0"),
+            &reply("SUSFS_LKM_MODULES\nCONFIG_KSU_SUSFS_SUS_KSTAT"),
+            &reply("GKI-LKM"),
+        );
+        assert!(kstat_control(&lkm, true, false).is_err());
+        assert_eq!(
+            kstat_control(&lkm, false, true).unwrap(),
+            KstatControl::Supercall {
+                command: 0x0005_5571,
+                clone_flags: false,
+            }
+        );
+        lkm.proc_nodes.push("susfs_kstat".to_owned());
+        assert_eq!(
+            kstat_control(&lkm, true, true).unwrap(),
+            KstatControl::CloneProc
+        );
+    }
+
+    #[test]
+    fn full_clone_add_payload_includes_size_and_link_count() {
+        let file = tempfile::NamedTempFile::new().unwrap();
+        file.as_file().set_len(42).unwrap();
+        let path = file.path().to_str().unwrap();
+        let normal = dynamic_kstat_payload(path, false).unwrap();
+        let clone = dynamic_kstat_payload(path, true).unwrap();
+        assert_eq!(normal.flags, 0x0ff3);
+        assert_eq!(clone.flags, 0x0fff);
+        assert_eq!(clone.size, 42);
+        assert_eq!(clone.nlink, 1);
+    }
 
     #[test]
     fn priority_filter_unmanaged_and_empty_are_distinct() {

@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">请用少于 256 个 UTF-8 字节之绝对径路；不可唯根、不可含空白、控制字符、双斜杠或 . / .. 之段。</string>
     <string name="susfs_loop_hint">目标未现时重试径路解析；不递归隐遁诸子。</string>
     <string name="susfs_clone_hint">用悬挂前完整之元数据影，含文卷大小与链接之数。</string>
+    <string name="susfs_clone_supercall_hint">兼取文卷之大小与链接之数；悬挂既毕，重系其目标时，内核复读文卷之大小。</string>
     <string name="susfs_uid_selection">重定向之界</string>
     <string name="susfs_uid_non_app">0 · 非凡器 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 仙域之外之 root</string>

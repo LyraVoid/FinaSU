@@ -458,6 +458,7 @@ private fun SusfsRuleDialog(kind: String, original: String?, status: SusfsStatus
             Text(stringResource(R.string.susfs_kstat_hint))
             SegmentedColumn { item { SegmentedSwitchItem(title = stringResource(R.string.susfs_clone),
                 summary = stringResource(when {
+                    cloneSupported && status.kstatCloneFlagsOnAdd -> R.string.susfs_clone_supercall_hint
                     cloneSupported -> R.string.susfs_clone_hint
                     else -> R.string.susfs_unsupported
                 }),

@@ -11,6 +11,9 @@ import java.util.concurrent.TimeUnit
 
 enum class SusfsCapabilityState { Available, Unavailable, Unknown }
 
+private fun kstatCloneFlagsOnAdd(variant: String, features: List<String>) =
+    (variant == "GKI" || variant == "NON-GKI") && "SUSFS_LKM_MODULES" !in features
+
 fun priorityUidCapability(protocol: String, features: List<String>, advertised: Boolean): SusfsCapabilityState = when {
     protocol == "not_detected" -> SusfsCapabilityState.Unavailable
     protocol != "compatible" -> SusfsCapabilityState.Unknown
@@ -69,6 +72,7 @@ data class SusfsStatus(
     val canImport get() = protocol == "compatible" && ownership == "builtin" && pendingOwner == null
     fun supports(feature: String) = protocol == "compatible" && "CONFIG_KSU_SUSFS_$feature" in features
     fun proc(node: String) = protocol == "compatible" && node in procNodes
+    val kstatCloneFlagsOnAdd get() = kstatCloneFlagsOnAdd(variant, features)
 
     companion object {
         fun parse(text: String): SusfsStatus {
@@ -88,6 +92,7 @@ data class SusfsStatus(
             val features = strings("features")
             val procNodes = strings("proc_nodes")
             val implementation = detection.getString("implementation")
+            val variant = detection.getString("variant")
             val protocol = detection.getString("status")
             val legacyStatic = json.optBoolean("static_kstat_supported", false)
             val capability = json.optJSONObject("capabilities")
@@ -107,7 +112,7 @@ data class SusfsStatus(
                 protocol = protocol,
                 version = detection.getString("version"),
                 implementation = implementation,
-                variant = detection.getString("variant"),
+                variant = variant,
                 // Absent in older status responses; only an explicit false warns.
                 audited = detection.optBoolean("audited", true),
                 features = features, procNodes = procNodes,
@@ -141,7 +146,7 @@ data class SusfsStatus(
                     fullClone = enabled("full_clone",
                         protocol == "compatible" &&
                             "CONFIG_KSU_SUSFS_SUS_KSTAT" in features &&
-                            "susfs_kstat" in procNodes),
+                            ("susfs_kstat" in procNodes || kstatCloneFlagsOnAdd(variant, features))),
                     staticKstat = staticKstat,
                     staticKstatFields = staticFields,
                     redirect = redirect,

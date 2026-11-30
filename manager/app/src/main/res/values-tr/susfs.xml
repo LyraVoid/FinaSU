@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">256 UTF-8 baytın altında mutlak bir yol kullanın; yalnızca root\'a özel yol, boşluk, kontrol karakterleri, // veya . / .. kesimleri olmamalıdır.</string>
     <string name="susfs_loop_hint">Hedef henüz mevcut değilken yol çözümlemeyi yeniden deneyin. Alt öğeleri özyinelemeli olarak gizlemez.</string>
     <string name="susfs_clone_hint">Dosya boyutu ve bağlantı sayısı dahil, bağlama öncesi tam meta veri anlık görüntüsünü kullanın.</string>
+    <string name="susfs_clone_supercall_hint">Dosya boyutunu ve bağlantı sayısını içerir. Çekirdek, bağlama sonrasında hedefi yeniden bağlarken dosya boyutunu tekrar okur.</string>
     <string name="susfs_uid_selection">Yönlendirme kapsamı</string>
     <string name="susfs_uid_non_app">0 · Uygulama olmayan UID\'ler</string>
     <string name="susfs_uid_root">1 · KernelSU etki alanı dışındaki root</string>

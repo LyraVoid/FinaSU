@@ -95,8 +95,11 @@ shared ABI uses the same rules on all providers. A control with no read-only
 advertisement, such as the AVC toggle supercall, can stay unconfirmed until an
 explicit apply returns a receipt. Checking status must not change kernel state.
 Open redirect accepts UID schemes 0 through 4 on the audited ABI. Dynamic kstat
-full clone requires the writable `susfs_kstat` proc control. The audited ordinary
-update supercalls do not preserve the full pre-mount snapshot.
+full clone uses the add payload flags on the integrated GKI control ABI. Its
+update preserves those flags and the recorded link count, but refreshes size
+from the retargeted inode. On the audited LKM ABI, the ordinary update selects
+normal mode regardless of payload flags; full clone requires the writable
+`susfs_kstat` proc control and its dedicated update command.
 
 ## Checking a new patch set
 
