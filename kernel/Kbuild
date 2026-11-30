@@ -118,6 +118,17 @@ SUSFS_REGISTRATION_PROBE := $(shell grep -q 'susfs_add_sus_type' $(srctree)/fs/s
 ifeq ($(SUSFS_REGISTRATION_PROBE),0)
 ccflags-y += -DKSU_SUSFS_HAS_TYPE_REGISTRATION=1
 endif
+
+# The SELinux call sites are independent of the syscall hook backend.
+SUSFS_SELINUXFS := $(srctree)/security/selinux/selinuxfs.c
+SUSFS_SELINUX_LSM_HOOK := LSM_HOOK_INIT\(setprocattr,[[:space:]]*handle_selinux_setprocattr\)
+SUSFS_SELINUX_HOOKS := $(shell \
+	grep -Eq '^[[:space:]]*\[SEL_CONTEXT\][[:space:]]*=[[:space:]]*handle_sel_write_context,' $(SUSFS_SELINUXFS) && \
+	grep -Eq '^[[:space:]]*\[SEL_ACCESS\][[:space:]]*=[[:space:]]*handle_sel_write_access,' $(SUSFS_SELINUXFS) && \
+	grep -Eq '^[[:space:]]*$(SUSFS_SELINUX_LSM_HOOK)' $(srctree)/security/selinux/hooks.c && echo y)
+ifeq ($(SUSFS_SELINUX_HOOKS),y)
+ccflags-y += -DKSU_SUSFS_HAS_SELINUX_HOOKS=1
+endif
 endif
 
 ifdef CONFIG_KSU_HOOK_SUSFS_INLINE

@@ -41,6 +41,8 @@
 #endif
 #include "util.h"
 
+#define KSU_SELINUX_HIDE_AVAILABLE (!IS_ENABLED(CONFIG_KSU_SUSFS) || IS_ENABLED(KSU_SUSFS_HAS_SELINUX_HOOKS))
+
 static DEFINE_MUTEX(selinux_hide_mutex);
 bool ksu_selinux_hide_enabled __read_mostly = false;
 bool ksu_selinux_hide_running __read_mostly = false;
@@ -88,6 +90,7 @@ static void (*security_dump_masked_av_fn)(struct policydb *policydb, struct cont
 static void (*context_struct_compute_av_fn)(struct policydb *policydb, struct context *scontext,
                                             struct context *tcontext, u16 tclass, struct av_decision *avd,
                                             struct extended_perms *xperms) = NULL;
+#ifndef CONFIG_KSU_SUSFS
 static int (*cap_capable_fn)(const struct cred *cred, struct user_namespace *targ_ns, int cap,
                              unsigned int opts) = NULL;
 static void (*audit_log_n_untrustedstring_fn)(struct audit_buffer *ab, const char *string, size_t len) = NULL;
@@ -98,7 +101,6 @@ static int (*security_validate_transition_fn)(struct selinux_state *state, u32 o
                                               u16 tclass) = NULL;
 #endif
 
-#ifndef CONFIG_KSU_SUSFS
 static write_op_fn *context_write, *access_write;
 static write_op_fn orig_context_write, orig_access_write;
 #endif
@@ -524,6 +526,8 @@ static int ksu_selinux_hide_enable()
         return -EAGAIN;
     }
 #ifdef CONFIG_KSU_SUSFS
+    if (!IS_ENABLED(KSU_SUSFS_HAS_TYPE_REGISTRATION))
+        ksu_selinux_hide_keep_backup = true;
     return 0;
 #else
     int ret;
@@ -723,7 +727,9 @@ static void __maybe_unused hook_selinux_status_open()
 
 void __init ksu_selinux_hide_init()
 {
-    if (ksu_register_feature_handler(&selinux_hide_handler)) {
+    if (!KSU_SELINUX_HIDE_AVAILABLE) {
+        pr_info("selinux_hide: unavailable: missing SELinux hooks in the kernel source\n");
+    } else if (ksu_register_feature_handler(&selinux_hide_handler)) {
         pr_err("Failed to register selinux_hide feature handler\n");
     }
     if (ksu_late_loaded) {
@@ -744,7 +750,8 @@ void __exit ksu_selinux_hide_exit()
         ksu_selinux_hide_running = false;
     }
     mutex_unlock(&selinux_hide_mutex);
-    ksu_unregister_feature_handler(KSU_FEATURE_SELINUX_HIDE);
+    if (KSU_SELINUX_HIDE_AVAILABLE)
+        ksu_unregister_feature_handler(KSU_FEATURE_SELINUX_HIDE);
     mutex_lock(&selinux_state.status_lock);
     if (fake_status)
         __free_page(fake_status);
