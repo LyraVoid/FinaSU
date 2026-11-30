@@ -74,6 +74,12 @@ A working FinaSU driver and an enabled FolkZygisk switch do not automatically eq
 
 :::
 
+## FolkZygisk Panel
+
+Open **Settings → Features → FolkZygisk** to check injection for the current boot, the setting for the next boot, and which modules will load. If only some apps are affected, check the 32-bit and 64-bit injection and daemon states separately here.
+
+If the panel reports that the engine does not match the bundled assets, follow its prompt to reinstall it. You can also copy or export diagnostics from the panel when reporting injection problems.
+
 ## External Zygisk Providers
 
 FolkZygisk scans the module installation directory and the pending update directory at boot. When it finds an active external module recognized as a provider, ==the built-in engine actively stands down==, so that two implementations do not inject into Zygote at the same time. Only ordinary modules that use the Zygisk API will not be mistaken for a provider.

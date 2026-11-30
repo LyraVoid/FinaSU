@@ -96,7 +96,8 @@ flowchart TD
 | `always_allow` | 任意调用方 | 版本、信息、安全模式等只读探测 |
 | `only_manager` | 已识别的管理器 | 读取和写入 App Profile |
 | `manager_or_root` | 管理器或 UID 0 | allowlist、feature、挂载辅助、配置 |
-| `only_root` | UID 0 | 启动事件、SELinux、调试和内核符号查询 |
+| `only_root` | UID 0 | 启动事件、调试和内核符号查询 |
+| `require_load_policy_perm` | SELinux 域拥有 `security:security load_policy` 权限的调用方 | `SET_SEPOLICY`；UID 0 本身不满足此检查 |
 | `allowed_for_su` | 管理器或已授权 Root UID | `GRANT_ROOT` |
 
 ::::

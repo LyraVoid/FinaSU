@@ -37,7 +37,7 @@ Open Manager → Settings → tap the second entry in the second row, **Security
 
 ## Hide SELinux Modifications
 
-SELinux is Android's mandatory access control mechanism. To implement Root and module features, FinaSU may load extra policy or change runtime state; enabling this option does that as much as possible while preventing apps from detecting those changes.
+SELinux is Android's mandatory access control mechanism. FinaSU can load additional policy for root and module features. This switch reduces how much of those changes apps can observe.
 
 How to use it:
 
@@ -56,7 +56,7 @@ This feature targets SELinux modification detection only. Apps may still detect 
 
 :::
 
-When the control shows `forced`, `managed` or `unsupported`, follow the page instructions. Forcing an external configuration may conflict with boot scripts or other modules.
+If the switch shows **Unsupported**, the current FinaSU kernel does not provide the feature. Detecting SUSFS alone does not make this switch available. A **Forced** or **Managed** switch is controlled by the boot configuration or a module.
 
 ## SELinux Mode
 

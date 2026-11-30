@@ -169,6 +169,8 @@ The default non-root Profile enables "unmount modules" for most apps. Tapping "F
 
 Android apps can share a UID. NoMount matches by UID rather than only by package name, so setting an exception for one app also makes other apps with the same UID see the stock view.
 
+The picker groups apps that share a UID. Select all, invert and clear apply only to the current filtered results. To clear all selections, clear the search query and show only selected entries first.
+
 ## State and Diagnostics
 
 :::: collapse accordion

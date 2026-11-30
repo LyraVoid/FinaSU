@@ -56,7 +56,7 @@ SELinux 是 Android 的强制访问控制机制。FinaSU 为了实现 Root 与�
 
 :::
 
-控件显示 `forced`、`managed` 或 `unsupported` 时，按页面说明处理。强行修改外部配置可能与启动脚本或其他模块冲突。
+如果显示“不支持”，当前 FinaSU 内核没有提供这个功能；检测到 SUSFS 也不代表此开关可用。如果显示“强制”或“由模块管理”，则由启动配置或模块控制。
 
 ## SELinux 模式
 

@@ -34,6 +34,8 @@ copyright:
 
 ## 分类菜单
 
+管理器安装页的 **LKM** 和 **AnyKernel3** 是两个入口。修补 `boot` 或 `init_boot` 镜像时选 LKM；手上是内核作者提供的 AnyKernel3 ZIP 时，走 [Built-In 的 AnyKernel3 流程](/guide/install/built-in/#anykernel3-是什么)。
+
 ::: table 选择你的安装方案
 
 | 分类 | 解决什么问题 | 是否修改启动分区 | 适合谁 |

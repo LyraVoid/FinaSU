@@ -35,6 +35,17 @@ The contract has two directions:
 them; the kernel-side patch carries its own copies in `security/selinux/selinuxfs.c`
 and `security/selinux/hooks.c`. Keeping them exported is harmless.
 
+### SELinux hook selection
+
+The build checks the SELinux context, access and `setprocattr` entry points
+independently of the syscall hook backend. If all three SUSFS entries are
+present, the feature uses the kernel's inline path.
+If the source uses the recognized native entries and has no signs of a partial
+integration, the same feature can use FinaSU's existing runtime hooks. Partial
+or unrecognized integrations leave `selinux_hide` unregistered. Runtime setup
+errors are returned to the caller rather than reported as enabled. This does
+not add support for older SELinux interfaces.
+
 ## Call sites this tree must provide
 
 | Call site | 2.3.0 | 2.4.0 |

@@ -91,7 +91,7 @@ flowchart LR
 
 - No interface detected: there is currently no usable SUSFS implementation.
 - Unknown protocol: read-only display, no unverified control is executed.
-- Compatible protocol: configuration is exposed according to what the kernel reports.
+- Compatible protocol: only controls supported by the current SUSFS implementation are available. Two devices with the same `Built-In` or `LKM` label may offer different controls.
 - Saving the configuration does not mean it is applied; changing rules that are already in effect usually requires a reboot.
 
 The "Hook type" row in the home information card shows the ABI state reported by `GET_INFO`: `Tracepoint` or `SUSFS Inline`. A kernel that predates these capability bits shows "Legacy / unknown"; a selected backend whose entry point is not ready is shown as abnormal. Detecting SUSFS-LKM does not relabel the hook type as Inline.
