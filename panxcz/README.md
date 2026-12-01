@@ -49,8 +49,11 @@ state this fork tracks), and the diff is deliberately small:
    KernelPatch syscall; afterwards `ksud kpm install|load|unload|remove|status`
    drives it, and `/data/adb/kp-next/kpm/*.kpm` is loaded at the service stage
    the same way the module's `service.sh` did. No module, no WebUI, and the
-   existing `/data/adb/kp-next` layout keeps working. The tools are pinned by
-   sha256 in CI because these bytes end up inside a kernel image.
+   existing `/data/adb/kp-next` layout keeps working. The manager's Settings →
+   KernelPatch modules page installs, loads, unloads and removes KPMs, and the
+   Install screen's advanced options carry a **KernelPatch (KPM)** switch that
+   adds `--kpm` to `boot-patch`. The tools are pinned by sha256 in CI because
+   these bytes end up inside a kernel image.
 
 The result is that a manager built from this fork patches a boot image with
 root **and** SUSFS 2.4.0 in one step: no separate ReSuSFS module, no BRENE

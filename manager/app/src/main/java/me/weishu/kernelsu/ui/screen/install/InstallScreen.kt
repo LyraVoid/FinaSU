@@ -66,6 +66,7 @@ fun InstallScreen() {
     var allowShell by rememberSaveable { mutableStateOf(false) }
     var enableAdb by rememberSaveable { mutableStateOf(false) }
     var forceBackup by rememberSaveable { mutableStateOf(false) }
+    var kpmEnabled by rememberSaveable { mutableStateOf(false) }
     var anyKernelSlotIndex by rememberSaveable { mutableIntStateOf(0) }
     val settings = remember { SettingsRepositoryImpl() }
     var backupBeforeFlash by rememberSaveable { mutableStateOf(settings.backupBeforeFlash) }
@@ -156,6 +157,7 @@ fun InstallScreen() {
                             allowShell = allowShell,
                             enableAdb = enableAdb,
                             backup = forceBackup,
+                            kpm = kpmEnabled,
                         )
                         else -> FlashIt.FlashBoot(
                             boot = if (method is InstallMethod.SelectFile) method.uri else null,
@@ -165,6 +167,7 @@ fun InstallScreen() {
                             allowShell = allowShell,
                             enableAdb = enableAdb,
                             backup = method is InstallMethod.SelectFile && forceBackup,
+                            kpm = kpmEnabled,
                         )
                     }
                 )
@@ -278,6 +281,7 @@ fun InstallScreen() {
         allowShell = allowShell,
         enableAdb = enableAdb,
         forceBackup = forceBackup,
+        kpm = kpmEnabled,
         canForceBackup = installMethod is InstallMethod.SelectFile,
         backupBeforeFlash = backupBeforeFlash,
         anyKernelFileName = anyKernelMethod?.displayName,
@@ -389,6 +393,9 @@ fun InstallScreen() {
         },
         onSelectForceBackup = {
             forceBackup = it
+        },
+        onSelectKpm = {
+            kpmEnabled = it
         },
         onSelectBackupBeforeFlash = {
             backupBeforeFlash = it

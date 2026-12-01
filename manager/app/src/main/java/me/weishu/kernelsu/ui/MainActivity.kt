@@ -397,6 +397,7 @@ open class MainActivity : FragmentActivity() {
                                 entry<Route.About> { AboutScreen() }
                                 entry<Route.Sulog> { SulogScreen() }
                                 entry<Route.Susfs> { me.weishu.kernelsu.ui.screen.SusfsScreen() }
+                                entry<Route.Kpm> { me.weishu.kernelsu.ui.screen.kpm.KpmScreen() }
                                 entry<Route.UtsView> {
                                     me.weishu.kernelsu.ui.screen.uts.UtsViewScreen()
                                 }
