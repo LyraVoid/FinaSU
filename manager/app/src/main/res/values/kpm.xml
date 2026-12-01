@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_kpm">KernelPatch modules (KPM)</string>
+    <string name="settings_kpm_summary">Install, load and remove .kpm modules without the KPatch-Next module</string>
+
+    <string name="kpm_title">KernelPatch modules</string>
+    <string name="kpm_patched">KernelPatch is active</string>
+    <string name="kpm_not_patched">This kernel has no KernelPatch</string>
+    <string name="kpm_not_patched_hint">Patch the boot image with the KernelPatch (KPM) option in Install, then reboot.</string>
+    <string name="kpm_loaded_count">%1$d modules loaded</string>
+    <string name="kpm_stored_title">Stored modules</string>
+    <string name="kpm_empty">No .kpm files in /data/adb/kp-next/kpm yet.</string>
+    <string name="kpm_install">Install .kpm</string>
+    <string name="kpm_load">Load</string>
+    <string name="kpm_unload">Unload</string>
+    <string name="kpm_remove">Remove</string>
+    <string name="kpm_remove_title">Remove %1$s?</string>
+    <string name="kpm_remove_message">The file is deleted from /data/adb/kp-next/kpm and unloaded if it is running.</string>
+    <string name="kpm_refresh">Refresh</string>
+    <string name="kpm_working">Working…</string>
+    <string name="kpm_not_kpm">That file is not a .kpm module.</string>
+    <string name="kpm_copy_failed">Could not read the selected file.</string>
+    <string name="kpm_installed">Installed %1$s</string>
+    <string name="kpm_removed">Removed %1$s</string>
+    <string name="kpm_loaded_one">Loaded %1$s</string>
+    <string name="kpm_unloaded">Unloaded %1$s</string>
+    <string name="kpm_failed">KPM command failed.</string>
+    <string name="kpm_autoload_hint">Every .kpm in /data/adb/kp-next/kpm is loaded at boot. Install copies the file and loads it now.</string>
+
+    <string name="install_kpm">KernelPatch (KPM)</string>
+    <string name="install_kpm_summary">Inject KernelPatch into the kernel so it can load .kpm modules. Needs CONFIG_KALLSYMS_ALL.</string>
+</resources>

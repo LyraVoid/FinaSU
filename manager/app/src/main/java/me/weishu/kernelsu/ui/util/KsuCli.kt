@@ -580,6 +580,7 @@ fun installBoot(
     allowShell: Boolean,
     enableAdb: Boolean,
     forceBackup: Boolean,
+    kpm: Boolean = false,
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit,
 ): FlashResult {
@@ -605,6 +606,12 @@ fun installBoot(
         " -b ${bootFile.absolutePath}"
     }
     cmd += bootPatchFlags(allowShell, enableAdb, forceBackup)
+
+    // KernelPatch lives in the kernel block, not the ramdisk; ksud injects it
+    // before repacking so `kpatch` has a syscall to talk to afterwards.
+    if (kpm) {
+        cmd += " --kpm"
+    }
 
     if (ota) {
         cmd += " -u"
@@ -648,6 +655,7 @@ fun downloadBoot(
     allowShell: Boolean,
     enableAdb: Boolean,
     forceBackup: Boolean,
+    kpm: Boolean = false,
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit,
 ): FlashResult {
@@ -705,6 +713,9 @@ fun downloadBoot(
 
     var cmd = "${getKsuDaemonPath()} boot-patch -b ${bootFile.absolutePath}"
     cmd += bootPatchFlags(allowShell, enableAdb, forceBackup)
+    if (kpm) {
+        cmd += " --kpm"
+    }
 
     val lkmFile = writeLkmFile(lkm)
     if (lkmFile != null) {
