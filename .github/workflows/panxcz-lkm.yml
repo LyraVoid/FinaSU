@@ -423,5 +423,92 @@ jobs:
             ko/*.ko
             guards/*.ko
             target/aarch64-linux-android/release/ksud
+
+  # Delivery cannot live in a separate workflow: `workflow_run` only fires for
+  # workflows that exist on the default branch, and this build runs from
+  # `panxcz`. So the build that produced the files is the one that ships them.
+  telegram:
+    name: Upload to Telegram
+    needs: manager
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.manager.result == 'success'
+        with:
+          name: finasu-manager-panxcz
+          path: payload
+
+      - name: Send the build to the group
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '-1004377892743' }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+          RESULT: ${{ needs.manager.result }}
+        run: |
+          set -euo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ]; then
+            echo "::error::TELEGRAM_BOT_TOKEN is not set."
+            exit 1
+          fi
+
+          thread_args=()
+          if [ -n "${TELEGRAM_THREAD_ID:-}" ]; then
+            thread_args=(--form-string "message_thread_id=$TELEGRAM_THREAD_ID")
+          fi
+
+          if [ "$RESULT" = "success" ]; then header="✅ Build Success"; else header="❌ Build Failed"; fi
+          caption=$(printf '%s\nRepo: %s\nBranch: %s\nCommit: %s\nAuthor: %s\nTime: %s\nRun: %s/%s/actions/runs/%s' \
+            "$header" "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$GITHUB_SHA" "$GITHUB_ACTOR" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+
+          if [ "$RESULT" != "success" ]; then
+            curl -sS --retry 3 --retry-delay 5 --fail-with-body \
+              --form-string "chat_id=$TELEGRAM_CHAT_ID" \
+              "${thread_args[@]}" \
+              --form-string "text=$caption" \
+              "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" > /dev/null
+            echo "Failure notification sent."
+            exit 0
+          fi
+
+          shopt -s nullglob
+          files=(payload/dist/*.apk payload/finasu-panxcz-all-kmi.zip payload/legacy/*.zip)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::warning::Build succeeded but produced no files to send."
+            exit 0
+          fi
+
+          send_document() {
+            local file="$1" text="$2"
+            curl -sS --retry 3 --retry-delay 10 --fail-with-body \
+              --form-string "chat_id=$TELEGRAM_CHAT_ID" \
+              "${thread_args[@]}" \
+              -F "document=@$file" \
+              --form-string "caption=$text" \
+              "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument" > /dev/null
+          }
+
+          for file in "${files[@]}"; do
+            name=$(basename "$file")
+            size=$(stat -c%s "$file")
+            if [ "$size" -gt 47000000 ]; then
+              echo "Splitting $name ($size bytes)"
+              rm -rf split && mkdir split
+              split -b 45M -d -a 2 "$file" "split/$name.part."
+              part_total=$(find split -type f | wc -l)
+              part_index=0
+              for part in split/*; do
+                part_index=$((part_index + 1))
+                part_caption=$(printf '%s\nPart %s/%s — reassemble: cat %s.part.* > %s' \
+                  "$caption" "$part_index" "$part_total" "$name" "$name")
+                send_document "$part" "${part_caption:0:900}"
+                echo "  sent $part ($part_index/$part_total)"
+              done
+            else
+              send_document "$file" "${caption:0:900}"
+              echo "Sent $name ($size bytes)"
+            fi
+          done
             userspace/ksud/bin/aarch64/ksuinit
           if-no-files-found: error

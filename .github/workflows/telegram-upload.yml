@@ -22,7 +22,9 @@ name: Telegram artifact upload
 #   * push to main / master / panxcz, or a v* tag
 #   * published release (its assets are downloaded)
 #   * manual workflow_dispatch with a custom path list
-#   * completion of the PanxCZ LKM build (artifacts of that run are uploaded)
+#   * push to panxcz triggers the LKM build, which sends its own APK through
+#     the `telegram` job inside panxcz-lkm.yml (a workflow_run trigger cannot
+#     fire from a non-default branch)
 #
 # Files larger than 45 MB are split with `split`; the caption of every part
 # says how to reassemble them (cat file.part.* > file).
@@ -33,9 +35,6 @@ on:
     tags: ["v*"]
   release:
     types: [published]
-  workflow_run:
-    workflows: ["PanxCZ FinaSU LKM manager (GKI, every KMI)"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       paths:
@@ -73,17 +72,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
-
-      - name: Download artifacts of the triggering build
-        if: github.event_name == 'workflow_run'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p incoming
-          # No artifacts is normal for a failed run; the send job reports that.
-          gh run download "${{ github.event.workflow_run.id }}" \
-            --repo "$GITHUB_REPOSITORY" --dir incoming || true
 
       - name: Download release assets
         if: github.event_name == 'release'
@@ -159,9 +147,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
-          REF: ${{ github.event.workflow_run.head_branch || github.ref_name }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-          TIME: ${{ github.event.head_commit.timestamp || github.event.release.published_at || github.event.workflow_run.updated_at || github.run_started_at }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          TIME: ${{ github.event.head_commit.timestamp || github.event.release.published_at || github.run_started_at }}
           EXTRA: ${{ github.event.inputs.caption }}
         run: |
           set -euo pipefail
@@ -178,7 +166,6 @@ jobs:
 
           build_failed=0
           if [ "${{ needs.collect.result }}" != "success" ]; then build_failed=1; fi
-          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then build_failed=1; fi
 
           caption=""
           if [ "$build_failed" = "1" ]; then
