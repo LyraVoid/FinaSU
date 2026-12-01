@@ -20,7 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -74,7 +75,7 @@ internal fun SettingsDeveloperInfo(showDialog: MutableState<Boolean>) {
     CompositionLocalProvider(LocalFolkWallpaperTokens provides null) {
         ModalBottomSheet(
             onDismissRequest = { showDialog.value = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         ) {
             Column(
