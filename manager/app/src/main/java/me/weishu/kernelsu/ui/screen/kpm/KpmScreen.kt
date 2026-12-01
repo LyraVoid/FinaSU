@@ -303,9 +303,6 @@ fun KpmScreen() {
                 items(stored) { name ->
                     Card {
                         ListItem(
-                            headlineContent = {
-                                Text(moduleName(name), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            },
                             supportingContent = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             trailingContent = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -333,6 +330,9 @@ fun KpmScreen() {
                                         Icon(Icons.Filled.Delete, stringResource(R.string.kpm_remove))
                                     }
                                 }
+                            },
+                            content = {
+                                Text(moduleName(name), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             },
                         )
                     }
