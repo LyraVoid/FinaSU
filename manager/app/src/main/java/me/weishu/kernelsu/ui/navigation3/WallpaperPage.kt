@@ -33,6 +33,7 @@ private val NavKey.wallpaperPage: Int?
 
         Route.About,
         Route.UtsView,
+        Route.Kpm,
         Route.NetIsolate,
         Route.Nomount,
         Route.FolkZygisk,

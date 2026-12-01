@@ -217,6 +217,14 @@ private fun LkmInstallContent(
         }
         item(visible = uiState.advancedOptionsShown) {
             SegmentedCheckboxItem(
+                title = stringResource(id = R.string.install_kpm),
+                summary = stringResource(id = R.string.install_kpm_summary),
+                checked = uiState.kpm,
+                onCheckedChange = actions.onSelectKpm,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown) {
+            SegmentedCheckboxItem(
                 title = stringResource(id = R.string.enable_adb),
                 summary = stringResource(id = R.string.enable_adb_summary),
                 checked = uiState.enableAdb,
