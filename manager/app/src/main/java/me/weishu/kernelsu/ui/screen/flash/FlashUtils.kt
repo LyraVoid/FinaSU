@@ -162,7 +162,6 @@ suspend fun flashIt(
             flashIt.enableAdb,
             flashIt.backup,
             flashIt.kpm,
-            flashIt.kpm,
             onStdout,
             onStderr
         )
