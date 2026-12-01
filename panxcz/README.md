@@ -22,15 +22,15 @@ state this fork tracks), and the diff is deliberately small:
    sets the KSU feature toggles; shrinks logd; and watches `/storage` for the
    `..5.u.S` leftovers. The profile is enabled by default and is independent of
    the user's `automatic` rule replay, just like having the module installed.
-   No module, no shell scripts, and no second `susfs` binary are installed. The
-   only BRENE step the shipped guard cannot do is
-   `set_priority_uid_filter` (the LKM has no command `0x60030`), so that step is
-   reported as skipped instead of pretending it worked.
+   No module, no shell scripts, and no second `susfs` binary are installed.
+   `set_priority_uid_filter` needs command `0x60030`, which the shipped 2.4.0
+   guard implements; on an older 2.3.0 guard it is reported as skipped instead
+   of pretending it worked.
 4. **The workflow builds every KMI.** `.github/workflows/panxcz-lkm.yml` compiles
    `kernelsu.ko` for `android12-5.10`, `android13-5.10`, `android13-5.15`,
    `android14-5.15`, `android14-6.1`, `android15-6.6`, `android16-6.12` and
    `android17-6.18`, fetches the matching guard from
-   `inforcqb/susfs4ksu-lkm@v2.3.0-r18.4`, and stages one pair per KMI. A single
+   `inforcqb/susfs4ksu-lkm@v2.4.0-r6`, and stages one pair per KMI. A single
    APK therefore serves every supported device: `boot-patch` picks the pair that
    matches the KMI it detected.
 
@@ -53,24 +53,25 @@ state this fork tracks), and the diff is deliberately small:
    sha256 in CI because these bytes end up inside a kernel image.
 
 The result is that a manager built from this fork patches a boot image with
-root **and** SUSFS 2.3.0 in one step: no separate ReSuSFS module, no BRENE
+root **and** SUSFS 2.4.0 in one step: no separate ReSuSFS module, no BRENE
 module, no AnyKernel3 zip, no kernel rebuild.
 
 ## SUSFS versions
 
-Upstream `simonpunk/susfs4ksu` now reports **v2.4.0** on its GKI branches (the
-`-dev` branches report the same), and a **v2.5.0** beta is in flight. `ksud`
-already treats v2.4.0 as audited (`susfs/mod.rs`), so a kernel that carries it is
-detected and driven normally; v2.5.0 is reported as compatible but unaudited,
-which is what the beta deserves.
+Upstream `simonpunk/susfs4ksu` reports **v2.4.0** on its GKI branches (the `-dev`
+branches report the same), and a **v2.5.0** beta is in flight. This fork ships
+the matching **v2.4.0-r6 guard** from `inforcqb/susfs4ksu-lkm` for every KMI, so
+the LKM pair and the kernel feature set are on the same version. In particular
+the priority UID filter (`0x60030`) that BRENE's `set_priority_uid_filter` needs
+is present instead of skipped, and r6 carries the create-gate NULL-mount fix
+(#241), the pre-5.12 `selinux_hide` kCFI fix (#243) and the `susfs_prio` argument
+fix (#240).
 
-The **guard** is a different matter. It is a prebuilt LKM from
-`inforcqb/susfs4ksu-lkm`, whose newest release is still `v2.3.0-r18.9` — there
-is no 2.4.0 LKM build to embed. This fork does not build guards from kernel
-sources, so the APK keeps `v2.3.0-r18.4`; bumping `GUARD_TAG` and the version
-check in CI is the entire change once that release exists. The one BRENE step
-the 2.3.0 guard cannot do (`set_priority_uid_filter`) is exactly what 2.4.0 adds
-on the kernel side.
+`ksud` treats v2.3.0 and v2.4.0 as audited (`susfs/mod.rs`); v2.5.0 is reported
+as compatible but unaudited, which is what the beta deserves. Controls are
+gated on the kernel's own detection flags rather than assumed from the version
+string, so a 2.3.0 guard still works — it simply reports the priority filter as
+skipped.
 
 ## Checking that the APK really carries the modules
 
