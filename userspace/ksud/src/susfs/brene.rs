@@ -16,8 +16,9 @@
 //!   recoverable for every user. Set them explicitly to restore BRENE's
 //!   behaviour.
 //! * `set_priority_uid_filter` is sent only when the kernel advertises support
-//!   for it; the shipped LKM (v2.3.0-r18.4) does not implement command 0x60030,
-//!   so the step is reported as skipped rather than silently failing.
+//!   for it: the shipped guard (v2.4.0-r6) implements command 0x60030, while a
+//!   v2.3.0 guard does not, so on those the step is reported as skipped rather
+//!   than silently failing.
 #![cfg_attr(not(target_os = "android"), allow(dead_code))]
 
 use super::model::Brene;

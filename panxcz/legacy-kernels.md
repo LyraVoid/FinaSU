@@ -64,7 +64,7 @@ Two upstream notes that matter more than they look:
 * **`ksud susfs` and the built-in BRENE profile.** `ksud` drives SUSFS through
   the loadable kernel's ABI (`reboot(0xdeadbeef, …)`), which these kernels do not
   have. On a 4.14/4.19/5.4 build, use `ksu_susfs` from the module — the ABI, the
-  command set and the SUSFS version are all older (v1.5.5 versus 2.3.0).
+  command set and the SUSFS version are all older (v1.5.5 versus 2.4.0).
 * **The manager's SUSFS screen.** It reads `/proc/susfs_*` from the guard. A
   kernel-patched SUSFS exposes an older control surface, so the screen reports
   what it finds and can do nothing else. That is a limitation of the kernel, not
