@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">256 UTF-8 바이트 미만의 절대 경로를 사용하세요. 루트 경로(/)는 안 되며, 공백, 제어 문자, //, . / .. 세그먼트를 포함할 수 없습니다.</string>
     <string name="susfs_loop_hint">대상이 아직 없을 때 경로 확인을 재시도합니다. 하위 항목을 재귀적으로 숨기지 않습니다.</string>
     <string name="susfs_clone_hint">파일 크기와 링크 수를 포함한 마운트 전 전체 메타데이터 스냅샷을 사용합니다.</string>
+    <string name="susfs_clone_supercall_hint">파일 크기와 링크 수를 포함합니다. 마운트 후 대상을 다시 지정하면 커널이 파일 크기를 다시 읽습니다.</string>
     <string name="susfs_uid_selection">리디렉션 범위</string>
     <string name="susfs_uid_non_app">0 · 비앱 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 도메인 밖의 루트</string>

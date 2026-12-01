@@ -4,6 +4,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SusfsStatusTest {
+    @Test fun `legacy kstat clone availability follows the control ABI`() {
+        val base = """{"detection":{"status":"compatible","version":"v2.4.0","variant":"%s","implementation":"%s","features":["CONFIG_KSU_SUSFS_SUS_KSTAT"%s],"proc_nodes":[%s]},"automatic":false,"management":"saved"}"""
+        val gki = SusfsStatus.parse(base.format("GKI", "builtin", "", ""))
+        assertTrue(gki.capabilities.fullClone)
+        assertTrue(gki.kstatCloneFlagsOnAdd)
+        val lkmMarker = ",\"SUSFS_LKM_MODULES\""
+        val lkm = SusfsStatus.parse(base.format("GKI", "lkm", lkmMarker, ""))
+        assertFalse(lkm.capabilities.fullClone)
+        assertFalse(lkm.kstatCloneFlagsOnAdd)
+        assertTrue(SusfsStatus.parse(base.format("GKI-LKM", "lkm", lkmMarker, "\"susfs_kstat\"")).capabilities.fullClone)
+    }
+
     @Test fun `priority capability preserves unknown and saved configuration`() {
         val feature = listOf("CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER")
         val unsupported = SusfsStatus(protocol = "compatible", version = "v2.3.0")
@@ -25,9 +37,10 @@ class SusfsStatusTest {
         assertTrue(unknown.detected)
         assertFalse(unknown.supports("SUS_PATH"))
     }
-    @Test fun `GKI is not an LKM extension marker`() {
+    @Test fun `proc controls do not depend on the implementation label`() {
         val builtin = SusfsStatus(protocol = "compatible", implementation = "builtin", variant = "GKI", procNodes = listOf("susfs_kstat"))
-        assertFalse(builtin.proc("susfs_kstat"))
+        assertTrue(builtin.proc("susfs_kstat"))
+        assertFalse(builtin.copy(protocol = "unknown_protocol").proc("susfs_kstat"))
     }
     @Test fun `LKM without exposed proc controls disables extensions`() {
         val lkm = SusfsStatus(protocol = "compatible", implementation = "lkm", features = listOf("CONFIG_KSU_SUSFS_SUS_KSTAT"))
@@ -98,7 +111,8 @@ class SusfsStatusTest {
               "capabilities":{
                 "supported":["path","dynamic_kstat","full_clone","static_kstat","redirect","mount_prefixes"],
                 "static_kstat_fields":["size","ctime_sec"],
-                "redirect_uid_schemes":[0,1,2]
+                "redirect_uid_schemes":[0,1,2,3,4,5],
+                "avc_spoof_unconfirmed":true
               }
             }
         """)
@@ -107,7 +121,9 @@ class SusfsStatusTest {
         assertTrue(status.capabilities.fullClone)
         assertTrue(status.staticKstatSupported)
         assertEquals(listOf("size", "ctime_sec"), status.capabilities.staticKstatFields)
-        assertEquals(listOf(0, 1, 2), status.capabilities.redirectUidSchemes)
+        assertEquals(listOf(0, 1, 2, 3, 4), status.capabilities.redirectUidSchemes)
+        assertTrue(status.capabilities.avcSpoofUnconfirmed)
+        assertFalse(status.capabilities.avcSpoof)
         assertFalse(status.capabilities.hiddenModules)
         assertTrue(status.capabilities.mountPrefixes)
         assertEquals("partial", status.receipt?.status)

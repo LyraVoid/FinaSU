@@ -35,6 +35,17 @@ The contract has two directions:
 them; the kernel-side patch carries its own copies in `security/selinux/selinuxfs.c`
 and `security/selinux/hooks.c`. Keeping them exported is harmless.
 
+### SELinux hook selection
+
+The build checks the SELinux context, access and `setprocattr` entry points
+independently of the syscall hook backend. If all three SUSFS entries are
+present, the feature uses the kernel's inline path.
+If the source uses the recognized native entries and has no signs of a partial
+integration, the same feature can use FinaSU's existing runtime hooks. Partial
+or unrecognized integrations leave `selinux_hide` unregistered. Runtime setup
+errors are returned to the caller rather than reported as enabled. This does
+not add support for older SELinux interfaces.
+
 ## Call sites this tree must provide
 
 | Call site | 2.3.0 | 2.4.0 |
@@ -84,8 +95,22 @@ never produces. 2.3.0 hid this by answering from `backup_sepolicy` and hardcodin
 2.4.0 `fs/susfs.c` defines `susfs_switch_to_ksu_domain()` and `susfs_restore_creds()`
 outside every `#ifdef`, and only the priority-filter code calls them. Without the option
 they are unused, and `-Werror=unused-function` fails the build on `fs/susfs.o`.
-The kernel supports the priority UID filter, but ksud and Manager do not provide an
-interface for configuring it.
+ksud exposes the priority UID filter when the control protocol is compatible and
+the provider advertises `CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER`. Built-in and LKM
+providers use the same command and payload; ksud reports a write as applied only
+when the provider returns success in the payload.
+
+For userspace controls, keep capability checks, command selection, and parameter
+validation aligned. Build type and release labels describe the provider; a
+shared ABI uses the same rules on all providers. A control with no read-only
+advertisement, such as the AVC toggle supercall, can stay unconfirmed until an
+explicit apply returns a receipt. Checking status must not change kernel state.
+Open redirect accepts UID schemes 0 through 4 on the audited ABI. Dynamic kstat
+full clone uses the add payload flags on the integrated GKI control ABI. Its
+update preserves those flags and the recorded link count, but refreshes size
+from the retargeted inode. On the audited LKM ABI, the ordinary update selects
+normal mode regardless of payload flags; full clone requires the writable
+`susfs_kstat` proc control and its dedicated update command.
 
 ## Checking a new patch set
 

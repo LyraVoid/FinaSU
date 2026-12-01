@@ -34,6 +34,8 @@ If the device is already rooted by Magisk, KernelSU or one of its forks, or by A
 
 ## Method Menu
 
+The Manager installer has separate **LKM** and **AnyKernel3** tabs. Choose LKM to patch a `boot` or `init_boot` image. If the kernel author provides an AnyKernel3 ZIP, follow the [Built-In AnyKernel3 flow](/en/guide/install/built-in/#what-is-anykernel3).
+
 ::: table Choose Your Installation Method
 
 | Category | What it solves | Modifies the boot partition | Who it suits |

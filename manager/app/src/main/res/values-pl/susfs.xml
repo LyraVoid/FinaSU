@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">Użyj ścieżki bezwzględnej o długości poniżej 256 bajtów UTF-8; bez ścieżki dostępnej tylko dla roota, białych znaków, znaków sterujących, // ani segmentów . / ..</string>
     <string name="susfs_loop_hint">Ponawiaj rozwiązywanie ścieżki, gdy cel nie jest jeszcze dostępny. Nie ukrywa rekursywnie elementów podrzędnych.</string>
     <string name="susfs_clone_hint">Użyj pełnej migawki metadanych sprzed montowania, w tym rozmiaru pliku i liczby dowiązań.</string>
+    <string name="susfs_clone_supercall_hint">Uwzględnia rozmiar pliku i liczbę dowiązań. Jądro ponownie odczytuje rozmiar pliku podczas ponownego przypisywania celu po zamontowaniu.</string>
     <string name="susfs_uid_selection">Zakres przekierowania</string>
     <string name="susfs_uid_non_app">0 · UID niebędące aplikacjami</string>
     <string name="susfs_uid_root">1 · Root poza domeną KernelSU</string>

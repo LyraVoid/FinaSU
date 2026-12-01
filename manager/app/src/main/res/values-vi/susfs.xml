@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">Dùng đường dẫn tuyệt đối dưới 256 byte UTF-8; không dùng đường dẫn chỉ dành cho root, khoảng trắng, ký tự điều khiển, // hoặc các phân đoạn . / ..</string>
     <string name="susfs_loop_hint">Thử lại phân giải đường dẫn khi đích chưa sẵn sàng. Không ẩn đệ quy các mục con.</string>
     <string name="susfs_clone_hint">Dùng ảnh chụp metadata đầy đủ trước khi mount, bao gồm cả kích thước file và số liên kết.</string>
+    <string name="susfs_clone_supercall_hint">Bao gồm kích thước tệp và số liên kết. Hạt nhân đọc lại kích thước tệp khi gắn lại đích sau khi mount.</string>
     <string name="susfs_uid_selection">Phạm vi chuyển hướng</string>
     <string name="susfs_uid_non_app">0 · UID không phải ứng dụng</string>
     <string name="susfs_uid_root">1 · Root bên ngoài miền KernelSU</string>

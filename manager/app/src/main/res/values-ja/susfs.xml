@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">256 UTF-8 バイト未満の絶対パスを使用してください。ルートのみのパスは不可で、空白、制御文字、//、. / .. セグメントを含めることはできません。</string>
     <string name="susfs_loop_hint">対象がまだ存在しない場合にパス解決を再試行します。子項目を再帰的に隠しません。</string>
     <string name="susfs_clone_hint">ファイルサイズとリンク数を含む、マウント前の完全なメタデータスナップショットを使用します。</string>
+    <string name="susfs_clone_supercall_hint">ファイルサイズとリンク数を含みます。マウント後に対象を再設定すると、カーネルがファイルサイズを読み直します。</string>
     <string name="susfs_uid_selection">リダイレクト範囲</string>
     <string name="susfs_uid_non_app">0 · 非アプリ UID</string>
     <string name="susfs_uid_root">1 · KernelSU ドメイン外の root</string>

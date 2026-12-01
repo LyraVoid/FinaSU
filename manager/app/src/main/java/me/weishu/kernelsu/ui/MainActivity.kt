@@ -176,6 +176,7 @@ import me.weishu.kernelsu.ui.util.CapabilityRepository
 import me.weishu.kernelsu.ui.util.LocalCapabilityState
 import me.weishu.kernelsu.ui.util.PagerNavigationSpringSpec
 import me.weishu.kernelsu.ui.util.RootShell
+import me.weishu.kernelsu.ui.util.RootShellStatus
 import me.weishu.kernelsu.ui.util.getSuperuserCount
 import me.weishu.kernelsu.ui.util.install
 import me.weishu.kernelsu.ui.util.rememberContentReady
@@ -664,19 +665,27 @@ fun MainScreen(
             .distinctUntilChanged()
     }.collectAsStateWithLifecycle(0)
 
-    var startupPreloadStarted by rememberSaveable { mutableStateOf(false) }
+    val rootStatus = LocalCapabilityState.current.rootStatus
+    LifecycleResumeEffect(isFullFeatured, rootStatus, moduleViewModel) {
+        val state = moduleViewModel.uiState.value
+        if (isFullFeatured && rootStatus == RootShellStatus.Ready && !state.hasLoaded && !state.isRefreshing) {
+            moduleViewModel.initializePreferences()
+            moduleViewModel.fetchModuleList()
+        }
+        onPauseOrDispose { }
+    }
+
+    LaunchedEffect(isFullFeatured, moduleViewModel) {
+        if (isFullFeatured) {
+            val loaded = moduleViewModel.uiState.first { it.hasLoaded }
+            moduleViewModel.syncModuleUpdateInfo(loaded.modules)
+        }
+    }
+
     LaunchedEffect(isFullFeatured) {
-        if (!isFullFeatured || startupPreloadStarted) {
+        if (!isFullFeatured) {
             return@LaunchedEffect
         }
-
-        moduleViewModel.initializePreferences()
-        val moduleState = moduleViewModel.uiState.value
-        if (!moduleState.hasLoaded) {
-            if (!moduleState.isRefreshing) moduleViewModel.fetchModuleList()
-            moduleViewModel.uiState.first { it.hasLoaded }
-        }
-        moduleViewModel.syncModuleUpdateInfo(moduleViewModel.uiState.value.modules)
 
         val superUserState = superUserViewModel.uiState.value
         if (!superUserState.hasLoaded) {
@@ -687,8 +696,6 @@ fun MainScreen(
                 superUserViewModel.loadAppList().join()
             }
         }
-
-        startupPreloadStarted = true
     }
 
     // Loading the app list just for a badge is too expensive; read the kernel allowlist instead.

@@ -22,12 +22,15 @@ class ThemeExtTest {
     }
 
     @Test
-    fun amoledKeepsRaisedSurfacesDistinguishable() {
+    fun amoledKeepsRaisedSurfacesNearBlackButDistinguishable() {
         val amoled = darkColorScheme().amoledBackground(true)
 
         assertEquals(Color.Black, amoled.background)
         assertEquals(Color.Black, amoled.surface)
+        assertEquals(Color.Black, amoled.surfaceContainerLow)
         assertTrue(amoled.surfaceContainerHigh.luminance() > amoled.surfaceContainer.luminance())
         assertTrue(amoled.surfaceBright.luminance() > amoled.surfaceContainer.luminance())
+        assertTrue(amoled.surfaceContainerHighest.luminance() < 0.006f)
+        assertTrue(amoled.surfaceBright.luminance() < 0.008f)
     }
 }

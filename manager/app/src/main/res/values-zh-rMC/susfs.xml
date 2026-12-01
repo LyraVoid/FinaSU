@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">请使用少于 256 个 UTF-8 字节的绝对路径；不能仅为根目录，也不能含空白、控制字符、双斜杠或 . / .. 路径段。</string>
     <string name="susfs_loop_hint">目标尚不存在时重试路径解析；不会递归藏起子项。</string>
     <string name="susfs_clone_hint">使用完整的挂载前元数据快照，包括文件大小和链接数。</string>
+    <string name="susfs_clone_supercall_hint">文件大小和链接数都算上。挂载后重新绑定目标时，内核会再读一次文件大小。</string>
     <string name="susfs_uid_selection">重定向范围</string>
     <string name="susfs_uid_non_app">0 · 非应用 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 域之外的 OP</string>

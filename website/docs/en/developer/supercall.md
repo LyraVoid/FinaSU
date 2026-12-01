@@ -96,7 +96,8 @@ The permission helpers are defined in `kernel/supercall/perm.c`:
 | `always_allow` | any caller | read-only probes such as version, info and safe mode |
 | `only_manager` | a recognized Manager | read and write App Profiles |
 | `manager_or_root` | the Manager or UID 0 | allowlist, features, mount helpers, configuration |
-| `only_root` | UID 0 | boot events, SELinux, debugging and kernel symbol lookups |
+| `only_root` | UID 0 | boot events, debugging and kernel symbol lookups |
+| `require_load_policy_perm` | callers whose SELinux domain has `load_policy` permission on `security:security` | `SET_SEPOLICY`; UID 0 alone does not satisfy this check |
 | `allowed_for_su` | the Manager or an authorized root UID | `GRANT_ROOT` |
 
 ::::

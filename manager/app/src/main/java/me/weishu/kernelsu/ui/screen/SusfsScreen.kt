@@ -528,16 +528,25 @@ private fun SusfsOverview(state: SusfsUiState, config: JSONObject?, writable: Bo
             Triple(R.string.susfs_prefixes, status.capabilities.mountPrefixes, null),
         )
         capabilities.forEachIndexed { index, (title, supported, detail) -> item(key = "capability:$index") {
+            val unconfirmed = title == R.string.susfs_avc && status.capabilities.avcSpoofUnconfirmed
             SegmentedListItem(
                 headlineContent = { Text(stringResource(title)) },
                 supportingContent = {
                     Text(listOfNotNull(
-                        stringResource(if (supported) R.string.susfs_available else R.string.susfs_unavailable),
+                        stringResource(when {
+                            supported -> R.string.susfs_available
+                            unconfirmed -> R.string.susfs_state_unknown
+                            else -> R.string.susfs_unavailable
+                        }),
                         detail,
                     ).joinToString(" · "))
                 },
                 leadingContent = { Icon(
-                    if (supported) Icons.Rounded.CheckCircle else Icons.Rounded.Block,
+                    when {
+                        supported -> Icons.Rounded.CheckCircle
+                        unconfirmed -> Icons.Rounded.Info
+                        else -> Icons.Rounded.Block
+                    },
                     null,
                 ) },
             )

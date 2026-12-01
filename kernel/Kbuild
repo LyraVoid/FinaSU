@@ -118,6 +118,29 @@ SUSFS_REGISTRATION_PROBE := $(shell grep -q 'susfs_add_sus_type' $(srctree)/fs/s
 ifeq ($(SUSFS_REGISTRATION_PROBE),0)
 ccflags-y += -DKSU_SUSFS_HAS_TYPE_REGISTRATION=1
 endif
+
+# The SELinux call sites are independent of the syscall hook backend.
+SUSFS_SELINUXFS := $(srctree)/security/selinux/selinuxfs.c
+SUSFS_SELINUX_LSM := $(srctree)/security/selinux/hooks.c
+SUSFS_SELINUX_HOOKS := $(shell \
+	grep -Eq '^[[:space:]]*\[SEL_CONTEXT\][[:space:]]*=[[:space:]]*handle_sel_write_context,' $(SUSFS_SELINUXFS) && \
+	grep -Eq '^[[:space:]]*\[SEL_ACCESS\][[:space:]]*=[[:space:]]*handle_sel_write_access,' $(SUSFS_SELINUXFS) && \
+	grep -q 'ksu_selinux_hide_running' $(SUSFS_SELINUXFS) && \
+	grep -q 'ksu_selinux_hide_running' $(SUSFS_SELINUX_LSM) && \
+	grep -Eq '^[[:space:]]*LSM_HOOK_INIT\(setprocattr,[[:space:]]*handle_selinux_setprocattr\)' $(SUSFS_SELINUX_LSM) && echo y)
+ifeq ($(SUSFS_SELINUX_HOOKS),y)
+ccflags-y += -DKSU_SUSFS_HAS_SELINUX_HOOKS=1
+else
+SUSFS_SELINUX_NATIVE := $(shell \
+	grep -Eq '^[[:space:]]*\[SEL_CONTEXT\][[:space:]]*=[[:space:]]*sel_write_context,' $(SUSFS_SELINUXFS) && \
+	grep -Eq '^[[:space:]]*\[SEL_ACCESS\][[:space:]]*=[[:space:]]*sel_write_access,' $(SUSFS_SELINUXFS) && \
+	grep -Eq '^[[:space:]]*LSM_HOOK_INIT\(setprocattr,[[:space:]]*selinux_setprocattr\)' $(SUSFS_SELINUX_LSM) && \
+	! grep -Eq 'ksu_selinux_hide_|fake_status|handle_sel_(write|open)|handle_selinux_setprocattr|my_(write_context|write_access|setprocattr)|susfs_.*(context|access|setprocattr)' \
+		$(SUSFS_SELINUXFS) $(SUSFS_SELINUX_LSM) && echo y)
+ifeq ($(SUSFS_SELINUX_NATIVE),y)
+ccflags-y += -DKSU_SUSFS_HAS_NATIVE_SELINUX_HOOKS=1
+endif
+endif
 endif
 
 ifdef CONFIG_KSU_HOOK_SUSFS_INLINE

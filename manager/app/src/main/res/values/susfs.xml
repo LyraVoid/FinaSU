@@ -189,6 +189,7 @@
     <string name="susfs_path_invalid">Use an absolute path under 256 UTF-8 bytes; no root-only path, whitespace, control characters, //, or . / .. segments.</string>
     <string name="susfs_loop_hint">Reapply the path when a new unmounted app process is spawned. Existing processes are unchanged, and children are not recursively hidden.</string>
     <string name="susfs_clone_hint">Use the full pre-mount metadata snapshot, including file size and link count.</string>
+    <string name="susfs_clone_supercall_hint">Include file size and link count. The kernel refreshes the file size when retargeting after mount.</string>
     <string name="susfs_uid_selection">Redirect scope</string>
     <string name="susfs_uid_non_app">0 · Non-app UIDs</string>
     <string name="susfs_uid_root">1 · Root outside the KernelSU domain</string>

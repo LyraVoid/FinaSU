@@ -13,7 +13,7 @@ copyright:
 
 ## Hiding SELinux Modifications
 
-Prevents apps from detecting the SELinux policy changes loaded by FinaSU. When the kernel does not support it or policy forces it, the switch shows a non-editable state. It usually needs a reboot to take effect.
+Reduces how much of FinaSU's SELinux policy changes apps can observe. If the switch shows **Unsupported**, the current kernel does not provide this feature. Reboot and check again if Manager asks you to. See [Security](/en/setting/security/) for details.
 
 ## Hiding Mount Records
 

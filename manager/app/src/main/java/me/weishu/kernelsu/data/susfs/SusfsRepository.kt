@@ -11,6 +11,9 @@ import java.util.concurrent.TimeUnit
 
 enum class SusfsCapabilityState { Available, Unavailable, Unknown }
 
+private fun kstatCloneFlagsOnAdd(variant: String, features: List<String>) =
+    (variant == "GKI" || variant == "NON-GKI") && "SUSFS_LKM_MODULES" !in features
+
 fun priorityUidCapability(protocol: String, features: List<String>, advertised: Boolean): SusfsCapabilityState = when {
     protocol == "not_detected" -> SusfsCapabilityState.Unavailable
     protocol != "compatible" -> SusfsCapabilityState.Unknown
@@ -23,6 +26,7 @@ data class SusfsCapabilities(
     val hideMounts: Boolean = false,
     val logging: Boolean = false,
     val avcSpoof: Boolean = false,
+    val avcSpoofUnconfirmed: Boolean = false,
     val uname: Boolean = false,
     val cmdline: Boolean = false,
     val path: Boolean = false,
@@ -67,7 +71,8 @@ data class SusfsStatus(
     val writable get() = protocol == "compatible" && error == null && ownership == "builtin" && pendingOwner == null
     val canImport get() = protocol == "compatible" && ownership == "builtin" && pendingOwner == null
     fun supports(feature: String) = protocol == "compatible" && "CONFIG_KSU_SUSFS_$feature" in features
-    fun proc(node: String) = protocol == "compatible" && implementation == "lkm" && node in procNodes
+    fun proc(node: String) = protocol == "compatible" && node in procNodes
+    val kstatCloneFlagsOnAdd get() = kstatCloneFlagsOnAdd(variant, features)
 
     companion object {
         fun parse(text: String): SusfsStatus {
@@ -87,6 +92,7 @@ data class SusfsStatus(
             val features = strings("features")
             val procNodes = strings("proc_nodes")
             val implementation = detection.getString("implementation")
+            val variant = detection.getString("variant")
             val protocol = detection.getString("status")
             val legacyStatic = json.optBoolean("static_kstat_supported", false)
             val capability = json.optJSONObject("capabilities")
@@ -96,7 +102,7 @@ data class SusfsStatus(
             val staticFields = capabilityStrings(capability?.optJSONArray("static_kstat_fields"))
                 .ifEmpty { if (legacyStatic) listOf("size", "ctime_sec") else emptyList() }
             val redirectSchemes =
-                integers(capability?.optJSONArray("redirect_uid_schemes")).filter { it in 0..2 }
+                integers(capability?.optJSONArray("redirect_uid_schemes")).filter { it in 0..4 }
             val redirect = enabled(
                 "redirect",
                 protocol == "compatible" && "CONFIG_KSU_SUSFS_OPEN_REDIRECT" in features,
@@ -106,7 +112,7 @@ data class SusfsStatus(
                 protocol = protocol,
                 version = detection.getString("version"),
                 implementation = implementation,
-                variant = detection.getString("variant"),
+                variant = variant,
                 // Absent in older status responses; only an explicit false warns.
                 audited = detection.optBoolean("audited", true),
                 features = features, procNodes = procNodes,
@@ -123,8 +129,9 @@ data class SusfsStatus(
                     logging = enabled("logging",
                         protocol == "compatible" && "CONFIG_KSU_SUSFS_ENABLE_LOG" in features),
                     avcSpoof = enabled("avc_spoof",
-                        protocol == "compatible" && (implementation != "lkm" ||
-                            "susfs_avc_spoof" in procNodes)),
+                        protocol == "compatible" && "susfs_avc_spoof" in procNodes),
+                    avcSpoofUnconfirmed = protocol == "compatible" &&
+                        capability?.optBoolean("avc_spoof_unconfirmed") == true,
                     uname = enabled("uname",
                         protocol == "compatible" && "CONFIG_KSU_SUSFS_SPOOF_UNAME" in features),
                     cmdline = enabled("cmdline",
@@ -139,17 +146,19 @@ data class SusfsStatus(
                     fullClone = enabled("full_clone",
                         protocol == "compatible" &&
                             "CONFIG_KSU_SUSFS_SUS_KSTAT" in features &&
-                            (implementation != "lkm" || "susfs_kstat" in procNodes)),
+                            ("susfs_kstat" in procNodes || kstatCloneFlagsOnAdd(variant, features))),
                     staticKstat = staticKstat,
                     staticKstatFields = staticFields,
                     redirect = redirect,
-                    redirectUidSchemes = if (capability == null && redirect) listOf(0, 1, 2) else redirectSchemes,
+                    redirectUidSchemes = when {
+                        !redirect -> emptyList()
+                        capability == null -> listOf(0, 1, 2)
+                        else -> redirectSchemes
+                    },
                     hiddenModules = enabled("hidden_modules",
-                        protocol == "compatible" && implementation == "lkm" &&
-                            "susfs_hide_modules" in procNodes),
+                        protocol == "compatible" && "susfs_hide_modules" in procNodes),
                     mountPrefixes = enabled("mount_prefixes",
-                        protocol == "compatible" && implementation == "lkm" &&
-                            "susfs_hide_mounts" in procNodes),
+                        protocol == "compatible" && "susfs_hide_mounts" in procNodes),
                 ),
                 receipt = json.optJSONObject("receipt")?.let { SusfsApplyReport.parse(it.toString()) },
                 schema1BackupAvailable = json.optBoolean("schema1_backup_available", false),

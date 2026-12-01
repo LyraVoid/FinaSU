@@ -177,6 +177,7 @@
     <string name="susfs_path_invalid">施展不逾 256 UTF-8 字节之绝对圣径；不得含唯根之圣径、空白、控制字符、// 或 . / .. 之段。</string>
     <string name="susfs_loop_hint">圣标尚未可用时再解圣径。不递归隐匿其子。</string>
     <string name="susfs_clone_hint">施展圣引前之完整元圣录圣影，含圣典大小与链结之数。</string>
+    <string name="susfs_clone_supercall_hint">含圣典大小与链结之数。圣引后重系目标时，内核将重读圣典大小。</string>
     <string name="susfs_uid_selection">引渡圣域范围</string>
     <string name="susfs_uid_non_app">0 · 非圣器 UID</string>
     <string name="susfs_uid_root">1 · KernelSU 圣域之外之 Root</string>
