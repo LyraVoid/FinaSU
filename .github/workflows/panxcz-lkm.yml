@@ -5,7 +5,7 @@ name: PanxCZ FinaSU LKM manager (GKI, every KMI)
 #
 #   kernelsu.ko  built per KMI in the DDK container, trusting THIS repo's key
 #   ksuinit      built from this tree, patched to load /susfs_guard_lkm.ko
-#   susfs guard  v2.3.0 r18.4, one per KMI, embedded as <kmi>_susfs_guard.ko
+#   susfs guard  v2.4.0 r6, one per KMI, embedded as <kmi>_susfs_guard.ko
 #   ksud         built from this tree, with all of the above embedded
 #   APK          manager signed with the same key the modules trust
 #
@@ -29,7 +29,9 @@ env:
   KMIS: >-
     android12-5.10 android13-5.10 android13-5.15 android14-5.15
     android14-6.1 android15-6.6 android16-6.12 android17-6.18
-  GUARD_TAG: v2.3.0-r18.4
+  # v2.4.0 adds the priority UID filter (0x60030) and fixes the create gate,
+  # pre-5.12 selinux_hide kCFI hash and susfs_prio argument parsing.
+  GUARD_TAG: v2.4.0-r6
   GUARD_REPO: inforcqb/susfs4ksu-lkm
   DDK_RELEASE: "20260828"
   # KernelPatch tools that make KPM work without the KPatch-Next module.
@@ -397,7 +399,7 @@ jobs:
           body: |
             FinaSU manager for GKI arm64 devices, signed with this fork's key.
 
-            One APK carries `kernelsu.ko` and the SUSFS 2.3.0 guard for every
+            One APK carries `kernelsu.ko` and the SUSFS 2.4.0 guard for every
             supported KMI (android12-5.10 … android17-6.18). `boot-patch` writes
             the pair that matches the device, and `ksuinit` loads the guard with
             `expose_proc=1` before Android's init starts.
