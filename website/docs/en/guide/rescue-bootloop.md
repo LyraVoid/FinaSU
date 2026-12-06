@@ -65,10 +65,11 @@ If late load (jailbreak) mode did not collect the volume keys during boot, you c
 
 ### Volume Up: Request Fastbootd
 
-When the device starts booting and the screen has just lit up, press and release the volume up key 3 times in a row. FinaSU asks Android `init` to reboot into Fastbootd before the module scripts run, so you do not have to enter Recovery by hand.
+When the device starts booting and the screen has just lit up, press and release the volume up key 3 times in a row. The kernel only counts the presses; the actual reboot request is sent by `ksud` at the `post-fs-data` stage: it reads the flag and asks Android `init` through `sys.powerctl` to reboot into Fastbootd, so the module scripts of this boot do not run.
 
 ::: important Requirements
 
+- The system must reach `post-fs-data`, meaning `/data` is mounted and `ksud` can run. If the kernel crashes earlier, `/data` fails to mount or `ksud` cannot execute, the presses are only counted and the device does not reboot into Fastbootd.
 - Both the kernel and `ksud` must carry this capability. When the kernel has no such command, FinaSU treats it as no request and boot continues normally.
 - Dynamic partitions (`ro.boot.dynamic_partitions`) must be enabled. Devices without them skip this flow and continue a normal boot.
 - It shares the same early listening window as safe mode: whichever direction reaches 3 first stops the listener, so only one gesture works per boot.
@@ -76,7 +77,7 @@ When the device starts booting and the screen has just lit up, press and release
 
 :::
 
-On success the module scripts are skipped for this boot and the device reboots into Fastbootd. If writing `sys.powerctl` fails, FinaSU only logs it and continues a normal boot.
+If writing `sys.powerctl` fails, FinaSU only logs it and continues a normal boot.
 
 ::: danger Fastbootd is not Bootloader Fastboot
 

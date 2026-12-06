@@ -65,10 +65,11 @@ FinaSU 内置了一套启动早期安全模式：检测到触发条件后，会�
 
 ### 音量上键：请求 Fastbootd
 
-在设备开始启动、屏幕刚亮起时，连续执行 3 次“按下音量上键后松开”。FinaSU 会赶在模块脚本之前请求 Android `init` 重启进入 Fastbootd，省去手动进入 Recovery 的步骤。
+在设备开始启动、屏幕刚亮起时，连续执行 3 次“按下音量上键后松开”。内核只负责计数，真正的重启请求由 `ksud` 在 `post-fs-data` 阶段发出：它读到这个标记后通过 `sys.powerctl` 请 Android `init` 重启进入 Fastbootd，不会执行本次启动的模块脚本。
 
 ::: important 生效条件
 
+- 系统必须能走到 `post-fs-data`，也就是 `/data` 已挂载且能执行 `ksud`。内核更早崩溃、`/data` 挂载失败或 `ksud` 不可执行时，按键只会计数，不会真的重启进 Fastbootd。
 - 内核与 `ksud` 都必须包含该能力。内核没有对应命令时，FinaSU 按“没有请求”处理，不会影响正常启动。
 - 设备必须启用动态分区（`ro.boot.dynamic_partitions`）。未启用的设备会跳过该流程并继续正常启动。
 - 与安全模式共用同一个早期监听窗口：任一方向先累计到 3 次就会停止监听，因此一次启动只能用其中一种手势。
@@ -76,7 +77,7 @@ FinaSU 内置了一套启动早期安全模式：检测到触发条件后，会�
 
 :::
 
-请求成功后，本次启动不会执行模块脚本，设备重启进入 Fastbootd。写入 `sys.powerctl` 失败时只记录日志，继续正常启动。
+写入 `sys.powerctl` 失败时只记录日志，继续正常启动。
 
 ::: danger Fastbootd 不是 Bootloader Fastboot
 
