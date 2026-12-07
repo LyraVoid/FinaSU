@@ -62,16 +62,14 @@ fun ModulePager(
     val latestIsCurrentPage by rememberUpdatedState(isCurrentPage)
     val initialResumeHandled = rememberSaveable { mutableStateOf(false) }
 
-    var hasActivated by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(isCurrentPage, previewing) {
+    var notificationPermissionRequested by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isCurrentPage, previewing, viewModel) {
         if (!previewing && isCurrentPage) {
-            if (!hasActivated) {
-                hasActivated = true
-                viewModel.refreshEnvironmentState()
-                viewModel.initializePreferences()
-                if (Build.VERSION.SDK_INT >= 33) {
-                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                }
+            viewModel.refreshEnvironmentState()
+            viewModel.initializePreferences()
+            if (Build.VERSION.SDK_INT >= 33 && !notificationPermissionRequested) {
+                notificationPermissionRequested = true
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             val state = viewModel.uiState.value
             if (!state.hasLoaded && !state.isRefreshing) {
