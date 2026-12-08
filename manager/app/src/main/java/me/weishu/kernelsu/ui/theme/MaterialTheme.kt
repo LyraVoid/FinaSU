@@ -23,6 +23,8 @@ import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.coui.CouiCapabilities
+import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperDim
@@ -170,6 +172,13 @@ fun MaterialKernelSUTheme(
             ) {
                 if (preview == null) MonetColorsProvider.UpdateCss(colorScheme)
                 if (skin == UiSkin.COUI) {
+                    val couiCapabilities = remember(context, wallpaperActive) {
+                        CouiCapabilities.from(
+                            context = context,
+                            windowBackdrop = true,
+                            opaqueCanvas = !wallpaperActive,
+                        )
+                    }
                     ProvideCouiMenuBackdrop { windowSource ->
                         Box(
                             Modifier
@@ -180,7 +189,10 @@ fun MaterialKernelSUTheme(
                                     else Modifier.background(animatedColorScheme.background)
                                 )
                         ) {
-                            CompositionLocalProvider(LocalCouiDarkTheme provides darkTheme) {
+                            CompositionLocalProvider(
+                                LocalCouiDarkTheme provides darkTheme,
+                                LocalCouiCapabilities provides couiCapabilities,
+                            ) {
                                 content()
                             }
                         }
