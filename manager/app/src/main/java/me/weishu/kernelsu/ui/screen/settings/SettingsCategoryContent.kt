@@ -72,7 +72,6 @@ import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
 import me.weishu.kernelsu.ui.component.settings.SettingsItem
 import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 import me.weishu.kernelsu.ui.screen.nomount.nomountUnavailableReason
-import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
 import me.weishu.kernelsu.ui.util.LauncherIconUtils
 
 /**
@@ -157,7 +156,6 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
 fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
     val context = LocalContext.current
     var launcherIconStyle by remember { mutableStateOf(LauncherIconUtils.currentStyle(context)) }
-    var showLauncherIconDialog by remember { mutableStateOf(false) }
     val launcherIconLabels = LauncherIconUtils.styles.associateWith { style ->
         stringResource(
             when (style) {
@@ -264,15 +262,24 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 )
             }
             add {
-                SettingsItem(
-                    onClick = { showLauncherIconDialog = true },
-                    headlineContent = { Text(stringResource(id = R.string.settings_launcher_icon)) },
-                    supportingContent = {
-                        Text(launcherIconLabels[launcherIconStyle] ?: launcherIconStyle)
-                    },
-                    leadingContent = { Icon(Icons.Filled.Apps, stringResource(id = R.string.settings_launcher_icon)) },
-                    trailingContent = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                val launcherIconItems = LauncherIconUtils.styles.map { style ->
+                    launcherIconLabels[style] ?: style
+                }
+                val selectedLauncherIcon = LauncherIconUtils.styles
+                    .indexOf(launcherIconStyle)
+                    .coerceAtLeast(0)
+                SettingsDropdown(
+                    icon = Icons.Filled.Apps,
+                    title = stringResource(id = R.string.settings_launcher_icon),
+                    items = launcherIconItems,
+                    selectedIndex = selectedLauncherIcon,
+                    onItemSelected = { index ->
+                        val style = LauncherIconUtils.styles.getOrElse(index) {
+                            LauncherIconUtils.STYLE_DEFAULT
+                        }
+                        if (LauncherIconUtils.setStyle(context, style)) {
+                            launcherIconStyle = style
+                        }
                     }
                 )
             }
@@ -579,21 +586,6 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 onCheckedChange = actions.onSetHideHomeHookType,
             )
         }
-    }
-
-    if (showLauncherIconDialog) {
-        SingleSelectDialog(
-            title = stringResource(id = R.string.settings_launcher_icon),
-            items = LauncherIconUtils.styles,
-            selectedItem = launcherIconStyle,
-            itemTitle = { style -> launcherIconLabels[style] ?: style },
-            onConfirm = { style ->
-                if (LauncherIconUtils.setStyle(context, style)) {
-                    launcherIconStyle = style
-                }
-            },
-            onDismiss = { showLauncherIconDialog = false }
-        )
     }
 
     DisplayDensitySection(uiState, actions)
