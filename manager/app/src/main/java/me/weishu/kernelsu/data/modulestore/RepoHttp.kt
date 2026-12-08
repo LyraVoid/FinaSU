@@ -10,6 +10,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import me.weishu.kernelsu.ksuApp
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 
 /** Raised when a store request fails at the HTTP layer. */
@@ -39,6 +41,8 @@ object RepoHttp {
         if (!url.isHttpUrl()) {
             return Result.failure(RepoHttpException("unsupported url: $url"))
         }
+        val requestUrl = url.toHttpUrlOrNull()
+            ?: return Result.failure(RepoHttpException("invalid repository URL"))
         cache[url]?.takeUnless { refresh }?.let { entry ->
             if (System.currentTimeMillis() - entry.timestamp < CACHE_TTL_MS) {
                 return Result.success(entry.body)
@@ -47,7 +51,7 @@ object RepoHttp {
         val deferred = inFlight.computeIfAbsent(url) {
             scope.async {
                 try {
-                    fetch(url).onSuccess { body ->
+                    fetch(requestUrl).onSuccess { body ->
                         cache[url] = CacheEntry(System.currentTimeMillis(), body)
                     }
                 } finally {
@@ -58,7 +62,7 @@ object RepoHttp {
         return deferred.await()
     }
 
-    private suspend fun fetch(url: String): Result<String> {
+    private suspend fun fetch(url: HttpUrl): Result<String> {
         var lastError: Throwable? = null
         repeat(MAX_ATTEMPTS) { attempt ->
             if (attempt > 0) {
