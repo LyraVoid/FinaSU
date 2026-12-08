@@ -66,7 +66,6 @@ internal fun FloatingBar(
     val glassSpecular = remember(revision) { FloatingBarConfig.glassSpecular }
     val glassInnerGlow = remember(revision) { FloatingBarConfig.glassInnerGlow }
     val glassBorder = remember(revision) { FloatingBarConfig.glassBorder }
-    val wallpaperActive = LocalFolkWallpaperTokens.current != null
     val destinations = mainPagerState.destinations
     val selectedIndex = mainPagerState.selectedPage
 
@@ -111,10 +110,8 @@ internal fun FloatingBar(
                     ),
                 shape = barShape,
                 color = if (useGlass) Color.Transparent else containerColor,
-                // A translucent surface cannot carry a shadow: the shadow is painted behind a fill that
-                // no longer hides it, so it reads as a dark halo around the capsule instead of a lift.
                 tonalElevation = 0.dp,
-                shadowElevation = if (useGlass || wallpaperActive) 0.dp else 3.dp,
+                shadowElevation = 0.dp,
             ) {
                 if (style == FloatingBarConfig.Style.Drawer) {
                     FloatingBarDrawer(
