@@ -275,6 +275,8 @@ dependencies {
 
     implementation(libs.coui.material3)
 
+    implementation(libs.coui.icons)
+
     implementation(libs.coil.compose)
 
     implementation(libs.appiconloader)

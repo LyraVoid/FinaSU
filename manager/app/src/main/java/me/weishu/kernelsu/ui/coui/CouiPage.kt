@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +36,7 @@ fun CouiPageTopBar(
     title: String,
     onBack: (() -> Unit)? = null,
     large: Boolean = false,
-    backIcon: ImageVector = Icons.AutoMirrored.Filled.ArrowBack,
+    backIcon: ImageVector = CouiIconMapping.back,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val dark = couiDark()
