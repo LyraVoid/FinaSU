@@ -49,6 +49,12 @@ A FinaSU theme only changes the display and interaction resources of the Manager
 
 The `default` and `sign` values in a FolkPatch theme map to FinaSU `circle`; `kernelsu`, `focus`, `dashboard_ui` and `stats` correspond directly. An unknown layout token does not forcibly override the current layout and produces a warning during import.
 
+### Fun Badge
+
+Go to **Settings → Appearance → Layout → Fun badge** to choose a preset such as `OKI` or enter your own text. Layouts with a badge replace its text, while FocusUI and DashboardUI replace the existing running-mode text.
+
+This feature is just for fun and does not change how the kernel or driver runs. When troubleshooting or reporting an issue, switch back to **Automatic** before reading the mode on the home screen.
+
 ## Theme Store
 
 The theme store reads an online theme index that is compatible with FolkPatch. The two modes only change how a theme reaches the device, not index browsing, search or filtering.
