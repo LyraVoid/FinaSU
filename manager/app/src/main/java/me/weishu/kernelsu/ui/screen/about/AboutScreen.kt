@@ -10,6 +10,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.onboarding.FirstRunGuide
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 
@@ -35,7 +37,11 @@ fun AboutScreen() {
         onShowGuide = { showGuide = true },
     )
 
-    AboutScreenMaterial(state, actions)
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        AboutScreenCoui(state, actions)
+    } else {
+        AboutScreenMaterial(state, actions)
+    }
     if (showGuide) {
         FirstRunGuide(onDismiss = { showGuide = false })
     }
