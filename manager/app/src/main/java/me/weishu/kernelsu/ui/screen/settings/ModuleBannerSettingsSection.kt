@@ -29,11 +29,11 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.modulebanner.BannerApiClient
 import me.weishu.kernelsu.modulebanner.ModuleBannerConfig
 import me.weishu.kernelsu.modulebanner.ModuleCardConfig
-import me.weishu.kernelsu.ui.component.material.SegmentedColumn
-import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
-import me.weishu.kernelsu.ui.component.material.SegmentedListItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSliderItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
+import me.weishu.kernelsu.ui.component.settings.SettingsColumn
+import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
+import me.weishu.kernelsu.ui.component.settings.SettingsItem
+import me.weishu.kernelsu.ui.component.settings.SettingsSlider
+import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 import me.weishu.kernelsu.ui.component.material.snapToPercent
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
@@ -42,12 +42,12 @@ private val SectionModifier = Modifier.padding(start = 16.dp, end = 16.dp, botto
 
 @Composable
 fun ModuleCardSettingsSection() {
-    SegmentedColumn(
+    SettingsColumn(
         modifier = SectionModifier,
         title = stringResource(R.string.settings_module_display),
     ) {
         item {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Description,
                 title = stringResource(R.string.module_card_show_more_info),
                 summary = stringResource(R.string.module_card_show_more_info_summary),
@@ -56,7 +56,7 @@ fun ModuleCardSettingsSection() {
             )
         }
         item {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Layers,
                 title = stringResource(R.string.module_card_fold_system),
                 summary = stringResource(R.string.module_card_fold_system_summary),
@@ -65,7 +65,7 @@ fun ModuleCardSettingsSection() {
             )
         }
         item {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.GridView,
                 title = stringResource(R.string.module_card_spliced),
                 summary = stringResource(R.string.module_card_spliced_summary),
@@ -78,7 +78,7 @@ fun ModuleCardSettingsSection() {
                 stringResource(R.string.module_card_style_full),
                 stringResource(R.string.module_card_style_icon),
             )
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.Filled.Palette,
                 title = stringResource(R.string.module_card_button_style),
                 summary = stringResource(R.string.module_card_button_style_summary),
@@ -104,14 +104,14 @@ fun ModuleBannerSettingsSection() {
     val apiRowsVisible = policy.apiActive
     val apiConfigured = ModuleBannerConfig.effectiveApiSource.isNotEmpty()
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = SectionModifier,
         title = stringResource(R.string.settings_module_banner),
     ) {
         // Every switch here is a full-width row that sits right above the opacity slider, so it must
         // not be flipped by a drag aimed at the slider: these rows answer to a real tap only.
         item {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Wallpaper,
                 title = stringResource(R.string.module_banner_enabled),
                 summary = stringResource(R.string.module_banner_enabled_summary),
@@ -121,7 +121,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = ModuleBannerConfig.enabled) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Outlined.Cloud,
                 title = stringResource(R.string.module_banner_folk),
                 summary = stringResource(R.string.module_banner_folk_summary),
@@ -131,7 +131,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = policy.active) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Outlined.Cloud,
                 title = stringResource(R.string.module_banner_api_mode),
                 summary = stringResource(R.string.module_banner_api_mode_summary),
@@ -141,7 +141,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = apiRowsVisible) {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = { showSourceDialog = true },
                 leadingContent = { Icon(Icons.Outlined.Cloud, null) },
                 headlineContent = { Text(stringResource(R.string.module_banner_api_source)) },
@@ -154,7 +154,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = apiRowsVisible) {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = { navigator.push(Route.ApiMarketplace) },
                 leadingContent = { Icon(Icons.Outlined.Cloud, null) },
                 headlineContent = { Text(stringResource(R.string.module_banner_marketplace)) },
@@ -162,7 +162,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = apiRowsVisible) {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = {
                     BannerApiClient.clearAll(context)
                     ModuleBannerConfig.requestReload()
@@ -173,7 +173,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = ModuleBannerConfig.enabled) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Wallpaper,
                 title = stringResource(R.string.module_banner_custom_opacity),
                 summary = stringResource(R.string.module_banner_custom_opacity_summary),
@@ -183,7 +183,7 @@ fun ModuleBannerSettingsSection() {
             )
         }
         item(visible = ModuleBannerConfig.enabled && ModuleBannerConfig.customOpacityEnabled) {
-            SegmentedSliderItem(
+            SettingsSlider(
                 icon = Icons.Filled.Wallpaper,
                 title = stringResource(R.string.module_banner_opacity),
                 value = ModuleBannerConfig.customOpacity,

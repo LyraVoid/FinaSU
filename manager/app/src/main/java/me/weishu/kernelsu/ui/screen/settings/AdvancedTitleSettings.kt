@@ -26,10 +26,10 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.media.TitleTextMode
 import me.weishu.kernelsu.media.VisualMediaConfig
-import me.weishu.kernelsu.ui.component.material.SegmentedColumn
-import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSliderItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
+import me.weishu.kernelsu.ui.component.settings.SettingsColumn
+import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
+import me.weishu.kernelsu.ui.component.settings.SettingsSlider
+import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 
 /**
  * The advanced home title image and its opacity/dim/offset controls.
@@ -58,9 +58,9 @@ fun AdvancedTitleSettings(modifier: Modifier = Modifier) {
     val appTitle = stringResource(R.string.app_name)
     val titleModes = TitleTextMode.entries
     val titleLabels = listOf(appTitle, stringResource(R.string.home_title_kernelsu), stringResource(R.string.settings_home_title_custom))
-    SegmentedColumn(modifier = modifier) {
+    SettingsColumn(modifier = modifier) {
         item {
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.Rounded.TextFields,
                 title = stringResource(R.string.settings_home_title),
                 summary = stringResource(R.string.settings_home_title_summary),
@@ -78,7 +78,7 @@ fun AdvancedTitleSettings(modifier: Modifier = Modifier) {
             )
         }
         item {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Rounded.Image,
                 title = title,
                 summary = stringResource(R.string.media_title_image_summary),
@@ -118,7 +118,7 @@ fun AdvancedTitleSettings(modifier: Modifier = Modifier) {
             )
         }
         item(visible = enabled) {
-            SegmentedSliderItem(
+            SettingsSlider(
                 icon = Icons.Rounded.SwapHoriz,
                 title = stringResource(R.string.media_title_offset),
                 value = VisualMediaConfig.titleOffsetX,

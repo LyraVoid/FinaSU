@@ -25,10 +25,10 @@ import me.weishu.kernelsu.data.security.CredentialKind
 import me.weishu.kernelsu.data.security.CredentialStatus
 import me.weishu.kernelsu.data.security.SecurityTarget
 import me.weishu.kernelsu.ksuApp
-import me.weishu.kernelsu.ui.component.material.SegmentedColumn
-import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
-import me.weishu.kernelsu.ui.component.material.SegmentedListItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
+import me.weishu.kernelsu.ui.component.settings.SettingsColumn
+import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
+import me.weishu.kernelsu.ui.component.settings.SettingsItem
+import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 import me.weishu.kernelsu.ui.component.security.BiometricAuthenticator
 import me.weishu.kernelsu.ui.component.security.CredentialRemovalDialog
 import me.weishu.kernelsu.ui.component.security.CredentialSetupDialog
@@ -67,11 +67,11 @@ fun AuthenticationSettingsContent() {
     val pinReady = state.pinStatus == CredentialStatus.READY
     val patternReady = state.patternStatus == CredentialStatus.READY
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
         content = buildList {
             add {
-                SegmentedDropdownItem(
+                SettingsDropdown(
                     icon = Icons.Filled.Fingerprint,
                     title = stringResource(R.string.security_default_method),
                     summary = stringResource(
@@ -97,7 +97,7 @@ fun AuthenticationSettingsContent() {
                 )
             }
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = { if (editable) setup = CredentialKind.PIN },
                     enabled = editable,
                     headlineContent = {
@@ -110,7 +110,7 @@ fun AuthenticationSettingsContent() {
                 )
             }
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = { if (editable) setup = CredentialKind.PATTERN },
                     enabled = editable,
                     headlineContent = {
@@ -123,14 +123,14 @@ fun AuthenticationSettingsContent() {
                 )
             }
             if (pinReady) add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = { if (editable) removal = CredentialKind.PIN },
                     enabled = editable,
                     headlineContent = { Text(stringResource(R.string.security_pin_clear)) },
                 )
             }
             if (patternReady) add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = { if (editable) removal = CredentialKind.PATTERN },
                     enabled = editable,
                     headlineContent = { Text(stringResource(R.string.security_pattern_clear)) },
@@ -139,13 +139,13 @@ fun AuthenticationSettingsContent() {
         },
     )
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
         content = buildList {
             SecurityTarget.entries.forEach { target ->
                 add {
                     val protected = state.config.methodFor(target) != AuthMethod.NONE
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         title = stringResource(target.titleRes),
                         summary = stringResource(
                             when {

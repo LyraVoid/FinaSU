@@ -2,8 +2,11 @@ package me.weishu.kernelsu.ui.screen.settings
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -30,6 +33,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
+import me.weishu.kernelsu.ui.component.coui.TopBarBackButton as CouiTopBarBackButton
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
@@ -59,11 +66,29 @@ fun CategorySettingsScreen(categoryKey: String) {
         onPauseOrDispose { }
     }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val title = stringResource(category?.titleRes ?: R.string.settings)
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        ManagerPageScaffold(
+            title = title,
+            navigationIcon = { CouiTopBarBackButton(onClick = { navigator.pop() }) },
+        ) { contentModifier ->
+            Column(modifier = contentModifier) {
+                CategoryContent(category, uiState, actions)
+                Spacer(
+                    modifier = Modifier.height(
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
+                    )
+                )
+            }
+        }
+        return
+    }
 
     ExpressiveScaffold(
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(stringResource(category?.titleRes ?: R.string.settings)) },
+                title = { Text(title) },
                 navigationIcon = { TopBarBackButton(onClick = { navigator.pop() }) },
                 colors = expressiveTopAppBarColors(),
                 scrollBehavior = scrollBehavior,
@@ -80,18 +105,27 @@ fun CategorySettingsScreen(categoryKey: String) {
                 .verticalScroll(rememberScrollState()),
         ) {
             Spacer(modifier = Modifier.height(8.dp))
-            when (category) {
-                SettingsCategory.GENERAL -> GeneralCategoryContent(uiState, actions)
-                SettingsCategory.APPEARANCE -> AppearanceCategoryContent(uiState, actions)
-                SettingsCategory.BEHAVIOR -> BehaviorCategoryContent(uiState, actions)
-                SettingsCategory.FUNCTION -> FunctionCategoryContent(uiState, actions)
-                SettingsCategory.SECURITY -> SecurityCategoryContent(uiState, actions)
-                SettingsCategory.AUTHENTICATION -> AuthenticationSettingsContent()
-                SettingsCategory.MULTIMEDIA -> MultimediaCategoryContent()
-                SettingsCategory.BACKUP -> BackupSettingsContent()
-                null -> Unit
-            }
+            CategoryContent(category, uiState, actions)
             Spacer(modifier = Modifier.height(8.dp))
         }
+    }
+}
+
+@Composable
+private fun CategoryContent(
+    category: SettingsCategory?,
+    uiState: SettingsUiState,
+    actions: SettingsScreenActions,
+) {
+    when (category) {
+        SettingsCategory.GENERAL -> GeneralCategoryContent(uiState, actions)
+        SettingsCategory.APPEARANCE -> AppearanceCategoryContent(uiState, actions)
+        SettingsCategory.BEHAVIOR -> BehaviorCategoryContent(uiState, actions)
+        SettingsCategory.FUNCTION -> FunctionCategoryContent(uiState, actions)
+        SettingsCategory.SECURITY -> SecurityCategoryContent(uiState, actions)
+        SettingsCategory.AUTHENTICATION -> AuthenticationSettingsContent()
+        SettingsCategory.MULTIMEDIA -> MultimediaCategoryContent()
+        SettingsCategory.BACKUP -> BackupSettingsContent()
+        null -> Unit
     }
 }

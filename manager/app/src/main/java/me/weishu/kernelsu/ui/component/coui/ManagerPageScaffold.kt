@@ -17,6 +17,7 @@ import com.itos.coui.layout.CouiPageDefaults
 @Composable
 fun ManagerPageScaffold(
     title: String,
+    navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (Modifier) -> Unit,
@@ -30,6 +31,7 @@ fun ManagerPageScaffold(
         topBar = {
             ManagerLargeTopAppBar(
                 title = { Text(title) },
+                navigationIcon = navigationIcon,
                 actions = actions,
                 windowInsets = insets,
                 scrollBehavior = scrollBehavior,

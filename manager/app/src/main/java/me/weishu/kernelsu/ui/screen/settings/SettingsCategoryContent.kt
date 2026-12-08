@@ -67,17 +67,17 @@ import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.folkMountWarningText
-import me.weishu.kernelsu.ui.component.material.SegmentedColumn
-import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
-import me.weishu.kernelsu.ui.component.material.SegmentedListItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
+import me.weishu.kernelsu.ui.component.settings.SettingsColumn
+import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
+import me.weishu.kernelsu.ui.component.settings.SettingsItem
+import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 import me.weishu.kernelsu.ui.screen.nomount.nomountUnavailableReason
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
 import me.weishu.kernelsu.ui.util.LauncherIconUtils
 
 /**
  * Contents of each settings category, split out of the old flat hub. Every function emits its own
- * [SegmentedColumn] groups; the hosting screen owns the scroll container, so these stay layout-free
+ * [SettingsColumn] groups; the hosting screen owns the scroll container, so these stay layout-free
  * and mirror each other's spacing.
  */
 
@@ -93,11 +93,11 @@ internal fun isSupportedLinkUrl(value: String): Boolean =
 @Composable
 fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
     KsuIsValid {
-        SegmentedColumn(
+        SettingsColumn(
             modifier = GroupModifier,
             content = listOf(
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.SystemUpdate,
                         title = stringResource(id = R.string.settings_check_update),
                         summary = stringResource(id = R.string.settings_check_update_summary),
@@ -106,7 +106,7 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
                     )
                 },
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.SystemUpdateAlt,
                         title = stringResource(id = R.string.settings_module_check_update),
                         summary = stringResource(id = R.string.settings_check_update_summary),
@@ -120,10 +120,10 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
 
     val profileTemplate = stringResource(id = R.string.settings_profile_template)
     KsuIsValid {
-        SegmentedColumn(
+        SettingsColumn(
             modifier = GroupModifier,
             content = listOf {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = actions.onOpenProfileTemplate,
                     headlineContent = { Text(profileTemplate) },
                     supportingContent = { Text(stringResource(id = R.string.settings_profile_template_summary)) },
@@ -137,10 +137,10 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
     }
 
     val appLanguage = stringResource(id = R.string.settings_app_language)
-    SegmentedColumn(
+    SettingsColumn(
         modifier = GroupModifier,
         content = listOf {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = actions.onOpenLanguage,
                 headlineContent = { Text(appLanguage) },
                 supportingContent = { Text(stringResource(id = R.string.settings_app_language_summary)) },
@@ -168,11 +168,11 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         )
     }
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = GroupModifier,
         content = buildList {
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = actions.onOpenTheme,
                     headlineContent = { Text(stringResource(id = R.string.settings_theme)) },
                     supportingContent = { Text(stringResource(id = R.string.settings_theme_summary)) },
@@ -193,7 +193,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                     )
                 }
                 val selectedUiSkin = supportedUiSkins.indexOf(uiState.uiSkin).coerceAtLeast(0)
-                SegmentedDropdownItem(
+                SettingsDropdown(
                     icon = Icons.Rounded.Layers,
                     title = stringResource(id = R.string.settings_ui_skin),
                     summary = stringResource(id = R.string.settings_ui_skin_summary),
@@ -205,7 +205,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 )
             }
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = actions.onOpenWallpaper,
                     headlineContent = { Text(stringResource(id = R.string.wallpaper_title)) },
                     supportingContent = { Text(stringResource(id = R.string.settings_wallpaper_summary)) },
@@ -216,7 +216,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 )
             }
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = actions.onOpenFont,
                     headlineContent = { Text(stringResource(id = R.string.font_title)) },
                     supportingContent = { Text(stringResource(id = R.string.settings_font_summary)) },
@@ -227,7 +227,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 )
             }
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = actions.onOpenThemeStore,
                     headlineContent = { Text(stringResource(id = R.string.theme_store_title)) },
                     supportingContent = { Text(stringResource(id = R.string.theme_store_subtitle)) },
@@ -250,7 +250,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 val selectedStoreMode =
                     storeModeValues.indexOf(ThemeStoreMode.normalize(uiState.themeStoreMode))
                         .coerceAtLeast(0)
-                SegmentedDropdownItem(
+                SettingsDropdown(
                     icon = Icons.Filled.Language,
                     title = stringResource(id = R.string.settings_theme_store_mode),
                     summary = stringResource(id = R.string.settings_theme_store_mode_summary),
@@ -264,7 +264,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 )
             }
             add {
-                SegmentedListItem(
+                SettingsItem(
                     onClick = { showLauncherIconDialog = true },
                     headlineContent = { Text(stringResource(id = R.string.settings_launcher_icon)) },
                     supportingContent = {
@@ -285,7 +285,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
     var editingCustomField by remember { mutableStateOf<SupportLinksCustomField?>(null) }
     var editingHomeBadge by remember { mutableStateOf(false) }
     val customCardSelected = uiState.supportLinksStyle == SupportLinksStyle.CUSTOM
-    SegmentedColumn(
+    SettingsColumn(
         modifier = GroupModifier,
         title = stringResource(R.string.settings_section_layout),
     ) {
@@ -304,7 +304,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             }
             val selectedHomeLayout =
                 supportedHomeLayouts.indexOf(uiState.homeLayoutStyle).coerceAtLeast(0)
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.Filled.GridView,
                 title = stringResource(id = R.string.settings_home_layout),
                 summary = stringResource(id = R.string.settings_home_layout_summary),
@@ -322,7 +322,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 stringResource(R.string.settings_stats_top_layout_list),
                 stringResource(R.string.settings_stats_top_layout_grid),
             )
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.Rounded.SpaceDashboard,
                 title = stringResource(id = R.string.settings_stats_top_layout),
                 items = statsTopItems,
@@ -336,7 +336,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             visible = uiState.homeLayoutStyle == HomeLayoutStyle.CIRCLE ||
                 (uiState.homeLayoutStyle == HomeLayoutStyle.STATS && uiState.statsTopLayout != "grid")
         ) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.AutoMirrored.Rounded.LabelOff,
                 title = stringResource(id = R.string.settings_home_hide_status_tag),
                 summary = stringResource(id = R.string.settings_home_hide_status_tag_summary),
@@ -346,7 +346,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         }
         item {
             val badges = HomeBadge.entries
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.AutoMirrored.Filled.Label,
                 title = stringResource(R.string.settings_home_badge),
                 summary = stringResource(R.string.settings_home_badge_summary),
@@ -376,7 +376,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             }
             val selectedLayoutVariant =
                 supportedLayoutVariants.indexOf(uiState.layoutVariant).coerceAtLeast(0)
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.Rounded.SpaceDashboard,
                 title = stringResource(id = R.string.settings_layout_variant),
                 summary = stringResource(id = R.string.settings_layout_variant_summary),
@@ -403,7 +403,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             }
             val selectedSupportLinks =
                 supportedSupportLinks.indexOf(uiState.supportLinksStyle).coerceAtLeast(0)
-            SegmentedDropdownItem(
+            SettingsDropdown(
                 icon = Icons.Filled.Info,
                 title = stringResource(id = R.string.settings_support_links),
                 summary = stringResource(id = R.string.settings_support_links_summary),
@@ -417,7 +417,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = customCardSelected) {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = { editingCustomField = SupportLinksCustomField.TITLE },
                 headlineContent = { Text(stringResource(R.string.settings_support_links_custom_title)) },
                 supportingContent = {
@@ -431,7 +431,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = customCardSelected) {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = { editingCustomField = SupportLinksCustomField.SUBTITLE },
                 headlineContent = { Text(stringResource(R.string.settings_support_links_custom_subtitle)) },
                 supportingContent = {
@@ -445,7 +445,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = customCardSelected) {
-            SegmentedListItem(
+            SettingsItem(
                 onClick = { editingCustomField = SupportLinksCustomField.URL },
                 headlineContent = { Text(stringResource(R.string.settings_support_links_custom_url)) },
                 supportingContent = {
@@ -521,12 +521,12 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
 
     // Optional rows only, mirroring FP: shortcuts to existing facts stay visible everywhere.
     val zygiskRowPresent = uiState.folkZygiskStatus?.providesImplementation() == true
-    SegmentedColumn(
+    SettingsColumn(
         modifier = GroupModifier,
         title = stringResource(R.string.settings_home_info),
     ) {
         item {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Fingerprint,
                 title = stringResource(R.string.settings_hide_home_fingerprint),
                 summary = stringResource(R.string.settings_hide_home_fingerprint_summary),
@@ -535,7 +535,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = zygiskRowPresent) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Vaccines,
                 title = stringResource(R.string.settings_hide_home_zygisk),
                 summary = stringResource(R.string.settings_hide_home_zygisk_summary),
@@ -544,7 +544,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = uiState.susfsDetected) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Rounded.VisibilityOff,
                 title = stringResource(R.string.settings_hide_home_susfs),
                 summary = stringResource(R.string.settings_hide_home_susfs_summary),
@@ -553,7 +553,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = uiState.folkMountStatus != null && !uiState.folkMountReadError) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Layers,
                 title = stringResource(R.string.settings_hide_home_mount),
                 summary = stringResource(R.string.settings_hide_home_mount_summary),
@@ -562,7 +562,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = uiState.kernelFullVersionAvailable) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.DeveloperBoard,
                 title = stringResource(R.string.settings_hide_home_kernel_full_version),
                 summary = stringResource(R.string.settings_hide_home_kernel_full_version_summary),
@@ -571,7 +571,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
         item(visible = uiState.hookTypeAvailable) {
-            SegmentedSwitchItem(
+            SettingsSwitch(
                 icon = Icons.Filled.Tune,
                 title = stringResource(R.string.settings_hide_home_hook_type),
                 summary = stringResource(R.string.settings_hide_home_hook_type_summary),
@@ -610,7 +610,7 @@ fun BehaviorCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
             stringResource(id = R.string.settings_mode_disable_always),
         )
 
-        SegmentedColumn(
+        SettingsColumn(
             modifier = GroupModifier,
             content = listOf(
                 {
@@ -620,7 +620,7 @@ fun BehaviorCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "managed" -> stringResource(id = R.string.feature_status_managed_summary)
                         else -> stringResource(id = R.string.settings_sucompat_summary)
                     }
-                    SegmentedDropdownItem(
+                    SettingsDropdown(
                         icon = Icons.Filled.AdminPanelSettings,
                         title = stringResource(id = R.string.settings_sucompat),
                         summary = suSummary,
@@ -631,7 +631,7 @@ fun BehaviorCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.RestartAlt,
                         title = stringResource(id = R.string.settings_soft_reboot),
                         summary = stringResource(id = R.string.settings_soft_reboot_summary),
@@ -641,7 +641,7 @@ fun BehaviorCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.DeveloperMode,
                         title = stringResource(id = R.string.enable_web_debugging),
                         summary = stringResource(id = R.string.enable_web_debugging_summary),
@@ -650,7 +650,7 @@ fun BehaviorCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.FlashOn,
                         title = stringResource(id = R.string.settings_auto_jailbreak),
                         summary = stringResource(id = R.string.settings_auto_jailbreak_summary),
@@ -671,10 +671,10 @@ fun BehaviorCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
 fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
     KsuIsValid {
         if (uiState.externalFeatureChanges.isNotEmpty()) {
-            SegmentedColumn(
+            SettingsColumn(
                 modifier = GroupModifier,
                 content = listOf {
-                    SegmentedListItem(
+                    SettingsItem(
                         leadingContent = { Icon(Icons.Filled.Warning, null) },
                         headlineContent = { Text(stringResource(R.string.feature_external_changes_title)) },
                         supportingContent = {
@@ -692,7 +692,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                 },
             )
         }
-        SegmentedColumn(
+        SettingsColumn(
             modifier = GroupModifier,
             content = listOf(
                 {
@@ -713,7 +713,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         null -> stringResource(R.string.settings_kernel_umount_value_unknown)
                         else -> stringResource(R.string.settings_kernel_umount_on)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.LayersClear,
                         title = stringResource(id = R.string.settings_kernel_umount),
                         summary = "$umountSummary\n${stringResource(R.string.settings_kernel_umount_values, runtime, persisted)}",
@@ -727,7 +727,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.AutoMirrored.Filled.Rule,
                         title = stringResource(id = R.string.settings_umount_modules_default),
                         summary = stringResource(id = R.string.settings_umount_modules_default_summary),
@@ -736,7 +736,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedListItem(
+                    SettingsItem(
                         headlineContent = {
                             Text(stringResource(R.string.umount_paths_title))
                         },
@@ -748,7 +748,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.PhonelinkLock,
                         title = stringResource(id = R.string.settings_finasu_hide),
                         summary = stringResource(id = R.string.settings_finasu_hide_summary),
@@ -764,7 +764,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "unavailable" -> stringResource(R.string.settings_mount_view_filter_unavailable)
                         else -> stringResource(R.string.settings_mount_view_filter_summary)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Rounded.VisibilityOff,
                         title = stringResource(R.string.settings_mount_view_filter),
                         summary = mountViewFilterSummary,
@@ -781,7 +781,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "managed" -> stringResource(id = R.string.feature_status_managed_summary)
                         else -> stringResource(id = R.string.settings_avc_spoof_summary)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.Security,
                         title = stringResource(id = R.string.settings_avc_spoof),
                         summary = avcSpoofSummary,
@@ -797,7 +797,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "managed" -> stringResource(id = R.string.feature_status_managed_summary)
                         else -> stringResource(id = R.string.settings_sulog_summary)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.AutoMirrored.Filled.Article,
                         title = stringResource(id = R.string.settings_sulog),
                         summary = sulogSummary,
@@ -812,10 +812,10 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
         // §6.1: hide the dynamic-manager toggle entirely when the kernel cannot support it, instead
         // of offering a switch that does nothing.
         if (uiState.isDynamicManagerAvailable) {
-            SegmentedColumn(
+            SettingsColumn(
                 modifier = GroupModifier,
                 content = listOf {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.AdminPanelSettings,
                         title = stringResource(id = R.string.allow_any_dynamic_manager),
                         summary = stringResource(id = R.string.allow_any_dynamic_manager_summary),
@@ -826,7 +826,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
             )
         }
 
-        SegmentedColumn(
+        SettingsColumn(
             modifier = GroupModifier,
             content = listOf(
                 {
@@ -908,7 +908,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                             ).joinToString("\n")
                         }
                     }
-                    SegmentedDropdownItem(
+                    SettingsDropdown(
                         icon = Icons.Filled.Layers,
                         title = stringResource(id = R.string.settings_folk_mount),
                         summary = summary,
@@ -945,7 +945,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                             nomount.rulesExpected,
                         )
                     }
-                    SegmentedListItem(
+                    SettingsItem(
                         headlineContent = { Text(stringResource(id = R.string.settings_nomount)) },
                         supportingContent = { Text(nomountSummary) },
                         leadingContent = { Icon(Icons.Filled.Layers, null) },
@@ -958,7 +958,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                 {
                     // UTS View has enough configuration that a switch in the
                     // settings list would misrepresent it as a single toggle.
-                    SegmentedListItem(
+                    SettingsItem(
                         headlineContent = { Text(stringResource(id = R.string.settings_uts_view)) },
                         supportingContent = { Text(stringResource(id = R.string.settings_uts_view_summary)) },
                         leadingContent = { Icon(Icons.Rounded.TextFields, null) },
@@ -969,7 +969,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     )
                 },
                 {
-                    SegmentedListItem(
+                    SettingsItem(
                         headlineContent = { Text(stringResource(id = R.string.settings_netisolate)) },
                         supportingContent = {
                             Text(stringResource(id = R.string.settings_netisolate_summary))
@@ -1008,7 +1008,7 @@ private fun featureChangeValue(value: Long): String = stringResource(
 fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
     var showSELinuxModeDialog by remember { mutableStateOf(false) }
     KsuIsValid {
-        SegmentedColumn(
+        SettingsColumn(
             modifier = GroupModifier,
             content = listOf(
                 {
@@ -1018,7 +1018,7 @@ fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "managed" -> stringResource(id = R.string.feature_status_managed_summary)
                         else -> stringResource(id = R.string.settings_selinux_hide_summary)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.Security,
                         title = stringResource(id = R.string.settings_selinux_hide),
                         summary = selinuxHideSummary,
@@ -1035,7 +1035,7 @@ fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         else -> stringResource(R.string.selinux_status_unknown)
                     }
                     val modeTitle = stringResource(R.string.settings_selinux_mode)
-                    SegmentedListItem(
+                    SettingsItem(
                         onClick = { showSELinuxModeDialog = true },
                         enabled = !uiState.isSELinuxModeWriting,
                         headlineContent = { Text(modeTitle) },
@@ -1055,7 +1055,7 @@ fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "managed" -> stringResource(id = R.string.feature_status_managed_summary)
                         else -> stringResource(id = R.string.settings_adb_root_summary)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.Adb,
                         title = stringResource(id = R.string.settings_adb_root),
                         summary = adbRootSummary,
@@ -1071,7 +1071,7 @@ fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         "forced" -> stringResource(R.string.feature_status_forced_summary)
                         else -> stringResource(R.string.settings_shell_su_adb_only_summary)
                     }
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Filled.VerifiedUser,
                         title = stringResource(R.string.settings_shell_su_adb_only),
                         summary = summary,

@@ -66,11 +66,11 @@ import me.weishu.kernelsu.ui.component.bottombar.NavIconAnimationConfig
 import me.weishu.kernelsu.ui.component.bottombar.NavMode
 import me.weishu.kernelsu.ui.component.bottombar.NavModeConfig
 import me.weishu.kernelsu.ui.component.material.FolkIconButton
-import me.weishu.kernelsu.ui.component.material.SegmentedColumn
-import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
-import me.weishu.kernelsu.ui.component.material.SegmentedListItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSliderItem
-import me.weishu.kernelsu.ui.component.material.SegmentedSwitchItem
+import me.weishu.kernelsu.ui.component.settings.SettingsColumn
+import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
+import me.weishu.kernelsu.ui.component.settings.SettingsItem
+import me.weishu.kernelsu.ui.component.settings.SettingsSlider
+import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 import me.weishu.kernelsu.ui.component.material.SliderTrackConfig
 import me.weishu.kernelsu.ui.component.material.TonalCard
 
@@ -90,11 +90,11 @@ internal const val PAGE_SCALE_DISCRETE_STEPS = 14
  */
 @Composable
 fun NavigationSettingsSection(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    SegmentedColumn(
+    SettingsColumn(
         modifier = SectionModifier,
         content = listOf(
             {
-                SegmentedSwitchItem(
+                SettingsSwitch(
                     icon = Icons.Rounded.Pin,
                     title = stringResource(id = R.string.settings_navigation_badge),
                     summary = stringResource(id = R.string.settings_navigation_badge_summary),
@@ -106,11 +106,11 @@ fun NavigationSettingsSection(uiState: SettingsUiState, actions: SettingsScreenA
     )
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-        SegmentedColumn(
+        SettingsColumn(
             modifier = SectionModifier,
             content = listOf(
                 {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.AutoMirrored.Rounded.MenuOpen,
                         title = stringResource(id = R.string.settings_enable_predictive_back),
                         summary = stringResource(id = R.string.settings_enable_predictive_back_summary),
@@ -147,11 +147,11 @@ private fun NavCustomIconsSection() {
         }
     }
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = SectionModifier,
         content = buildList<@Composable () -> Unit> {
             add {
-                SegmentedSwitchItem(
+                SettingsSwitch(
                     icon = Icons.Rounded.Apps,
                     title = stringResource(R.string.settings_nav_custom_icons),
                     summary = stringResource(R.string.settings_nav_custom_icons_summary),
@@ -187,13 +187,13 @@ private fun NavLayoutSection() {
         NavBarVisibilityConfig.hideable.associateWith { NavBarVisibilityConfig.isVisible(it) }
     }
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = SectionModifier,
         title = stringResource(R.string.settings_nav_layout_title),
         content = buildList<@Composable () -> Unit> {
             NavBarVisibilityConfig.hideable.forEach { destination ->
                 add {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = destination.iconNotSelected,
                         title = stringResource(
                             when (destination) {
@@ -248,11 +248,11 @@ private fun NavModeSection() {
         stringResource(R.string.settings_floating_bar_style_drawer),
     )
 
-    SegmentedColumn(
+    SettingsColumn(
         modifier = SectionModifier,
         content = buildList<@Composable () -> Unit> {
             add {
-                SegmentedDropdownItem(
+                SettingsDropdown(
                     icon = Icons.Rounded.SpaceDashboard,
                     title = stringResource(R.string.settings_nav_mode),
                     summary = stringResource(R.string.settings_nav_mode_summary),
@@ -262,7 +262,7 @@ private fun NavModeSection() {
                 )
             }
             add {
-                SegmentedDropdownItem(
+                SettingsDropdown(
                     icon = Icons.Rounded.Animation,
                     title = stringResource(R.string.settings_nav_icon_animation),
                     summary = stringResource(R.string.settings_nav_icon_animation_summary),
@@ -273,7 +273,7 @@ private fun NavModeSection() {
             }
             if (navMode == NavMode.Floating) {
                 add {
-                    SegmentedDropdownItem(
+                    SettingsDropdown(
                         icon = Icons.Rounded.Style,
                         title = stringResource(R.string.settings_floating_bar_style),
                         items = styleLabels,
@@ -282,7 +282,7 @@ private fun NavModeSection() {
                     )
                 }
                 add {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Rounded.BlurOn,
                         title = stringResource(R.string.settings_floating_bar_glass),
                         summary = stringResource(R.string.settings_floating_bar_glass_summary),
@@ -292,7 +292,7 @@ private fun NavModeSection() {
                 }
                 if (floatingGlass) {
                     add {
-                        SegmentedSliderItem(
+                        SettingsSlider(
                             icon = Icons.Rounded.BlurCircular,
                             title = stringResource(R.string.settings_navbar_glass_blur_strength),
                             value = glassBlurStrength,
@@ -302,7 +302,7 @@ private fun NavModeSection() {
                         )
                     }
                     add {
-                        SegmentedSliderItem(
+                        SettingsSlider(
                             icon = Icons.Rounded.Opacity,
                             title = stringResource(R.string.settings_navbar_glass_transparency),
                             value = glassTransparency,
@@ -312,7 +312,7 @@ private fun NavModeSection() {
                         )
                     }
                     add {
-                        SegmentedSliderItem(
+                        SettingsSlider(
                             icon = Icons.Rounded.Brightness7,
                             title = stringResource(R.string.settings_navbar_glass_highlight_strength),
                             value = glassHighlightStrength,
@@ -322,7 +322,7 @@ private fun NavModeSection() {
                         )
                     }
                     add {
-                        SegmentedSwitchItem(
+                        SettingsSwitch(
                             icon = Icons.Rounded.FlashOn,
                             title = stringResource(R.string.settings_navbar_glass_specular),
                             summary = stringResource(R.string.settings_navbar_glass_specular_summary),
@@ -331,7 +331,7 @@ private fun NavModeSection() {
                         )
                     }
                     add {
-                        SegmentedSwitchItem(
+                        SettingsSwitch(
                             icon = Icons.Rounded.WbTwilight,
                             title = stringResource(R.string.settings_navbar_glass_inner_glow),
                             summary = stringResource(R.string.settings_navbar_glass_inner_glow_summary),
@@ -340,7 +340,7 @@ private fun NavModeSection() {
                         )
                     }
                     add {
-                        SegmentedSwitchItem(
+                        SettingsSwitch(
                             icon = Icons.Rounded.BorderOuter,
                             title = stringResource(R.string.settings_navbar_glass_border),
                             summary = stringResource(R.string.settings_navbar_glass_border_summary),
@@ -350,7 +350,7 @@ private fun NavModeSection() {
                     }
                 } else {
                     add {
-                        SegmentedSwitchItem(
+                        SettingsSwitch(
                             icon = Icons.Rounded.RoundedCorner,
                             title = stringResource(R.string.settings_floating_bar_compact),
                             checked = floatingCompact,
@@ -359,7 +359,7 @@ private fun NavModeSection() {
                     }
                 }
                 add {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Rounded.VisibilityOff,
                         title = stringResource(R.string.settings_floating_auto_hide),
                         summary = stringResource(R.string.settings_floating_auto_hide_summary),
@@ -368,7 +368,7 @@ private fun NavModeSection() {
                     )
                 }
                 add {
-                    SegmentedSwitchItem(
+                    SettingsSwitch(
                         icon = Icons.Rounded.SwipeUp,
                         title = stringResource(R.string.settings_floating_swipe_hide),
                         summary = stringResource(R.string.settings_floating_swipe_hide_summary),
@@ -399,7 +399,7 @@ private fun NavIconItemRow(
         }
     }
 
-    SegmentedListItem(
+    SettingsItem(
         onClick = onPick,
         headlineContent = { Text(stringResource(destination.label)) },
         supportingContent = {
