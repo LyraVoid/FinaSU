@@ -157,7 +157,7 @@ private fun CouiNavRow(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(itemHeight - 8.dp)
+                    .height(itemHeight)
                     .selectable(
                         selected = selected,
                         interactionSource = interactionSource,
