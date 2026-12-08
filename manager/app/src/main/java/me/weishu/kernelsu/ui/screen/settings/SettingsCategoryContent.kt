@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.FontDownload
@@ -952,6 +953,19 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         },
                         leadingContent = { Icon(Icons.Filled.WifiOff, null) },
                         onClick = actions.onOpenNetIsolate,
+                        trailingContent = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                        },
+                    )
+                },
+                {
+                    // KPM is a module manager of its own, not a switch: the row
+                    // opens the list so its state can report itself.
+                    SegmentedListItem(
+                        headlineContent = { Text(stringResource(id = R.string.settings_kpm)) },
+                        supportingContent = { Text(stringResource(id = R.string.settings_kpm_summary)) },
+                        leadingContent = { Icon(Icons.Filled.Extension, null) },
+                        onClick = actions.onOpenKpm,
                         trailingContent = {
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                         },

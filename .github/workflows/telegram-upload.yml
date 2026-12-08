@@ -1,0 +1,238 @@
+name: Telegram artifact upload
+
+# Uploads build artifacts to the panxcz_tools Telegram group.
+#
+# The bot token is NOT stored in this file. Put it in
+#   Settings -> Secrets and variables -> Actions -> New repository secret
+#   name: TELEGRAM_BOT_TOKEN   value: <token from @BotFather>
+# Optional overrides:
+#   TELEGRAM_CHAT_ID    numeric id of the target chat (default below)
+#   TELEGRAM_THREAD_ID  topic id, only when the group has Topics enabled
+#
+# How to get the chat id when it is unknown:
+#   1. Add the bot (@panxcz_ci_bot) to the group (admin is easiest).
+#   2. Post any message in the group.
+#   3. curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getUpdates" \
+#        | jq -r '.result[].message.chat.id' | tail -1
+#      or, for a public group: curl
+#        "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getChat?chat_id=@panxcz_toolsgc"
+#      The `id` field is the chat_id (supergroups start with -100).
+#
+# Triggers:
+#   * push to main / master / panxcz, or a v* tag
+#   * published release (its assets are downloaded)
+#   * manual workflow_dispatch with a custom path list
+#   * push to panxcz triggers the LKM build, which sends its own APK through
+#     the `telegram` job inside panxcz-lkm.yml (a workflow_run trigger cannot
+#     fire from a non-default branch)
+#
+# Files larger than 45 MB are split with `split`; the caption of every part
+# says how to reassemble them (cat file.part.* > file).
+
+on:
+  push:
+    branches: [main, master, panxcz]
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Space-separated files, directories or globs to upload"
+        required: false
+        default: "dist/ build/ release/ *.zip *.apk"
+      caption:
+        description: "Extra line appended to the message"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: telegram-upload-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+env:
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID || '-1004377892743' }}
+  # 50 MB is the Bot API document limit; leave headroom for the multipart body.
+  MAX_BYTES: "47000000"
+  SPLIT_BYTES: "45M"
+  # Names accepted from a triggering build run. Workspace paths are always kept.
+  INCLUDE_GLOBS: "*.apk *.zip *.exe *.dll *.tar.gz *.7z *.ko"
+
+jobs:
+  collect:
+    name: Collect artifacts
+    runs-on: ubuntu-latest
+    outputs:
+      found: ${{ steps.scan.outputs.found }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download release assets
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p incoming
+          gh release download "${{ github.event.release.tag_name }}" \
+            --repo "$GITHUB_REPOSITORY" --dir incoming --clobber || true
+
+      - name: Gather files
+        id: scan
+        env:
+          PATHS: ${{ github.event.inputs.paths || 'dist/ build/ release/ *.zip *.apk' }}
+        run: |
+          set -euo pipefail
+          rm -rf staging && mkdir -p staging
+          shopt -s nullglob
+
+          read -ra patterns <<< "$PATHS"
+          for pattern in "${patterns[@]}"; do
+            for path in $pattern; do
+              [ -e "$path" ] || continue
+              if [ -d "$path" ]; then
+                while IFS= read -r -d '' file; do
+                  cp -f "$file" "staging/$(basename "$file")"
+                done < <(find "$path" -type f -size +0c -print0)
+              else
+                cp -f "$path" "staging/$(basename "$path")"
+              fi
+            done
+          done
+
+          # Artifacts of a build run: keep only file types worth shipping.
+          if [ -d incoming ]; then
+            while IFS= read -r -d '' file; do
+              base=$(basename "$file")
+              for glob in $INCLUDE_GLOBS; do
+                case "$base" in
+                  $glob) cp -f "$file" "staging/$base"; break ;;
+                esac
+              done
+            done < <(find incoming -type f -size +0c -print0)
+          fi
+
+          count=$(find staging -type f -size +0c | wc -l)
+          echo "found=$count" >> "$GITHUB_OUTPUT"
+          echo "Collected $count file(s):"
+          find staging -type f -printf '  %f  %s bytes\n' | sort
+
+      - uses: actions/upload-artifact@v4
+        if: steps.scan.outputs.found != '0'
+        with:
+          name: telegram-payload
+          path: staging/
+          retention-days: 3
+          if-no-files-found: ignore
+
+  send:
+    name: Send to Telegram
+    needs: collect
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.collect.result == 'success' && needs.collect.outputs.found != '0'
+        with:
+          name: telegram-payload
+          path: payload
+
+      - name: Send result
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          TIME: ${{ github.event.head_commit.timestamp || github.event.release.published_at || github.run_started_at }}
+          EXTRA: ${{ github.event.inputs.caption }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ]; then
+            echo "::error::TELEGRAM_BOT_TOKEN is not set (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+
+          # Resolve the target once so a wrong id fails with a clear message.
+          chat_json=$(curl -sS --retry 3 --retry-delay 5 \
+            "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/getChat?chat_id=$TELEGRAM_CHAT_ID")
+          echo "$chat_json" | jq -r 'if .ok then "chat: \(.result.id) \(.result.type) \(.result.title // "")" else "getChat failed: \(.description)" end'
+
+          build_failed=0
+          if [ "${{ needs.collect.result }}" != "success" ]; then build_failed=1; fi
+
+          caption=""
+          if [ "$build_failed" = "1" ]; then
+            caption=$(printf '❌ Build Failed\nRepo: %s\nBranch: %s\nCommit: %s\nAuthor: %s\nTime: %s\nRun: %s/%s/actions/runs/%s' \
+              "$GITHUB_REPOSITORY" "$REF" "$SHA" "$GITHUB_ACTOR" "$TIME" \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          else
+            caption=$(printf '✅ Build Success\nRepo: %s\nBranch: %s\nCommit: %s\nAuthor: %s\nTime: %s\nRun: %s/%s/actions/runs/%s' \
+              "$GITHUB_REPOSITORY" "$REF" "$SHA" "$GITHUB_ACTOR" "$TIME" \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          fi
+          [ -n "${EXTRA:-}" ] && caption="$caption"$'\n'"$EXTRA"
+          caption="${caption:0:900}"
+
+          thread_args=()
+          if [ -n "${TELEGRAM_THREAD_ID:-}" ]; then
+            thread_args=(--form-string "message_thread_id=$TELEGRAM_THREAD_ID")
+          fi
+
+          if [ "$build_failed" = "1" ]; then
+            curl -sS --retry 3 --retry-delay 5 --fail-with-body \
+              --form-string "chat_id=$TELEGRAM_CHAT_ID" \
+              "${thread_args[@]}" \
+              --form-string "text=$caption" \
+              "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" > /dev/null
+            echo "Failure notification sent."
+            exit 0
+          fi
+
+          mapfile -d '' files < <(find payload -type f -size +0c -print0 2>/dev/null | sort -z)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No artifacts to send; skipping (nothing failed)."
+            exit 0
+          fi
+
+          send_document() {
+            local file="$1" text="$2"
+            curl -sS --retry 3 --retry-delay 10 --fail-with-body \
+              --form-string "chat_id=$TELEGRAM_CHAT_ID" \
+              "${thread_args[@]}" \
+              -F "document=@$file" \
+              --form-string "caption=$text" \
+              "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendDocument" > /dev/null
+          }
+
+          total=${#files[@]}
+          index=0
+          for file in "${files[@]}"; do
+            index=$((index + 1))
+            name=$(basename "$file")
+            size=$(stat -c%s "$file")
+
+            if [ "$size" -gt "$MAX_BYTES" ]; then
+              echo "Splitting $name ($size bytes) into $SPLIT_BYTES parts"
+              rm -rf split && mkdir split
+              split -b "$SPLIT_BYTES" -d -a 2 "$file" "split/$name.part."
+              part_total=$(find split -type f | wc -l)
+              part_index=0
+              for part in split/*; do
+                part_index=$((part_index + 1))
+                part_caption=$(printf '%s\nPart %s/%s — reassemble: cat %s.part.* > %s' \
+                  "$caption" "$part_index" "$part_total" "$name" "$name")
+                send_document "$part" "${part_caption:0:900}"
+                echo "  sent $part ($part_index/$part_total)"
+              done
+            else
+              send_document "$file" "$caption"
+              echo "Sent $name ($index/$total, $size bytes)"
+            fi
+          done

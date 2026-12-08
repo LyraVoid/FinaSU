@@ -32,12 +32,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -127,7 +129,7 @@ fun ProfileEditSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
         shape = FolkShape.Corner28,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         dragHandle = { BottomSheetDefaults.DragHandle() },
@@ -213,9 +215,12 @@ fun ProfileEditSheet(
                 )
             }
             Slider(
-                value = draftOpacity,
+                state = rememberSliderState(
+                    value = draftOpacity,
+                    steps = 0,
+                    trackRange = ProfileConfig.MIN_AVATAR_OPACITY..1f,
+                ),
                 onValueChange = { draftOpacity = it },
-                valueRange = ProfileConfig.MIN_AVATAR_OPACITY..1f,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
