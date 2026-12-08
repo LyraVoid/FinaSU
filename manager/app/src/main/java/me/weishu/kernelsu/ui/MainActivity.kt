@@ -369,18 +369,20 @@ open class MainActivity : FragmentActivity() {
                     }
                     val layoutDirection = LocalLayoutDirection.current
                     val wallpaperActive = LocalFolkWallpaperTokens.current != null
-                    val transition = remember(layoutDirection, navOriginState, wallpaperActive) {
-                        navTransition(layoutDirection, navOriginState, wallpaperActive)
+                    val couiSkin = LocalUiSkin.current == UiSkin.COUI
+                    val transition = remember(layoutDirection, navOriginState, wallpaperActive, couiSkin) {
+                        navTransition(layoutDirection, navOriginState, wallpaperActive, couiSkin)
                     }
-                    val popTransition = remember(layoutDirection, navOriginState, wallpaperActive) {
-                        navPopTransition(layoutDirection, navOriginState, wallpaperActive)
+                    val popTransition = remember(layoutDirection, navOriginState, wallpaperActive, couiSkin) {
+                        navPopTransition(layoutDirection, navOriginState, wallpaperActive, couiSkin)
                     }
                     val predictivePopTransition =
-                        remember(layoutDirection, navOriginState, wallpaperActive) {
+                        remember(layoutDirection, navOriginState, wallpaperActive, couiSkin) {
                             navPredictivePopTransition(
                                 layoutDirection,
                                 navOriginState,
                                 wallpaperActive,
+                                couiSkin,
                             )
                         }
                     val mainScreenEntry = remember(viewModel) {
@@ -924,9 +926,12 @@ private fun navTransition(
     layoutDirection: LayoutDirection,
     originState: NavOriginState,
     wallpaperActive: Boolean,
+    coui: Boolean,
 ): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
     if (wallpaperActive) {
         wallpaperPushTransform()
+    } else if (coui) {
+        couiPushTransform(layoutDirection)
     } else {
         val expandable = originState.hasExpandableOrigin()
         val targetKey = targetState.entries.lastOrNull()?.contentKey
@@ -953,9 +958,12 @@ private fun navPopTransition(
     layoutDirection: LayoutDirection,
     originState: NavOriginState,
     wallpaperActive: Boolean,
+    coui: Boolean,
 ): AnimatedContentTransitionScope<Scene<NavKey>>.() -> ContentTransform = {
     if (wallpaperActive) {
         wallpaperPopTransform()
+    } else if (coui) {
+        couiPopTransform(layoutDirection)
     } else {
         val sourceKey = initialState.entries.lastOrNull()?.contentKey
         if (originState.hasCachedOrigin(sourceKey)) {
@@ -970,9 +978,12 @@ private fun navPredictivePopTransition(
     layoutDirection: LayoutDirection,
     originState: NavOriginState,
     wallpaperActive: Boolean,
+    coui: Boolean,
 ): AnimatedContentTransitionScope<Scene<NavKey>>.(Int) -> ContentTransform = {
     if (wallpaperActive) {
         wallpaperPopTransform()
+    } else if (coui) {
+        couiPopTransform(layoutDirection)
     } else {
         val sourceKey = initialState.entries.lastOrNull()?.contentKey
         if (originState.hasCachedOrigin(sourceKey)) {
@@ -1033,6 +1044,29 @@ private fun slideTransition(
         defaultTransitionSpec<NavKey>().invoke(this)
     }
 }
+
+private fun couiPushTransform(layoutDirection: LayoutDirection): ContentTransform =
+    ContentTransform(
+        targetContentEnter = slideInHorizontally(
+            animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        ) { width -> if (layoutDirection == LayoutDirection.Rtl) -width else width },
+        initialContentExit = slideOutHorizontally(
+            animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        ) { width -> if (layoutDirection == LayoutDirection.Rtl) width / 4 else -width / 4 } + fadeOut(
+            animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+        ),
+    )
+
+private fun couiPopTransform(layoutDirection: LayoutDirection): ContentTransform =
+    ContentTransform(
+        targetContentEnter = EnterTransition.None,
+        initialContentExit = slideOutHorizontally(
+            animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+        ) { width -> if (layoutDirection == LayoutDirection.Rtl) -width else width } + fadeOut(
+            animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing),
+        ),
+        targetContentZIndex = -1f,
+    )
 
 private fun wallpaperPushTransform(): ContentTransform =
     ContentTransform(
