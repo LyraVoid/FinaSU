@@ -92,9 +92,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.modulestore.StoreModule
 import me.weishu.kernelsu.data.modulestore.StoreRepository
 import me.weishu.kernelsu.data.modulestore.StoreSourceKind
+import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.component.dialog.ConfirmDialogHandle
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.markdown.LazyDocumentColumn
@@ -113,6 +115,7 @@ import me.weishu.kernelsu.ui.component.material.SegmentedTextField
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
+import me.weishu.kernelsu.ui.component.material.rememberSearchAppBarScrollBehavior
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.FolkShape
 import me.weishu.kernelsu.ui.theme.FolkType
@@ -131,7 +134,9 @@ fun ModuleRepoScreenMaterial(
     val listState = rememberLazyGridState()
     val searchListState = rememberLazyGridState()
     val pullToRefreshState = rememberPullToRefreshState()
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val m3eLayout = LocalLayoutVariant.current == LayoutVariant.M3E
+    val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(topAppBarScrollBehavior)
     val snackbarHostState = remember { SnackbarHostState() }
 
     var pendingDownload by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -142,11 +147,15 @@ fun ModuleRepoScreenMaterial(
         topBar = {
             SearchAppBar(
                 snackbarHostState = snackbarHostState,
+                largeTitle = m3eLayout,
+                topSearch = !m3eLayout,
+                collapsibleSearch = m3eLayout,
+                searchPlaceholder = stringResource(R.string.module_search_hint),
                 title = { Text(text = stringResource(R.string.module_repos)) },
                 searchText = state.searchStatus.searchText,
                 onSearchTextChange = actions.onSearchTextChange,
                 onClearClick = actions.onClearSearch,
-                scrollBehavior = scrollBehavior,
+                scrollBehavior = if (m3eLayout) searchBarScrollBehavior else null,
                 navigationIcon = {
                     TopBarBackButton(onClick = actions.onBack)
                 },
@@ -268,9 +277,13 @@ fun ModuleRepoScreenMaterial(
                 StoreModuleGrid(
                     modules = state.modules,
                     listState = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .nestedScroll(scrollBehavior.nestedScrollConnection),
+                    modifier = if (m3eLayout) {
+                        Modifier
+                            .fillMaxSize()
+                            .nestedScroll(searchBarScrollBehavior.nestedScrollConnection)
+                    } else {
+                        Modifier.fillMaxSize()
+                    },
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
