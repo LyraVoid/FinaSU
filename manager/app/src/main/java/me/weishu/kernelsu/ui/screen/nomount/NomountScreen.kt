@@ -323,7 +323,7 @@ private fun VisibilitySection(state: NomountUiState, viewModel: NomountViewModel
                     Text(stringResource(R.string.nomount_clear_exclusions_summary))
                 },
                 leadingContent = { Icon(Icons.Filled.DeleteSweep, null) },
-                enabled = ready && status?.uids?.isNotEmpty() == true,
+                enabled = ready && status.uids.isNotEmpty(),
                 onClick = viewModel::clearExclusions,
             )
         }
@@ -334,8 +334,7 @@ private fun VisibilitySection(state: NomountUiState, viewModel: NomountViewModel
                     Text(stringResource(R.string.nomount_clear_everything_summary))
                 },
                 leadingContent = { Icon(Icons.Filled.DeleteSweep, null) },
-                enabled = ready &&
-                    ((status?.rulesApplied ?: 0) > 0 || status?.uids?.isNotEmpty() == true),
+                enabled = ready && (status.rulesApplied > 0 || status.uids.isNotEmpty()),
                 onClick = viewModel::clearEverything,
             )
         }

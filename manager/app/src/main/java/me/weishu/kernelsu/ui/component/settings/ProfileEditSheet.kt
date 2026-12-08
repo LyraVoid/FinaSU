@@ -32,16 +32,17 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -91,7 +92,9 @@ fun ProfileEditSheet(
     var draftNickname by remember { mutableStateOf(ProfileConfig.nickname) }
     var draftSignature by remember { mutableStateOf(ProfileConfig.signature) }
     var draftAvatar by remember { mutableStateOf(ProfileConfig.avatarUri) }
-    var draftOpacity by remember { mutableFloatStateOf(ProfileConfig.avatarOpacity) }
+    val opacitySlider = remember {
+        SliderState(value = ProfileConfig.avatarOpacity, trackRange = ProfileConfig.MIN_AVATAR_OPACITY..1f)
+    }
 
     // Tapping "Custom" first asks where the image comes from; only the device option opens the
     // picker, while QQ/Gravatar collect an id and download in the background.
@@ -122,12 +125,15 @@ fun ProfileEditSheet(
         }
         ProfileConfig.setNickname(draftNickname.trim())
         ProfileConfig.setSignature(draftSignature.trim())
-        ProfileConfig.setAvatarOpacity(draftOpacity)
+        ProfileConfig.setAvatarOpacity(opacitySlider.value)
     }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         shape = FolkShape.Corner28,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         dragHandle = { BottomSheetDefaults.DragHandle() },
@@ -154,7 +160,7 @@ fun ProfileEditSheet(
                 AvatarOptionTile(
                     selected = draftAvatar == null,
                     label = stringResource(id = R.string.profile_avatar_default),
-                    opacity = draftOpacity,
+                    opacity = opacitySlider.value,
                     onClick = { draftAvatar = null },
                     modifier = Modifier.weight(1f)
                 ) {
@@ -168,7 +174,7 @@ fun ProfileEditSheet(
                 AvatarOptionTile(
                     selected = draftAvatar != null,
                     label = stringResource(id = R.string.profile_avatar_custom),
-                    opacity = draftOpacity,
+                    opacity = opacitySlider.value,
                     onClick = { showSourceDialog = true },
                     modifier = Modifier.weight(1f)
                 ) {
@@ -207,15 +213,14 @@ fun ProfileEditSheet(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = "${(draftOpacity * 100).roundToInt()}%",
+                    text = "${(opacitySlider.value * 100).roundToInt()}%",
                     style = FolkType.Numeral,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Slider(
-                value = draftOpacity,
-                onValueChange = { draftOpacity = it },
-                valueRange = ProfileConfig.MIN_AVATAR_OPACITY..1f,
+                state = opacitySlider,
+                onValueChange = { opacitySlider.value = it },
             )
 
             Spacer(modifier = Modifier.height(8.dp))
