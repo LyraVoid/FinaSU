@@ -41,11 +41,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.themestore.LocalTheme
+import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
+import me.weishu.kernelsu.ui.component.material.rememberSearchAppBarScrollBehavior
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.viewmodel.ThemeStoreViewModel
@@ -63,6 +66,8 @@ fun MyThemesScreen() {
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val m3eLayout = LocalLayoutVariant.current == LayoutVariant.M3E
+    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(scrollBehavior)
     val gridState = rememberLazyStaggeredGridState()
 
     val appliedMessage = stringResource(R.string.theme_store_applied)
@@ -79,12 +84,15 @@ fun MyThemesScreen() {
         topBar = {
             SearchAppBar(
                 snackbarHostState = snackbarHostState,
+                largeTitle = m3eLayout,
+                topSearch = !m3eLayout,
+                collapsibleSearch = m3eLayout,
+                searchPlaceholder = stringResource(R.string.my_themes_search_hint),
                 title = { Text(stringResource(R.string.my_themes_title)) },
                 searchText = viewModel.localSearchQuery,
                 onSearchTextChange = viewModel::onLocalSearchQueryChange,
                 onClearClick = { viewModel.onLocalSearchQueryChange("") },
-                scrollBehavior = scrollBehavior,
-                topSearch = true,
+                scrollBehavior = if (m3eLayout) searchBarScrollBehavior else null,
                 navigationIcon = { TopBarBackButton(onClick = { navigator.pop() }) },
                 searchContent = { bottomPadding, _ ->
                     MyThemeResults(
@@ -132,9 +140,13 @@ fun MyThemesScreen() {
                     MyThemeResults(
                         themes = viewModel.filteredLocalThemes,
                         contentPadding = PaddingValues(16.dp),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .nestedScroll(scrollBehavior.nestedScrollConnection),
+                        modifier = if (m3eLayout) {
+                            Modifier
+                                .fillMaxSize()
+                                .nestedScroll(searchBarScrollBehavior.nestedScrollConnection)
+                        } else {
+                            Modifier.fillMaxSize()
+                        },
                         gridState = gridState,
                         onSelect = { selectedTheme = it },
                         onDelete = { deleteTheme = it },

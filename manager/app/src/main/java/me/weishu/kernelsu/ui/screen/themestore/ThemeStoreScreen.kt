@@ -68,15 +68,18 @@ import coil.request.ImageRequest
 import java.io.File
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.themestore.DownloadProgress
 import me.weishu.kernelsu.data.themestore.DownloadStatus
 import me.weishu.kernelsu.data.themestore.LocalTheme
 import me.weishu.kernelsu.data.themestore.RemoteTheme
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
+import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
+import me.weishu.kernelsu.ui.component.material.rememberSearchAppBarScrollBehavior
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.theme.FolkShape
@@ -98,6 +101,8 @@ fun ThemeStoreScreen() {
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val m3eLayout = LocalLayoutVariant.current == LayoutVariant.M3E
+    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(scrollBehavior)
     val gridState = rememberLazyStaggeredGridState()
     val uriHandler = LocalUriHandler.current
 
@@ -147,12 +152,15 @@ fun ThemeStoreScreen() {
         topBar = {
             SearchAppBar(
                 snackbarHostState = snackbarHostState,
+                largeTitle = m3eLayout,
+                topSearch = !m3eLayout,
+                collapsibleSearch = m3eLayout,
+                searchPlaceholder = stringResource(R.string.theme_store_search_hint),
                 title = { Text(stringResource(R.string.theme_store_title)) },
                 searchText = viewModel.searchQuery,
                 onSearchTextChange = viewModel::onSearchQueryChange,
                 onClearClick = { viewModel.onSearchQueryChange("") },
-                scrollBehavior = scrollBehavior,
-                topSearch = true,
+                scrollBehavior = if (m3eLayout) searchBarScrollBehavior else null,
                 navigationIcon = { TopBarBackButton(onClick = { navigator.pop() }) },
                 actions = {
                     // In compatibility mode the browser does the downloading, so the local library is
@@ -233,9 +241,13 @@ fun ThemeStoreScreen() {
                         themes = viewModel.themes,
                         localThemes = viewModel.localThemes,
                         contentPadding = PaddingValues(16.dp),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .nestedScroll(scrollBehavior.nestedScrollConnection),
+                        modifier = if (m3eLayout) {
+                            Modifier
+                                .fillMaxSize()
+                                .nestedScroll(searchBarScrollBehavior.nestedScrollConnection)
+                        } else {
+                            Modifier.fillMaxSize()
+                        },
                         gridState = gridState,
                         onSelect = { selectedTheme = it },
                     )
