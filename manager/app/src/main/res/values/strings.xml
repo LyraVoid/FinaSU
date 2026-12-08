@@ -73,6 +73,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">Superuser</string>
     <string name="sulog_log_files">Log files</string>
+    <string name="sulog_search_hint">Search logs</string>
     <string name="sulog_failed_to_load">Failed to load SU log</string>
     <string name="sulog_disabled_title">SU log is not enabled</string>
     <string name="sulog_unsupported_title">SU log is unsupported</string>

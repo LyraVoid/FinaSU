@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">圣光使者</string>
     <string name="sulog_log_files">神谕圣录</string>
+    <string name="sulog_search_hint">搜寻圣录</string>
     <string name="sulog_failed_to_load">召唤神谕日志未至</string>
     <string name="sulog_disabled_title">SU 神谕日志尚未唤醒</string>
     <string name="sulog_unsupported_title">SU 神谕日志不蒙神恩</string>

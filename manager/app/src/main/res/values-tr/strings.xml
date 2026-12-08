@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">Süper kullanıcı</string>
     <string name="sulog_log_files">Günlük dosyaları</string>
+    <string name="sulog_search_hint">Günlüklerde ara</string>
     <string name="sulog_failed_to_load">SU günlüğü yüklenemedi</string>
     <string name="sulog_disabled_title">SU günlüğü etkin değil</string>
     <string name="sulog_unsupported_title">SU günlüğü desteklenmiyor</string>

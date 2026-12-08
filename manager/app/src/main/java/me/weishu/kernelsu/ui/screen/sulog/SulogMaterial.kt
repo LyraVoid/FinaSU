@@ -62,6 +62,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.FolkButton
@@ -74,6 +76,7 @@ import me.weishu.kernelsu.ui.component.material.SegmentedItem
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
+import me.weishu.kernelsu.ui.component.material.rememberSearchAppBarScrollBehavior
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.util.SulogEntry
 import me.weishu.kernelsu.ui.util.SulogEventFilter
@@ -105,11 +108,17 @@ fun SulogScreenMaterial(
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val m3eLayout = LocalLayoutVariant.current == LayoutVariant.M3E
+    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(scrollBehavior)
 
     ExpressiveScaffold(
         topBar = {
             SearchAppBar(
                 snackbarHostState = snackbarHostState,
+                largeTitle = m3eLayout,
+                topSearch = !m3eLayout,
+                collapsibleSearch = m3eLayout,
+                searchPlaceholder = stringResource(R.string.sulog_search_hint),
                 title = { Text(stringResource(R.string.settings_sulog)) },
                 searchText = localSearchText,
                 onSearchTextChange = {
@@ -163,7 +172,7 @@ fun SulogScreenMaterial(
                         }
                     }
                 },
-                scrollBehavior = scrollBehavior,
+                scrollBehavior = if (m3eLayout) searchBarScrollBehavior else null,
                 searchContent = { bottomPadding, _ ->
                     val latestVisibleEntries = rememberUpdatedState(state.visibleEntries)
                     ScrollToTopOnChange(
@@ -218,9 +227,13 @@ fun SulogScreenMaterial(
             ) { latestEntries.value }
             LazyColumn(
                 state = listState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(scrollBehavior.nestedScrollConnection),
+                modifier = if (m3eLayout) {
+                    Modifier
+                        .fillMaxSize()
+                        .nestedScroll(searchBarScrollBehavior.nestedScrollConnection)
+                } else {
+                    Modifier.fillMaxSize()
+                },
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
             ) {
                 item {

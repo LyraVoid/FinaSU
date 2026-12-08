@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">슈퍼유저</string>
     <string name="sulog_log_files">로그 파일</string>
+    <string name="sulog_search_hint">로그 검색</string>
     <string name="sulog_failed_to_load">SU 로그를 불러오지 못했습니다</string>
     <string name="sulog_disabled_title">SU 로그가 활성화되지 않았습니다</string>
     <string name="sulog_unsupported_title">SU 로그가 지원되지 않습니다</string>

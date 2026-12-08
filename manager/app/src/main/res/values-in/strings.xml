@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">Superuser</string>
     <string name="sulog_log_files">Berkas log</string>
+    <string name="sulog_search_hint">Cari log</string>
     <string name="sulog_failed_to_load">Gagal memuat SU log</string>
     <string name="sulog_disabled_title">SU log tidak diaktifkan</string>
     <string name="sulog_unsupported_title">SU log tidak didukung</string>

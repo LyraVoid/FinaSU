@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">Superużytkownik</string>
     <string name="sulog_log_files">Pliki dziennika</string>
+    <string name="sulog_search_hint">Szukaj w dziennikach</string>
     <string name="sulog_failed_to_load">Nie udało się wczytać dziennika SU</string>
     <string name="sulog_disabled_title">Dziennik SU nie jest włączony</string>
     <string name="sulog_unsupported_title">Dziennik SU nie jest obsługiwany</string>

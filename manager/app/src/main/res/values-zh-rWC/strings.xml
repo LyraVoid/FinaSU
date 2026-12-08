@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">登仙至尊</string>
     <string name="sulog_log_files">仙录卷宗</string>
+    <string name="sulog_search_hint">搜寻仙录</string>
     <string name="sulog_failed_to_load">载入 SU 仙录败陨</string>
     <string name="sulog_disabled_title">SU 仙录未启</string>
     <string name="sulog_unsupported_title">不支持 SU 仙录</string>

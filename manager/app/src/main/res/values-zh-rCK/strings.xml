@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">首席大厨</string>
     <string name="sulog_log_files">账本文件</string>
+    <string name="sulog_search_hint">翻找账本</string>
     <string name="sulog_failed_to_load">SU 账本翻不开了</string>
     <string name="sulog_disabled_title">SU 账本还没开</string>
     <string name="sulog_unsupported_title">不认 SU 账本</string>

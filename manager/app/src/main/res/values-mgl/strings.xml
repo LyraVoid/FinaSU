@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">魔法使</string>
     <string name="sulog_log_files">魔法记录文件</string>
+    <string name="sulog_search_hint">搜索魔法记录</string>
     <string name="sulog_failed_to_load">加载 SU 魔法记录失败</string>
     <string name="sulog_disabled_title">SU 魔法记录未点亮</string>
     <string name="sulog_unsupported_title">不支持 SU 魔法记录</string>

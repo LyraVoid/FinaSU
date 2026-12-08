@@ -64,6 +64,7 @@
     <string name="home_mount_builtin_vfs">Built-in (VFS)</string>
     <string name="superuser">超级用户</string>
     <string name="sulog_log_files">日志文件喵</string>
+    <string name="sulog_search_hint">搜索日志喵</string>
     <string name="sulog_failed_to_load">SU 日志加载失败了啦喵…</string>
     <string name="sulog_disabled_title">SU 日志还没开喵</string>
     <string name="sulog_unsupported_title">不支持 SU 日志喵</string>
