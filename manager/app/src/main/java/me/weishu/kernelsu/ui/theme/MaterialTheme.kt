@@ -132,9 +132,10 @@ fun MaterialKernelSUTheme(
     } else {
         null
     }
-    // Under the COUI skin the materials come from COUI's own preset palette; the Folk scheme only
-    // survives where an active wallpaper supplies the surface tokens.
-    val couiNativeScheme = if (skin == UiSkin.COUI && !wallpaperActive) {
+    // Under the COUI skin the palette is COUI's own preset unless the user picked a key color
+    // (Monet) or an active wallpaper supplies the surface tokens.
+    val couiMonet = appSettings.keyColor != 0
+    val couiNativeScheme = if (skin == UiSkin.COUI && !wallpaperActive && !couiMonet) {
         remember(darkTheme, amoledMode) { nativeCouiColorScheme(darkTheme, amoledMode) }
     } else {
         null
@@ -167,7 +168,7 @@ fun MaterialKernelSUTheme(
         colorScheme = pageScheme,
         motionScheme = MotionScheme.expressive(),
         typography = remember(fontFamily) { getTypography(fontFamily) },
-        shapes = if (couiNativeScheme != null) CouiShapes else FolkShape.materialShapes,
+        shapes = if (skin == UiSkin.COUI) CouiShapes else FolkShape.materialShapes,
         content = {
             // alpha28 has no non-deprecated way to override the ripple alpha, so the constructor is
             // suppressed rather than the alpha left at a value that disappears on near-black.
