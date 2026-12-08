@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -17,6 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.itos.coui.theme.LocalCouiDarkTheme
@@ -48,7 +50,21 @@ fun ExpressiveScaffold(
                 bottomBar = bottomBar,
                 containerColor = if (wallpaperActive) Color.Transparent else colors.background,
                 windowInsets = contentWindowInsets,
-                floatingActionButton = { floatingActionButton() },
+                floatingActionButton = {
+                    Box(
+                        Modifier
+                            .align(
+                                when (floatingActionButtonPosition) {
+                                    FabPosition.Start -> Alignment.BottomStart
+                                    FabPosition.Center -> Alignment.BottomCenter
+                                    else -> Alignment.BottomEnd
+                                }
+                            )
+                            .padding(16.dp)
+                    ) {
+                        floatingActionButton()
+                    }
+                },
                 content = { padding ->
                     CompositionLocalProvider(LocalCouiPageColors provides colors) {
                         content(padding)
