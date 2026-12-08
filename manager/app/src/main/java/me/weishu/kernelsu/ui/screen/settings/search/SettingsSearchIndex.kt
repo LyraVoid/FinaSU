@@ -88,6 +88,7 @@ import androidx.compose.ui.platform.LocalResources
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.SupportLinksStyle
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.security.SecurityTarget
 import me.weishu.kernelsu.media.VisualMediaConfig
 import me.weishu.kernelsu.modulebanner.ModuleBannerConfig
@@ -274,6 +275,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_font_summary,
             icon = Icons.Filled.FontDownload,
             aliases = listOf("font", "typeface", "typography"),
+            available = { it.uiSkin != UiSkin.COUI },
         )
     )
     add(
