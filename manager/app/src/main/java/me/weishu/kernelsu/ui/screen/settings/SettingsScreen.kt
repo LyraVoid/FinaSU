@@ -20,6 +20,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import me.weishu.kernelsu.KernelSUApplication
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.FolkMountMode
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.dialog.ConfirmResult
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
@@ -52,7 +54,12 @@ fun SettingPager(
         onPauseOrDispose { }
     }
 
-    SettingPagerMaterial(uiState, rememberSettingsActions(navigator, viewModel), bottomInnerPadding)
+    val actions = rememberSettingsActions(navigator, viewModel)
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        SettingPagerCoui(uiState, actions, bottomInnerPadding)
+    } else {
+        SettingPagerMaterial(uiState, actions, bottomInnerPadding)
+    }
 }
 
 /**

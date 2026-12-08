@@ -98,6 +98,21 @@ internal fun CouiListSurface(
 }
 
 @Composable
+fun CouiCard(
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(CouiPageDefaults.shape)
+            .background(CouiPageDefaults.themeColors(CouiTheme.isDark).card),
+    ) {
+        CompositionLocalProvider(LocalCouiListSurface provides true, content = { content() })
+    }
+}
+
+@Composable
 internal fun CouiListItem(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
