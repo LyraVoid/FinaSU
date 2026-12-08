@@ -1,11 +1,7 @@
 package me.weishu.kernelsu.ui.component.material
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -14,17 +10,8 @@ import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.layout.Scaffold as CouiScaffold
-import com.itos.coui.theme.LocalCouiDarkTheme
-import me.weishu.kernelsu.data.model.UiSkin
-import me.weishu.kernelsu.ui.LocalUiSkin
-import me.weishu.kernelsu.ui.coui.LocalCouiPageColors
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 @Composable
@@ -40,48 +27,6 @@ fun ExpressiveScaffold(
     contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    if (LocalUiSkin.current == UiSkin.COUI) {
-        val colors = CouiPageDefaults.themeColors(LocalCouiDarkTheme.current == true)
-        val wallpaperActive = LocalFolkWallpaperTokens.current != null
-        Box(modifier.fillMaxSize()) {
-            CouiScaffold(
-                modifier = Modifier.fillMaxSize(),
-                topBar = topBar,
-                bottomBar = bottomBar,
-                containerColor = if (wallpaperActive) Color.Transparent else colors.background,
-                windowInsets = contentWindowInsets,
-                floatingActionButton = {
-                    Box(
-                        Modifier
-                            .align(
-                                when (floatingActionButtonPosition) {
-                                    FabPosition.Start -> Alignment.BottomStart
-                                    FabPosition.Center -> Alignment.BottomCenter
-                                    else -> Alignment.BottomEnd
-                                }
-                            )
-                            .padding(16.dp)
-                    ) {
-                        floatingActionButton()
-                    }
-                },
-                content = { padding ->
-                    CompositionLocalProvider(LocalCouiPageColors provides colors) {
-                        content(padding)
-                    }
-                },
-            )
-            Box(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-            ) {
-                snackbarHost()
-            }
-        }
-        return
-    }
-
     // In wallpaper mode the page canvas is transparent so the wallpaper stays continuous, while the
     // bars draw their own reading platform (chrome) with a soft outer edge.
     val wallpaperActive = LocalFolkWallpaperTokens.current != null

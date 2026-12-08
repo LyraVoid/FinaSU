@@ -25,8 +25,10 @@ import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.coui.CouiCapabilities
+import me.weishu.kernelsu.ui.coui.CouiShapes
 import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.coui.folkCouiColorScheme
+import me.weishu.kernelsu.ui.coui.nativeCouiColorScheme
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperDim
@@ -130,6 +132,14 @@ fun MaterialKernelSUTheme(
     } else {
         null
     }
+    // Under the COUI skin the materials come from COUI's own preset palette; the Folk scheme only
+    // survives where an active wallpaper supplies the surface tokens.
+    val couiNativeScheme = if (skin == UiSkin.COUI && !wallpaperActive) {
+        remember(darkTheme, amoledMode) { nativeCouiColorScheme(darkTheme, amoledMode) }
+    } else {
+        null
+    }
+    val pageScheme = couiNativeScheme ?: animatedColorScheme
     val renderDim = if (wallpaperActive && darkNeutral && !darkTheme) {
         guardedDim(wallpaperDim, adaptedColorScheme) ?: wallpaperDim
     } else {
@@ -154,10 +164,10 @@ fun MaterialKernelSUTheme(
     val fontFamily = preview?.fontFamily ?: configuredFontFamily
 
     MaterialExpressiveTheme(
-        colorScheme = animatedColorScheme,
+        colorScheme = pageScheme,
         motionScheme = MotionScheme.expressive(),
         typography = remember(fontFamily) { getTypography(fontFamily) },
-        shapes = FolkShape.materialShapes,
+        shapes = if (couiNativeScheme != null) CouiShapes else FolkShape.materialShapes,
         content = {
             // alpha28 has no non-deprecated way to override the ripple alpha, so the constructor is
             // suppressed rather than the alpha left at a value that disappears on near-black.
@@ -197,15 +207,26 @@ fun MaterialKernelSUTheme(
                                 .then(windowSource)
                                 .then(
                                     if (wallpaperActive) Modifier
-                                    else Modifier.background(animatedColorScheme.background)
+                                    else Modifier.background(pageScheme.background)
                                 )
                         ) {
-                            CouiTheme(darkTheme = couiDark, colorScheme = couiScheme) {
-                                CompositionLocalProvider(
-                                    LocalCouiDarkTheme provides couiDark,
-                                    LocalCouiCapabilities provides couiCapabilities,
-                                ) {
-                                    content()
+                            if (couiNativeScheme != null) {
+                                CouiTheme(darkTheme = couiDark) {
+                                    CompositionLocalProvider(
+                                        LocalCouiDarkTheme provides couiDark,
+                                        LocalCouiCapabilities provides couiCapabilities,
+                                    ) {
+                                        content()
+                                    }
+                                }
+                            } else {
+                                CouiTheme(darkTheme = couiDark, colorScheme = couiScheme) {
+                                    CompositionLocalProvider(
+                                        LocalCouiDarkTheme provides couiDark,
+                                        LocalCouiCapabilities provides couiCapabilities,
+                                    ) {
+                                        content()
+                                    }
                                 }
                             }
                         }
