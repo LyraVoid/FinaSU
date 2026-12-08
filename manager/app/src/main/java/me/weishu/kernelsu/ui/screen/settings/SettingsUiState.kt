@@ -139,7 +139,6 @@ data class SettingsScreenActions(
     val onOpenLanguage: () -> Unit,
     val onOpenWallpaper: () -> Unit,
     val onOpenGallery: () -> Unit,
-    val onOpenFont: () -> Unit,
     val onOpenThemeStore: () -> Unit,
     val onOpenProfileTemplate: () -> Unit,
     val onSetSuCompatMode: (Int) -> Unit,

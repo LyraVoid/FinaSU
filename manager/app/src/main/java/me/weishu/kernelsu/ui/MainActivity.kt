@@ -166,7 +166,6 @@ import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
 import me.weishu.kernelsu.ui.screen.templateeditor.TemplateEditorScreen
-import me.weishu.kernelsu.ui.screen.font.FontScreen
 import me.weishu.kernelsu.ui.screen.themestore.MyThemesScreen
 import me.weishu.kernelsu.ui.screen.themestore.ThemeStoreScreen
 import me.weishu.kernelsu.ui.screen.wallpaper.WallpaperGalleryScreen
@@ -448,7 +447,6 @@ open class MainActivity : FragmentActivity() {
                                     )
                                 }
                                 entry<Route.Wallpaper> { WallpaperScreen() }
-                                entry<Route.Font> { FontScreen() }
                                 entry<Route.SettingsCategory> { key -> CategorySettingsScreen(key.key) }
                                 entry<Route.WebDavBrowser> { key ->
                                     me.weishu.kernelsu.ui.screen.settings.WebDavBrowserScreen(key.path)

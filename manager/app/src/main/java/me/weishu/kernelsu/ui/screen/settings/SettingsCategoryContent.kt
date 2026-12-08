@@ -2,6 +2,8 @@ package me.weishu.kernelsu.ui.screen.settings
 
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
@@ -14,6 +16,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.FontDownload
@@ -50,11 +53,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.FolkMountMode
 import me.weishu.kernelsu.data.model.FolkMountProvider
@@ -66,12 +73,15 @@ import me.weishu.kernelsu.data.model.SupportLinksStyle
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
+import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.folkMountWarningText
 import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
 import me.weishu.kernelsu.ui.component.settings.SettingsItem
 import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
 import me.weishu.kernelsu.ui.screen.nomount.nomountUnavailableReason
+import me.weishu.kernelsu.ui.theme.FontConfig
+import me.weishu.kernelsu.ui.theme.FontMode
 import me.weishu.kernelsu.ui.util.LauncherIconUtils
 
 /**
@@ -166,6 +176,27 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         )
     }
 
+    val scope = rememberCoroutineScope()
+    val fontRestoreTitle = stringResource(R.string.font_restore_default)
+    val fontRestoreBody = stringResource(R.string.font_restore_default_confirm)
+    val fontConfirm = stringResource(R.string.font_confirm)
+    val fontCancel = stringResource(R.string.font_cancel)
+    val fontRestoreConfirm = rememberConfirmDialog(onConfirm = {
+        FontConfig.clearFont(context)
+        Toast.makeText(context, R.string.font_restored, Toast.LENGTH_SHORT).show()
+    })
+    val pickFontLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) { FontConfig.saveFontFile(context, uri) }
+            Toast.makeText(
+                context,
+                if (ok) R.string.font_applied else R.string.font_apply_failed,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+
     SettingsColumn(
         modifier = GroupModifier,
         content = buildList {
@@ -214,15 +245,57 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 )
             }
             add {
-                SettingsItem(
-                    onClick = actions.onOpenFont,
-                    headlineContent = { Text(stringResource(id = R.string.font_title)) },
-                    supportingContent = { Text(stringResource(id = R.string.settings_font_summary)) },
-                    leadingContent = { Icon(Icons.Filled.FontDownload, stringResource(id = R.string.font_title)) },
-                    trailingContent = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                val fontModes = FontMode.entries
+                val fontModeItems = fontModes.map { mode ->
+                    stringResource(
+                        when (mode) {
+                            FontMode.APP_DEFAULT -> R.string.font_mode_app
+                            FontMode.SYSTEM_DEFAULT -> R.string.font_mode_system
+                            FontMode.CUSTOM -> R.string.font_mode_custom
+                        }
+                    )
+                }
+                val selectedFontMode = fontModes.indexOf(FontConfig.fontMode).coerceAtLeast(0)
+                SettingsDropdown(
+                    icon = Icons.Filled.FontDownload,
+                    title = stringResource(id = R.string.font_title),
+                    items = fontModeItems,
+                    selectedIndex = selectedFontMode,
+                    onItemSelected = { index ->
+                        val mode = fontModes.getOrElse(index) { FontMode.SYSTEM_DEFAULT }
+                        FontConfig.setFontMode(context, mode)
+                        if (mode == FontMode.CUSTOM && FontConfig.customFontFilename == null) {
+                            pickFontLauncher.launch("*/*")
+                        }
                     }
                 )
+            }
+            if (FontConfig.fontMode == FontMode.CUSTOM) {
+                add {
+                    val customFontFilename = FontConfig.customFontFilename
+                    SettingsItem(
+                        onClick = { pickFontLauncher.launch("*/*") },
+                        headlineContent = { Text(stringResource(R.string.font_select_file)) },
+                        supportingContent = customFontFilename?.let { filename -> { Text(filename) } },
+                        leadingContent = { Icon(Icons.Filled.FontDownload, null) },
+                    )
+                }
+                if (FontConfig.customFontFilename != null) {
+                    add {
+                        SettingsItem(
+                            onClick = {
+                                fontRestoreConfirm.showConfirm(
+                                    title = fontRestoreTitle,
+                                    content = fontRestoreBody,
+                                    confirm = fontConfirm,
+                                    dismiss = fontCancel,
+                                )
+                            },
+                            headlineContent = { Text(stringResource(R.string.font_restore_default)) },
+                            leadingContent = { Icon(Icons.Filled.Delete, null) },
+                        )
+                    }
+                }
             }
             add {
                 SettingsItem(

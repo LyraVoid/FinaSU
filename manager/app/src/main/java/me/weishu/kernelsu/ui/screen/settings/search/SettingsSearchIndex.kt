@@ -268,12 +268,11 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
         )
     )
     add(
-        SettingsCategory.APPEARANCE.page(
+        SettingsCategory.APPEARANCE.row(
             id = "appearance.font",
             titleRes = R.string.font_title,
             summaryRes = R.string.settings_font_summary,
             icon = Icons.Filled.FontDownload,
-            route = Route.Font,
             aliases = listOf("font", "typeface", "typography"),
         )
     )
