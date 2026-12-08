@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -51,7 +50,6 @@ import me.weishu.kernelsu.ui.component.bottombar.NavBadge
 import me.weishu.kernelsu.ui.component.bottombar.NavBarIcon
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.badgeFor
-import me.weishu.kernelsu.ui.coui.CouiIconMapping
 import me.weishu.kernelsu.ui.util.useFullFeaturedLayout
 
 val CouiFloatingBarReservedHeight: Dp = 88.dp
@@ -220,11 +218,4 @@ private fun CouiNavBadge(badge: NavBadge, modifier: Modifier = Modifier) {
             color = contentColor,
         )
     }
-}
-
-@Composable
-internal fun couiNavIcon(destination: BottomBarDestination, selected: Boolean): ImageVector = when (destination) {
-    BottomBarDestination.SuperUser -> CouiIconMapping.shieldUser
-    BottomBarDestination.Setting -> if (selected) CouiIconMapping.setting else CouiIconMapping.settingOutlined
-    else -> if (selected) destination.iconSelected else destination.iconNotSelected
 }

@@ -26,9 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import me.weishu.kernelsu.data.model.UiSkin
-import me.weishu.kernelsu.ui.LocalUiSkin
-import me.weishu.kernelsu.ui.component.bottombar.coui.couiNavIcon
 import me.weishu.kernelsu.ui.theme.LocalThemePreview
 
 /**
@@ -76,9 +73,8 @@ fun NavBarIcon(
         }
     }
 
-    val coui = LocalUiSkin.current == UiSkin.COUI
-    val outlined = if (coui) couiNavIcon(destination, selected = false) else destination.iconNotSelected
-    val filled = if (coui) couiNavIcon(destination, selected = true) else destination.iconSelected
+    val outlined = destination.iconNotSelected
+    val filled = destination.iconSelected
 
     when (animation) {
         NavIconAnimation.Morph -> MorphIcon(
