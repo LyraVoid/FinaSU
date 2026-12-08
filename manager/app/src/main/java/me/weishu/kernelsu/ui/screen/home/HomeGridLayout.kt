@@ -52,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.ui.util.useFullFeaturedLayout
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.SurfaceOptionsDialog
-import me.weishu.kernelsu.ui.component.statustag.StatusTag
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.theme.FolkShape
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
@@ -180,13 +179,8 @@ private fun GridStatusCard(
         notInstalled -> stringResource(R.string.home_not_installed)
         else -> stringResource(R.string.home_unsupported)
     }
-    val workingMode = if (ksuActive) {
-        when (state.lkmMode) {
-            null -> ""
-            true -> "LKM"
-            else -> "Built-In"
-        }
-    } else ""
+    val workingMode = workingModeLabel(state)
+    val badgeOverride = rememberHomeThemeSettings().badgeOverride
 
     var showWorkCardOptions by remember { mutableStateOf(false) }
 
@@ -236,13 +230,9 @@ private fun GridStatusCard(
                         style = FolkType.Title
                     )
                 }
-                if (ksuActive && workingMode.isNotEmpty()) {
+                if (workingMode.isNotEmpty()) {
                     if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
-                        StatusTag(
-                            label = workingMode,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            backgroundColor = MaterialTheme.colorScheme.primary
-                        )
+                        HomeModeBadge(badgeOverride ?: workingMode)
                     }
                 } else if (notInstalled && state.isSELinuxPermissive) {
                     StatusJailbreakButton(onClick = actions.onJailbreakClick)

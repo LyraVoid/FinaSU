@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">网格仙卡</string>
     <string name="settings_home_hide_status_tag">隐遁状态符记</string>
     <string name="settings_home_hide_status_tag_summary">隐遁主殿状态卡上之运行模式符记。</string>
+    <string name="settings_home_badge">嬉游符记</string>
+    <string name="settings_home_badge_summary">更易主殿状态卡之运行模式文字，仅供道友遣兴，实际运行如故。</string>
     <string name="settings_section_layout">格局</string>
     <string name="settings_support_links">首页底下道牌</string>
     <string name="settings_support_links_summary">择首页底端所现之道。</string>

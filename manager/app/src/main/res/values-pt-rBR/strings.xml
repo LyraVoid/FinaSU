@@ -491,6 +491,8 @@
     <string name="settings_stats_top_layout_grid">Grade</string>
     <string name="settings_home_hide_status_tag">Ocultar etiqueta de status</string>
     <string name="settings_home_hide_status_tag_summary">Oculta a etiqueta do modo de execução no cartão de status da tela inicial.</string>
+    <string name="settings_home_badge">Emblema divertido</string>
+    <string name="settings_home_badge_summary">Altere por diversão o texto do modo de execução no cartão de status da tela inicial.</string>
     <string name="settings_support_links">Cartão inferior da tela inicial</string>
     <string name="settings_support_links_summary">Escolha o que exibir na parte inferior da tela inicial.</string>
     <string name="settings_support_links_finasu">Saiba mais sobre o FinaSU</string>

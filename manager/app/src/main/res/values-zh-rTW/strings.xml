@@ -490,6 +490,8 @@
     <string name="settings_stats_top_layout_grid">網格樣式</string>
     <string name="settings_home_hide_status_tag">隱藏狀態標籤</string>
     <string name="settings_home_hide_status_tag_summary">隱藏首頁狀態卡上的執行模式標籤。</string>
+    <string name="settings_home_badge">娛樂徽章</string>
+    <string name="settings_home_badge_summary">更換首頁狀態卡上的執行模式文字，僅供娛樂。</string>
     <string name="settings_section_layout">版面</string>
     <string name="settings_support_links">首頁底部卡片</string>
     <string name="settings_support_links_summary">選擇首頁底部顯示的內容。</string>

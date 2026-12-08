@@ -493,6 +493,8 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="settings_stats_top_layout_grid">Siatka</string>
     <string name="settings_home_hide_status_tag">Ukryj etykietę stanu</string>
     <string name="settings_home_hide_status_tag_summary">Ukrywa etykietę trybu pracy na karcie stanu strony głównej.</string>
+    <string name="settings_home_badge">Odznaka dla zabawy</string>
+    <string name="settings_home_badge_summary">Zmień napis trybu pracy na karcie stanu strony głównej. Rzeczywisty tryb pracy pozostanie bez zmian.</string>
     <string name="settings_support_links">Dolna karta ekranu głównego</string>
     <string name="settings_support_links_summary">Wybierz, co ma się pojawiać na dole ekranu głównego.</string>
     <string name="settings_support_links_finasu">Poznaj FinaSU</string>

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -13,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import java.util.Locale
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.CpuFrequency
+import me.weishu.kernelsu.ui.component.statustag.StatusTag
 
 /** The gap between the tiles of every multi-column home layout. */
 internal val TileSpacing = 16.dp
@@ -79,6 +81,15 @@ internal fun workingModeLabel(state: HomeUiState): String = when {
     state.lkmMode == true -> "LKM"
     state.lkmMode == false -> "Built-In"
     else -> ""
+}
+
+@Composable
+internal fun HomeModeBadge(label: String) {
+    StatusTag(
+        label = label,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        backgroundColor = MaterialTheme.colorScheme.primary,
+    )
 }
 
 /** The localised SELinux state, shared by the facts card and the layouts that show it inline. */

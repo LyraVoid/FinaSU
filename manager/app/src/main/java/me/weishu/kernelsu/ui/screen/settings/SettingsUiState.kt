@@ -8,6 +8,7 @@ import me.weishu.kernelsu.data.model.FolkMountStatus
 import me.weishu.kernelsu.data.model.FolkZygiskStatus
 import me.weishu.kernelsu.data.model.FeatureChange
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
+import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.SupportLinksStyle
@@ -30,6 +31,8 @@ data class SettingsUiState(
     val homeLayoutStyle: String = HomeLayoutStyle.DEFAULT,
     val statsTopLayout: String = "list",
     val listWorkingCardModeHidden: Boolean = false,
+    val homeBadge: HomeBadge = HomeBadge.Automatic,
+    val homeBadgeText: String = "",
     val supportLinksStyle: String = SupportLinksStyle.DEFAULT,
     val supportLinksCustomTitle: String = "",
     val supportLinksCustomSubtitle: String = "",
@@ -162,6 +165,7 @@ data class SettingsScreenActions(
     val onSetHomeLayoutStyle: (String) -> Unit,
     val onSetStatsTopLayout: (String) -> Unit,
     val onSetListWorkingCardModeHidden: (Boolean) -> Unit,
+    val onSetHomeBadge: (HomeBadge, String) -> Unit,
     val onSetSupportLinksStyle: (String) -> Unit,
     val onSetSupportLinksCustomTitle: (String) -> Unit,
     val onSetSupportLinksCustomSubtitle: (String) -> Unit,

@@ -120,6 +120,7 @@ fun rememberSettingsActions(
         onSetHomeLayoutStyle = viewModel::setHomeLayoutStyle,
         onSetStatsTopLayout = viewModel::setStatsTopLayout,
         onSetListWorkingCardModeHidden = viewModel::setListWorkingCardModeHidden,
+        onSetHomeBadge = viewModel::setHomeBadge,
         onSetSupportLinksStyle = viewModel::setSupportLinksStyle,
         onSetSupportLinksCustomTitle = viewModel::setSupportLinksCustomTitle,
         onSetSupportLinksCustomSubtitle = viewModel::setSupportLinksCustomSubtitle,

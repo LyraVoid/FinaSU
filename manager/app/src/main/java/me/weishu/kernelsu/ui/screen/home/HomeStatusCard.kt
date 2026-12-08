@@ -38,10 +38,11 @@ import me.weishu.kernelsu.ui.theme.FolkType
 @Composable
 internal fun statusStateTexts(state: HomeUiState): List<Pair<String, String>> {
     if (state.ksuVersion == null) return emptyList()
+    val badgeOverride = rememberHomeThemeSettings().badgeOverride
     return buildList {
         val workingMode = workingModeLabel(state)
         if (workingMode.isNotEmpty()) {
-            add(stringResource(R.string.home_running_mode) to workingMode)
+            add(stringResource(R.string.home_running_mode) to (badgeOverride ?: workingMode))
         }
         if (state.isSafeMode) {
             add(stringResource(R.string.safe_mode) to stringResource(R.string.home_state_on))
@@ -137,23 +138,11 @@ internal fun StatusCard(
         notInstalled -> stringResource(R.string.home_click_to_install)
         else -> stringResource(R.string.home_unsupported_reason)
     }
-    val workingMode = if (ksuActive) {
-        when (state.lkmMode) {
-            null -> ""
-            true -> "LKM"
-            else -> "Built-In"
-        }
-    } else ""
-
-    val hideMode = rememberHomeThemeSettings().listWorkingCardModeHidden
-    val statusTrailing: (@Composable () -> Unit)? = if (ksuActive && workingMode.isNotEmpty() && !hideMode) {
-        {
-            StatusTag(
-                label = workingMode,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-                backgroundColor = MaterialTheme.colorScheme.primary
-            )
-        }
+    val themeSettings = rememberHomeThemeSettings()
+    val badge = workingModeLabel(state).takeIf { it.isNotEmpty() && !themeSettings.listWorkingCardModeHidden }
+        ?.let { themeSettings.badgeOverride ?: it }
+    val statusTrailing: (@Composable () -> Unit)? = if (badge != null) {
+        { HomeModeBadge(badge) }
     } else if (notInstalled && state.isSELinuxPermissive) {
         {
             StatusJailbreakButton(onClick = actions.onJailbreakClick)

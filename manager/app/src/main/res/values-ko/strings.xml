@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">그리드</string>
     <string name="settings_home_hide_status_tag">상태 태그 숨기기</string>
     <string name="settings_home_hide_status_tag_summary">홈 상태 카드의 실행 모드 태그를 숨깁니다.</string>
+    <string name="settings_home_badge">재미용 배지</string>
+    <string name="settings_home_badge_summary">홈 상태 카드의 실행 모드 문구를 바꿉니다. 실제 실행 모드는 그대로 유지됩니다.</string>
     <string name="settings_support_links">홈 하단 카드</string>
     <string name="settings_support_links_summary">홈 화면 하단에 표시할 항목을 선택합니다.</string>
     <string name="settings_support_links_finasu">FinaSU 알아보기</string>

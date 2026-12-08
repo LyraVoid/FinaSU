@@ -491,6 +491,8 @@
     <string name="settings_stats_top_layout_grid">شبكة</string>
     <string name="settings_home_hide_status_tag">إخفاء وسم الحالة</string>
     <string name="settings_home_hide_status_tag_summary">إخفاء وسم وضع التشغيل على بطاقة حالة الصفحة الرئيسية.</string>
+    <string name="settings_home_badge">شارة للمرح</string>
+    <string name="settings_home_badge_summary">غيّر نص وضع التشغيل في بطاقة الحالة بالصفحة الرئيسية للمرح فقط.</string>
     <string name="settings_support_links">بطاقة أسفل الرئيسية</string>
     <string name="settings_support_links_summary">اختر ما يظهر أسفل الشاشة الرئيسية.</string>
     <string name="settings_support_links_finasu">تعرّف على FinaSU</string>

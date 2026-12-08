@@ -73,6 +73,7 @@ import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.automirrored.rounded.LabelOff
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.rounded.SpaceDashboard
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -333,6 +334,15 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
                     (it.homeLayoutStyle == HomeLayoutStyle.STATS &&
                         it.statsTopLayout != "grid")
             },
+        )
+    )
+    add(
+        SettingsCategory.APPEARANCE.row(
+            id = "appearance.home_badge",
+            titleRes = R.string.settings_home_badge,
+            summaryRes = R.string.settings_home_badge_summary,
+            icon = Icons.AutoMirrored.Filled.Label,
+            aliases = listOf("badge", "custom", "OKI", "GKI", "LKM", "Built-In"),
         )
     )
     add(

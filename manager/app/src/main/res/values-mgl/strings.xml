@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">网格魔法卡</string>
     <string name="settings_home_hide_status_tag">隐遁状态标签</string>
     <string name="settings_home_hide_status_tag_summary">隐遁魔法大厅状态卡上的运行模式标签。</string>
+    <string name="settings_home_badge">趣味魔力徽章</string>
+    <string name="settings_home_badge_summary">换个魔法大厅状态卡上的运行模式文字玩玩，实际魔力运转如常。</string>
     <string name="settings_support_links">首页底部魔法阵</string>
     <string name="settings_support_links_summary">选择首页底部要缔造的魔法。</string>
     <string name="settings_support_links_finasu">了解 FinaSU</string>

@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">网格样式喵</string>
     <string name="settings_home_hide_status_tag">藏起状态标签喵</string>
     <string name="settings_home_hide_status_tag_summary">把首页状态卡上的运行模式标签藏起来喵</string>
+    <string name="settings_home_badge">娱乐徽章喵</string>
+    <string name="settings_home_badge_summary">给首页状态卡换个好玩的运行模式文字，实际运行模式不会变喵。</string>
     <string name="settings_section_layout">布局喵</string>
     <string name="settings_support_links">首页底部小卡片喵</string>
     <string name="settings_support_links_summary">挑挑首页底下要显示什么喵～</string>

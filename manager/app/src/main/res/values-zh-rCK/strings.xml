@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">网格摆盘</string>
     <string name="settings_home_hide_status_tag">藏起状态记号</string>
     <string name="settings_home_hide_status_tag_summary">把首页状态卡上的运行模式记号藏起来。</string>
+    <string name="settings_home_badge">趣味挂牌</string>
+    <string name="settings_home_badge_summary">给首页状态卡上的运行模式换块挂牌，后厨实际怎么运转照旧。</string>
     <string name="settings_section_layout">摆盘</string>
     <string name="settings_support_links">首页底部小灶</string>
     <string name="settings_support_links_summary">挑挑首页底下摆哪道菜。</string>

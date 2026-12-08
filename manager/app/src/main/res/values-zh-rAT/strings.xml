@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">网格圣卡</string>
     <string name="settings_home_hide_status_tag">隐匿状态印记</string>
     <string name="settings_home_hide_status_tag_summary">隐匿圣光之殿状态卡上之运行模式印记。</string>
+    <string name="settings_home_badge">嬉戏恩印</string>
+    <string name="settings_home_badge_summary">易圣光之殿状态卡上之运行模式文字，聊作嬉戏，实况如故。</string>
     <string name="settings_section_layout">格局</string>
     <string name="settings_support_links">首页底部圣牌</string>
     <string name="settings_support_links_summary">择首页底端所显之圣物。</string>

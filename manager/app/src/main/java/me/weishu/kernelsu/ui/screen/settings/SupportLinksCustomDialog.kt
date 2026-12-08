@@ -26,6 +26,7 @@ internal fun TextInputDialog(
     initialValue: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
+    maxLength: Int = Int.MAX_VALUE,
 ) {
     var value by remember { mutableStateOf(initialValue) }
     AlertDialog(
@@ -34,7 +35,7 @@ internal fun TextInputDialog(
         text = {
             OutlinedTextField(
                 value = value,
-                onValueChange = { value = it },
+                onValueChange = { if (it.length <= maxLength || it.length < value.length) value = it },
                 label = { Text(label) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -42,7 +43,7 @@ internal fun TextInputDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = value.isNotBlank(),
+                enabled = value.isNotBlank() && value.trim().length <= maxLength,
                 onClick = { onConfirm(value.trim()) },
             ) { Text(stringResource(android.R.string.ok)) }
         },

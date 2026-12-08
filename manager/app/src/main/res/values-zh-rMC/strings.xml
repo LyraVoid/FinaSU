@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">网格样式</string>
     <string name="settings_home_hide_status_tag">藏起状态标签</string>
     <string name="settings_home_hide_status_tag_summary">藏起主世界状态卡上的运行模式标签。</string>
+    <string name="settings_home_badge">趣味徽章</string>
+    <string name="settings_home_badge_summary">给主世界状态卡换个运行模式文字玩玩，实际模式不变。</string>
     <string name="settings_section_layout">布局</string>
     <string name="settings_support_links">首页底部合成台</string>
     <string name="settings_support_links_summary">选择首页底部展示的物品。</string>

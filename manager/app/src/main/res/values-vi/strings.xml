@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">Lưới</string>
     <string name="settings_home_hide_status_tag">Ẩn nhãn trạng thái</string>
     <string name="settings_home_hide_status_tag_summary">Ẩn nhãn chế độ chạy trên thẻ trạng thái trang chủ.</string>
+    <string name="settings_home_badge">Huy hiệu vui</string>
+    <string name="settings_home_badge_summary">Đổi chữ hiển thị chế độ chạy trên thẻ trạng thái trang chủ cho vui.</string>
     <string name="settings_support_links">Thẻ dưới cùng trang chủ</string>
     <string name="settings_support_links_summary">Chọn nội dung hiển thị ở cuối màn hình trang chủ.</string>
     <string name="settings_support_links_finasu">Tìm hiểu về FinaSU</string>

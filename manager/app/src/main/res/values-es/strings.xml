@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">Cuadrícula</string>
     <string name="settings_home_hide_status_tag">Ocultar etiqueta de estado</string>
     <string name="settings_home_hide_status_tag_summary">Oculta la etiqueta del modo de ejecución en la tarjeta de estado de inicio.</string>
+    <string name="settings_home_badge">Insignia divertida</string>
+    <string name="settings_home_badge_summary">Cambia por diversión el texto del modo de ejecución en la tarjeta de estado de inicio.</string>
     <string name="settings_support_links">Tarjeta inferior de inicio</string>
     <string name="settings_support_links_summary">Elige qué mostrar en la parte inferior de la pantalla de inicio.</string>
     <string name="settings_support_links_finasu">Aprende sobre FinaSU</string>

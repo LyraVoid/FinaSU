@@ -491,6 +491,8 @@
     <string name="settings_stats_top_layout_grid">Сетка</string>
     <string name="settings_home_hide_status_tag">Скрыть метку состояния</string>
     <string name="settings_home_hide_status_tag_summary">Скрыть метку режима работы на карточке состояния главного экрана.</string>
+    <string name="settings_home_badge">Значок для забавы</string>
+    <string name="settings_home_badge_summary">Измените надпись режима работы на карточке состояния главного экрана. Сам режим не изменится.</string>
     <string name="settings_support_links">Нижняя карточка главной</string>
     <string name="settings_support_links_summary">Выберите, что показывать внизу главного экрана.</string>
     <string name="settings_support_links_finasu">Узнайте о FinaSU</string>

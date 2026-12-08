@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">グリッド</string>
     <string name="settings_home_hide_status_tag">ステータスタグを隠す</string>
     <string name="settings_home_hide_status_tag_summary">ホームのステータスカードにある実行モードのタグを隠します。</string>
+    <string name="settings_home_badge">お遊びバッジ</string>
+    <string name="settings_home_badge_summary">ホームのステータスカードに表示する実行モードの文字を変更します。実際の動作は変わりません。</string>
     <string name="settings_support_links">ホーム下部のカード</string>
     <string name="settings_support_links_summary">ホーム画面の下部に表示する内容を選択します。</string>
     <string name="settings_support_links_finasu">FinaSU について</string>

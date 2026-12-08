@@ -491,6 +491,8 @@
     <string name="settings_stats_top_layout_grid">Izgara</string>
     <string name="settings_home_hide_status_tag">Durum etiketini gizle</string>
     <string name="settings_home_hide_status_tag_summary">Ana sayfa durum kartındaki çalışma modu etiketini gizler.</string>
+    <string name="settings_home_badge">Eğlence rozeti</string>
+    <string name="settings_home_badge_summary">Ana sayfadaki durum kartında görünen çalışma modu metnini eğlence için değiştirin.</string>
     <string name="settings_support_links">Ana ekran alt kartı</string>
     <string name="settings_support_links_summary">Ana ekranın altında neyin görüneceğini seçin.</string>
     <string name="settings_support_links_finasu">FinaSU hakkında bilgi edinin</string>

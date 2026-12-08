@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.Adb
 import androidx.compose.material.icons.filled.AdminPanelSettings
@@ -57,6 +58,7 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.FolkMountMode
 import me.weishu.kernelsu.data.model.FolkMountProvider
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
+import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.NomountDriverState
 import me.weishu.kernelsu.data.model.SupportLinksStyle
@@ -257,6 +259,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
     // card, so everything that reshapes a page sits together. The three text rows below the card
     // picker only apply to the custom card, so they appear alongside it.
     var editingCustomField by remember { mutableStateOf<SupportLinksCustomField?>(null) }
+    var editingHomeBadge by remember { mutableStateOf(false) }
     val customCardSelected = uiState.supportLinksStyle == SupportLinksStyle.CUSTOM
     SegmentedColumn(
         modifier = GroupModifier,
@@ -315,6 +318,26 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 summary = stringResource(id = R.string.settings_home_hide_status_tag_summary),
                 checked = uiState.listWorkingCardModeHidden,
                 onCheckedChange = actions.onSetListWorkingCardModeHidden
+            )
+        }
+        item {
+            val badges = HomeBadge.entries
+            SegmentedDropdownItem(
+                icon = Icons.AutoMirrored.Filled.Label,
+                title = stringResource(R.string.settings_home_badge),
+                summary = stringResource(R.string.settings_home_badge_summary),
+                items = badges.map { badge ->
+                    badge.label ?: stringResource(
+                        if (badge == HomeBadge.Automatic) R.string.settings_folk_mount_mode_auto
+                        else R.string.settings_home_title_custom,
+                    )
+                },
+                selectedIndex = uiState.homeBadge.ordinal,
+                onItemSelected = { index ->
+                    val badge = badges[index]
+                    if (badge == HomeBadge.Custom) editingHomeBadge = true
+                    else actions.onSetHomeBadge(badge, "")
+                },
             )
         }
         item {
@@ -411,6 +434,20 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 leadingContent = { Icon(Icons.Rounded.Link, null) },
             )
         }
+    }
+
+    if (editingHomeBadge) {
+        TextInputDialog(
+            title = stringResource(R.string.settings_home_badge),
+            label = stringResource(R.string.settings_home_title_custom),
+            initialValue = uiState.homeBadgeText,
+            maxLength = 12,
+            onConfirm = { text ->
+                actions.onSetHomeBadge(HomeBadge.Custom, text.replace('\n', ' ').replace('\r', ' '))
+                editingHomeBadge = false
+            },
+            onDismiss = { editingHomeBadge = false },
+        )
     }
 
     when (editingCustomField) {

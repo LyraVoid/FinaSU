@@ -15,6 +15,7 @@ import me.weishu.kernelsu.data.model.FolkMountMode
 import me.weishu.kernelsu.data.model.FolkZygiskStatus
 import me.weishu.kernelsu.data.model.FolkMountStatus
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
+import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.ModuleCustomOrderStore
@@ -129,6 +130,19 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var listWorkingCardModeHidden: Boolean
         get() = prefs.getBoolean("list_working_card_mode_hidden", false)
         set(value) = prefs.edit { putBoolean("list_working_card_mode_hidden", value) }
+
+    override val homeBadge: HomeBadge
+        get() = HomeBadge.fromPreference(prefs.getString("home_badge", null))
+
+    override val homeBadgeText: String
+        get() = prefs.getString("home_badge_text", "").orEmpty()
+
+    override fun setHomeBadge(badge: HomeBadge, customText: String) {
+        prefs.edit {
+            putString("home_badge", badge.name)
+            if (badge == HomeBadge.Custom) putString("home_badge_text", customText)
+        }
+    }
 
     override var hideHomeFingerprint: Boolean
         get() = prefs.getBoolean("hide_home_fingerprint", false)

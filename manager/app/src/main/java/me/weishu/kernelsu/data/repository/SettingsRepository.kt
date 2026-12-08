@@ -4,6 +4,7 @@ import me.weishu.kernelsu.data.model.FolkMountMode
 import me.weishu.kernelsu.data.model.FolkZygiskStatus
 import me.weishu.kernelsu.data.model.FolkMountStatus
 import me.weishu.kernelsu.data.model.FeatureChange
+import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.SuiStatus
 import me.weishu.kernelsu.data.model.SuiApp
@@ -23,6 +24,9 @@ interface SettingsRepository {
     var colorContrast: String
     var statsTopLayout: String
     var listWorkingCardModeHidden: Boolean
+    val homeBadge: HomeBadge
+    val homeBadgeText: String
+    fun setHomeBadge(badge: HomeBadge, customText: String)
     var hideHomeFingerprint: Boolean
     var hideHomeZygisk: Boolean
     var hideHomeSusfs: Boolean

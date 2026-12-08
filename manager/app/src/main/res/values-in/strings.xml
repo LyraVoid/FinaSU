@@ -489,6 +489,8 @@
     <string name="settings_stats_top_layout_grid">Grid</string>
     <string name="settings_home_hide_status_tag">Sembunyikan label status</string>
     <string name="settings_home_hide_status_tag_summary">Sembunyikan label mode berjalan pada kartu status beranda.</string>
+    <string name="settings_home_badge">Lencana hiburan</string>
+    <string name="settings_home_badge_summary">Ubah teks mode berjalan pada kartu status beranda, hanya untuk hiburan.</string>
     <string name="settings_support_links">Kartu bawah beranda</string>
     <string name="settings_support_links_summary">Pilih apa yang ditampilkan di bagian bawah layar beranda.</string>
     <string name="settings_support_links_finasu">Pelajari FinaSU</string>

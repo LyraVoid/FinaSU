@@ -372,6 +372,8 @@
     <string name="settings_stats_top_layout_grid">网格样式</string>
     <string name="settings_home_hide_status_tag">隐藏状态标签</string>
     <string name="settings_home_hide_status_tag_summary">隐藏首页状态卡上的运行模式标签。</string>
+    <string name="settings_home_badge">娱乐徽章</string>
+    <string name="settings_home_badge_summary">更换首页工作卡上的运行模式文字，仅供娱乐。</string>
     <string name="settings_section_layout">布局</string>
     <string name="settings_support_links">首页底部卡片</string>
     <string name="settings_support_links_summary">选择首页底部显示的内容。</string>
