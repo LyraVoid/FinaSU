@@ -273,6 +273,8 @@ dependencies {
 
     implementation(libs.liquid.android)
 
+    implementation(libs.coui.material3)
+
     implementation(libs.coil.compose)
 
     implementation(libs.appiconloader)

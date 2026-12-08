@@ -1084,6 +1084,10 @@
     <string name="kernel_modules_log_boot">启动 ID</string>
     <string name="kernel_modules_unknown">未知</string>
     <string name="settings_theme_options">圣光主题选项</string>
+    <string name="settings_ui_skin">界面之格</string>
+    <string name="settings_ui_skin_summary">凡应用皆用 Material 3 Expressive，或易以 COUI 组件与 ColorOS 之表面。COUI 之原生圣栏、圣钮与朦胧之质，须 Android 14 以上。</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_amoled_theme">AMOLED 纯黑主题</string>
     <string name="settings_amoled_theme_desc">为深色模式覆以纯黑圣幕</string>
     <string name="settings_switch_icon">启用按钮指示器</string>

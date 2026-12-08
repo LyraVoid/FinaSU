@@ -1076,6 +1076,10 @@
     <string name="kernel_modules_log_boot">ID загрузки</string>
     <string name="kernel_modules_unknown">Неизвестно</string>
     <string name="settings_theme_options">Параметры темы</string>
+    <string name="settings_ui_skin">Оформление интерфейса</string>
+    <string name="settings_ui_skin_summary">Использовать Material 3 Expressive везде или компоненты COUI с поверхностями в стиле ColorOS. COUI требует Android 14 или новее для нативных панелей, кнопок и размытия.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Макет</string>
     <string name="settings_support_links_custom">Свой</string>
     <string name="settings_support_links_custom_title">Заголовок карточки</string>

@@ -1084,6 +1084,10 @@
     <string name="kernel_modules_log_boot">启动 ID 喵</string>
     <string name="kernel_modules_unknown">不知道喵</string>
     <string name="settings_theme_options">主题选项喵</string>
+    <string name="settings_ui_skin">界面风格</string>
+    <string name="settings_ui_skin_summary">整个应用都用 Material 3 Expressive，或者换成 COUI 组件和 ColorOS 风格表面喵。COUI 的原生栏位、按钮和模糊材质得 Android 14 以上喵。</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_amoled_theme">AMOLED 纯黑主题喵</string>
     <string name="settings_amoled_theme_desc">给深色模式铺纯黑底喵</string>
     <string name="settings_switch_icon">启用按钮指示器喵</string>

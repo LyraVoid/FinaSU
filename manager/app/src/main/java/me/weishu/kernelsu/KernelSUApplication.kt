@@ -8,6 +8,8 @@ import android.system.Os
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import com.itos.coui.material3.CouiMaterial3Style
+import com.itos.coui.theme.Coui
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.data.security.SecurityRepository
 import me.weishu.kernelsu.data.security.SecurityRepositoryImpl
@@ -53,6 +55,7 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
 
     override fun onCreate() {
         super.onCreate()
+        Coui.initialize(defaultStyle = CouiMaterial3Style())
         ksuApp = this
         me.weishu.kernelsu.data.sui.SuiPermissionHost.attach(this)
 

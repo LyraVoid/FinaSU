@@ -1,7 +1,10 @@
 package me.weishu.kernelsu.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialExpressiveTheme
@@ -11,11 +14,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowInsetsControllerCompat
+import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperDim
@@ -39,6 +46,7 @@ private val DarkRippleAlpha = RippleAlpha(
 fun MaterialKernelSUTheme(
     appSettings: AppSettings,
     preview: ThemePreviewSnapshot? = null,
+    skin: String = UiSkin.MATERIAL,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -161,7 +169,25 @@ fun MaterialKernelSUTheme(
                 LocalFolkWallpaperTokens provides wallpaperTokens,
             ) {
                 if (preview == null) MonetColorsProvider.UpdateCss(colorScheme)
-                content()
+                if (skin == UiSkin.COUI) {
+                    ProvideCouiMenuBackdrop { windowSource ->
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .then(windowSource)
+                                .then(
+                                    if (wallpaperActive) Modifier
+                                    else Modifier.background(animatedColorScheme.background)
+                                )
+                        ) {
+                            CompositionLocalProvider(LocalCouiDarkTheme provides darkTheme) {
+                                content()
+                            }
+                        }
+                    }
+                } else {
+                    content()
+                }
             }
         }
     )

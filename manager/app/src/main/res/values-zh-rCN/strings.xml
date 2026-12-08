@@ -360,6 +360,10 @@
     <string name="settings_theme">主题设置</string>
     <string name="settings_theme_summary">自定义更多主题选项</string>
     <string name="settings_theme_options">主题选项</string>
+    <string name="settings_ui_skin">界面风格</string>
+    <string name="settings_ui_skin_summary">全应用使用 Material 3 Expressive，或改用 COUI 组件与 ColorOS 风格表面。COUI 的原生栏位、按钮与模糊材质需要 Android 14 及以上。</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_home_layout">首页布局</string>
     <string name="settings_home_layout_summary">选择首页的排布方式。</string>
     <string name="settings_home_layout_circle">CircleUI</string>

@@ -1076,6 +1076,10 @@
     <string name="kernel_modules_log_boot">معرّف الإقلاع</string>
     <string name="kernel_modules_unknown">غير معروف</string>
     <string name="settings_theme_options">خيارات المظهر</string>
+    <string name="settings_ui_skin">مظهر الواجهة</string>
+    <string name="settings_ui_skin_summary">استخدم Material 3 Expressive في كل مكان، أو مكونات COUI بأسطح بنمط ColorOS. يتطلب COUI نظام Android 14 أو أحدث لأشرطته وأزراره وضبابه الأصلي.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">التخطيط</string>
     <string name="settings_support_links_custom">مخصص</string>
     <string name="settings_support_links_custom_title">عنوان البطاقة</string>

@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.automirrored.rounded.LabelOff
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.SpaceDashboard
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -62,6 +63,7 @@ import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.NomountDriverState
 import me.weishu.kernelsu.data.model.SupportLinksStyle
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
 import me.weishu.kernelsu.ui.component.folkMountWarningText
@@ -178,6 +180,28 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                     trailingContent = {
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                     }
+                )
+            }
+            add {
+                val supportedUiSkins = UiSkin.supported
+                val uiSkinItems = supportedUiSkins.map { skin ->
+                    stringResource(
+                        when (skin) {
+                            UiSkin.COUI -> R.string.settings_ui_skin_coui
+                            else -> R.string.settings_ui_skin_material
+                        }
+                    )
+                }
+                val selectedUiSkin = supportedUiSkins.indexOf(uiState.uiSkin).coerceAtLeast(0)
+                SegmentedDropdownItem(
+                    icon = Icons.Rounded.Layers,
+                    title = stringResource(id = R.string.settings_ui_skin),
+                    summary = stringResource(id = R.string.settings_ui_skin_summary),
+                    items = uiSkinItems,
+                    selectedIndex = selectedUiSkin,
+                    onItemSelected = { index ->
+                        actions.onSetUiSkin(supportedUiSkins.getOrElse(index) { UiSkin.MATERIAL })
+                    },
                 )
             }
             add {

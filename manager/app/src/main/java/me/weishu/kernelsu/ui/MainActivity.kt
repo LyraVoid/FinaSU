@@ -98,7 +98,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ksuApp
+import me.weishu.kernelsu.ui.component.FolkScaffold
 import me.weishu.kernelsu.ui.component.security.AuthenticationHost
 import me.weishu.kernelsu.ui.component.security.AppLockGate
 import me.weishu.kernelsu.ui.component.security.LocalAppUnlocked
@@ -330,11 +332,12 @@ open class MainActivity : FragmentActivity() {
                     url = uiState.supportLinksCustomUrl,
                 ),
                 LocalLayoutVariant provides uiState.layoutVariant,
+                LocalUiSkin provides uiState.uiSkin,
                 LocalWallpaperPage provides wallpaperPage,
                 LocalCapabilityState provides capability,
                 LocalAppAuthenticator provides authenticationSession.authenticator,
             ) {
-                KernelSUTheme(appSettings = appSettings) {
+                KernelSUTheme(appSettings = appSettings, skin = uiState.uiSkin) {
                     AppLockGate(authenticationSession, onCancel = { finish() }) {
                     if (LocalAppUnlocked.current) IntentDispatcher(intentChannel = intentChannel)
                     val flashRoute = navigator.current() as? Route.Flash
@@ -513,13 +516,7 @@ open class MainActivity : FragmentActivity() {
                             .trackNavPointer(navOriginState)
                     ) {
                         WallpaperBackgroundLayer()
-                        androidx.compose.material3.Scaffold(
-                            containerColor = if (LocalFolkWallpaperTokens.current != null) {
-                                Color.Transparent
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainer
-                            }
-                        ) { navDisplay() }
+                        FolkScaffold(containerColor = folkContainerColor()) { navDisplay() }
                     }
                     val prefs = remember {
                         ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -568,6 +565,13 @@ open class MainActivity : FragmentActivity() {
     private fun queueIntent(intent: Intent) {
         intentChannel.trySend(intent.normalizedForDispatch())
     }
+}
+
+@Composable
+private fun folkContainerColor(): Color = when {
+    LocalFolkWallpaperTokens.current != null -> Color.Transparent
+    LocalUiSkin.current == UiSkin.COUI -> MaterialTheme.colorScheme.background
+    else -> MaterialTheme.colorScheme.surfaceContainer
 }
 
 /** Some file managers put the payload of a VIEW intent into this legacy list extra. */
@@ -804,19 +808,12 @@ fun MainScreen(
             }
         }
 
-        val wallpaperActive = LocalFolkWallpaperTokens.current != null
         if (useNavigationRail) {
             val startInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
                 .only(WindowInsetsSides.Start)
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
 
-            androidx.compose.material3.Scaffold(
-                containerColor = if (wallpaperActive) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                }
-            ) {
+            FolkScaffold(containerColor = folkContainerColor()) {
                 Row {
                     SideRail(
                         navigationBadge = navigationBadge,
@@ -846,13 +843,9 @@ fun MainScreen(
                 BottomBar(navigationBadge)
             }
 
-            androidx.compose.material3.Scaffold(
+            FolkScaffold(
                 bottomBar = bottomBar,
-                containerColor = if (wallpaperActive) {
-                    Color.Transparent
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                }
+                containerColor = folkContainerColor(),
             ) { innerPadding ->
                 pagerContent(innerPadding.calculateBottomPadding())
             }

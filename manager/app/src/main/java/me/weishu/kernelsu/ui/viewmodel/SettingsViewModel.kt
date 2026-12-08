@@ -23,6 +23,7 @@ import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.SupportLinksStyle
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.data.susfs.SusfsRepository
@@ -77,6 +78,7 @@ class SettingsViewModel(
             val supportLinksCustomUrl = repo.supportLinksCustomUrl
             val themeStoreMode = repo.themeStoreMode
             val layoutVariant = repo.layoutVariant
+            val uiSkin = repo.uiSkin
             val colorStyle = repo.colorStyle
             val colorSpec = repo.colorSpec
             val isLkmMode = repo.isLkmMode()
@@ -172,6 +174,7 @@ class SettingsViewModel(
                     supportLinksCustomUrl = supportLinksCustomUrl,
                     themeStoreMode = themeStoreMode,
                     layoutVariant = layoutVariant,
+                    uiSkin = uiSkin,
                     hideHomeFingerprint = repo.hideHomeFingerprint,
                     hideHomeZygisk = repo.hideHomeZygisk,
                     hideHomeSusfs = repo.hideHomeSusfs,
@@ -407,6 +410,12 @@ class SettingsViewModel(
         val normalized = LayoutVariant.fromValue(variant)
         repo.layoutVariant = normalized
         _uiState.update { it.copy(layoutVariant = normalized) }
+    }
+
+    fun setUiSkin(skin: String) {
+        val normalized = UiSkin.fromValue(skin)
+        repo.uiSkin = normalized
+        _uiState.update { it.copy(uiSkin = normalized) }
     }
 
     fun setHideHomeFingerprint(hidden: Boolean) {

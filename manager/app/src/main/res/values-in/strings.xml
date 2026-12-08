@@ -1074,6 +1074,10 @@
     <string name="kernel_modules_log_boot">ID boot</string>
     <string name="kernel_modules_unknown">Tidak diketahui</string>
     <string name="settings_theme_options">Opsi tema</string>
+    <string name="settings_ui_skin">Tampilan antarmuka</string>
+    <string name="settings_ui_skin_summary">Gunakan Material 3 Expressive di seluruh aplikasi, atau komponen COUI dengan permukaan bergaya ColorOS. COUI memerlukan Android 14 atau lebih baru untuk bilah, tombol, dan efek blur aslinya.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Tata letak</string>
     <string name="settings_support_links_custom">Kustom</string>
     <string name="settings_support_links_custom_title">Judul kartu</string>

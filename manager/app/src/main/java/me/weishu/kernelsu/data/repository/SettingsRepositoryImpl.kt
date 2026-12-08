@@ -17,6 +17,7 @@ import me.weishu.kernelsu.data.model.FolkMountStatus
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.ModuleCustomOrderStore
 import me.weishu.kernelsu.data.model.ModuleSortGroup
@@ -220,6 +221,10 @@ class SettingsRepositoryImpl : SettingsRepository {
             prefs.getString("layout_variant", LayoutVariant.M3E)
         )
         set(value) = prefs.edit { putString("layout_variant", LayoutVariant.fromValue(value)) }
+
+    override var uiSkin: String
+        get() = UiSkin.fromValue(prefs.getString("ui_skin", UiSkin.MATERIAL))
+        set(value) = prefs.edit { putString("ui_skin", UiSkin.fromValue(value)) }
 
     override var moduleSortGroups: Set<ModuleSortGroup>
         get() = ModuleSortPriorityStore.decode(prefs.getString(ModuleSortPriorityStore.Key, null))

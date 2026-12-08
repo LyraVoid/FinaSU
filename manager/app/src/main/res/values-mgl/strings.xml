@@ -1074,6 +1074,10 @@
     <string name="kernel_modules_log_boot">启动 ID</string>
     <string name="kernel_modules_unknown">未知</string>
     <string name="settings_theme_options">主题魔法选项</string>
+    <string name="settings_ui_skin">Интерфэйсийн загвар</string>
+    <string name="settings_ui_skin_summary">Бүх апп-д Material 3 Expressive, эсвэл ColorOS загвартай COUI бүрэлдэхүүнийг ашиглана. COUI-ийн үндсэн бар, товч, бүдэгрүүлэлтэд Android 14 ба түүнээс дээш шаардлагатай.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">布局</string>
     <string name="settings_support_links_custom">自定魔法</string>
     <string name="settings_support_links_custom_title">魔法卡片标题</string>

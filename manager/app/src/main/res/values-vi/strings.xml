@@ -1074,6 +1074,10 @@
     <string name="kernel_modules_log_boot">ID khởi động</string>
     <string name="kernel_modules_unknown">Không xác định</string>
     <string name="settings_theme_options">Tùy chọn chủ đề</string>
+    <string name="settings_ui_skin">Giao diện</string>
+    <string name="settings_ui_skin_summary">Dùng Material 3 Expressive cho toàn bộ ứng dụng, hoặc các thành phần COUI với bề mặt kiểu ColorOS. COUI cần Android 14 trở lên cho thanh, nút và hiệu ứng mờ gốc.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Bố cục</string>
     <string name="settings_support_links_custom">Tùy chỉnh</string>
     <string name="settings_support_links_custom_title">Tiêu đề thẻ</string>

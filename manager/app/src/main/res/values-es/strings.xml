@@ -1074,6 +1074,10 @@
     <string name="kernel_modules_log_boot">ID de arranque</string>
     <string name="kernel_modules_unknown">Desconocido</string>
     <string name="settings_theme_options">Opciones de tema</string>
+    <string name="settings_ui_skin">Estilo de la interfaz</string>
+    <string name="settings_ui_skin_summary">Usa Material 3 Expressive en toda la app, o los componentes COUI con superficies al estilo ColorOS. COUI necesita Android 14 o posterior para sus barras, botones y desenfoque nativos.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Diseño</string>
     <string name="settings_support_links_custom">Personalizado</string>
     <string name="settings_support_links_custom_title">Título de la tarjeta</string>

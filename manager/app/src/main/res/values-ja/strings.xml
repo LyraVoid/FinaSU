@@ -1074,6 +1074,10 @@
     <string name="kernel_modules_log_boot">起動 ID</string>
     <string name="kernel_modules_unknown">不明</string>
     <string name="settings_theme_options">テーマオプション</string>
+    <string name="settings_ui_skin">インターフェースのスタイル</string>
+    <string name="settings_ui_skin_summary">アプリ全体で Material 3 Expressive を使うか、ColorOS 風の表面を持つ COUI コンポーネントを使います。COUI のネイティブなバー・ボタン・ぼかしには Android 14 以降が必要です。</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">レイアウト</string>
     <string name="settings_support_links_custom">カスタム</string>
     <string name="settings_support_links_custom_title">カードのタイトル</string>

@@ -1074,6 +1074,10 @@
     <string name="kernel_modules_log_boot">부팅 ID</string>
     <string name="kernel_modules_unknown">알 수 없음</string>
     <string name="settings_theme_options">테마 옵션</string>
+    <string name="settings_ui_skin">인터페이스 스킨</string>
+    <string name="settings_ui_skin_summary">앱 전체에 Material 3 Expressive를 적용하거나 ColorOS 스타일 표면의 COUI 구성 요소를 사용합니다. COUI의 기본 바, 버튼, 블러는 Android 14 이상이 필요합니다.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">레이아웃</string>
     <string name="settings_support_links_custom">사용자 지정</string>
     <string name="settings_support_links_custom_title">카드 제목</string>

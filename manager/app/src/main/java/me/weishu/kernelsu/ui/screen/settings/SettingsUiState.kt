@@ -10,6 +10,7 @@ import me.weishu.kernelsu.data.model.FeatureChange
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.model.NomountStatus
 import me.weishu.kernelsu.data.model.SupportLinksStyle
 import me.weishu.kernelsu.data.model.SuiStatus
@@ -39,6 +40,7 @@ data class SettingsUiState(
     val supportLinksCustomUrl: String = "",
     val themeStoreMode: String = ThemeStoreMode.UNSET,
     val layoutVariant: String = LayoutVariant.M3E,
+    val uiSkin: String = UiSkin.MATERIAL,
     val hideHomeFingerprint: Boolean = false,
     val hideHomeZygisk: Boolean = false,
     val hideHomeSusfs: Boolean = false,
@@ -172,6 +174,7 @@ data class SettingsScreenActions(
     val onSetSupportLinksCustomUrl: (String) -> Unit,
     val onSetThemeStoreMode: (String) -> Unit,
     val onSetLayoutVariant: (String) -> Unit,
+    val onSetUiSkin: (String) -> Unit,
     val onSetHideHomeFingerprint: (Boolean) -> Unit,
     val onSetHideHomeZygisk: (Boolean) -> Unit,
     val onSetHideHomeSusfs: (Boolean) -> Unit,

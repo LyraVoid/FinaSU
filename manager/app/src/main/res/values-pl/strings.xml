@@ -1078,6 +1078,10 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="kernel_modules_log_boot">Identyfikator rozruchu</string>
     <string name="kernel_modules_unknown">Nieznany</string>
     <string name="settings_theme_options">Opcje motywu</string>
+    <string name="settings_ui_skin">Wygląd interfejsu</string>
+    <string name="settings_ui_skin_summary">Używaj Material 3 Expressive w całej aplikacji albo komponentów COUI z powierzchniami w stylu ColorOS. COUI wymaga Androida 14 lub nowszego dla natywnych pasków, przycisków i rozmycia.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Układ</string>
     <string name="settings_support_links_custom">Niestandardowy</string>
     <string name="settings_support_links_custom_title">Tytuł karty</string>

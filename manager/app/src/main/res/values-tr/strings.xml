@@ -1076,6 +1076,10 @@
     <string name="kernel_modules_log_boot">Önyükleme kimliği</string>
     <string name="kernel_modules_unknown">Bilinmiyor</string>
     <string name="settings_theme_options">Tema seçenekleri</string>
+    <string name="settings_ui_skin">Arayüz görünümü</string>
+    <string name="settings_ui_skin_summary">Uygulama genelinde Material 3 Expressive veya ColorOS tarzı yüzeylere sahip COUI bileşenlerini kullanın. COUI, kendi çubukları, düğmeleri ve bulanıklığı için Android 14 veya üstünü gerektirir.</string>
+    <string name="settings_ui_skin_material">Material</string>
+    <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Düzen</string>
     <string name="settings_support_links_custom">Özel</string>
     <string name="settings_support_links_custom_title">Kart başlığı</string>
