@@ -158,6 +158,7 @@ yarn docs:build  # Production build
 - Do not skip the `cargo ndk` steps; plain `cargo check` will not validate Android targets.
 - Manager builds fail if `libksud.so` is missing; create it before any Gradle command.
 - For a release APK use `./build.sh all` (or at least `./build.sh ksud apk repack`) rather than shipping a hand-built `assembleRelease` output.
+- For manual Manager validation on a device with the signed app, build with `APP_BUILD_TYPE=debug ./build.sh apk repack`. Verify the APK's V2 signature and match its signing certificate to the installed `me.yuki.fina` before updating in place with `adb install -r`.
 - Run `./gradlew :app:connectedDebugAndroidTest` with `-PIS_PR_BUILD=true` on a phone holding the signed app: the default package replaces `me.yuki.fina`, losing its data, while the PR build installs `me.yuki.fina.pr` beside it.
 - FolkZygisk is not unconditionally active: it stands down when another Zygisk provider is installed, so the built-in engine alone does not prove Zygisk is running.
 - SUSFS controls only work on kernels that already carry the kernel-side SUSFS patch; never describe the module as providing SUSFS.
