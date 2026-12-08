@@ -20,11 +20,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.view.WindowInsetsControllerCompat
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.theme.CouiTheme
 import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.coui.CouiCapabilities
 import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
+import me.weishu.kernelsu.ui.coui.folkCouiColorScheme
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperDim
@@ -172,6 +174,15 @@ fun MaterialKernelSUTheme(
             ) {
                 if (preview == null) MonetColorsProvider.UpdateCss(colorScheme)
                 if (skin == UiSkin.COUI) {
+                    val couiDark = if (wallpaperActive) darkNeutral else darkTheme
+                    val couiScheme = remember(animatedColorScheme, wallpaperTokens, darkTheme, amoledMode) {
+                        folkCouiColorScheme(
+                            scheme = animatedColorScheme,
+                            tokens = wallpaperTokens,
+                            dark = darkTheme,
+                            amoled = amoledMode,
+                        )
+                    }
                     val couiCapabilities = remember(context, wallpaperActive) {
                         CouiCapabilities.from(
                             context = context,
@@ -189,11 +200,13 @@ fun MaterialKernelSUTheme(
                                     else Modifier.background(animatedColorScheme.background)
                                 )
                         ) {
-                            CompositionLocalProvider(
-                                LocalCouiDarkTheme provides darkTheme,
-                                LocalCouiCapabilities provides couiCapabilities,
-                            ) {
-                                content()
+                            CouiTheme(darkTheme = couiDark, colorScheme = couiScheme) {
+                                CompositionLocalProvider(
+                                    LocalCouiDarkTheme provides couiDark,
+                                    LocalCouiCapabilities provides couiCapabilities,
+                                ) {
+                                    content()
+                                }
                             }
                         }
                     }
