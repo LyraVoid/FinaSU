@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -96,7 +97,7 @@ import me.weishu.kernelsu.data.modulestore.StoreRepository
 import me.weishu.kernelsu.data.modulestore.StoreSourceKind
 import me.weishu.kernelsu.ui.component.dialog.ConfirmDialogHandle
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
-import me.weishu.kernelsu.ui.component.markdown.GithubMarkdown
+import me.weishu.kernelsu.ui.component.markdown.LazyDocumentColumn
 import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveTabRow
@@ -800,7 +801,11 @@ private fun ReadmeTab(
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     val layoutDirection = LocalLayoutDirection.current
-    LazyColumn(
+    LazyDocumentColumn(
+        content = description.takeUnless(String::isBlank),
+        baseUrl = null,
+        state = rememberLazyListState(),
+        isMarkdown = true,
         modifier = Modifier
             .fillMaxSize()
             .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -811,23 +816,17 @@ private fun ReadmeTab(
             bottom = innerPadding.calculateBottomPadding(),
         ),
     ) {
-        item {
+        Box(
+            modifier = Modifier.fillParentMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
             if (description.isBlank()) {
-                Box(
-                    modifier = Modifier.fillParentMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.module_repo_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            } else {
-                GithubMarkdown(
-                    content = description,
-                    isMarkdown = true,
-                    containerColor = MaterialTheme.colorScheme.surface,
+                Text(
+                    text = stringResource(R.string.module_repo_empty),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            } else {
+                LoadingIndicator()
             }
         }
     }
