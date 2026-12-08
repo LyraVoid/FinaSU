@@ -35,6 +35,7 @@ import me.weishu.kernelsu.data.security.AuthMethod
 import me.weishu.kernelsu.data.security.SecurityTarget
 import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.LocalMainPagerState
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.bottombar.BottomBar
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
@@ -92,20 +93,23 @@ class ThemePreviewActivity : ComponentActivity() {
         val parts = intent.getStringArrayListExtra("theme_parts").orEmpty()
             .mapNotNull { name -> ThemePart.entries.firstOrNull { it.name == name } }
             .toSet()
+        val skin = SettingsRepositoryImpl().uiSkin
         setContent {
             val loaded = remember(directory, parts) {
                 loadSnapshot(directory, ThemeSelection(parts))
             }
             val snapshot = loaded.getOrNull()
             if (snapshot == null) {
-                KernelSUTheme {
-                    Text(
-                        text = loaded.exceptionOrNull()?.message.orEmpty(),
-                        modifier = Modifier.padding(24.dp),
-                    )
+                CompositionLocalProvider(LocalUiSkin provides skin) {
+                    KernelSUTheme(skin = skin) {
+                        Text(
+                            text = loaded.exceptionOrNull()?.message.orEmpty(),
+                            modifier = Modifier.padding(24.dp),
+                        )
+                    }
                 }
             } else {
-                ThemePreviewContent(snapshot, onBack = ::finish)
+                ThemePreviewContent(snapshot, skin, onBack = ::finish)
             }
         }
     }
@@ -121,7 +125,7 @@ private fun loadSnapshot(directory: String?, selection: ThemeSelection): Result<
 }
 
 @Composable
-private fun ThemePreviewContent(snapshot: ThemePreviewSnapshot, onBack: () -> Unit) {
+private fun ThemePreviewContent(snapshot: ThemePreviewSnapshot, skin: String, onBack: () -> Unit) {
     val repository = remember { SettingsRepositoryImpl() }
     val systemDensity = LocalDensity.current
     val density = remember(systemDensity) {
@@ -150,6 +154,7 @@ private fun ThemePreviewContent(snapshot: ThemePreviewSnapshot, onBack: () -> Un
             rootStatus = RootShellStatus.Ready,
         ),
         LocalLayoutVariant provides repository.layoutVariant,
+        LocalUiSkin provides skin,
         LocalEnableNavigationBadge provides repository.enableNavigationBadge,
         LocalModuleDescriptionMaxLines provides repository.moduleDescriptionMaxLines,
         LocalSupportLinksStyle provides repository.supportLinksStyle,
@@ -159,7 +164,7 @@ private fun ThemePreviewContent(snapshot: ThemePreviewSnapshot, onBack: () -> Un
             url = repository.supportLinksCustomUrl,
         ),
     ) {
-        KernelSUTheme(appSettings = snapshot.appSettings, preview = snapshot) {
+        KernelSUTheme(appSettings = snapshot.appSettings, preview = snapshot, skin = skin) {
             CompositionLocalProvider(
                 LocalThemePreview provides snapshot,
                 LocalThemePreviewBack provides onBack,
