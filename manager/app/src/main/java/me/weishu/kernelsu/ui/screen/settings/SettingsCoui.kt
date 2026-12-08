@@ -35,6 +35,8 @@ import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.rememberCouiTextStyle
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.CouiCard
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
@@ -276,7 +278,7 @@ private fun CategoryCell(
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(entry.category.titleRes),
-            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+            style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
             color = colors.title,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
