@@ -75,6 +75,8 @@ import androidx.compose.ui.unit.dp
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedItemContainer
@@ -171,10 +173,13 @@ fun ColorPaletteScreenMaterial(
             verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
             item {
+                // The COUI skin takes its materials and accent from the COUI preset palette, so the
+                // Material color knobs below have no effect there and stay hidden.
+                val coui = LocalUiSkin.current == UiSkin.COUI
                 SegmentedColumn(
                     modifier = ThemeGroupModifier,
-                    content = listOf(
-                        {
+                    content = buildList {
+                        add {
                             SegmentedItemContainer {
                                 ThemeModeRow(
                                     activeMode = activeMode,
@@ -185,47 +190,49 @@ fun ColorPaletteScreenMaterial(
                                     }
                                 )
                             }
-                        },
-                        {
-                            SegmentedItemContainer {
-                                KeyColorPicker(
-                                    currentKeyColor = currentKeyColor,
-                                    systemSwatch = systemSwatch,
-                                    rippleColor = if (darkTheme) {
-                                        Color.Black.copy(alpha = 0.50f)
-                                    } else {
-                                        Color.White.copy(alpha = 0.90f)
-                                    },
-                                    onSelect = { color ->
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onSetKeyColor(color)
-                                    }
-                                )
+                        }
+                        if (!coui) {
+                            add {
+                                SegmentedItemContainer {
+                                    KeyColorPicker(
+                                        currentKeyColor = currentKeyColor,
+                                        systemSwatch = systemSwatch,
+                                        rippleColor = if (darkTheme) {
+                                            Color.Black.copy(alpha = 0.50f)
+                                        } else {
+                                            Color.White.copy(alpha = 0.90f)
+                                        },
+                                        onSelect = { color ->
+                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                            actions.onSetKeyColor(color)
+                                        }
+                                    )
+                                }
                             }
-                        },
-                        {
-                            SegmentedItemContainer {
-                                ColorSpecRow(
-                                    selected = colorSpec,
-                                    onSelect = { spec ->
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onSetColorSpec(spec.name)
-                                    }
-                                )
+                            add {
+                                SegmentedItemContainer {
+                                    ColorSpecRow(
+                                        selected = colorSpec,
+                                        onSelect = { spec ->
+                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                            actions.onSetColorSpec(spec.name)
+                                        }
+                                    )
+                                }
                             }
-                        },
-                        {
-                            SegmentedItemContainer {
-                                ColorStyleRow(
-                                    selected = colorStyle,
-                                    onSelect = { style ->
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onSetColorStyle(style.name)
-                                    }
-                                )
+                            add {
+                                SegmentedItemContainer {
+                                    ColorStyleRow(
+                                        selected = colorStyle,
+                                        onSelect = { style ->
+                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                            actions.onSetColorStyle(style.name)
+                                        }
+                                    )
+                                }
                             }
-                        },
-                    ),
+                        }
+                    },
                 )
             }
 
