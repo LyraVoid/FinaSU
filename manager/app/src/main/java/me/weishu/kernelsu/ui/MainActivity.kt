@@ -115,6 +115,7 @@ import me.weishu.kernelsu.ui.component.bottombar.LocalFloatingBarReservedHeight
 import me.weishu.kernelsu.ui.component.bottombar.LocalFloatingBarVisible
 import me.weishu.kernelsu.ui.component.bottombar.LocalIsFloatingNavMode
 import me.weishu.kernelsu.ui.component.bottombar.MainPagerState
+import me.weishu.kernelsu.ui.component.bottombar.coui.CouiFloatingBarReservedHeight
 import me.weishu.kernelsu.ui.component.bottombar.NavBarVisibilityConfig
 import me.weishu.kernelsu.ui.component.bottombar.NavMode
 import me.weishu.kernelsu.ui.component.bottombar.NavModeConfig
@@ -832,7 +833,11 @@ fun MainScreen(
                 visibility = floatingBarVisibility,
                 autoHide = floatingAutoHide,
                 swipeHide = floatingSwipeHide,
-                reservedHeight = floatingBarReservedHeight(floatingBarCompact, floatingBarStyle),
+                reservedHeight = if (LocalUiSkin.current == UiSkin.COUI) {
+                    CouiFloatingBarReservedHeight
+                } else {
+                    floatingBarReservedHeight(floatingBarCompact, floatingBarStyle)
+                },
                 navigationBadge = navigationBadge,
                 liquidState = floatingLiquidState,
                 onUserInteraction = { floatingBarVisibility.onUserInteraction() },
