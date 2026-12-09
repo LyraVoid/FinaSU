@@ -64,8 +64,10 @@ import me.weishu.kernelsu.data.netisolate.NetIsolatePolicy
 import me.weishu.kernelsu.data.netisolate.NetIsolateStatus
 import me.weishu.kernelsu.data.netisolate.mode
 import me.weishu.kernelsu.data.netisolate.supportsMode
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.uts.UtsTarget
 import me.weishu.kernelsu.data.uts.UtsTargetApp
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
@@ -132,6 +134,11 @@ fun NetIsolateScreen() {
             snackbar.showSnackbar(it)
             viewModel.clearMessage()
         }
+    }
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        NetIsolateCoui(state = state, viewModel = viewModel, snackbar = snackbar)
+        return
     }
 
     if (confirmClear) {
@@ -709,7 +716,7 @@ private fun NetIsolateEventRow(
     )
 }
 
-private fun formatNetIsolateTime(timestampNanos: Long): String {
+internal fun formatNetIsolateTime(timestampNanos: Long): String {
     val ageMillis = (SystemClock.uptimeMillis() - timestampNanos / 1_000_000).coerceAtLeast(0)
     val epochMillis = System.currentTimeMillis() - ageMillis
     return NETISOLATE_EVENT_TIME.format(
@@ -717,7 +724,7 @@ private fun formatNetIsolateTime(timestampNanos: Long): String {
     )
 }
 
-private fun formatNetIsolateEndpoint(event: NetIsolateEvent): String {
+internal fun formatNetIsolateEndpoint(event: NetIsolateEvent): String {
     if (event.address.isBlank()) {
         return when (event.family) {
             "inet" -> "AF_INET"
