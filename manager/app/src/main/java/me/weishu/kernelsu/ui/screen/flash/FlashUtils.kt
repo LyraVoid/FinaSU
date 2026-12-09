@@ -21,6 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -33,8 +38,10 @@ import me.weishu.kernelsu.data.backup.BackupKind
 import me.weishu.kernelsu.data.backup.PreFlashBackup
 import me.weishu.kernelsu.data.backup.backupResult
 import me.weishu.kernelsu.data.backup.source.ModuleInstaller
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.FolkTextButton
 import me.weishu.kernelsu.ui.util.FlashResult
 import me.weishu.kernelsu.ui.util.LkmSelection
@@ -338,6 +345,31 @@ fun JailbreakFlashWarningDialog(
         }
     }
 
+    val confirmText = if (countdown > 0) {
+        stringResource(R.string.jailbreak_flash_warning_countdown, countdown)
+    } else {
+        stringResource(R.string.install_next)
+    }
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        val backdrop = rememberCouiWindowBackdrop()
+        CouiDialog(
+            visible = true,
+            onDismissRequest = onDismiss,
+            title = stringResource(android.R.string.dialog_alert_title),
+            message = stringResource(R.string.jailbreak_flash_warning),
+            confirmAction = CouiDialogAction(confirmText, onConfirm, enabled = countdown == 0),
+            dismissAction = CouiDialogAction(stringResource(android.R.string.cancel), onDismiss),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
+            },
+        ) {}
+        return
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(android.R.string.dialog_alert_title)) },
@@ -352,12 +384,7 @@ fun JailbreakFlashWarningDialog(
                 onClick = onConfirm,
                 enabled = countdown == 0
             ) {
-                Text(
-                    if (countdown > 0)
-                        stringResource(R.string.jailbreak_flash_warning_countdown, countdown)
-                    else
-                        stringResource(R.string.install_next)
-                )
+                Text(confirmText)
             }
         },
         dismissButton = {
