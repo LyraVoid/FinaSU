@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FontDownload
-import androidx.compose.material.icons.filled.Gesture
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Password
 import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Policy
@@ -1010,29 +1008,11 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
     // Authentication
     add(
         SettingsCategory.AUTHENTICATION.row(
-            id = "authentication.default_method",
-            titleRes = R.string.security_default_method,
-            summaryRes = R.string.security_default_method_summary,
+            id = "authentication.biometric",
+            titleRes = R.string.security_biometric_title,
+            summaryRes = R.string.security_biometric_summary,
             icon = Icons.Filled.Fingerprint,
-            aliases = listOf("authentication", "biometric", "fingerprint", "method"),
-        )
-    )
-    add(
-        SettingsCategory.AUTHENTICATION.row(
-            id = "authentication.pin",
-            titleRes = R.string.security_pin_set,
-            summaryRes = R.string.security_pin_configured,
-            icon = Icons.Filled.Password,
-            aliases = listOf("pin", "password", "code", "change pin", "set pin"),
-        )
-    )
-    add(
-        SettingsCategory.AUTHENTICATION.row(
-            id = "authentication.pattern",
-            titleRes = R.string.security_pattern_set,
-            summaryRes = R.string.security_pattern_configured,
-            icon = Icons.Filled.Gesture,
-            aliases = listOf("pattern", "gesture", "change pattern", "set pattern"),
+            aliases = listOf("authentication", "biometric", "fingerprint", "biometrics"),
         )
     )
     SecurityTarget.entries.forEach { target ->

@@ -101,9 +101,6 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.component.FolkScaffold
-import me.weishu.kernelsu.ui.component.security.AuthenticationHost
-import me.weishu.kernelsu.ui.component.security.AppLockGate
-import me.weishu.kernelsu.ui.component.security.LocalAppUnlocked
 import me.weishu.kernelsu.ui.component.security.LocalAppAuthenticator
 import me.weishu.kernelsu.ui.component.security.rememberAuthenticationSession
 import me.weishu.kernelsu.ui.component.bottombar.BottomBar
@@ -338,8 +335,7 @@ open class MainActivity : FragmentActivity() {
                 LocalAppAuthenticator provides authenticationSession.authenticator,
             ) {
                 KernelSUTheme(appSettings = appSettings, skin = uiState.uiSkin) {
-                    AppLockGate(authenticationSession, onCancel = { finish() }) {
-                    if (LocalAppUnlocked.current) IntentDispatcher(intentChannel = intentChannel)
+                    IntentDispatcher(intentChannel = intentChannel)
                     val flashRoute = navigator.current() as? Route.Flash
                     var flashBackEnabled by remember(flashRoute) { mutableStateOf(false) }
                     val navigateBack: () -> Unit = {
@@ -536,9 +532,7 @@ open class MainActivity : FragmentActivity() {
                             },
                         )
                     }
-                    }
                     SideEffect { contentReady = true }
-                    AuthenticationHost(authenticationSession)
                 }
             }
         }

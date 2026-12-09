@@ -49,7 +49,7 @@ class FolkCouiColorSchemeTest {
             chrome = group,
             selection = group,
         )
-        val scheme = folkCouiColorScheme(light, tokens, dark = false, amoled = false)
+        val scheme = folkCouiColorScheme(light, tokens = tokens, dark = false, amoled = false)
         assertEquals(Color.Transparent, scheme.background)
         assertEquals(group.fill, scheme.card)
         assertEquals(group.contentColor, scheme.onSurface)

@@ -43,8 +43,7 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
     val securityRepository: SecurityRepository by lazy {
         SecurityRepositoryImpl(
             getSharedPreferences(SecurityRepositoryImpl.PREFS_NAME, MODE_PRIVATE),
-            biometricSupported = { BiometricAuthenticator.isSupported(this) },
-        )
+            canAuthenticate = { BiometricAuthenticator.isSupported(this) },        )
     }
     /** Reversible secret storage (WebDAV password); distinct from the one-way credential vault. */
     val backupSecrets: SecretStore by lazy { KeystoreSecretStore(this) }

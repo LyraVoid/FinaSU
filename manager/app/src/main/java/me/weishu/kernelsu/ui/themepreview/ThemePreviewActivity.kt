@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
-import me.weishu.kernelsu.data.security.AuthMethod
 import me.weishu.kernelsu.data.security.SecurityTarget
 import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.LocalMainPagerState
@@ -241,7 +240,7 @@ private fun PreviewTouchBlocker(onBack: () -> Unit) {
 private object PreviewAuthenticator : AppAuthenticator {
     override fun isProtected(target: SecurityTarget) = false
     override suspend fun require(target: SecurityTarget, fresh: Boolean) = false
-    override suspend fun changeDefault(method: AuthMethod) = false
+    override suspend fun setEnabled(enabled: Boolean) = false
     override suspend fun setTargetProtected(target: SecurityTarget, protected: Boolean) = false
     override fun invalidate() = Unit
 }
