@@ -117,7 +117,7 @@ internal fun WallpaperGalleryCoui(
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 when {
-                    state.loading || state.refreshing -> Box(
+                    state.loading && state.items.isEmpty() -> Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
                     ) {

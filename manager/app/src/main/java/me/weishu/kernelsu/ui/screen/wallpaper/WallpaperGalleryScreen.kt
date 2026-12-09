@@ -144,7 +144,7 @@ fun WallpaperGalleryScreen() {
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
                 when {
-                    state.loading || state.refreshing -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    state.loading && state.items.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         GalleryLoading(stringResource(R.string.wallpaper_gallery_loading))
                     }
 
