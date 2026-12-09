@@ -47,10 +47,12 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.umount.UmountPath
 import me.weishu.kernelsu.data.umount.UmountPathError
 import me.weishu.kernelsu.data.umount.UmountPathSource
 import me.weishu.kernelsu.data.umount.UmountPathsData
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
@@ -70,17 +72,29 @@ import me.weishu.kernelsu.wallpaper.WallpaperSurfaceRole
 fun UmountPathsScreen() {
     val viewModel = viewModel<UmountPathsViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        UmountPathsCoui(
+            state = state,
+            onRefresh = viewModel::refresh,
+            onAdd = viewModel::add,
+            onDelete = viewModel::delete,
+            onClear = viewModel::clear,
+        )
+        return
+    }
+
     val navigator = LocalNavigator.current
     val scrollBehavior = TopAppBarDefaults
         .exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     var showAdd by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<UmountPath?>(null) }
     var pendingClear by remember { mutableStateOf(false) }
-
-    LifecycleResumeEffect(Unit) {
-        viewModel.refresh()
-        onPauseOrDispose { }
-    }
 
     ExpressiveScaffold(
         topBar = {
@@ -336,7 +350,7 @@ private fun Message(text: String) {
 }
 
 @Composable
-private fun noticeText(notice: UmountPathsNotice?): String = stringResource(
+internal fun noticeText(notice: UmountPathsNotice?): String = stringResource(
     when (notice) {
         UmountPathsNotice.ADDED -> R.string.umount_paths_added
         UmountPathsNotice.DELETED -> R.string.umount_paths_deleted
@@ -442,7 +456,7 @@ private fun PathRow(entry: UmountPath, actionable: Boolean, onClick: () -> Unit)
 }
 
 @Composable
-private fun flagsText(flags: Int): String = stringResource(
+internal fun flagsText(flags: Int): String = stringResource(
     when (flags) {
         0 -> R.string.umount_paths_flags_standard
         UmountPathsData.MNT_DETACH -> R.string.umount_paths_flags_detach
@@ -506,7 +520,7 @@ private fun AddPathDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     )
 }
 
-private fun validationResource(error: UmountPathError): Int =
+internal fun validationResource(error: UmountPathError): Int =
     when (error) {
         UmountPathError.NOT_ABSOLUTE -> R.string.umount_path_invalid_absolute
         UmountPathError.ROOT -> R.string.umount_path_invalid_root
