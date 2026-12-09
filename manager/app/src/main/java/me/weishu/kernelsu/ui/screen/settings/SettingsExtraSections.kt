@@ -57,6 +57,8 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarIconConfig
 import me.weishu.kernelsu.ui.component.bottombar.FloatingBarConfig
@@ -447,6 +449,11 @@ private fun NavIconItemRow(
  */
 @Composable
 fun DisplayDensitySection(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        DisplayDensitySectionCoui(uiState, actions)
+        return
+    }
+
     TonalCard(modifier = SectionModifier) {
         val sliderState = rememberSliderState(
             value = uiState.pageScale,
@@ -543,6 +550,38 @@ fun DisplayDensitySection(uiState: SettingsUiState, actions: SettingsScreenActio
                     actions.onSetModuleDescriptionMaxLines(sliderState.value.roundToInt())
                 },
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun DisplayDensitySectionCoui(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    val unitLines = stringResource(R.string.unit_lines)
+
+    SettingsColumn(modifier = SectionModifier) {
+        item {
+            SettingsSlider(
+                icon = Icons.Rounded.AspectRatio,
+                title = stringResource(R.string.settings_page_scale),
+                summary = stringResource(R.string.settings_page_scale_summary),
+                value = uiState.pageScale,
+                valueRange = PAGE_SCALE_MIN..PAGE_SCALE_MAX,
+                valueText = { "${(it * 100).toInt()}%" },
+                discreteSteps = if (SliderTrackConfig.isDiscrete) PAGE_SCALE_DISCRETE_STEPS else 0,
+                onValueChangeFinished = { actions.onSetPageScale(it) },
+            )
+        }
+        item {
+            SettingsSlider(
+                icon = Icons.Rounded.Description,
+                title = stringResource(R.string.settings_module_description_max_lines),
+                summary = stringResource(R.string.settings_module_description_max_lines_summary),
+                value = uiState.moduleDescriptionMaxLines.toFloat(),
+                valueRange = 1f..5f,
+                valueText = { "${it.roundToInt()} $unitLines" },
+                discreteSteps = 3,
+                onValueChangeFinished = { actions.onSetModuleDescriptionMaxLines(it.roundToInt()) },
             )
         }
     }
