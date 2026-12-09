@@ -326,7 +326,7 @@ fun SuiPermissionsMaterial(
 
 /** The Sui channel reports its own failures as codes; anything else is shown as it arrived. */
 @Composable
-private fun suiErrorText(message: String): String = when {
+internal fun suiErrorText(message: String): String = when {
     message == "sui_bridge_unavailable" -> stringResource(R.string.sui_error_bridge)
     message.startsWith("sui_no_") -> stringResource(R.string.sui_error_no_value)
     message == "sui_setting_rejected" -> stringResource(R.string.sui_error_rejected)

@@ -16,3 +16,8 @@ fun ManagerNextIcon(modifier: Modifier = Modifier) {
 internal fun CouiPopupIcon(modifier: Modifier = Modifier, contentDescription: String? = null) {
     Icon(painterResource(CouiR.drawable.coui_pop_up_next), contentDescription, modifier)
 }
+
+@Composable
+fun ManagerMoreIcon(contentDescription: String?) {
+    Icon(painterResource(R.drawable.manager_coui_more), contentDescription)
+}

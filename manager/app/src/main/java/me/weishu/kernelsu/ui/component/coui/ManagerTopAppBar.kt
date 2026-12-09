@@ -1,30 +1,85 @@
 package me.weishu.kernelsu.ui.component.coui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.topappbar.CouiCollapsingAppBarDefaults
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.CouiTopAppBarScrollBehavior
 import com.itos.coui.topappbar.LargeTopAppBar
+import com.itos.coui.topappbar.TopAppBarSurface
 import com.itos.coui.topappbar.TopAppBar as CouiTopAppBar
 
 internal val CompactSearchListSpacing = CouiPageDefaults.groupSpacing / 2
 // The COUI large title's blur extends below the measured top bar.
 internal val LargeTopBarContentSpacing = 8.dp
+
+@Composable
+internal fun ManagerCouiCompactHeader(
+    backdrop: CouiBackdrop,
+    title: @Composable () -> Unit,
+    navigationIcon: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+    belowTitle: @Composable () -> Unit,
+) {
+    val colors = CouiTopAppBarDefaults.colors()
+    TopAppBarSurface(
+        modifier = Modifier.fillMaxWidth(),
+        backdrop = backdrop,
+        referenceBlurRadius = with(LocalDensity.current) { 30f.toDp() },
+        bottomExtension = CompactSearchListSpacing - 2.dp,
+        gradientSpeed = 3f,
+    ) {
+        Column {
+            CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .windowInsetsPadding(CouiTopAppBarDefaults.windowInsets)
+                        .height(CouiTopAppBarDefaults.height)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CompositionLocalProvider(LocalContentColor provides colors.navigationIconColor, content = navigationIcon)
+                    Box(
+                        Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
+                    ) {
+                        CompositionLocalProvider(LocalContentColor provides colors.titleColor) {
+                            ProvideTextStyle(CouiTopAppBarDefaults.titleTextStyle(), title)
+                        }
+                    }
+                    CompositionLocalProvider(LocalContentColor provides colors.actionIconColor) { actions() }
+                }
+            }
+            belowTitle()
+        }
+    }
+}
 
 class ManagerTopBarScrollBehavior internal constructor(
     internal val coui: CouiTopAppBarScrollBehavior,
