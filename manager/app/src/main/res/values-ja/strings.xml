@@ -983,13 +983,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">メタデータの注記</string>
     <string name="kernel_modules_error">ストアエラー</string>
-    <string name="kernel_modules_params_title">%1$s のパラメータ</string>
+    <string name="kernel_modules_params_title">実行パラメータを編集</string>
     <string name="kernel_modules_params_help">これらのパラメータはモジュールの読み込み時にのみカーネルへ渡されます。複数の値は空白で区切ってください。</string>
     <string name="kernel_modules_params_field">読み込みパラメータ（任意）</string>
     <string name="kernel_modules_save_params">パラメータを保存</string>
     <string name="kernel_modules_basic_info">モジュール情報</string>
     <string name="kernel_modules_technical_info">技術情報</string>
-    <string name="kernel_modules_log_title">%1$s の最後の結果</string>
+    <string name="kernel_modules_log_title">前回の読み込み結果</string>
     <string name="kernel_modules_no_log">読み込みはまだ試行されていません。</string>
     <string name="kernel_modules_log_operation">操作</string>
     <string name="kernel_modules_log_outcome">結果</string>

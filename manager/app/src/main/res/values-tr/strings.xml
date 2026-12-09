@@ -985,13 +985,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Üst veri notları</string>
     <string name="kernel_modules_error">Depo hatası</string>
-    <string name="kernel_modules_params_title">%1$s parametreleri</string>
+    <string name="kernel_modules_params_title">Çalışma parametrelerini düzenle</string>
     <string name="kernel_modules_params_help">Bu parametreler yalnızca modül yüklenirken çekirdeğe aktarılır. Birden çok değeri boşlukla ayırın.</string>
     <string name="kernel_modules_params_field">Yükleme parametreleri (isteğe bağlı)</string>
     <string name="kernel_modules_save_params">Parametreleri kaydet</string>
     <string name="kernel_modules_basic_info">Modül bilgileri</string>
     <string name="kernel_modules_technical_info">Teknik bilgiler</string>
-    <string name="kernel_modules_log_title">%1$s için son sonuç</string>
+    <string name="kernel_modules_log_title">Son yükleme sonucu</string>
     <string name="kernel_modules_no_log">Henüz yükleme denenmedi.</string>
     <string name="kernel_modules_log_operation">İşlem</string>
     <string name="kernel_modules_log_outcome">Sonuç</string>

@@ -985,13 +985,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">ملاحظات البيانات الوصفية</string>
     <string name="kernel_modules_error">خطأ في التخزين</string>
-    <string name="kernel_modules_params_title">معلمات %1$s</string>
+    <string name="kernel_modules_params_title">تعديل معلمات التشغيل</string>
     <string name="kernel_modules_params_help">تُمرَّر هذه المعلمات إلى النواة فقط عند تحميل الوحدة. افصل بين القيم المتعددة بمسافات.</string>
     <string name="kernel_modules_params_field">معلمات التحميل (اختياري)</string>
     <string name="kernel_modules_save_params">حفظ المعلمات</string>
     <string name="kernel_modules_basic_info">معلومات الوحدة</string>
     <string name="kernel_modules_technical_info">المعلومات التقنية</string>
-    <string name="kernel_modules_log_title">آخر نتيجة لـ %1$s</string>
+    <string name="kernel_modules_log_title">نتيجة آخر تحميل</string>
     <string name="kernel_modules_no_log">لم تُجرَّب أي عملية تحميل بعد.</string>
     <string name="kernel_modules_log_operation">العملية</string>
     <string name="kernel_modules_log_outcome">النتيجة</string>

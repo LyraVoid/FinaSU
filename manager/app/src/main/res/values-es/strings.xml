@@ -983,13 +983,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Notas de metadatos</string>
     <string name="kernel_modules_error">Error de almacenamiento</string>
-    <string name="kernel_modules_params_title">Parámetros de %1$s</string>
+    <string name="kernel_modules_params_title">Editar parámetros de ejecución</string>
     <string name="kernel_modules_params_help">Estos parámetros se pasan al kernel solo cuando se carga el módulo. Separa varios valores con espacios.</string>
     <string name="kernel_modules_params_field">Parámetros de carga (opcional)</string>
     <string name="kernel_modules_save_params">Guardar parámetros</string>
     <string name="kernel_modules_basic_info">Información del módulo</string>
     <string name="kernel_modules_technical_info">Información técnica</string>
-    <string name="kernel_modules_log_title">Último resultado de %1$s</string>
+    <string name="kernel_modules_log_title">Resultado de la última carga</string>
     <string name="kernel_modules_no_log">Todavía no se ha intentado cargar.</string>
     <string name="kernel_modules_log_operation">Operación</string>
     <string name="kernel_modules_log_outcome">Resultado</string>

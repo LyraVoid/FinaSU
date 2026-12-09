@@ -1098,7 +1098,7 @@ private fun ModuleActionRowCoui(
 }
 
 @Composable
-private fun CouiModuleActionButton(config: ModuleButtonConfig, iconOnly: Boolean) {
+internal fun CouiModuleActionButton(config: ModuleButtonConfig, iconOnly: Boolean) {
     val colors = when (config.role) {
         ModuleButtonRole.Primary -> CouiButtonDefaults.primaryColors()
         ModuleButtonRole.Destructive -> CouiButtonDefaults.secondaryColors()
@@ -1130,7 +1130,7 @@ private fun CouiModuleActionButton(config: ModuleButtonConfig, iconOnly: Boolean
 }
 
 @Composable
-private fun ModuleTagCoui(
+internal fun ModuleTagCoui(
     text: String,
     containerColor: Color,
     contentColor: Color,

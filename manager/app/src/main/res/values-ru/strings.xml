@@ -985,13 +985,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Примечания к метаданным</string>
     <string name="kernel_modules_error">Ошибка хранилища</string>
-    <string name="kernel_modules_params_title">Параметры %1$s</string>
+    <string name="kernel_modules_params_title">Изменение параметров запуска</string>
     <string name="kernel_modules_params_help">Эти параметры передаются ядру только при загрузке модуля. Разделяйте несколько значений пробелами.</string>
     <string name="kernel_modules_params_field">Параметры загрузки (необязательно)</string>
     <string name="kernel_modules_save_params">Сохранить параметры</string>
     <string name="kernel_modules_basic_info">Сведения о модуле</string>
     <string name="kernel_modules_technical_info">Технические сведения</string>
-    <string name="kernel_modules_log_title">Последний результат %1$s</string>
+    <string name="kernel_modules_log_title">Результат последней загрузки</string>
     <string name="kernel_modules_no_log">Попыток загрузки ещё не было.</string>
     <string name="kernel_modules_log_operation">Операция</string>
     <string name="kernel_modules_log_outcome">Результат</string>

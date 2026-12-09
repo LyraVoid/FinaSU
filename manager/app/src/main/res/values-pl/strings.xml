@@ -987,13 +987,13 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Uwagi o metadanych</string>
     <string name="kernel_modules_error">Błąd magazynu</string>
-    <string name="kernel_modules_params_title">Parametry modułu %1$s</string>
+    <string name="kernel_modules_params_title">Edytuj parametry uruchomienia</string>
     <string name="kernel_modules_params_help">Te parametry są przekazywane do jądra tylko podczas ładowania modułu. Oddziel wiele wartości spacjami.</string>
     <string name="kernel_modules_params_field">Parametry ładowania (opcjonalne)</string>
     <string name="kernel_modules_save_params">Zapisz parametry</string>
     <string name="kernel_modules_basic_info">Informacje o module</string>
     <string name="kernel_modules_technical_info">Informacje techniczne</string>
-    <string name="kernel_modules_log_title">Ostatni wynik modułu %1$s</string>
+    <string name="kernel_modules_log_title">Wynik ostatniego wczytania</string>
     <string name="kernel_modules_no_log">Nie podjęto jeszcze próby załadowania.</string>
     <string name="kernel_modules_log_operation">Operacja</string>
     <string name="kernel_modules_log_outcome">Wynik</string>

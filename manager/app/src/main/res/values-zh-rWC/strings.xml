@@ -993,13 +993,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">元示</string>
     <string name="kernel_modules_error">存庫之誤</string>
-    <string name="kernel_modules_params_title">%1$s 之參</string>
+    <string name="kernel_modules_params_title">修其運行參數</string>
     <string name="kernel_modules_params_help">此參唯載其器時授於內核。諸值以空格分之。</string>
     <string name="kernel_modules_params_field">載參（可略）</string>
     <string name="kernel_modules_save_params">銘其參</string>
     <string name="kernel_modules_basic_info">模組之訊</string>
     <string name="kernel_modules_technical_info">技術之訊</string>
-    <string name="kernel_modules_log_title">%1$s 之前次果</string>
+    <string name="kernel_modules_log_title">前次載果</string>
     <string name="kernel_modules_no_log">尚未試載。</string>
     <string name="kernel_modules_log_operation">所行</string>
     <string name="kernel_modules_log_outcome">所果</string>

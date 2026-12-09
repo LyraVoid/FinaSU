@@ -983,13 +983,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Ghi chú siêu dữ liệu</string>
     <string name="kernel_modules_error">Lỗi lưu trữ</string>
-    <string name="kernel_modules_params_title">Tham số cho %1$s</string>
+    <string name="kernel_modules_params_title">Sửa tham số chạy</string>
     <string name="kernel_modules_params_help">Các tham số này chỉ được truyền cho nhân khi mô-đun được tải. Phân tách nhiều giá trị bằng dấu cách.</string>
     <string name="kernel_modules_params_field">Tham số tải (tùy chọn)</string>
     <string name="kernel_modules_save_params">Lưu tham số</string>
     <string name="kernel_modules_basic_info">Thông tin mô-đun</string>
     <string name="kernel_modules_technical_info">Thông tin kỹ thuật</string>
-    <string name="kernel_modules_log_title">Kết quả gần nhất của %1$s</string>
+    <string name="kernel_modules_log_title">Kết quả tải lần trước</string>
     <string name="kernel_modules_no_log">Chưa có lần tải nào được thử.</string>
     <string name="kernel_modules_log_operation">Thao tác</string>
     <string name="kernel_modules_log_outcome">Kết quả</string>

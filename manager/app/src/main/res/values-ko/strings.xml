@@ -983,13 +983,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">메타데이터 참고</string>
     <string name="kernel_modules_error">저장소 오류</string>
-    <string name="kernel_modules_params_title">%1$s 매개변수</string>
+    <string name="kernel_modules_params_title">실행 매개변수 수정</string>
     <string name="kernel_modules_params_help">이 매개변수는 모듈을 로드할 때만 커널로 전달됩니다. 여러 값은 공백으로 구분하세요.</string>
     <string name="kernel_modules_params_field">로드 매개변수(선택 사항)</string>
     <string name="kernel_modules_save_params">매개변수 저장</string>
     <string name="kernel_modules_basic_info">모듈 정보</string>
     <string name="kernel_modules_technical_info">기술 정보</string>
-    <string name="kernel_modules_log_title">%1$s의 마지막 결과</string>
+    <string name="kernel_modules_log_title">마지막 로드 결과</string>
     <string name="kernel_modules_no_log">아직 로드를 시도하지 않았습니다.</string>
     <string name="kernel_modules_log_operation">작업</string>
     <string name="kernel_modules_log_outcome">결과</string>

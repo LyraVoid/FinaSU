@@ -983,13 +983,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Catatan metadata</string>
     <string name="kernel_modules_error">Kesalahan penyimpanan</string>
-    <string name="kernel_modules_params_title">Parameter untuk %1$s</string>
+    <string name="kernel_modules_params_title">Edit parameter runtime</string>
     <string name="kernel_modules_params_help">Parameter ini diteruskan ke kernel hanya saat modul dimuat. Pisahkan beberapa nilai dengan spasi.</string>
     <string name="kernel_modules_params_field">Parameter pemuatan (opsional)</string>
     <string name="kernel_modules_save_params">Simpan parameter</string>
     <string name="kernel_modules_basic_info">Informasi modul</string>
     <string name="kernel_modules_technical_info">Informasi teknis</string>
-    <string name="kernel_modules_log_title">Hasil terakhir untuk %1$s</string>
+    <string name="kernel_modules_log_title">Hasil pemuatan terakhir</string>
     <string name="kernel_modules_no_log">Belum ada upaya pemuatan.</string>
     <string name="kernel_modules_log_operation">Operasi</string>
     <string name="kernel_modules_log_outcome">Hasil</string>

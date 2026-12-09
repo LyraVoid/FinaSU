@@ -993,13 +993,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">元数据提示喵</string>
     <string name="kernel_modules_error">存储出错喵</string>
-    <string name="kernel_modules_params_title">%1$s 的参数喵</string>
+    <string name="kernel_modules_params_title">修改运行参数喵</string>
     <string name="kernel_modules_params_help">这些参数只会在加载这个模块时传给内核喵。多个值之间用空格隔开喵。</string>
     <string name="kernel_modules_params_field">加载参数（可选）喵</string>
     <string name="kernel_modules_save_params">保存参数喵</string>
     <string name="kernel_modules_basic_info">模块信息喵</string>
     <string name="kernel_modules_technical_info">技术信息喵</string>
-    <string name="kernel_modules_log_title">%1$s 的最近结果喵</string>
+    <string name="kernel_modules_log_title">上次加载结果喵</string>
     <string name="kernel_modules_no_log">还没试过加载喵。</string>
     <string name="kernel_modules_log_operation">操作喵</string>
     <string name="kernel_modules_log_outcome">结果喵</string>

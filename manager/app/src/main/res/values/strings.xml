@@ -1039,13 +1039,13 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">Metadata notes</string>
     <string name="kernel_modules_error">Store error</string>
-    <string name="kernel_modules_params_title">Parameters for %1$s</string>
+    <string name="kernel_modules_params_title">Edit runtime parameters</string>
     <string name="kernel_modules_params_help">These parameters are passed to the kernel only when this module is loaded. Separate multiple values with spaces.</string>
     <string name="kernel_modules_params_field">Load parameters (optional)</string>
     <string name="kernel_modules_save_params">Save parameters</string>
     <string name="kernel_modules_basic_info">Module information</string>
     <string name="kernel_modules_technical_info">Technical information</string>
-    <string name="kernel_modules_log_title">Last result for %1$s</string>
+    <string name="kernel_modules_log_title">Last load result</string>
     <string name="kernel_modules_no_log">No load has been attempted yet.</string>
     <string name="kernel_modules_log_operation">Operation</string>
     <string name="kernel_modules_log_outcome">Result</string>

@@ -998,8 +998,8 @@
     <string name="kernel_modules_sha256">SHA-256</string>
     <string name="kernel_modules_diagnostics">中繼資料提示</string>
     <string name="kernel_modules_error">儲存錯誤</string>
-    <string name="kernel_modules_params_title">%1$s 的參數</string>
-    <string name="kernel_modules_log_title">%1$s 的最近結果</string>
+    <string name="kernel_modules_params_title">修改執行參數</string>
+    <string name="kernel_modules_log_title">上次載入結果</string>
     <string name="kernel_modules_no_log">尚未嘗試載入。</string>
     <string name="kernel_modules_log_operation">操作</string>
     <string name="kernel_modules_log_outcome">結果</string>
