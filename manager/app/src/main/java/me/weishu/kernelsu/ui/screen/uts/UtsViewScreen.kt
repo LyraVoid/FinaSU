@@ -47,9 +47,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.uts.UtsViewPhase
 import me.weishu.kernelsu.data.uts.UtsViewMode
 import me.weishu.kernelsu.data.uts.UtsViewStatus
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.kernel.BootSlotSource
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
@@ -81,6 +83,12 @@ fun UtsViewScreen() {
     val viewModel = viewModel<UtsViewViewModel>()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = LocalNavigator.current
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        UtsViewCoui(state = state, viewModel = viewModel)
+        return
+    }
+
     val snackbar = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
