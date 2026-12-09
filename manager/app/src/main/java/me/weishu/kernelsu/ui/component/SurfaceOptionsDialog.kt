@@ -18,8 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.snapToPercent
+import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 import me.weishu.kernelsu.ui.screen.wallpaper.SurfaceCallbacks
 import me.weishu.kernelsu.ui.screen.wallpaper.surfaceRows
 import me.weishu.kernelsu.wallpaper.WallpaperConfig
@@ -97,7 +97,7 @@ fun SurfaceOptionsDialog(
             if (isSaving) {
                 CircularProgressIndicator()
             } else {
-                SegmentedColumn(
+                SettingsColumn(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     content = rows,
                 )

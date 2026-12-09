@@ -69,9 +69,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.media.VisualMediaConfig
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.ImageCropPickerHost
 import me.weishu.kernelsu.ui.component.SurfaceImagePickerHost
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
@@ -340,24 +345,45 @@ fun WallpaperScreen() {
     )
 
     if (showResetDialog) {
-        AlertDialog(
-            onDismissRequest = { showResetDialog = false },
-            title = { Text(stringResource(R.string.wallpaper_reset_theme)) },
-            text = { Text(stringResource(R.string.wallpaper_reset_theme_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    showResetDialog = false
-                    resetTheme()
-                }) {
-                    Text(stringResource(R.string.wallpaper_reset_theme))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
-        )
+        if (LocalUiSkin.current == UiSkin.COUI) {
+            CouiDialog(
+                visible = true,
+                onDismissRequest = { showResetDialog = false },
+                title = stringResource(R.string.wallpaper_reset_theme),
+                message = stringResource(R.string.wallpaper_reset_theme_confirm),
+                confirmAction = CouiDialogAction(
+                    text = stringResource(R.string.wallpaper_reset_theme),
+                    onClick = {
+                        showResetDialog = false
+                        resetTheme()
+                    },
+                ),
+                dismissAction = CouiDialogAction(
+                    text = stringResource(android.R.string.cancel),
+                    onClick = { showResetDialog = false },
+                ),
+                dark = CouiTheme.isDark,
+            ) {}
+        } else {
+            AlertDialog(
+                onDismissRequest = { showResetDialog = false },
+                title = { Text(stringResource(R.string.wallpaper_reset_theme)) },
+                text = { Text(stringResource(R.string.wallpaper_reset_theme_confirm)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showResetDialog = false
+                        resetTheme()
+                    }) {
+                        Text(stringResource(R.string.wallpaper_reset_theme))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showResetDialog = false }) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                },
+            )
+        }
     }
 
     val state = WallpaperUiState(
@@ -487,7 +513,11 @@ fun WallpaperScreen() {
         onResetTheme = { showResetDialog = true },
     )
 
-    WallpaperScreenMaterial(state, actions, snackbarHost)
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        WallpaperScreenCoui(state, actions, snackbarHost)
+    } else {
+        WallpaperScreenMaterial(state, actions, snackbarHost)
+    }
 }
 
 @Composable

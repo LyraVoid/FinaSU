@@ -186,11 +186,27 @@ fun MaterialKernelSUTheme(
                 if (preview == null) MonetColorsProvider.UpdateCss(colorScheme)
                 if (skin == UiSkin.COUI) {
                     val couiDark = if (wallpaperActive) darkNeutral else darkTheme
-                    val couiScheme = remember(animatedColorScheme, wallpaperTokens, darkTheme, amoledMode) {
+                    // A wallpaper must not pull the COUI accent back to the M3 palette: the COUI
+                    // preset owns the accent unless a key color or the wallpaper itself was chosen.
+                    val couiAccentScheme = if (
+                        wallpaperActive && !couiMonet && wallpaperSeed == Color.Unspecified
+                    ) {
+                        remember(couiDark, amoledMode) { nativeCouiColorScheme(couiDark, amoledMode) }
+                    } else {
+                        null
+                    }
+                    val couiScheme = remember(
+                        animatedColorScheme,
+                        couiAccentScheme,
+                        wallpaperTokens,
+                        couiDark,
+                        amoledMode,
+                    ) {
                         folkCouiColorScheme(
                             scheme = animatedColorScheme,
+                            accentScheme = couiAccentScheme ?: animatedColorScheme,
                             tokens = wallpaperTokens,
-                            dark = darkTheme,
+                            dark = couiDark,
                             amoled = amoledMode,
                         )
                     }
