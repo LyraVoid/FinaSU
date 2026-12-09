@@ -20,12 +20,31 @@ fun ManagerPageScaffold(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
+    compact: Boolean = false,
     content: @Composable (Modifier) -> Unit,
 ) {
     val scrollState = rememberScrollState()
     val scrollBehavior = rememberManagerTopBarScrollBehavior()
     val topSpacing = CouiPageDefaults.groupSpacing - LargeTopBarContentSpacing
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
+
+    if (compact) {
+        ExpressiveScaffold(
+            topBar = {
+                ManagerTopAppBar(
+                    title = { Text(title) },
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    windowInsets = insets,
+                )
+            },
+            snackbarHost = snackbarHost,
+            contentWindowInsets = insets,
+        ) { padding ->
+            content(Modifier.fillMaxSize().padding(padding))
+        }
+        return
+    }
 
     ExpressiveScaffold(
         topBar = {
