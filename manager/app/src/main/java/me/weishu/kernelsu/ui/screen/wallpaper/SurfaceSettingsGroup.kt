@@ -5,6 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 
 /**
@@ -19,8 +21,9 @@ fun SurfaceSettingsGroup(
     rows: List<@Composable () -> Unit>,
     modifier: Modifier = Modifier,
 ) {
+    val horizontalPadding = if (LocalUiSkin.current == UiSkin.COUI) 0.dp else 16.dp
     SettingsColumn(
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+        modifier = modifier.padding(start = horizontalPadding, end = horizontalPadding, bottom = 13.dp),
         title = stringResource(titleRes),
         content = rows,
     )
