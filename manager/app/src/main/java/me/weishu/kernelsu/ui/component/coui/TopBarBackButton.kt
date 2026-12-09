@@ -58,6 +58,18 @@ fun ManagerTopBarButton(
         }
     }
 
+    ManagerCircleButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+        Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center, content = { content() })
+    }
+}
+
+@Composable
+internal fun ManagerCircleButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val source = remember { MutableInteractionSource() }
     val theme = CouiTheme.colorScheme
     Box(
@@ -71,7 +83,13 @@ fun ManagerTopBarButton(
         ) {
             CompositionLocalProvider(
                 LocalContentColor provides if (enabled) theme.onSurface else theme.onSurface.copy(alpha = 0.38f),
-                content = { Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center, content = { content() }) },
+                content = {
+                    Box(
+                        Modifier.size(ManagerTopBarIconSize),
+                        contentAlignment = Alignment.Center,
+                        content = { content() },
+                    )
+                },
             )
         }
     }

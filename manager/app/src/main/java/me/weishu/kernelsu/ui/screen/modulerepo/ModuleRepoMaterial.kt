@@ -1042,7 +1042,7 @@ private fun InfoRow(
     )
 }
 
-private fun formatReleaseDate(timestamp: Double): String {
+internal fun formatReleaseDate(timestamp: Double): String {
     if (timestamp <= 0.0) return ""
     return runCatching {
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date((timestamp * 1000).toLong()))
