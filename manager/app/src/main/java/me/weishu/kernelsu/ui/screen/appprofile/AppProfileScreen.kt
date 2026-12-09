@@ -17,7 +17,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.util.CapabilityRepository
@@ -216,9 +218,17 @@ fun AppProfileScreen(uid: Int) {
         },
     )
 
-    AppProfileScreenMaterial(
-        state = state,
-        actions = actions,
-        snackBarHost = snackbarHost,
-    )
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        AppProfileScreenCoui(
+            state = state,
+            actions = actions,
+            snackBarHost = snackbarHost,
+        )
+    } else {
+        AppProfileScreenMaterial(
+            state = state,
+            actions = actions,
+            snackBarHost = snackbarHost,
+        )
+    }
 }

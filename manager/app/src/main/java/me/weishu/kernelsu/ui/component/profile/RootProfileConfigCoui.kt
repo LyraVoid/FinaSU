@@ -45,11 +45,12 @@ import me.weishu.kernelsu.ui.util.isSepolicyValid
 
 @Composable
 fun RootProfileConfigCoui(
+    modifier: Modifier = Modifier,
     profile: Natives.Profile,
     onProfileChange: (Natives.Profile) -> Unit,
     enabled: Boolean = true,
 ) {
-    SegmentedColumn {
+    SegmentedColumn(modifier = modifier) {
         if (enabled) {
             item {
                 SegmentedTextField(
