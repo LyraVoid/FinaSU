@@ -736,7 +736,7 @@ private fun ModuleList(
     }
 }
 
-private fun ReorderableCollectionItemScope.moduleDragHandle(
+internal fun ReorderableCollectionItemScope.moduleDragHandle(
     enabled: Boolean,
     haptic: HapticFeedback,
     actions: ModuleActions,

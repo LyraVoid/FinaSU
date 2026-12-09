@@ -2,8 +2,10 @@ package me.weishu.kernelsu.ui.component.coui
 
 import android.os.Build
 import android.util.Log
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -63,17 +65,31 @@ fun ManagerTopBarButton(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun ManagerCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val theme = CouiTheme.colorScheme
+    val clickModifier = if (onLongClick == null) {
+        Modifier.clickable(source, null, enabled, role = Role.Button, onClick = onClick)
+    } else {
+        Modifier.combinedClickable(
+            interactionSource = source,
+            indication = null,
+            enabled = enabled,
+            role = Role.Button,
+            onClick = onClick,
+            onLongClick = onLongClick,
+        )
+    }
     Box(
-        modifier = modifier.size(48.dp).clickable(source, null, enabled, role = Role.Button, onClick = onClick),
+        modifier = modifier.size(48.dp).then(clickModifier),
         contentAlignment = Alignment.Center,
     ) {
         Box(

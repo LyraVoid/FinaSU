@@ -23,9 +23,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.modulebanner.BannerApiClient
 import me.weishu.kernelsu.modulebanner.ModuleBannerConfig
 import me.weishu.kernelsu.modulebanner.ModuleCardConfig
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
 import me.weishu.kernelsu.ui.component.settings.SettingsItem
@@ -40,6 +42,7 @@ private val SectionModifier = Modifier.padding(start = 16.dp, end = 16.dp, botto
 
 @Composable
 fun ModuleCardSettingsSection() {
+    val coui = LocalUiSkin.current == UiSkin.COUI
     SettingsColumn(
         modifier = SectionModifier,
         title = stringResource(R.string.settings_module_display),
@@ -62,14 +65,17 @@ fun ModuleCardSettingsSection() {
                 onCheckedChange = ModuleCardConfig::updateFoldSystemModule,
             )
         }
-        item {
-            SettingsSwitch(
-                icon = Icons.Filled.GridView,
-                title = stringResource(R.string.module_card_spliced),
-                summary = stringResource(R.string.module_card_spliced_summary),
-                checked = ModuleCardConfig.splicedCardGroup,
-                onCheckedChange = ModuleCardConfig::updateSplicedCardGroup,
-            )
+        // COUI cards are always separate, so the joined-group option has nothing to control there.
+        if (!coui) {
+            item {
+                SettingsSwitch(
+                    icon = Icons.Filled.GridView,
+                    title = stringResource(R.string.module_card_spliced),
+                    summary = stringResource(R.string.module_card_spliced_summary),
+                    checked = ModuleCardConfig.splicedCardGroup,
+                    onCheckedChange = ModuleCardConfig::updateSplicedCardGroup,
+                )
+            }
         }
         item {
             val styleItems = listOf(

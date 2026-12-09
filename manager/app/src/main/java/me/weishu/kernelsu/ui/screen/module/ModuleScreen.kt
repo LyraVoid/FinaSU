@@ -24,7 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.security.SecurityTarget
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.SearchStatus
 import me.weishu.kernelsu.ui.component.security.LocalAppAuthenticator
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
@@ -201,11 +203,21 @@ fun ModulePager(
         )
     }
 
-    ModulePagerMaterial(
-        uiState = rawUiState,
-        confirmDialogState = rawUiState.confirmDialogState,
-        moduleEvent = viewModel.moduleEvent,
-        actions = actions,
-        bottomInnerPadding = bottomInnerPadding,
-    )
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        ModulePagerCoui(
+            uiState = rawUiState,
+            confirmDialogState = rawUiState.confirmDialogState,
+            moduleEvent = viewModel.moduleEvent,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
+    } else {
+        ModulePagerMaterial(
+            uiState = rawUiState,
+            confirmDialogState = rawUiState.confirmDialogState,
+            moduleEvent = viewModel.moduleEvent,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+        )
+    }
 }
