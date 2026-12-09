@@ -79,6 +79,7 @@ import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
 import me.weishu.kernelsu.ui.component.settings.SettingsItem
 import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
+import me.weishu.kernelsu.ui.component.settings.TextInputDialog
 import me.weishu.kernelsu.ui.screen.nomount.nomountUnavailableReason
 import me.weishu.kernelsu.ui.theme.FontConfig
 import me.weishu.kernelsu.ui.theme.FontMode
@@ -365,7 +366,8 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
     // card, so everything that reshapes a page sits together. The three text rows below the card
     // picker only apply to the custom card, so they appear alongside it.
     var editingCustomField by remember { mutableStateOf<SupportLinksCustomField?>(null) }
-    var editingHomeBadge by remember { mutableStateOf(false) }
+    val customFieldEditorVisible = remember { mutableStateOf(false) }
+    val homeBadgeEditorVisible = remember { mutableStateOf(false) }
     val customCardSelected = uiState.supportLinksStyle == SupportLinksStyle.CUSTOM
     SettingsColumn(
         modifier = GroupModifier,
@@ -441,7 +443,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 selectedIndex = uiState.homeBadge.ordinal,
                 onItemSelected = { index ->
                     val badge = badges[index]
-                    if (badge == HomeBadge.Custom) editingHomeBadge = true
+                    if (badge == HomeBadge.Custom) homeBadgeEditorVisible.value = true
                     else actions.onSetHomeBadge(badge, "")
                 },
             )
@@ -500,7 +502,10 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         }
         item(visible = customCardSelected) {
             SettingsItem(
-                onClick = { editingCustomField = SupportLinksCustomField.TITLE },
+                onClick = {
+                    editingCustomField = SupportLinksCustomField.TITLE
+                    customFieldEditorVisible.value = true
+                },
                 headlineContent = { Text(stringResource(R.string.settings_support_links_custom_title)) },
                 supportingContent = {
                     Text(
@@ -514,7 +519,10 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         }
         item(visible = customCardSelected) {
             SettingsItem(
-                onClick = { editingCustomField = SupportLinksCustomField.SUBTITLE },
+                onClick = {
+                    editingCustomField = SupportLinksCustomField.SUBTITLE
+                    customFieldEditorVisible.value = true
+                },
                 headlineContent = { Text(stringResource(R.string.settings_support_links_custom_subtitle)) },
                 supportingContent = {
                     Text(
@@ -528,7 +536,10 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         }
         item(visible = customCardSelected) {
             SettingsItem(
-                onClick = { editingCustomField = SupportLinksCustomField.URL },
+                onClick = {
+                    editingCustomField = SupportLinksCustomField.URL
+                    customFieldEditorVisible.value = true
+                },
                 headlineContent = { Text(stringResource(R.string.settings_support_links_custom_url)) },
                 supportingContent = {
                     Text(
@@ -542,62 +553,68 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         }
     }
 
-    if (editingHomeBadge) {
-        TextInputDialog(
-            title = stringResource(R.string.settings_home_badge),
-            label = stringResource(R.string.settings_home_title_custom),
-            initialValue = uiState.homeBadgeText,
-            maxLength = 12,
-            onConfirm = { text ->
-                actions.onSetHomeBadge(HomeBadge.Custom, text.replace('\n', ' ').replace('\r', ' '))
-                editingHomeBadge = false
-            },
-            onDismiss = { editingHomeBadge = false },
-        )
-    }
+    TextInputDialog(
+        visible = homeBadgeEditorVisible,
+        title = stringResource(R.string.settings_home_badge),
+        label = stringResource(R.string.settings_home_title_custom),
+        initialValue = uiState.homeBadgeText,
+        maxLength = 12,
+        onConfirm = { text ->
+            actions.onSetHomeBadge(HomeBadge.Custom, text.replace('\n', ' ').replace('\r', ' '))
+            homeBadgeEditorVisible.value = false
+        },
+        onDismiss = { homeBadgeEditorVisible.value = false },
+    )
 
-    when (editingCustomField) {
-        SupportLinksCustomField.TITLE -> TextInputDialog(
-            title = stringResource(R.string.settings_support_links_custom_title),
-            label = stringResource(R.string.settings_support_links_custom_title_summary),
-            initialValue = uiState.supportLinksCustomTitle,
-            onConfirm = { value ->
-                actions.onSetSupportLinksCustomTitle(value)
-                editingCustomField = null
-            },
-            onDismiss = { editingCustomField = null },
-        )
-        SupportLinksCustomField.SUBTITLE -> TextInputDialog(
-            title = stringResource(R.string.settings_support_links_custom_subtitle),
-            label = stringResource(R.string.settings_support_links_custom_subtitle_summary),
-            initialValue = uiState.supportLinksCustomSubtitle,
-            onConfirm = { value ->
-                actions.onSetSupportLinksCustomSubtitle(value)
-                editingCustomField = null
-            },
-            onDismiss = { editingCustomField = null },
-        )
-        SupportLinksCustomField.URL -> TextInputDialog(
-            title = stringResource(R.string.settings_support_links_custom_url),
-            label = stringResource(R.string.settings_support_links_custom_url_summary),
-            initialValue = uiState.supportLinksCustomUrl,
-            // A malformed link would silently do nothing on the home screen, so refuse it here.
-            onConfirm = { value ->
-                if (isSupportedLinkUrl(value)) {
-                    actions.onSetSupportLinksCustomUrl(value)
-                    editingCustomField = null
-                } else {
-                    Toast.makeText(
-                        context,
-                        R.string.settings_support_links_custom_url_invalid,
-                        Toast.LENGTH_SHORT,
-                    ).show()
+    val customField = editingCustomField ?: SupportLinksCustomField.TITLE
+    TextInputDialog(
+        visible = customFieldEditorVisible,
+        title = stringResource(
+            when (customField) {
+                SupportLinksCustomField.TITLE -> R.string.settings_support_links_custom_title
+                SupportLinksCustomField.SUBTITLE -> R.string.settings_support_links_custom_subtitle
+                SupportLinksCustomField.URL -> R.string.settings_support_links_custom_url
+            }
+        ),
+        label = stringResource(
+            when (customField) {
+                SupportLinksCustomField.TITLE -> R.string.settings_support_links_custom_title_summary
+                SupportLinksCustomField.SUBTITLE -> R.string.settings_support_links_custom_subtitle_summary
+                SupportLinksCustomField.URL -> R.string.settings_support_links_custom_url_summary
+            }
+        ),
+        initialValue = when (customField) {
+            SupportLinksCustomField.TITLE -> uiState.supportLinksCustomTitle
+            SupportLinksCustomField.SUBTITLE -> uiState.supportLinksCustomSubtitle
+            SupportLinksCustomField.URL -> uiState.supportLinksCustomUrl
+        },
+        onConfirm = { value ->
+            when (customField) {
+                SupportLinksCustomField.TITLE -> {
+                    actions.onSetSupportLinksCustomTitle(value)
+                    customFieldEditorVisible.value = false
                 }
-            },
-            onDismiss = { editingCustomField = null },
-        )
-        null -> Unit
-    }
+                SupportLinksCustomField.SUBTITLE -> {
+                    actions.onSetSupportLinksCustomSubtitle(value)
+                    customFieldEditorVisible.value = false
+                }
+                SupportLinksCustomField.URL -> {
+                    // A malformed link would silently do nothing on the home screen, so refuse it here.
+                    if (isSupportedLinkUrl(value)) {
+                        actions.onSetSupportLinksCustomUrl(value)
+                        customFieldEditorVisible.value = false
+                    } else {
+                        Toast.makeText(
+                            context,
+                            R.string.settings_support_links_custom_url_invalid,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+            }
+        },
+        onDismiss = { customFieldEditorVisible.value = false },
+    )
 
     AdvancedTitleSettings(modifier = GroupModifier)
 
@@ -1073,7 +1090,7 @@ private fun featureChangeValue(value: Long): String = stringResource(
 
 @Composable
 fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
-    var showSELinuxModeDialog by remember { mutableStateOf(false) }
+    val showSELinuxModeDialog = remember { mutableStateOf(false) }
     KsuIsValid {
         SettingsColumn(
             modifier = GroupModifier,
@@ -1103,7 +1120,7 @@ fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                     }
                     val modeTitle = stringResource(R.string.settings_selinux_mode)
                     SettingsItem(
-                        onClick = { showSELinuxModeDialog = true },
+                        onClick = { showSELinuxModeDialog.value = true },
                         enabled = !uiState.isSELinuxModeWriting,
                         headlineContent = { Text(modeTitle) },
                         supportingContent = {
@@ -1151,11 +1168,10 @@ fun SecurityCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
         )
     }
 
-    if (showSELinuxModeDialog) {
-        SELinuxModeDialog(
-            currentMode = uiState.selinuxMode,
-            onDismiss = { showSELinuxModeDialog = false },
-            onConfirm = actions.onSetSELinuxMode,
-        )
-    }
+    SELinuxModeDialog(
+        visible = showSELinuxModeDialog,
+        currentMode = uiState.selinuxMode,
+        onDismiss = { showSELinuxModeDialog.value = false },
+        onConfirm = actions.onSetSELinuxMode,
+    )
 }

@@ -211,7 +211,12 @@ private fun CouiDeveloperInfo(visible: MutableState<Boolean>) {
     BottomSheet(
         visible = visible,
         onDismissRequest = { visible.value = false },
-        titleContent = { Text("Matsuzaka Yuki") },
+        titleContent = {
+            Text(
+                text = "Matsuzaka Yuki",
+                style = rememberCouiTextStyle(CouiTextKind.SheetTitle),
+            )
+        },
     ) {
         Column(
             modifier = Modifier

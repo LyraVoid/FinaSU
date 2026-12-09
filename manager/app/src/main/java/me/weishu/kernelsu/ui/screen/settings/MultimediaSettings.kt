@@ -33,6 +33,8 @@ import me.weishu.kernelsu.media.SoundEffectConfig
 import me.weishu.kernelsu.media.SoundEffectManager
 import me.weishu.kernelsu.media.VibrationConfig
 import me.weishu.kernelsu.media.VibrationManager
+import me.weishu.kernelsu.ui.component.dialog.ConfirmResult
+import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
 import me.weishu.kernelsu.ui.component.settings.SettingsItemContainer
@@ -218,14 +220,19 @@ internal fun MediaFileRow(filename: String?, icon: ImageVector? = null, onClick:
 
 @Composable
 internal fun ClearMediaRow(onClick: () -> Unit) {
-    var confirm by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    SettingsItem(onClick = { confirm = true }, headlineContent = { Text(stringResource(R.string.media_clear)) })
-    if (confirm) androidx.compose.material3.AlertDialog(
-        onDismissRequest = { confirm = false },
-        title = { Text(stringResource(R.string.media_clear)) },
-        text = { Text(stringResource(R.string.media_clear_confirm)) },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { confirm = false; onClick() }) { Text(stringResource(R.string.media_clear)) } },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = { confirm = false }) { Text(stringResource(android.R.string.cancel)) } },
+    val confirm = rememberConfirmDialog()
+    val scope = rememberCoroutineScope()
+    val title = stringResource(R.string.media_clear)
+    val message = stringResource(R.string.media_clear_confirm)
+    SettingsItem(
+        onClick = {
+            scope.launch {
+                if (confirm.awaitConfirm(title = title, content = message) == ConfirmResult.Confirmed) {
+                    onClick()
+                }
+            }
+        },
+        headlineContent = { Text(title) },
     )
 }
 

@@ -1,7 +1,6 @@
 package me.weishu.kernelsu.ui.screen.settings
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
@@ -10,12 +9,10 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +31,7 @@ import me.weishu.kernelsu.ui.component.settings.SettingsDropdown
 import me.weishu.kernelsu.ui.component.settings.SettingsItem
 import me.weishu.kernelsu.ui.component.settings.SettingsSlider
 import me.weishu.kernelsu.ui.component.settings.SettingsSwitch
+import me.weishu.kernelsu.ui.component.settings.TextInputDialog
 import me.weishu.kernelsu.ui.component.material.snapToPercent
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
@@ -98,7 +96,7 @@ fun ModuleCardSettingsSection() {
 fun ModuleBannerSettingsSection() {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    var showSourceDialog by remember { mutableStateOf(false) }
+    val showSourceDialog = remember { mutableStateOf(false) }
     val policy = ModuleBannerConfig.policy
     // API controls follow the same parent gates used by card rendering.
     val apiRowsVisible = policy.apiActive
@@ -142,7 +140,7 @@ fun ModuleBannerSettingsSection() {
         }
         item(visible = apiRowsVisible) {
             SettingsItem(
-                onClick = { showSourceDialog = true },
+                onClick = { showSourceDialog.value = true },
                 leadingContent = { Icon(Icons.Outlined.Cloud, null) },
                 headlineContent = { Text(stringResource(R.string.module_banner_api_source)) },
                 supportingContent = {
@@ -195,37 +193,26 @@ fun ModuleBannerSettingsSection() {
         }
     }
 
-    if (showSourceDialog) {
-        BannerApiSourceDialog(onDismiss = { showSourceDialog = false })
-    }
+    BannerApiSourceDialog(
+        visible = showSourceDialog,
+        onDismiss = { showSourceDialog.value = false },
+    )
 }
 
 @Composable
-private fun BannerApiSourceDialog(onDismiss: () -> Unit) {
-    var value by remember { mutableStateOf(ModuleBannerConfig.apiSource) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.module_banner_api_source_dialog_title)) },
-        text = {
-            OutlinedTextField(
-                value = value,
-                onValueChange = { value = it },
-                label = { Text(stringResource(R.string.module_banner_api_source_hint)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
+private fun BannerApiSourceDialog(
+    visible: MutableState<Boolean>,
+    onDismiss: () -> Unit,
+) {
+    TextInputDialog(
+        visible = visible,
+        title = stringResource(R.string.module_banner_api_source_dialog_title),
+        label = stringResource(R.string.module_banner_api_source_hint),
+        initialValue = ModuleBannerConfig.apiSource,
+        onConfirm = { value ->
+            ModuleBannerConfig.updateApiSource(value)
+            visible.value = false
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    ModuleBannerConfig.updateApiSource(value.trim())
-                    onDismiss()
-                }
-            ) { Text(stringResource(android.R.string.ok)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-        },
+        onDismiss = onDismiss,
     )
 }

@@ -35,13 +35,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
+import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.rememberCouiTextStyle
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.security.CredentialKind
 import me.weishu.kernelsu.data.security.CredentialResult
 import me.weishu.kernelsu.data.security.Credentials
 import me.weishu.kernelsu.data.security.SecurityRepository
+import me.weishu.kernelsu.ui.LocalUiSkin
 
 /** Both sides are capped so the prompt stays a compact card instead of a full-height sheet. */
 private val DialogMaxWidth = 360.dp
@@ -50,6 +58,8 @@ private val PatternMaxWidth = 200.dp
 /** Every credential dialog shares one secure, screen-sized surface; a credential is never stored. */
 @Composable
 private fun CredentialDialogFrame(content: @Composable () -> Unit) {
+    val coui = LocalUiSkin.current == UiSkin.COUI
+    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
     Dialog(
         onDismissRequest = {},
         properties = DialogProperties(
@@ -64,8 +74,8 @@ private fun CredentialDialogFrame(content: @Composable () -> Unit) {
                     .fillMaxWidth(0.9f)
                     .widthIn(max = DialogMaxWidth)
                     .heightIn(max = maxHeight * 0.9f),
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                shape = if (coui) CouiPageDefaults.shape else MaterialTheme.shapes.extraLarge,
+                color = if (coui) colors.card else MaterialTheme.colorScheme.surfaceContainer,
             ) {
                 Column(
                     modifier = Modifier
@@ -83,15 +93,22 @@ private fun CredentialDialogFrame(content: @Composable () -> Unit) {
 
 @Composable
 private fun CredentialHeader(title: String, subtitle: String) {
+    val coui = LocalUiSkin.current == UiSkin.COUI
+    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        Text(
+            title,
+            style = if (coui) rememberCouiTextStyle(CouiTextKind.TopBar) else MaterialTheme.typography.titleLarge,
+            color = if (coui) colors.title else MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
         Text(
             subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (coui) rememberCouiTextStyle(CouiTextKind.ItemSummary) else MaterialTheme.typography.bodyMedium,
+            color = if (coui) colors.summary else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -147,6 +164,24 @@ private fun CredentialPrompt(
             Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (LocalUiSkin.current == UiSkin.COUI) {
+                CouiButton(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(android.R.string.cancel),
+                    onClick = onCancel,
+                    style = CouiButtonStyle.Secondary,
+                    dark = CouiTheme.isDark,
+                )
+                CouiButton(
+                    modifier = Modifier.weight(1f),
+                    text = confirmLabel,
+                    onClick = onConfirm,
+                    enabled = confirmEnabled,
+                    style = CouiButtonStyle.Primary,
+                    dark = CouiTheme.isDark,
+                )
+                return@Row
+            }
             TextButton(onClick = onCancel) { Text(stringResource(android.R.string.cancel)) }
             Button(
                 onClick = onConfirm,

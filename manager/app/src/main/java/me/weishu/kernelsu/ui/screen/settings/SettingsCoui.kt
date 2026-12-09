@@ -70,7 +70,7 @@ fun SettingPagerCoui(
     val showUninstallDialog = rememberSaveable { mutableStateOf(false) }
     val showDisclaimerDialog = rememberSaveable { mutableStateOf(false) }
     val showDeveloperInfo = rememberSaveable { mutableStateOf(false) }
-    var showProfileEditor by remember { mutableStateOf(false) }
+    val showProfileEditor = remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
     val navigator = LocalNavigator.current
@@ -93,9 +93,10 @@ fun SettingPagerCoui(
         onDismissRequest = { showUninstallDialog.value = false }
     )
 
-    if (showProfileEditor) {
-        ProfileEditSheet(onDismiss = { showProfileEditor = false })
-    }
+    ProfileEditSheet(
+        visible = showProfileEditor,
+        onDismiss = { showProfileEditor.value = false },
+    )
 
     ManagerPageScaffold(
         title = stringResource(R.string.settings),
@@ -121,7 +122,7 @@ fun SettingPagerCoui(
                 deviceName = remember { resolveDeviceName() },
                 avatarUri = ProfileConfig.avatarUri,
                 avatarOpacity = ProfileConfig.avatarOpacity,
-                onAvatarClick = { showProfileEditor = true },
+                onAvatarClick = { showProfileEditor.value = true },
             )
 
             val entries = SettingsCategory.entries.map { category ->
