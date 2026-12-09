@@ -799,14 +799,8 @@ private fun PluginLogSheetCoui(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(top = 12.dp, bottom = 16.dp),
         ) {
-            Text(
-                text = stringResource(R.string.plugin_log),
-                style = FolkType.Caption,
-                color = colors.summary,
-            )
             Text(
                 text = text.ifBlank { emptyLog },
                 fontFamily = FontFamily.Monospace,

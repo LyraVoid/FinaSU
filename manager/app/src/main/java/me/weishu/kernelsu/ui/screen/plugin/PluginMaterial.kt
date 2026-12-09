@@ -494,11 +494,6 @@ private fun PluginLogSheet(
         ) {
             Text(pluginName, style = MaterialTheme.typography.titleLarge)
             Text(
-                stringResource(R.string.plugin_log),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
                 text = uiState.logText.ifBlank { emptyLog },
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                 style = MaterialTheme.typography.bodySmall,
