@@ -11,8 +11,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.toOrdinalList
 import me.weishu.kernelsu.toRootProfileFlags
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.util.deleteAppProfileTemplate
 import me.weishu.kernelsu.ui.viewmodel.TemplateViewModel
@@ -104,6 +106,11 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
             )
         },
     )
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        TemplateEditorScreenCoui(state = uiState, actions = actions)
+        return
+    }
 
     TemplateEditorScreenMaterial(
         state = uiState,
