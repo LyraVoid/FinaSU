@@ -11,20 +11,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -35,7 +29,6 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,33 +44,33 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.itos.coui.button.Button as CouiButton
-import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 private const val CouiGuidePageCount = 4
-private val ContentMaxWidth = 520.dp
 
 @Composable
 fun FirstRunGuideCoui(onDismiss: () -> Unit) {
     var currentPage by rememberSaveable { mutableIntStateOf(0) }
+    val isLast = currentPage == CouiGuidePageCount - 1
+    val backdrop = rememberCouiWindowBackdrop()
 
     BackHandler {
         if (currentPage == 0) {
@@ -87,150 +80,131 @@ fun FirstRunGuideCoui(onDismiss: () -> Unit) {
         }
     }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnClickOutside = false,
-        ),
-    ) {
-        CompositionLocalProvider(LocalFolkWallpaperTokens provides null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(CouiTheme.colorScheme.background)
-                    .windowInsetsPadding(WindowInsets.safeDrawing),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth()
-                        .widthIn(max = ContentMaxWidth)
-                        .padding(horizontal = 24.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        ManagerActionButton(
-                            onClick = onDismiss,
-                            colors = CouiButtonDefaults.secondaryColors(),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.guide_skip),
-                                style = FolkType.Summary,
+    val nextLabel = stringResource(if (isLast) R.string.guide_start else R.string.guide_next)
+    val prevLabel = stringResource(R.string.guide_prev)
+    val skipLabel = stringResource(R.string.guide_skip)
+
+    CompositionLocalProvider(LocalFolkWallpaperTokens provides null) {
+        CouiDialog(
+            visible = true,
+            onDismissRequest = onDismiss,
+            title = null,
+            message = null,
+            actionRows = listOf(
+                buildList {
+                    if (currentPage > 0) {
+                        add(
+                            CouiDialogAction(
+                                text = prevLabel,
+                                onClick = { currentPage -= 1 },
+                                style = CouiButtonStyle.Secondary,
                             )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
-                        val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-                        AnimatedContent(
-                            targetState = currentPage,
-                            modifier = Modifier.fillMaxWidth(),
-                            transitionSpec = {
-                                val forward = targetState > initialState
-                                (slideInHorizontally(slide) { width ->
-                                    if (forward) width else -width
-                                } + fadeIn(fade)).togetherWith(
-                                    slideOutHorizontally(slide) { width ->
-                                        if (forward) -width else width
-                                    } + fadeOut(fade),
-                                )
-                            },
-                            label = "guide-page",
-                        ) { page ->
-                            when (page) {
-                                0 -> GuidePageCoui(
-                                    title = stringResource(R.string.guide_welcome_title),
-                                    description = stringResource(R.string.guide_welcome_desc),
-                                    icon = { GuideIconCoui(Icons.Outlined.AutoAwesome) },
-                                )
-
-                                1 -> GuidePageCoui(
-                                    title = stringResource(R.string.guide_repo_title),
-                                    description = stringResource(R.string.guide_repo_desc),
-                                    icon = { GuideIconCoui(painterResource(R.drawable.github)) },
-                                ) {
-                                    LinkBlockCoui(
-                                        url = stringResource(R.string.guide_repo_url),
-                                        action = stringResource(R.string.guide_repo_action),
-                                    )
-                                }
-
-                                2 -> GuidePageCoui(
-                                    title = stringResource(R.string.guide_features_title),
-                                    description = stringResource(R.string.guide_features_desc),
-                                    icon = { GuideIconCoui(Icons.Outlined.Extension) },
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                    ) {
-                                        FeatureRowCoui(stringResource(R.string.guide_feature_zygisk))
-                                        FeatureRowCoui(stringResource(R.string.guide_feature_sui))
-                                        FeatureRowCoui(stringResource(R.string.guide_feature_nomount))
-                                        FeatureRowCoui(stringResource(R.string.guide_feature_mount))
-                                    }
-                                }
-
-                                else -> GuidePageCoui(
-                                    title = stringResource(R.string.guide_docs_title),
-                                    description = stringResource(R.string.guide_docs_desc),
-                                    icon = { GuideIconCoui(Icons.AutoMirrored.Outlined.MenuBook) },
-                                ) {
-                                    LinkBlockCoui(
-                                        url = stringResource(R.string.home_learn_finasu_url),
-                                        action = stringResource(R.string.guide_docs_action),
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    PageIndicatorCoui(
-                        currentPage = currentPage,
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                    )
-                    Spacer(Modifier.height(20.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (currentPage > 0) {
-                            CouiButton(
-                                text = stringResource(R.string.guide_prev),
-                                onClick = { currentPage-- },
-                                modifier = Modifier.weight(1f),
-                                colors = CouiButtonDefaults.secondaryColors(),
-                            )
-                        }
-                        CouiButton(
-                            text = if (currentPage == CouiGuidePageCount - 1) {
-                                stringResource(R.string.guide_start)
-                            } else {
-                                stringResource(R.string.guide_next)
-                            },
-                            onClick = if (currentPage == CouiGuidePageCount - 1) {
-                                onDismiss
-                            } else {
-                                { currentPage += 1 }
-                            },
-                            modifier = Modifier.weight(1f),
-                            style = CouiButtonStyle.Primary,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    add(
+                        CouiDialogAction(
+                            text = skipLabel,
+                            onClick = onDismiss,
+                            style = CouiButtonStyle.Secondary,
+                        )
+                    )
+                    add(
+                        CouiDialogAction(
+                            text = nextLabel,
+                            onClick = if (isLast) onDismiss else ({ currentPage += 1 }),
+                            style = CouiButtonStyle.Primary,
+                        )
+                    )
+                },
+            ),
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnClickOutside = false,
+            ),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else {
+                null
+            },
+        ) {
+            GuideContentCoui(currentPage)
+        }
+    }
+}
+
+@Composable
+private fun GuideContentCoui(currentPage: Int) {
+    val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
+    AnimatedContent(
+        targetState = currentPage,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp)
+            .padding(top = 20.dp)
+            .heightIn(max = 380.dp)
+            .verticalScroll(rememberScrollState()),
+        transitionSpec = {
+            val forward = targetState > initialState
+            (slideInHorizontally(slide) { width ->
+                if (forward) width else -width
+            } + fadeIn(fade)).togetherWith(
+                slideOutHorizontally(slide) { width ->
+                    if (forward) -width else width
+                } + fadeOut(fade),
+            )
+        },
+        label = "guide-page",
+    ) { page ->
+        when (page) {
+            0 -> GuidePageCoui(
+                page = page,
+                title = stringResource(R.string.guide_welcome_title),
+                description = stringResource(R.string.guide_welcome_desc),
+                icon = { GuideIconCoui(Icons.Outlined.AutoAwesome) },
+            )
+
+            1 -> GuidePageCoui(
+                page = page,
+                title = stringResource(R.string.guide_repo_title),
+                description = stringResource(R.string.guide_repo_desc),
+                icon = { GuideIconCoui(painterResource(R.drawable.github)) },
+            ) {
+                LinkBlockCoui(
+                    url = stringResource(R.string.guide_repo_url),
+                    action = stringResource(R.string.guide_repo_action),
+                )
+            }
+
+            2 -> GuidePageCoui(
+                page = page,
+                title = stringResource(R.string.guide_features_title),
+                description = stringResource(R.string.guide_features_desc),
+                icon = { GuideIconCoui(Icons.Outlined.Extension) },
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    FeatureRowCoui(stringResource(R.string.guide_feature_zygisk))
+                    FeatureRowCoui(stringResource(R.string.guide_feature_sui))
+                    FeatureRowCoui(stringResource(R.string.guide_feature_nomount))
+                    FeatureRowCoui(stringResource(R.string.guide_feature_mount))
                 }
+            }
+
+            else -> GuidePageCoui(
+                page = page,
+                title = stringResource(R.string.guide_docs_title),
+                description = stringResource(R.string.guide_docs_desc),
+                icon = { GuideIconCoui(Icons.AutoMirrored.Outlined.MenuBook) },
+            ) {
+                LinkBlockCoui(
+                    url = stringResource(R.string.home_learn_finasu_url),
+                    action = stringResource(R.string.guide_docs_action),
+                )
             }
         }
     }
@@ -238,6 +212,7 @@ fun FirstRunGuideCoui(onDismiss: () -> Unit) {
 
 @Composable
 private fun GuidePageCoui(
+    page: Int,
     title: String,
     description: String,
     icon: @Composable () -> Unit,
@@ -246,33 +221,35 @@ private fun GuidePageCoui(
     val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
             modifier = Modifier
-                .size(88.dp)
+                .size(64.dp)
                 .background(colors.card, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(
-                LocalContentColor provides CouiTheme.colorScheme.controlAccent,
+                androidx.compose.material3.LocalContentColor provides CouiTheme.colorScheme.controlAccent,
                 content = icon,
             )
         }
         Text(
             text = title,
-            modifier = Modifier.padding(top = 20.dp),
-            style = MaterialTheme.typography.headlineSmallEmphasized,
+            modifier = Modifier.padding(top = 16.dp),
+            style = FolkType.Title.copy(
+                fontSize = 19.sp,
+                lineHeight = 26.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
             color = colors.title,
             textAlign = TextAlign.Center,
         )
         Text(
             text = description,
-            modifier = Modifier.padding(top = 12.dp),
-            style = FolkType.Summary.copy(fontSize = 16.sp, lineHeight = 22.sp),
+            modifier = Modifier.padding(top = 8.dp),
+            style = FolkType.Summary,
             color = colors.summary,
             textAlign = TextAlign.Center,
         )
@@ -280,11 +257,13 @@ private fun GuidePageCoui(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 20.dp),
+                    .padding(top = 16.dp),
             ) {
                 it()
             }
         }
+        Spacer(Modifier.height(16.dp))
+        PageIndicatorCoui(currentPage = page)
     }
 }
 
@@ -293,7 +272,7 @@ private fun GuideIconCoui(imageVector: ImageVector) {
     Icon(
         imageVector = imageVector,
         contentDescription = null,
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(32.dp),
     )
 }
 
@@ -302,7 +281,7 @@ private fun GuideIconCoui(painter: Painter) {
     Icon(
         painter = painter,
         contentDescription = null,
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(32.dp),
     )
 }
 
@@ -317,7 +296,7 @@ private fun FeatureRowCoui(text: String) {
         Icon(
             imageVector = Icons.Outlined.CheckCircle,
             contentDescription = null,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
             tint = CouiTheme.colorScheme.controlAccent,
         )
         Spacer(Modifier.width(10.dp))
@@ -350,7 +329,7 @@ private fun LinkBlockCoui(url: String, action: String) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                         contentDescription = action,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 },
             )
@@ -360,13 +339,8 @@ private fun LinkBlockCoui(url: String, action: String) {
 
 @Composable
 private fun PageIndicatorCoui(currentPage: Int, modifier: Modifier = Modifier) {
-    val description = stringResource(
-        R.string.guide_page_indicator,
-        currentPage + 1,
-        CouiGuidePageCount,
-    )
     Row(
-        modifier = modifier.semantics { contentDescription = description },
+        modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -374,7 +348,7 @@ private fun PageIndicatorCoui(currentPage: Int, modifier: Modifier = Modifier) {
             val selected = page == currentPage
             Box(
                 Modifier
-                    .size(if (selected) 10.dp else 8.dp)
+                    .size(if (selected) 8.dp else 6.dp)
                     .background(
                         color = if (selected) {
                             CouiTheme.colorScheme.controlAccent
