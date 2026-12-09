@@ -773,7 +773,7 @@ private fun PluginConfigValue(value: String, trailing: @Composable () -> Unit = 
     }
 }
 
-private fun List<Plugin>.matching(query: String): List<Plugin> {
+internal fun List<Plugin>.matching(query: String): List<Plugin> {
     val trimmed = query.trim()
     if (trimmed.isEmpty()) return this
     return filter { plugin ->
