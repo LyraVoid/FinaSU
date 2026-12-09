@@ -64,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -101,6 +102,7 @@ import me.weishu.kernelsu.modulebanner.LkmBannerSlot
 import me.weishu.kernelsu.modulebanner.ModuleCardConfig
 import me.weishu.kernelsu.ui.component.coui.CouiCardFrame
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
@@ -187,7 +189,9 @@ fun KernelModuleScreenCoui(
                         listState = searchListState,
                         topPadding = topPadding,
                         bottomPadding = bottomPadding,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .nestedScroll(scrollBehavior.nestedScrollConnection),
                         onLongPress = onLongPress,
                     )
                 },
@@ -230,7 +234,9 @@ fun KernelModuleScreenCoui(
                 actions = actions,
                 listState = listState,
                 topPadding = listTopPadding + 8.dp,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(scrollBehavior.nestedScrollConnection),
                 onLongPress = onLongPress,
             )
         }
@@ -277,31 +283,31 @@ private fun KernelModuleListCoui(
     onLongPress: (KernelModule) -> Unit,
 ) {
     when {
-        !state.rootAvailable -> KernelModuleMessageCoui(
+        !state.rootAvailable -> ManagerEmptyState(
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.kernel_modules_root_required),
             summary = stringResource(R.string.kernel_modules_root_required_summary),
             modifier = modifier.padding(top = topPadding),
         )
-        state.loadError != null -> KernelModuleMessageCoui(
+        state.loadError != null -> ManagerEmptyState(
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.kernel_modules_read_error),
             summary = state.loadError,
             modifier = modifier.padding(top = topPadding),
         )
-        !state.hasLoaded -> KernelModuleMessageCoui(
+        !state.hasLoaded -> ManagerEmptyState(
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.kernel_modules_loading),
             summary = null,
             modifier = modifier.padding(top = topPadding),
         )
-        state.modules.isEmpty() -> KernelModuleMessageCoui(
+        state.modules.isEmpty() -> ManagerEmptyState(
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.kernel_modules_empty),
             summary = stringResource(R.string.kernel_modules_empty_summary),
             modifier = modifier.padding(top = topPadding),
         )
-        state.visibleModules.isEmpty() -> KernelModuleMessageCoui(
+        state.visibleModules.isEmpty() -> ManagerEmptyState(
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.kernel_modules_no_results),
             summary = null,
@@ -383,32 +389,6 @@ private fun KernelModuleSafeModeCoui(modifier: Modifier = Modifier) {
             style = FolkType.Caption,
             color = colors.summary,
         )
-    }
-}
-
-@Composable
-private fun KernelModuleMessageCoui(
-    icon: ImageVector,
-    title: String,
-    summary: String?,
-    modifier: Modifier = Modifier,
-) {
-    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
-    Box(modifier = modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = colors.summary,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(text = title, style = FolkType.Summary, color = colors.title, textAlign = TextAlign.Center)
-            summary?.let {
-                Spacer(Modifier.height(6.dp))
-                Text(text = it, style = FolkType.Caption, color = colors.summary, textAlign = TextAlign.Center)
-            }
-        }
     }
 }
 

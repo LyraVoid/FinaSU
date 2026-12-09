@@ -90,6 +90,7 @@ import me.weishu.kernelsu.modulebanner.LkmBannerSlot
 import me.weishu.kernelsu.modulebanner.ModuleCardConfig
 import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.EmptyState
 import me.weishu.kernelsu.ui.component.card.CardBannerDialog
 import me.weishu.kernelsu.ui.component.card.CardSubject
 import me.weishu.kernelsu.ui.component.card.FolkCardFrame
@@ -380,30 +381,33 @@ private fun KernelModuleList(
     onLongPress: (KernelModule) -> Unit,
 ) {
     when {
-        !state.rootAvailable -> MessageState(
-            modifier,
-            stringResource(R.string.kernel_modules_root_required),
-            stringResource(R.string.kernel_modules_root_required_summary),
+        !state.rootAvailable -> EmptyState(
+            icon = Icons.Outlined.Memory,
+            title = stringResource(R.string.kernel_modules_root_required),
+            modifier = modifier,
+            summary = stringResource(R.string.kernel_modules_root_required_summary),
         )
-        state.loadError != null -> MessageState(
-            modifier,
-            stringResource(R.string.kernel_modules_read_error),
-            state.loadError,
+        state.loadError != null -> EmptyState(
+            icon = Icons.Outlined.Memory,
+            title = stringResource(R.string.kernel_modules_read_error),
+            modifier = modifier,
+            summary = state.loadError,
         )
-        !state.hasLoaded -> MessageState(
-            modifier,
-            stringResource(R.string.kernel_modules_loading),
-            null,
+        !state.hasLoaded -> EmptyState(
+            icon = Icons.Outlined.Memory,
+            title = stringResource(R.string.kernel_modules_loading),
+            modifier = modifier,
         )
-        state.modules.isEmpty() -> MessageState(
-            modifier,
-            stringResource(R.string.kernel_modules_empty),
-            stringResource(R.string.kernel_modules_empty_summary),
+        state.modules.isEmpty() -> EmptyState(
+            icon = Icons.Outlined.Memory,
+            title = stringResource(R.string.kernel_modules_empty),
+            modifier = modifier,
+            summary = stringResource(R.string.kernel_modules_empty_summary),
         )
-        state.visibleModules.isEmpty() -> MessageState(
-            modifier,
-            stringResource(R.string.kernel_modules_no_results),
-            null,
+        state.visibleModules.isEmpty() -> EmptyState(
+            icon = Icons.Outlined.Memory,
+            title = stringResource(R.string.kernel_modules_no_results),
+            modifier = modifier,
         )
         else -> {
             val modules = state.visibleModules
@@ -482,30 +486,6 @@ private fun SafeModeNotice() {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-@Composable
-private fun MessageState(modifier: Modifier, title: String, summary: String?) {
-    Box(modifier.padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                Icons.Outlined.Memory,
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            summary?.let {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 

@@ -141,6 +141,7 @@ import me.weishu.kernelsu.ui.component.coui.CouiCardFrame
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerCircleButton
+import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
@@ -658,7 +659,7 @@ private fun ModuleListCoui(
     closeSearch: () -> Unit = {},
 ) {
     if (displayModules.isEmpty() && emptyTitle != null) {
-        ModuleEmptyStateCoui(
+        ManagerEmptyState(
             icon = Icons.Outlined.Extension,
             title = emptyTitle,
             modifier = modifier.fillMaxSize().padding(top = topPadding),
@@ -1148,32 +1149,6 @@ internal fun ModuleTagCoui(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-@Composable
-private fun ModuleEmptyStateCoui(
-    icon: ImageVector,
-    title: String,
-    modifier: Modifier = Modifier,
-) {
-    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = colors.summary,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = title,
-                style = FolkType.Summary,
-                color = colors.summary,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 }
 

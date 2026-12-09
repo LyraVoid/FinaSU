@@ -116,6 +116,7 @@ import me.weishu.kernelsu.ui.component.coui.CouiCardFrame
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerCircleButton
+import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
@@ -381,7 +382,7 @@ private fun PluginListCoui(
     closeSearch: () -> Unit = {},
 ) {
     if (displayPlugins.isEmpty() && emptyTitle != null) {
-        PluginEmptyStateCoui(
+        ManagerEmptyState(
             icon = Icons.Outlined.Widgets,
             title = emptyTitle,
             modifier = modifier.fillMaxSize().padding(top = topPadding),
@@ -744,32 +745,6 @@ private fun PluginTagCoui(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-    }
-}
-
-@Composable
-private fun PluginEmptyStateCoui(
-    icon: ImageVector,
-    title: String,
-    modifier: Modifier = Modifier,
-) {
-    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
-    Box(modifier = modifier, contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = colors.summary,
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = title,
-                style = FolkType.Summary,
-                color = colors.summary,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
-        }
     }
 }
 
