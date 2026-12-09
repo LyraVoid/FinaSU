@@ -44,8 +44,10 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.modulebanner.ApiMarketplaceItem
 import me.weishu.kernelsu.ui.LocalLayoutVariant
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
@@ -79,6 +81,11 @@ fun ApiMarketplaceScreen() {
             snackbarHostState.showSnackbar(verifyFailedMessage)
             viewModel.consumeApplyError()
         }
+    }
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        ApiMarketplaceCoui(viewModel, snackbarHostState)
+        return
     }
 
     var previewItem by remember { mutableStateOf<ApiMarketplaceItem?>(null) }
@@ -272,7 +279,7 @@ private fun ApiMarketplaceList(
     }
 }
 
-private fun List<ApiMarketplaceItem>.matching(query: String): List<ApiMarketplaceItem> {
+internal fun List<ApiMarketplaceItem>.matching(query: String): List<ApiMarketplaceItem> {
     val text = query.trim()
     if (text.isEmpty()) return this
     return filter {
