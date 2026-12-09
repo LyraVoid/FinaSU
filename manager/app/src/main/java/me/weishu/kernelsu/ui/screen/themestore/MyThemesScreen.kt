@@ -42,8 +42,10 @@ import java.io.File
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.themestore.LocalTheme
 import me.weishu.kernelsu.ui.LocalLayoutVariant
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
@@ -75,6 +77,15 @@ fun MyThemesScreen() {
     val requestImport = rememberThemeImportRequest { result ->
         scope.launch { snackbarHostState.showSnackbar(if (result.isSuccess) appliedMessage else
             "$applyFailedMessage: ${result.exceptionOrNull()?.message.orEmpty()}") }
+    }
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        MyThemesCoui(
+            viewModel = viewModel,
+            snackbarHostState = snackbarHostState,
+            onApplyTheme = { theme -> requestImport(Uri.fromFile(File(theme.localPath))) },
+        )
+        return
     }
 
     var selectedTheme by remember { mutableStateOf<LocalTheme?>(null) }

@@ -69,12 +69,14 @@ import java.io.File
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.LayoutVariant
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.themestore.DownloadProgress
 import me.weishu.kernelsu.data.themestore.DownloadStatus
 import me.weishu.kernelsu.data.themestore.LocalTheme
 import me.weishu.kernelsu.data.themestore.RemoteTheme
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import me.weishu.kernelsu.ui.LocalLayoutVariant
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
@@ -118,6 +120,15 @@ fun ThemeStoreScreen() {
             "$applyFailedMessage: ${result.exceptionOrNull()?.message.orEmpty()}") }
     }
     val downloadFailedMessage = stringResource(R.string.theme_store_download_failed)
+
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        ThemeStoreCoui(
+            viewModel = viewModel,
+            snackbarHostState = snackbarHostState,
+            onApplyTheme = { theme -> requestImport(Uri.fromFile(File(theme.localPath))) },
+        )
+        return
+    }
 
     var selectedTheme by remember { mutableStateOf<RemoteTheme?>(null) }
     var downloadingTheme by remember { mutableStateOf<RemoteTheme?>(null) }
