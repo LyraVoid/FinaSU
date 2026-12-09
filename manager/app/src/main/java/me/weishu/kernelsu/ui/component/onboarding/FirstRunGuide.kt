@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.FolkFilledTonalButton
 import me.weishu.kernelsu.ui.component.material.FolkTextButton
 import me.weishu.kernelsu.ui.component.material.folkPressScale
@@ -76,6 +78,15 @@ private const val GuidePageCount = 4
 
 @Composable
 fun FirstRunGuide(onDismiss: () -> Unit) {
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        FirstRunGuideCoui(onDismiss)
+    } else {
+        FirstRunGuideMaterial(onDismiss)
+    }
+}
+
+@Composable
+private fun FirstRunGuideMaterial(onDismiss: () -> Unit) {
     var currentPage by rememberSaveable { mutableIntStateOf(0) }
 
     BackHandler {
