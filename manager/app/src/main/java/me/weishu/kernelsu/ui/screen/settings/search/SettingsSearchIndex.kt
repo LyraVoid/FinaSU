@@ -854,6 +854,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
                 "真实挂载",
                 "文件",
             ),
+            available = { it.kernelUmountValue?.let { value -> value != 0L } == true },
         )
     )
     add(

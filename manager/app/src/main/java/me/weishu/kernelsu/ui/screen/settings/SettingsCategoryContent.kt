@@ -761,8 +761,8 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
         }
         SettingsColumn(
             modifier = GroupModifier,
-            content = listOf(
-                {
+            content = buildList {
+                add {
                     val umountSummary = when (uiState.kernelUmountStatus) {
                         "forced" -> stringResource(R.string.feature_status_forced_summary)
                         "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
@@ -790,19 +790,19 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                             uiState.isKernelUmountWriting,
                         ),
                         checked = uiState.kernelUmountValue?.let { it != 0L } == true,
-                        onCheckedChange = actions.onSetKernelUmountEnabled
+                        onCheckedChange = actions.onSetKernelUmountEnabled,
                     )
-                },
-                {
+                }
+                add {
                     SettingsSwitch(
                         icon = Icons.AutoMirrored.Filled.Rule,
                         title = stringResource(id = R.string.settings_umount_modules_default),
                         summary = stringResource(id = R.string.settings_umount_modules_default_summary),
                         checked = uiState.isDefaultUmountModules,
-                        onCheckedChange = actions.onSetDefaultUmountModules
+                        onCheckedChange = actions.onSetDefaultUmountModules,
                     )
-                },
-                {
+                }
+                if (uiState.kernelUmountValue?.let { it != 0L } == true) add {
                     SettingsItem(
                         headlineContent = {
                             Text(stringResource(R.string.umount_paths_title))
@@ -813,17 +813,17 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         leadingContent = { Icon(Icons.Filled.LayersClear, null) },
                         onClick = actions.onOpenUmountPaths,
                     )
-                },
-                {
+                }
+                add {
                     SettingsSwitch(
                         icon = Icons.Filled.PhonelinkLock,
                         title = stringResource(id = R.string.settings_finasu_hide),
                         summary = stringResource(id = R.string.settings_finasu_hide_summary),
                         checked = uiState.isBootHideEnabled,
-                        onCheckedChange = actions.onSetBootHideEnabled
+                        onCheckedChange = actions.onSetBootHideEnabled,
                     )
-                },
-                {
+                }
+                add {
                     val mountViewFilterSummary = when (uiState.mountViewFilterStatus) {
                         "forced" -> stringResource(R.string.feature_status_forced_summary)
                         "unsupported" -> stringResource(R.string.feature_status_unsupported_summary)
@@ -840,8 +840,8 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         checked = uiState.isMountViewFilterEnabled,
                         onCheckedChange = actions.onSetMountViewFilterEnabled,
                     )
-                },
-                {
+                }
+                add {
                     val avcSpoofSummary = when (uiState.avcSpoofStatus) {
                         "forced" -> stringResource(R.string.feature_status_forced_summary)
                         "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
@@ -854,10 +854,10 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         summary = avcSpoofSummary,
                         enabled = uiState.avcSpoofStatus == "supported" && !uiState.isAvcSpoofWriting,
                         checked = uiState.isAvcSpoofEnabled,
-                        onCheckedChange = actions.onSetAvcSpoofEnabled
+                        onCheckedChange = actions.onSetAvcSpoofEnabled,
                     )
-                },
-                {
+                }
+                add {
                     val sulogSummary = when (uiState.sulogStatus) {
                         "forced" -> stringResource(R.string.feature_status_forced_summary)
                         "unsupported" -> stringResource(id = R.string.feature_status_unsupported_summary)
@@ -870,10 +870,10 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         summary = sulogSummary,
                         enabled = uiState.sulogStatus == "supported",
                         checked = uiState.isSulogEnabled,
-                        onCheckedChange = actions.onSetSulogEnabled
+                        onCheckedChange = actions.onSetSulogEnabled,
                     )
                 }
-            )
+            },
         )
 
         // §6.1: hide the dynamic-manager toggle entirely when the kernel cannot support it, instead

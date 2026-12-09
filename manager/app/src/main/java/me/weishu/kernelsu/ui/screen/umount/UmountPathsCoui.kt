@@ -194,9 +194,6 @@ private fun RulesCoui(
                     onClick = onClear,
                     enabled = state.canWrite,
                     headlineContent = { Text(stringResource(R.string.umount_paths_clear)) },
-                    supportingContent = {
-                        Text(stringResource(R.string.umount_paths_clear_summary))
-                    },
                     leadingContent = { Icon(Icons.Filled.DeleteSweep, null) },
                 )
             }
