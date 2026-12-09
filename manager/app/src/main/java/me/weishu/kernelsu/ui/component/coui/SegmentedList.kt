@@ -82,13 +82,14 @@ private fun defaultSegmentedColors(): ListItemColors = ListItemDefaults.segmente
 fun SegmentedColumn(
     modifier: Modifier = Modifier,
     title: String = "",
+    footer: String = "",
     visibleLen: Int = 0,
     content: List<@Composable () -> Unit>,
     couiDividerStartIndent: Dp = CouiPageDefaults.rowPadding,
 ) {
     if (content.isEmpty()) return
 
-    CouiListGroup(modifier, title) {
+    CouiListGroup(modifier, title, footer) {
         content.forEachIndexed { index, itemContent ->
             if (index > 0) CouiDivider(startIndent = couiDividerStartIndent)
             CompositionLocalProvider(
@@ -122,6 +123,7 @@ class SegmentedColumnScope {
 fun SegmentedColumn(
     modifier: Modifier = Modifier,
     title: String = "",
+    footer: String = "",
     content: SegmentedColumnScope.() -> Unit,
 ) {
     val entries = SegmentedColumnScope().apply(content).entries
@@ -129,7 +131,7 @@ fun SegmentedColumn(
 
     val firstVisible = entries.indexOfFirst { it.visible }
     val lastVisible = entries.indexOfLast { it.visible }
-    CouiListGroup(modifier, title) {
+    CouiListGroup(modifier, title, footer) {
         entries.forEachIndexed { index, entry ->
             key(entry.key) {
                 AnimatedVisibility(

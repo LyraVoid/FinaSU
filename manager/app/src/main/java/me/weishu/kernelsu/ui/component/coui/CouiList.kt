@@ -65,6 +65,7 @@ internal fun couiGroupItemEdges(first: Boolean, last: Boolean): CouiItemEdges =
 internal fun CouiListGroup(
     modifier: Modifier,
     title: String,
+    footer: String = "",
     content: @Composable () -> Unit,
 ) {
     Group(
@@ -79,6 +80,7 @@ internal fun CouiListGroup(
             }
         },
         title = title,
+        footer = footer,
     ) {
         CompositionLocalProvider(LocalCouiListSurface provides true, content = content)
     }
