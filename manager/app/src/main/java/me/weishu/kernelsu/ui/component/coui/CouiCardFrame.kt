@@ -68,11 +68,11 @@ fun CouiCardFrame(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .folkPressScale(interactionSource)
             .clip(shape)
             .background(colors.card)
             .navOrigin(cornerRadius = shape.radius, color = colors.card, interactionSource = interactionSource)
             .animateContentSize(animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec())
-            .folkPressScale(interactionSource)
             .couiButtonFeedback(interactionSource = interactionSource)
             .combinedClickable(
                 interactionSource = interactionSource,
