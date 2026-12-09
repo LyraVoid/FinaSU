@@ -3,7 +3,10 @@ package me.weishu.kernelsu.ui.screen.uts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
@@ -68,6 +71,7 @@ private val fieldLabels = listOf(
 @Composable
 internal fun UtsViewCoui(state: UtsViewUiState, viewModel: UtsViewViewModel) {
     val navigator = LocalNavigator.current
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val snackbar = remember { SnackbarHostState() }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var confirmTakeOver by rememberSaveable { mutableStateOf(false) }
@@ -546,7 +550,7 @@ internal fun UtsViewCoui(state: UtsViewUiState, viewModel: UtsViewViewModel) {
                     )
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(24.dp + bottomInset))
         }
     }
 }

@@ -2,6 +2,11 @@ package me.weishu.kernelsu.ui.screen.nomount
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -48,6 +53,7 @@ internal fun NomountCoui(
     viewModel: NomountViewModel,
 ) {
     val navigator = LocalNavigator.current
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     ManagerPageScaffold(
         title = stringResource(R.string.settings_nomount),
@@ -67,6 +73,7 @@ internal fun NomountCoui(
             NomountInjectionSectionCoui(state, viewModel)
             NomountModulesSectionCoui(state, viewModel)
             NomountVisibilitySectionCoui(state, viewModel, navigator::push)
+            Spacer(Modifier.height(8.dp + bottomInset))
         }
     }
 }
