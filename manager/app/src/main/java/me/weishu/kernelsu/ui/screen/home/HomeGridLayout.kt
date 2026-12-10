@@ -88,7 +88,7 @@ internal fun GridHomeContent(
     moduleEnabledCount: Int,
 ) {
     val countsAvailable = useFullFeaturedLayout() && state.isRootAvailable
-    if (isCouiHomeSkin()) {
+    if (isCouiHomeSkin() && !isWideLayout(withOrientation = true)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val tileSize = (maxWidth - GridTileSpacing) / 2
             Row(
@@ -258,7 +258,7 @@ private fun GridStatusCard(
             modifier = Modifier
                 // Size the image's actual parent, not only the outer Card's Column.
                 .then(
-                    if (isCouiHomeSkin()) Modifier
+                    if (isCouiHomeSkin() && !isWideLayout(withOrientation = true)) Modifier
                     else Modifier.heightIn(min = 160.dp)
                 )
                 .fillMaxSize()
