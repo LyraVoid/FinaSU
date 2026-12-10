@@ -329,8 +329,12 @@ private fun GridStatusCard(
                     }
                     if (workingMode.isNotEmpty()) {
                         if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
-                            Spacer(Modifier.height(10.dp))
-                            HomeModeBadge(badgeOverride ?: workingMode)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "<${badgeOverride ?: workingMode}>",
+                                style = FolkType.Caption.copy(fontWeight = FontWeight.Medium),
+                                color = summaryColor,
+                            )
                         }
                     } else if (notInstalled && state.isSELinuxPermissive) {
                         Spacer(Modifier.height(10.dp))
