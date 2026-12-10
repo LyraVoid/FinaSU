@@ -65,7 +65,9 @@ import androidx.compose.ui.window.DialogWindowProvider
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
+import com.itos.coui.search.CouiSearchBarState
 import com.itos.coui.search.SearchBar as CouiSearchBar
+import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.rememberCouiTextStyle
@@ -132,7 +134,8 @@ fun SearchAppBar(
                 .offset { IntOffset(0, -(4.dp * liftProgress).roundToPx()) }
                 .padding(bottom = 4.dp),
         ) {
-            CouiSearchBar(
+            ManagerSearchField(
+                backdrop = toolbarBackdrop,
                 modifier = Modifier
                     .onGloballyPositioned { restingSearchBounds = it.searchBoundsOnScreen() }
                     .graphicsLayer { alpha = if (showOverlay && overlayReady) 0f else 1f },
@@ -229,7 +232,8 @@ fun SearchAppBar(
                                     } else Modifier
                                     Box(travel.fillMaxWidth()) {
                                         CompositionLocalProvider(LocalDensity provides searchDensity) {
-                                            CouiSearchBar(
+                                            ManagerSearchField(
+                                                backdrop = backdrop,
                                                 modifier = Modifier.graphicsLayer { alpha = if (overlayReady) 1f else 0f },
                                                 state = searchState,
                                                 query = searchText,
@@ -240,6 +244,7 @@ fun SearchAppBar(
                                                 placeholder = searchPlaceholder,
                                                 cancelText = cancelText,
                                                 clearDescription = clearText,
+                                                progress = progress,
                                             )
                                         }
                                     }
@@ -266,6 +271,41 @@ fun SearchAppBar(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ManagerSearchField(
+    modifier: Modifier,
+    backdrop: CouiBackdrop,
+    state: CouiSearchBarState,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onExpandedChange: (Boolean) -> Unit,
+    placeholder: String,
+    cancelText: String,
+    clearDescription: String,
+    shadowProgress: Float = 0f,
+    progress: Float = 0f,
+) {
+    val material = LocalFolkWallpaperTokens.current?.raised
+    if (material == null) {
+        CouiSearchBar(
+            modifier = modifier,
+            state = state,
+            query = query,
+            onQueryChange = onQueryChange,
+            onExpandedChange = onExpandedChange,
+            placeholder = placeholder,
+            cancelText = cancelText,
+            clearDescription = clearDescription,
+            shadowProgress = shadowProgress,
+        )
+    } else {
+        WallpaperSearchField(
+            modifier, backdrop, material, state.expanded, progress, shadowProgress,
+            query, onQueryChange, onExpandedChange, placeholder, cancelText, clearDescription,
+        )
     }
 }
 
