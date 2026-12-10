@@ -13,7 +13,7 @@ class HomeLayoutStyleTest {
         assertEquals("focus", HomeLayoutStyle.FOCUS)
         assertEquals("dashboard_ui", HomeLayoutStyle.DASHBOARD)
         assertEquals("stats", HomeLayoutStyle.STATS)
-        assertEquals("circle", HomeLayoutStyle.DEFAULT)
+        assertEquals("kernelsu", HomeLayoutStyle.DEFAULT)
     }
 
     @Test
