@@ -47,10 +47,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.coui.CouiIconMapping
+import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerMoreIcon
@@ -396,18 +399,36 @@ private fun ProfileBox(
     onModeChange: (Mode) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
+    val options = listOf(
+        Mode.Default to stringResource(R.string.profile_default),
+        Mode.Template to stringResource(R.string.profile_template),
+        Mode.Custom to stringResource(R.string.profile_custom),
+    )
+
+    if (LocalCouiCapabilities.current.segmentedControl) {
+        SegmentedControl(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            labels = options.map { it.second },
+            selectedIndex = options.indexOfFirst { it.first == mode }.coerceAtLeast(0),
+            onSelected = { index ->
+                val target = options.getOrNull(index)?.first ?: return@SegmentedControl
+                if (target == Mode.Template && !hasTemplate) return@SegmentedControl
+                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                onModeChange(target)
+            },
+            dark = CouiTheme.isDark,
+        )
+        return
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        val options = listOf(
-            Mode.Default to stringResource(R.string.profile_default),
-            Mode.Template to stringResource(R.string.profile_template),
-            Mode.Custom to stringResource(R.string.profile_custom),
-        )
-
         options.forEachIndexed { index, (m, label) ->
             ExpressiveToggleButton(
                 checked = mode == m,
