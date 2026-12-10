@@ -1,8 +1,17 @@
 package me.weishu.kernelsu.ui.component.dialog
 
+import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
@@ -52,13 +61,40 @@ internal fun ConfirmDialogCoui(
         onDismissRequest = { if (showDialog.value) close() },
         title = visuals.title,
         message = visuals.content.takeUnless { useMarkdown },
-        confirmAction = CouiDialogAction(confirmText, accept, enabled = showDialog.value),
+        confirmAction = CouiDialogAction(
+            text = confirmText,
+            onClick = accept,
+            enabled = showDialog.value,
+            style = CouiButtonStyle.Primary,
+        ),
         dismissAction = CouiDialogAction(dismissText, close, enabled = showDialog.value),
         backdrop = backdrop,
         material = material,
     ) {
         if (useMarkdown) {
-            visuals.content?.let { MarkdownContent(content = it, isMarkdown = !visuals.isHtml) }
+            // The dialog measures its content with an unbounded height, which a scrollable child
+            // rejects; this gives the markdown its own viewport inside the dialog's height budget.
+            val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            val viewport = (if (landscape) {
+                CouiDialogDefaults.landscapeMaxHeight
+            } else {
+                CouiDialogDefaults.maxHeight
+            }) - 160.dp
+            visuals.content?.let {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = viewport)
+                        .padding(
+                            start = CouiDialogDefaults.contentPadding,
+                            end = CouiDialogDefaults.contentPadding,
+                            top = CouiDialogDefaults.titleBottom,
+                            bottom = CouiDialogDefaults.messageBottom,
+                        ),
+                ) {
+                    MarkdownContent(content = it, isMarkdown = !visuals.isHtml)
+                }
+            }
         }
     }
 }
