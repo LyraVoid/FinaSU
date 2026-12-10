@@ -63,7 +63,7 @@ internal fun DashboardHomeContent(
             actions = actions,
             surface = previewSurface(SurfaceRegistry.DASHBOARD_HERO, SurfaceStore.config(SurfaceRegistry.DASHBOARD_HERO)),
         )
-        if (fullFeatured) {
+        if (fullFeatured && state.ksuVersion != null) {
             CountCardPair(
                 superuserCount = superuserCount,
                 moduleEnabledCount = moduleEnabledCount,

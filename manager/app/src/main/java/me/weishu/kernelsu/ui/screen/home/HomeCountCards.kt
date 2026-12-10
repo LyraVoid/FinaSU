@@ -146,7 +146,10 @@ private fun CountCardCoui(
     available: Boolean,
 ) {
     val supportingColor = LocalWallpaperSupportingColor.current
-    HomeCard(modifier = modifier, onClick = onClick.takeIf { available }) {
+    HomeCard(
+        modifier = modifier,
+        onClick = if (available) onClick else ({}),
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -162,23 +165,15 @@ private fun CountCardCoui(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(2.dp))
-                if (available) {
-                    MorphDigits(
-                        value = count.toString(),
-                        style = FolkType.Title.copy(
-                            fontSize = 26.sp,
-                            lineHeight = 32.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.metric_unavailable),
-                        style = FolkType.Caption,
-                        color = supportingColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                MorphDigits(
+                    value = count.toString(),
+                    style = FolkType.Title.copy(
+                        fontSize = 26.sp,
+                        lineHeight = 32.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }
