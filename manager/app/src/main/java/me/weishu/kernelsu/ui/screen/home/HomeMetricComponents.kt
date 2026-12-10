@@ -141,6 +141,7 @@ internal fun MetricBar(
                     .clip(RoundedCornerShape(50)),
                 color = color,
                 trackColor = color.copy(alpha = 0.15f),
+                drawStopIndicator = {},
             )
         }
         return
