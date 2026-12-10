@@ -217,6 +217,7 @@ private fun NavLayoutSection() {
 private fun NavModeSection() {
     val navModeRevision by NavModeConfig.revision.collectAsState()
     val navMode = remember(navModeRevision) { NavModeConfig.mode }
+    val coui = LocalUiSkin.current == UiSkin.COUI
     val floatingRevision by FloatingBarConfig.revision.collectAsState()
     val floatingStyle = remember(floatingRevision) { FloatingBarConfig.style }
     val floatingCompact = remember(floatingRevision) { FloatingBarConfig.compact }
@@ -253,15 +254,17 @@ private fun NavModeSection() {
     SettingsColumn(
         modifier = SectionModifier,
         content = buildList<@Composable () -> Unit> {
-            add {
-                SettingsDropdown(
-                    icon = Icons.Rounded.SpaceDashboard,
-                    title = stringResource(R.string.settings_nav_mode),
-                    summary = stringResource(R.string.settings_nav_mode_summary),
-                    items = navModeLabels,
-                    selectedIndex = navModes.indexOf(navMode).coerceAtLeast(0),
-                    onItemSelected = { NavModeConfig.mode = navModes[it] },
-                )
+            if (!coui) {
+                add {
+                    SettingsDropdown(
+                        icon = Icons.Rounded.SpaceDashboard,
+                        title = stringResource(R.string.settings_nav_mode),
+                        summary = stringResource(R.string.settings_nav_mode_summary),
+                        items = navModeLabels,
+                        selectedIndex = navModes.indexOf(navMode).coerceAtLeast(0),
+                        onItemSelected = { NavModeConfig.mode = navModes[it] },
+                    )
+                }
             }
             add {
                 SettingsDropdown(
@@ -273,91 +276,93 @@ private fun NavModeSection() {
                     onItemSelected = { NavIconAnimationConfig.animation = iconAnimations[it] },
                 )
             }
-            if (navMode == NavMode.Floating) {
-                add {
-                    SettingsDropdown(
-                        icon = Icons.Rounded.Style,
-                        title = stringResource(R.string.settings_floating_bar_style),
-                        items = styleLabels,
-                        selectedIndex = styles.indexOf(floatingStyle).coerceAtLeast(0),
-                        onItemSelected = { FloatingBarConfig.style = styles[it] },
-                    )
-                }
-                add {
-                    SettingsSwitch(
-                        icon = Icons.Rounded.BlurOn,
-                        title = stringResource(R.string.settings_floating_bar_glass),
-                        summary = stringResource(R.string.settings_floating_bar_glass_summary),
-                        checked = floatingGlass,
-                        onCheckedChange = { FloatingBarConfig.glass = it },
-                    )
-                }
-                if (floatingGlass) {
+            if (coui || navMode == NavMode.Floating) {
+                if (!coui) {
                     add {
-                        SettingsSlider(
-                            icon = Icons.Rounded.BlurCircular,
-                            title = stringResource(R.string.settings_navbar_glass_blur_strength),
-                            value = glassBlurStrength,
-                            valueRange = 0f..1f,
-                            valueText = toPercent,
-                            onValueChangeFinished = { FloatingBarConfig.glassBlurStrength = it },
-                        )
-                    }
-                    add {
-                        SettingsSlider(
-                            icon = Icons.Rounded.Opacity,
-                            title = stringResource(R.string.settings_navbar_glass_transparency),
-                            value = glassTransparency,
-                            valueRange = 0f..1f,
-                            valueText = toPercent,
-                            onValueChangeFinished = { FloatingBarConfig.glassTransparency = it },
-                        )
-                    }
-                    add {
-                        SettingsSlider(
-                            icon = Icons.Rounded.Brightness7,
-                            title = stringResource(R.string.settings_navbar_glass_highlight_strength),
-                            value = glassHighlightStrength,
-                            valueRange = 0f..1f,
-                            valueText = toPercent,
-                            onValueChangeFinished = { FloatingBarConfig.glassHighlightStrength = it },
+                        SettingsDropdown(
+                            icon = Icons.Rounded.Style,
+                            title = stringResource(R.string.settings_floating_bar_style),
+                            items = styleLabels,
+                            selectedIndex = styles.indexOf(floatingStyle).coerceAtLeast(0),
+                            onItemSelected = { FloatingBarConfig.style = styles[it] },
                         )
                     }
                     add {
                         SettingsSwitch(
-                            icon = Icons.Rounded.FlashOn,
-                            title = stringResource(R.string.settings_navbar_glass_specular),
-                            summary = stringResource(R.string.settings_navbar_glass_specular_summary),
-                            checked = glassSpecular,
-                            onCheckedChange = { FloatingBarConfig.glassSpecular = it },
+                            icon = Icons.Rounded.BlurOn,
+                            title = stringResource(R.string.settings_floating_bar_glass),
+                            summary = stringResource(R.string.settings_floating_bar_glass_summary),
+                            checked = floatingGlass,
+                            onCheckedChange = { FloatingBarConfig.glass = it },
                         )
                     }
-                    add {
-                        SettingsSwitch(
-                            icon = Icons.Rounded.WbTwilight,
-                            title = stringResource(R.string.settings_navbar_glass_inner_glow),
-                            summary = stringResource(R.string.settings_navbar_glass_inner_glow_summary),
-                            checked = glassInnerGlow,
-                            onCheckedChange = { FloatingBarConfig.glassInnerGlow = it },
-                        )
-                    }
-                    add {
-                        SettingsSwitch(
-                            icon = Icons.Rounded.BorderOuter,
-                            title = stringResource(R.string.settings_navbar_glass_border),
-                            summary = stringResource(R.string.settings_navbar_glass_border_summary),
-                            checked = glassBorder,
-                            onCheckedChange = { FloatingBarConfig.glassBorder = it },
-                        )
-                    }
-                } else {
-                    add {
-                        SettingsSwitch(
-                            icon = Icons.Rounded.RoundedCorner,
-                            title = stringResource(R.string.settings_floating_bar_compact),
-                            checked = floatingCompact,
-                            onCheckedChange = { FloatingBarConfig.compact = it },
-                        )
+                    if (floatingGlass) {
+                        add {
+                            SettingsSlider(
+                                icon = Icons.Rounded.BlurCircular,
+                                title = stringResource(R.string.settings_navbar_glass_blur_strength),
+                                value = glassBlurStrength,
+                                valueRange = 0f..1f,
+                                valueText = toPercent,
+                                onValueChangeFinished = { FloatingBarConfig.glassBlurStrength = it },
+                            )
+                        }
+                        add {
+                            SettingsSlider(
+                                icon = Icons.Rounded.Opacity,
+                                title = stringResource(R.string.settings_navbar_glass_transparency),
+                                value = glassTransparency,
+                                valueRange = 0f..1f,
+                                valueText = toPercent,
+                                onValueChangeFinished = { FloatingBarConfig.glassTransparency = it },
+                            )
+                        }
+                        add {
+                            SettingsSlider(
+                                icon = Icons.Rounded.Brightness7,
+                                title = stringResource(R.string.settings_navbar_glass_highlight_strength),
+                                value = glassHighlightStrength,
+                                valueRange = 0f..1f,
+                                valueText = toPercent,
+                                onValueChangeFinished = { FloatingBarConfig.glassHighlightStrength = it },
+                            )
+                        }
+                        add {
+                            SettingsSwitch(
+                                icon = Icons.Rounded.FlashOn,
+                                title = stringResource(R.string.settings_navbar_glass_specular),
+                                summary = stringResource(R.string.settings_navbar_glass_specular_summary),
+                                checked = glassSpecular,
+                                onCheckedChange = { FloatingBarConfig.glassSpecular = it },
+                            )
+                        }
+                        add {
+                            SettingsSwitch(
+                                icon = Icons.Rounded.WbTwilight,
+                                title = stringResource(R.string.settings_navbar_glass_inner_glow),
+                                summary = stringResource(R.string.settings_navbar_glass_inner_glow_summary),
+                                checked = glassInnerGlow,
+                                onCheckedChange = { FloatingBarConfig.glassInnerGlow = it },
+                            )
+                        }
+                        add {
+                            SettingsSwitch(
+                                icon = Icons.Rounded.BorderOuter,
+                                title = stringResource(R.string.settings_navbar_glass_border),
+                                summary = stringResource(R.string.settings_navbar_glass_border_summary),
+                                checked = glassBorder,
+                                onCheckedChange = { FloatingBarConfig.glassBorder = it },
+                            )
+                        }
+                    } else {
+                        add {
+                            SettingsSwitch(
+                                icon = Icons.Rounded.RoundedCorner,
+                                title = stringResource(R.string.settings_floating_bar_compact),
+                                checked = floatingCompact,
+                                onCheckedChange = { FloatingBarConfig.compact = it },
+                            )
+                        }
                     }
                 }
                 add {

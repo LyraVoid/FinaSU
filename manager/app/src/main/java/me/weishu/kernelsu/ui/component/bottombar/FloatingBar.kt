@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.itos.coui.backdrop.CouiBackdrop
 import io.github.fletchmckee.liquid.LiquidState
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
@@ -48,11 +49,12 @@ fun floatingBarReservedHeight(compact: Boolean, style: FloatingBarConfig.Style):
 internal fun FloatingBar(
     navigationBadge: NavigationBadgeState,
     liquidState: LiquidState?,
+    backdrop: CouiBackdrop? = null,
     modifier: Modifier = Modifier,
     onUserInteraction: () -> Unit = {},
 ) {
     if (LocalUiSkin.current == UiSkin.COUI) {
-        CouiFloatingBar(navigationBadge, onUserInteraction, modifier)
+        CouiFloatingBar(navigationBadge, onUserInteraction, backdrop, modifier)
         return
     }
     if (!useFullFeaturedLayout()) return

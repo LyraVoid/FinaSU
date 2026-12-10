@@ -89,6 +89,8 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState.InProgress
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import io.github.fletchmckee.liquid.LiquidState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -99,6 +101,7 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.component.FolkScaffold
 import me.weishu.kernelsu.ui.component.security.LocalAppAuthenticator
@@ -759,7 +762,7 @@ fun MainScreen(
         val floatingBarRevision = FloatingBarConfig.revision.collectAsStateWithLifecycle().value
         val navModeRevision = NavModeConfig.revision.collectAsStateWithLifecycle().value
         val navMode = remember(navModeRevision) { NavModeConfig.mode }
-        val floatingBarEnabled = navMode == NavMode.Floating
+        val floatingBarEnabled = LocalUiSkin.current == UiSkin.COUI || navMode == NavMode.Floating
         val floatingBarStyle = remember(floatingBarRevision) { FloatingBarConfig.style }
         val floatingBarCompact = remember(floatingBarRevision) { FloatingBarConfig.compact }
         val floatingBarGlassEnabled = floatingBarEnabled &&
@@ -802,7 +805,7 @@ fun MainScreen(
             }
         }
 
-        if (useNavigationRail) {
+        if (useNavigationRail && LocalUiSkin.current != UiSkin.COUI) {
             val startInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
                 .only(WindowInsetsSides.Start)
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
@@ -868,6 +871,11 @@ private fun FloatingNavHost(
         !swipeHide -> visibility.visible
         else -> visibility.visible && !visibility.isScrollingDown
     }
+    val couiBackdrop = if (LocalUiSkin.current == UiSkin.COUI && Build.VERSION.SDK_INT >= 34) {
+        rememberCouiBackdrop()
+    } else {
+        null
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -878,10 +886,16 @@ private fun FloatingNavHost(
             LocalFloatingBarVisible provides barVisible,
             LocalFloatingBarReservedHeight provides reservedHeight,
         ) {
-            pagerContent(
-                reservedHeight +
-                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (couiBackdrop != null) Modifier.couiBackdrop(couiBackdrop) else Modifier),
+            ) {
+                pagerContent(
+                    reservedHeight +
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                )
+            }
             AnimatedVisibility(
                 visible = barVisible,
                 modifier = Modifier.align(Alignment.BottomCenter),
@@ -891,6 +905,7 @@ private fun FloatingNavHost(
                 FloatingBar(
                     navigationBadge = navigationBadge,
                     liquidState = liquidState,
+                    backdrop = couiBackdrop,
                     onUserInteraction = onUserInteraction,
                 )
             }

@@ -532,6 +532,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_nav_mode_summary,
             icon = Icons.Rounded.SpaceDashboard,
             aliases = listOf("navigation", "bar", "rail", "bottom", "floating"),
+            available = { it.uiSkin != UiSkin.COUI },
         )
     )
     add(
@@ -567,6 +568,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             titleRes = R.string.settings_floating_bar_style,
             icon = Icons.Rounded.Style,
             aliases = listOf("floating", "bar", "style", "drawer"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingBar = true,
         )
     )
@@ -577,6 +579,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_floating_bar_glass_summary,
             icon = Icons.Rounded.BlurOn,
             aliases = listOf("floating", "glass", "blur", "translucent"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingBar = true,
         )
     )
@@ -586,6 +589,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             titleRes = R.string.settings_navbar_glass_blur_strength,
             icon = Icons.Rounded.BlurCircular,
             aliases = listOf("glass", "blur", "strength"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingGlass = true,
         )
     )
@@ -595,6 +599,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             titleRes = R.string.settings_navbar_glass_transparency,
             icon = Icons.Rounded.Opacity,
             aliases = listOf("glass", "transparency", "alpha"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingGlass = true,
         )
     )
@@ -604,6 +609,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             titleRes = R.string.settings_navbar_glass_highlight_strength,
             icon = Icons.Rounded.Brightness7,
             aliases = listOf("glass", "highlight", "brightness"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingGlass = true,
         )
     )
@@ -614,6 +620,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_navbar_glass_specular_summary,
             icon = Icons.Rounded.FlashOn,
             aliases = listOf("glass", "specular", "shine"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingGlass = true,
         )
     )
@@ -624,6 +631,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_navbar_glass_inner_glow_summary,
             icon = Icons.Rounded.WbTwilight,
             aliases = listOf("glass", "glow", "inner"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingGlass = true,
         )
     )
@@ -634,6 +642,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_navbar_glass_border_summary,
             icon = Icons.Rounded.BorderOuter,
             aliases = listOf("glass", "border", "outline"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingGlass = true,
         )
     )
@@ -643,6 +652,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             titleRes = R.string.settings_floating_bar_compact,
             icon = Icons.Rounded.RoundedCorner,
             aliases = listOf("floating", "compact", "compact bar"),
+            available = { it.uiSkin != UiSkin.COUI },
             requiresFloatingBar = true,
         )
     )
