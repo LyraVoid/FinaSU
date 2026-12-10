@@ -225,7 +225,7 @@ internal fun SusfsCmdlineSection(
     }
 }
 
-private fun ruleTitle(kind: String) = when (kind) {
+internal fun ruleTitle(kind: String) = when (kind) {
     "path" -> R.string.susfs_path_rules
     "map" -> R.string.susfs_map_rules
     "kstat" -> R.string.susfs_kstat_rules
@@ -392,7 +392,7 @@ private fun SusfsStaticKstatDialog(original: String?, status: SusfsStatus, writa
 }
 
 @Composable
-private fun staticKstatFieldLabel(field: String): String = stringResource(when (field) {
+internal fun staticKstatFieldLabel(field: String): String = stringResource(when (field) {
     "ino" -> R.string.susfs_static_ino
     "dev" -> R.string.susfs_static_dev
     "nlink" -> R.string.susfs_static_nlink
@@ -408,7 +408,7 @@ private fun staticKstatFieldLabel(field: String): String = stringResource(when (
 })
 
 @Composable
-private fun susfsUidLabel(uid: Int): String = stringResource(when (uid) {
+internal fun susfsUidLabel(uid: Int): String = stringResource(when (uid) {
     0 -> R.string.susfs_uid_non_app; 1 -> R.string.susfs_uid_root; 2 -> R.string.susfs_uid_non_su
     3 -> R.string.susfs_uid_unmounted_app; 4 -> R.string.susfs_uid_unmounted
     else -> R.string.susfs_uid_unsupported
