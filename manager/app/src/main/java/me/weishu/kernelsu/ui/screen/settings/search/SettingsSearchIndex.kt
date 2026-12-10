@@ -273,7 +273,6 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_font_summary,
             icon = Icons.Filled.FontDownload,
             aliases = listOf("font", "typeface", "typography"),
-            available = { it.uiSkin != UiSkin.COUI },
         )
     )
     add(

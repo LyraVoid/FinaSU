@@ -44,7 +44,6 @@ import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,6 +55,7 @@ import me.weishu.kernelsu.data.sui.SuiPermissionRequest
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.theme.FolkShape
 
 /** Hosts Sui's permission prompts wherever the user happens to be in the app. */

@@ -43,13 +43,13 @@ import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.themestore.LocalTheme
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton as CouiTopBarBackButton
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.coui.withoutTopPadding
 import me.weishu.kernelsu.ui.component.material.SnackBarHost

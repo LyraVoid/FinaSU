@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
@@ -35,6 +34,7 @@ import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn as CouiSegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem as CouiSegmentedListItem
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
 import me.weishu.kernelsu.ui.component.material.FolkTextButton
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn

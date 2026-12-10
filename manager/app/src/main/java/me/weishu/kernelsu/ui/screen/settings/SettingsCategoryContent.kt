@@ -245,58 +245,56 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                     }
                 )
             }
-            if (uiState.uiSkin != UiSkin.COUI) {
-                add {
-                    val fontModes = FontMode.entries
-                    val fontModeItems = fontModes.map { mode ->
-                        stringResource(
-                            when (mode) {
-                                FontMode.APP_DEFAULT -> R.string.font_mode_app
-                                FontMode.SYSTEM_DEFAULT -> R.string.font_mode_system
-                                FontMode.CUSTOM -> R.string.font_mode_custom
-                            }
-                        )
-                    }
-                    val selectedFontMode = fontModes.indexOf(FontConfig.fontMode).coerceAtLeast(0)
-                    SettingsDropdown(
-                        icon = Icons.Filled.FontDownload,
-                        title = stringResource(id = R.string.font_title),
-                        items = fontModeItems,
-                        selectedIndex = selectedFontMode,
-                        onItemSelected = { index ->
-                            val mode = fontModes.getOrElse(index) { FontMode.SYSTEM_DEFAULT }
-                            FontConfig.setFontMode(context, mode)
-                            if (mode == FontMode.CUSTOM && FontConfig.customFontFilename == null) {
-                                pickFontLauncher.launch("*/*")
-                            }
+            add {
+                val fontModes = FontMode.entries
+                val fontModeItems = fontModes.map { mode ->
+                    stringResource(
+                        when (mode) {
+                            FontMode.APP_DEFAULT -> R.string.font_mode_app
+                            FontMode.SYSTEM_DEFAULT -> R.string.font_mode_system
+                            FontMode.CUSTOM -> R.string.font_mode_custom
                         }
                     )
                 }
-                if (FontConfig.fontMode == FontMode.CUSTOM) {
-                    add {
-                        val customFontFilename = FontConfig.customFontFilename
-                        SettingsItem(
-                            onClick = { pickFontLauncher.launch("*/*") },
-                            headlineContent = { Text(stringResource(R.string.font_select_file)) },
-                            supportingContent = customFontFilename?.let { filename -> { Text(filename) } },
-                            leadingContent = { Icon(Icons.Filled.FontDownload, null) },
-                        )
-                    }
-                    if (FontConfig.customFontFilename != null) {
-                        add {
-                            SettingsItem(
-                                onClick = {
-                                    fontRestoreConfirm.showConfirm(
-                                        title = fontRestoreTitle,
-                                        content = fontRestoreBody,
-                                        confirm = fontConfirm,
-                                        dismiss = fontCancel,
-                                    )
-                                },
-                                headlineContent = { Text(stringResource(R.string.font_restore_default)) },
-                                leadingContent = { Icon(Icons.Filled.Delete, null) },
-                            )
+                val selectedFontMode = fontModes.indexOf(FontConfig.fontMode).coerceAtLeast(0)
+                SettingsDropdown(
+                    icon = Icons.Filled.FontDownload,
+                    title = stringResource(id = R.string.font_title),
+                    items = fontModeItems,
+                    selectedIndex = selectedFontMode,
+                    onItemSelected = { index ->
+                        val mode = fontModes.getOrElse(index) { FontMode.SYSTEM_DEFAULT }
+                        FontConfig.setFontMode(context, mode)
+                        if (mode == FontMode.CUSTOM && FontConfig.customFontFilename == null) {
+                            pickFontLauncher.launch("*/*")
                         }
+                    }
+                )
+            }
+            if (FontConfig.fontMode == FontMode.CUSTOM) {
+                add {
+                    val customFontFilename = FontConfig.customFontFilename
+                    SettingsItem(
+                        onClick = { pickFontLauncher.launch("*/*") },
+                        headlineContent = { Text(stringResource(R.string.font_select_file)) },
+                        supportingContent = customFontFilename?.let { filename -> { Text(filename) } },
+                        leadingContent = { Icon(Icons.Filled.FontDownload, null) },
+                    )
+                }
+                if (FontConfig.customFontFilename != null) {
+                    add {
+                        SettingsItem(
+                            onClick = {
+                                fontRestoreConfirm.showConfirm(
+                                    title = fontRestoreTitle,
+                                    content = fontRestoreBody,
+                                    confirm = fontConfirm,
+                                    dismiss = fontCancel,
+                                )
+                            },
+                            headlineContent = { Text(stringResource(R.string.font_restore_default)) },
+                            leadingContent = { Icon(Icons.Filled.Delete, null) },
+                        )
                     }
                 }
             }

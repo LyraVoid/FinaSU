@@ -48,7 +48,6 @@ import com.itos.coui.effect.rememberCouiSpotlight
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.shape.CouiCapsuleShape
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.Natives
@@ -62,6 +61,7 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.viewmodel.SusfsUiState

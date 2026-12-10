@@ -31,7 +31,6 @@ import com.itos.coui.checkbox.Checkbox as CouiCheckbox
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.uts.UtsTarget
@@ -42,6 +41,7 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 
 @Composable
 fun TargetAppSheetCoui(

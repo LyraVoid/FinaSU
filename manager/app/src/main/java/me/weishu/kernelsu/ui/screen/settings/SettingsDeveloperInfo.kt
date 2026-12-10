@@ -42,7 +42,6 @@ import coil.request.ImageRequest
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
@@ -50,6 +49,7 @@ import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.coui.CouiCard
 import me.weishu.kernelsu.ui.component.coui.CouiListItem
 import me.weishu.kernelsu.ui.component.coui.ManagerNextIcon
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.material.FolkFilledTonalButton
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 

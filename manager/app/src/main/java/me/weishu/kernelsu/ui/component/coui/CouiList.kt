@@ -33,7 +33,6 @@ import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Group
 import com.itos.coui.layout.Item
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 
 internal val LocalCouiListSurface = staticCompositionLocalOf { false }

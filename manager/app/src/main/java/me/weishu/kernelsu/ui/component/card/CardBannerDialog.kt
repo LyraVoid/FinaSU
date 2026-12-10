@@ -32,7 +32,6 @@ import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.textfield.UnderlinedTextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,6 +47,7 @@ import me.weishu.kernelsu.modulebanner.ModuleBannerSlot
 import me.weishu.kernelsu.modulebanner.ModuleBannerStorage
 import me.weishu.kernelsu.modulebanner.ModuleCustomInfoStorage
 import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.material.ExpressiveDialog
 import me.weishu.kernelsu.ui.component.material.FolkTextButton
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn

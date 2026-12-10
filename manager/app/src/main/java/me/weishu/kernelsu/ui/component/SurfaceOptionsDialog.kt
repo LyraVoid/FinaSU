@@ -24,11 +24,11 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.material.snapToPercent
 import me.weishu.kernelsu.ui.component.settings.SettingsColumn
 import me.weishu.kernelsu.ui.screen.wallpaper.SurfaceCallbacks

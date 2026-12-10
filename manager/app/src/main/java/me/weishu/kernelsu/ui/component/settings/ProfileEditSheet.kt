@@ -67,7 +67,6 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.slider.Slider as CouiSlider
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
@@ -76,6 +75,7 @@ import me.weishu.kernelsu.ui.component.SurfaceCropDialog
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn as CouiSegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem as CouiSegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField as CouiSegmentedTextField
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.material.folkPressScale
 import me.weishu.kernelsu.ui.theme.FolkShape
 import me.weishu.kernelsu.ui.theme.FolkType

@@ -35,7 +35,6 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
@@ -55,6 +54,7 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedRadioItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.kernel.BootSlotSourceCoui
 import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel

@@ -51,7 +51,6 @@ import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.effect.couiFloatingPair
 import com.itos.coui.search.CouiSearchBarDefaults
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import me.weishu.kernelsu.ui.coui.CouiIconMapping

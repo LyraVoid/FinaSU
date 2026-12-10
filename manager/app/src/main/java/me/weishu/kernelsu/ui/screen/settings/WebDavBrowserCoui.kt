@@ -40,7 +40,6 @@ import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.backup.webdav.WebDavBrowser
@@ -50,6 +49,7 @@ import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.coui.CouiIconMapping
 
 private val BrowserCouiGroupModifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp)

@@ -159,8 +159,13 @@ fun MaterialKernelSUTheme(
         }
     }
 
-    val configuredFontFamily = remember(FontConfig.fontMode, FontConfig.customFontFilename) {
-        FontConfig.getFontFamily(context)
+    // The bundled font would otherwise replace COUI's own sans-serif default.
+    val configuredFontFamily = remember(FontConfig.fontMode, FontConfig.customFontFilename, skin) {
+        if (skin == UiSkin.COUI && FontConfig.fontMode == FontMode.APP_DEFAULT) {
+            FontFamily.SansSerif
+        } else {
+            FontConfig.getFontFamily(context)
+        }
     }
     val fontFamily = preview?.fontFamily ?: configuredFontFamily
 

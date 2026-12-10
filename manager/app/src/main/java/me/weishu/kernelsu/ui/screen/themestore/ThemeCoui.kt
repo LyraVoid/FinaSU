@@ -39,8 +39,8 @@ import coil.request.ImageRequest
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 
 @Composable
 internal fun ThemePreviewCardCoui(

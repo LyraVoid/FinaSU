@@ -119,7 +119,6 @@ import com.itos.coui.menu.Menu
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.Job
@@ -145,6 +144,7 @@ import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.coui.withoutTopPadding

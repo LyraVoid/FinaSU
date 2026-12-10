@@ -90,7 +90,6 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
@@ -108,6 +107,7 @@ import me.weishu.kernelsu.ui.component.coui.SearchAppBar
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.coui.withoutTopPadding

@@ -72,7 +72,6 @@ import com.itos.coui.search.SearchBar as CouiSearchBar
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.CouiCollapsingAppBarDefaults
 import com.itos.coui.topappbar.CouiCollapsingAppBarState
