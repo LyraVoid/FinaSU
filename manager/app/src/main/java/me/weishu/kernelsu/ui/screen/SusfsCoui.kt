@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.susfs.SusfsCapabilityState
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.coui.CouiLinearProgressIndicator
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
@@ -108,7 +108,7 @@ internal fun SusfsCoui(
             SusfsTabsCoui(pager.currentPage) { page ->
                 scope.launch { pager.animateScrollToPage(page) }
             }
-            if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.busy) CouiLinearProgressIndicator()
             HorizontalPager(state = pager, modifier = Modifier.weight(1f), verticalAlignment = Alignment.Top) { page ->
                 SusfsPageCoui(scrolls[page], bottomInset) {
                     SusfsNoticeCoui(state, actions.requestApplyAfterSave)

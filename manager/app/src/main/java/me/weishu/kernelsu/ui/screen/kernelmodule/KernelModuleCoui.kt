@@ -46,7 +46,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -101,6 +100,7 @@ import me.weishu.kernelsu.data.model.LoadState
 import me.weishu.kernelsu.modulebanner.LkmBannerSlot
 import me.weishu.kernelsu.modulebanner.ModuleCardConfig
 import me.weishu.kernelsu.ui.component.coui.CouiCardFrame
+import me.weishu.kernelsu.ui.component.coui.CouiLinearProgressIndicator
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
@@ -543,7 +543,7 @@ private fun KernelModuleCardCoui(
             }
             if (pending) {
                 Spacer(Modifier.height(12.dp))
-                LinearProgressIndicator(Modifier.fillMaxWidth())
+                CouiLinearProgressIndicator()
             }
 
             AnimatedVisibility(
@@ -893,7 +893,7 @@ private fun KernelModuleLogSheetCoui(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
-                loading -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                loading -> CouiLinearProgressIndicator()
                 result == null -> Text(
                     text = stringResource(R.string.kernel_modules_no_log),
                     style = FolkType.Summary,
