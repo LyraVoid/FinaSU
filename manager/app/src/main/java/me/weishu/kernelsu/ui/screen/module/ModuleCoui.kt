@@ -19,6 +19,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -873,6 +874,7 @@ private fun ModuleCardContentCoui(
     val haptics = LocalHapticFeedback.current
     val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
     val coui = CouiTheme.colorScheme
+    val tagOutline = if (CouiTheme.isDark) null else coui.outlineVariant
     val errorContainer = MaterialTheme.colorScheme.errorContainer
     val onErrorContainer = MaterialTheme.colorScheme.onErrorContainer
     val textDecoration = if (module.remove) TextDecoration.LineThrough else null
@@ -905,7 +907,7 @@ private fun ModuleCardContentCoui(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         if (showMoreInfo) {
-                            ModuleTagCoui(module.id, coui.container, coui.onSurface)
+                            ModuleTagCoui(module.id, coui.container, coui.onSurface, tagOutline)
                         }
                         if (module.remove) {
                             ModuleTagCoui(stringResource(R.string.uninstall), errorContainer, onErrorContainer)
@@ -922,10 +924,10 @@ private fun ModuleCardContentCoui(
                             )
                         }
                         if (showMoreInfo && module.hasWebUi && module.enabled && !module.remove && !zygiskBlocked) {
-                            ModuleTagCoui("WebUI", coui.container, coui.onSurface)
+                            ModuleTagCoui("WebUI", coui.container, coui.onSurface, tagOutline)
                         }
                         if (showMoreInfo && module.hasActionScript && module.enabled && !module.remove && !zygiskBlocked) {
-                            ModuleTagCoui(stringResource(R.string.action), coui.container, coui.onSurface)
+                            ModuleTagCoui(stringResource(R.string.action), coui.container, coui.onSurface, tagOutline)
                         }
                         if (module.metamodule && !module.remove) {
                             ModuleTagCoui("META", coui.controlAccent, coui.onAccent)
@@ -1136,11 +1138,14 @@ internal fun ModuleTagCoui(
     text: String,
     containerColor: Color,
     contentColor: Color,
+    outlineColor: Color? = null,
 ) {
+    val shape = RoundedCornerShape(6.dp)
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(shape)
             .background(containerColor)
+            .then(if (outlineColor == null) Modifier else Modifier.border(1.dp, outlineColor, shape))
             .padding(horizontal = 7.dp, vertical = 3.dp),
     ) {
         Text(

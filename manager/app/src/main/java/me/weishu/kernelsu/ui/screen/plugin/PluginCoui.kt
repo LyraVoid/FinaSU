@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -517,6 +518,7 @@ private fun PluginCardContentCoui(
     val haptics = LocalHapticFeedback.current
     val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
     val coui = CouiTheme.colorScheme
+    val tagOutline = if (CouiTheme.isDark) null else coui.outlineVariant
     val showMoreInfo = ModuleCardConfig.showMoreInfo
     val iconOnly = ModuleButtonStyle.fromKey(ModuleCardConfig.buttonStyle) == ModuleButtonStyle.IconOnly
     val actionable = plugin.error == null && !pending
@@ -545,7 +547,7 @@ private fun PluginCardContentCoui(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        PluginTagCoui(plugin.id, coui.container, coui.onSurface)
+                        PluginTagCoui(plugin.id, coui.container, coui.onSurface, tagOutline)
                     }
                 }
                 Text(
@@ -734,10 +736,13 @@ private fun PluginTagCoui(
     text: String,
     containerColor: Color,
     contentColor: Color,
+    outlineColor: Color? = null,
 ) {
+    val shape = RoundedCornerShape(6.dp)
     Box(
         modifier = Modifier
-            .background(containerColor, RoundedCornerShape(6.dp))
+            .background(containerColor, shape)
+            .then(if (outlineColor == null) Modifier else Modifier.border(1.dp, outlineColor, shape))
             .padding(horizontal = 7.dp, vertical = 3.dp),
     ) {
         Text(
