@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.LocaleList
 import me.weishu.kernelsu.ksuApp
 import com.materialkolor.PaletteStyle
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.theme.ColorMode
@@ -14,6 +15,12 @@ import org.json.JSONObject
 internal object ThemeSettingsMapping {
     internal const val KEY_COLOR = "finasu_keyColor"
     internal const val LEGACY_KEY_COLOR = "folksu_keyColor"
+
+    // The interface a theme was designed for. Themes without it, and tokens this build does not
+    // know, are Material: the expressive skin predates the field and stays the fallback.
+    internal const val KEY_UI_STYLE = "uiStyle"
+    internal const val UI_STYLE_MATERIAL = "material"
+    internal const val UI_STYLE_NATIVE = "native"
 
     // FP applies these defaults for old/config-only themes. Language is intentionally absent:
     // a missing language field keeps the user's locale, while an explicit empty field resets it.
@@ -62,6 +69,7 @@ internal object ThemeSettingsMapping {
         json.put("nightModeFollowSys", mode.isSystem)
         json.put("statsTopLayout", repo.statsTopLayout)
         json.put("isListWorkingCardModeHidden", repo.listWorkingCardModeHidden)
+        json.put(KEY_UI_STYLE, if (repo.uiSkin == UiSkin.COUI) UI_STYLE_NATIVE else UI_STYLE_MATERIAL)
     }
 
     fun writeLanguage(json: JSONObject) {
@@ -102,6 +110,7 @@ internal object ThemeSettingsMapping {
         }
         if (json.has("statsTopLayout")) repo.statsTopLayout = json.getString("statsTopLayout")
         if (json.has("isListWorkingCardModeHidden")) repo.listWorkingCardModeHidden = json.getBoolean("isListWorkingCardModeHidden")
+        repo.uiSkin = if (json.optString(KEY_UI_STYLE) == UI_STYLE_NATIVE) UiSkin.COUI else UiSkin.MATERIAL
     }
 
     /**
@@ -118,6 +127,7 @@ internal object ThemeSettingsMapping {
         repo.colorContrast = "STANDARD"
         repo.statsTopLayout = "list"
         repo.listWorkingCardModeHidden = false
+        repo.uiSkin = UiSkin.MATERIAL
     }
 
     fun applyLanguage(json: JSONObject) {
