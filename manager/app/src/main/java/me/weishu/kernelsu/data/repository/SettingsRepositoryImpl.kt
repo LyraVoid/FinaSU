@@ -223,7 +223,7 @@ class SettingsRepositoryImpl : SettingsRepository {
         set(value) = prefs.edit { putString("layout_variant", LayoutVariant.fromValue(value)) }
 
     override var uiSkin: String
-        get() = UiSkin.fromValue(prefs.getString("ui_skin", UiSkin.MATERIAL))
+        get() = UiSkin.fromValue(prefs.getString("ui_skin", UiSkin.COUI))
         set(value) = prefs.edit { putString("ui_skin", UiSkin.fromValue(value)) }
 
     override var moduleSortGroups: Set<ModuleSortGroup>

@@ -47,7 +47,7 @@ class ThemeSettingsMappingTest {
             "colorStyle" to "TonalSpot", "colorSpec" to "SPEC_2025",
             "colorGenerationMode" to "custom", "colorContrast" to "STANDARD",
             "statsTopLayout" to "list", "listWorkingCardModeHidden" to false,
-            "uiSkin" to "material",
+            "uiSkin" to "coui",
         ), values)
     }
 

@@ -19,5 +19,5 @@ data class MainActivityUiState(
     val supportLinksCustomSubtitle: String = "",
     val supportLinksCustomUrl: String = "",
     val layoutVariant: String = LayoutVariant.M3E,
-    val uiSkin: String = UiSkin.MATERIAL,
+    val uiSkin: String = UiSkin.COUI,
 )

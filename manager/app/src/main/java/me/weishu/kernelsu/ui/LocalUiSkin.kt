@@ -6,4 +6,4 @@ import me.weishu.kernelsu.data.model.UiSkin
 /**
  * The component skin selected by the user, provided by the app root.
  */
-val LocalUiSkin = staticCompositionLocalOf { UiSkin.MATERIAL }
+val LocalUiSkin = staticCompositionLocalOf { UiSkin.COUI }

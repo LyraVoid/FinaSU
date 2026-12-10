@@ -127,7 +127,7 @@ internal object ThemeSettingsMapping {
         repo.colorContrast = "STANDARD"
         repo.statsTopLayout = "list"
         repo.listWorkingCardModeHidden = false
-        repo.uiSkin = UiSkin.MATERIAL
+        repo.uiSkin = UiSkin.COUI
     }
 
     fun applyLanguage(json: JSONObject) {

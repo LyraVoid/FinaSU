@@ -52,7 +52,7 @@ private val DarkRippleAlpha = RippleAlpha(
 fun MaterialKernelSUTheme(
     appSettings: AppSettings,
     preview: ThemePreviewSnapshot? = null,
-    skin: String = UiSkin.MATERIAL,
+    skin: String = UiSkin.COUI,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
