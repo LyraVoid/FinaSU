@@ -115,6 +115,7 @@ theme.fpt（加密容器）
   "colorStyle": "TONAL_SPOT",
   "colorContrast": "STANDARD",
   "homeLayoutStyle": "focus",
+  "uiStyle": "native",
   "statsTopLayout": "list",
   "isListWorkingCardModeHidden": false
 }
@@ -250,6 +251,8 @@ flowchart TD
     E --> J["layout.focus + 四张子卡图片"]
     F --> K["layout.dashboard.hero"]
 ```
+
+布局字段缺省时按 GridUI（`kernelsu`）导入。`uiStyle` 决定界面皮肤：`native` 为 COUI，`material` 为 Material；缺少该字段或值无法识别时，同样按管理器当前的默认皮肤（COUI）处理，不要在主题里依赖旧的 Material 兜底。
 
 ## 校验与兼容
 

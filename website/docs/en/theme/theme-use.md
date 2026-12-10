@@ -188,7 +188,7 @@ Settings → Appearance → Wallpaper → Restore default theme performs a compl
 - clears the main wallpaper, per-page backgrounds, video, title image and surface images;
 - clears the custom font and navigation icons;
 - clears music, sound effects and theme surface configuration;
-- resets the layout, Stats top layout, status tag hiding and color-related settings;
+- resets the home layout (back to GridUI), the interface skin (back to COUI), Stats top layout, status tag hiding and color-related settings;
 - clears the app language set by the theme and returns to following the system.
 
 The color-related defaults after restoring include: follow system, `keyColor = 0`, system dynamic color available, TonalSpot, the 2025 color standard, `custom` generation mode and standard contrast. Root authorization, modules, App Profile and vibration are not affected.
