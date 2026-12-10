@@ -263,7 +263,7 @@ private fun GuidePageCoui(
             }
         }
         Spacer(Modifier.height(16.dp))
-        PageIndicatorCoui(currentPage = page)
+        PageIndicatorCoui(currentPage = page, modifier = Modifier.padding(bottom = 12.dp))
     }
 }
 
