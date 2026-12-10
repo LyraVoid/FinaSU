@@ -351,6 +351,7 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_layout_variant_summary,
             icon = Icons.Rounded.SpaceDashboard,
             aliases = listOf("m3e", "expressive", "large title", "material 3", "traditional", "classic"),
+            available = { it.uiSkin != UiSkin.COUI },
         )
     )
     add(

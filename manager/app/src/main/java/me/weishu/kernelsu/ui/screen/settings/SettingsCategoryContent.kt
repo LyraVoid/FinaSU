@@ -448,30 +448,32 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 },
             )
         }
-        item {
-            val supportedLayoutVariants = LayoutVariant.supported
-            val layoutVariantItems = supportedLayoutVariants.map { variant ->
-                stringResource(
-                    when (variant) {
-                        LayoutVariant.M3E -> R.string.settings_layout_variant_m3e
-                        else -> R.string.settings_layout_variant_traditional
+        if (uiState.uiSkin != UiSkin.COUI) {
+            item {
+                val supportedLayoutVariants = LayoutVariant.supported
+                val layoutVariantItems = supportedLayoutVariants.map { variant ->
+                    stringResource(
+                        when (variant) {
+                            LayoutVariant.M3E -> R.string.settings_layout_variant_m3e
+                            else -> R.string.settings_layout_variant_traditional
+                        }
+                    )
+                }
+                val selectedLayoutVariant =
+                    supportedLayoutVariants.indexOf(uiState.layoutVariant).coerceAtLeast(0)
+                SettingsDropdown(
+                    icon = Icons.Rounded.SpaceDashboard,
+                    title = stringResource(id = R.string.settings_layout_variant),
+                    summary = stringResource(id = R.string.settings_layout_variant_summary),
+                    items = layoutVariantItems,
+                    selectedIndex = selectedLayoutVariant,
+                    onItemSelected = { index ->
+                        actions.onSetLayoutVariant(
+                            supportedLayoutVariants.getOrElse(index) { LayoutVariant.M3E }
+                        )
                     }
                 )
             }
-            val selectedLayoutVariant =
-                supportedLayoutVariants.indexOf(uiState.layoutVariant).coerceAtLeast(0)
-            SettingsDropdown(
-                icon = Icons.Rounded.SpaceDashboard,
-                title = stringResource(id = R.string.settings_layout_variant),
-                summary = stringResource(id = R.string.settings_layout_variant_summary),
-                items = layoutVariantItems,
-                selectedIndex = selectedLayoutVariant,
-                onItemSelected = { index ->
-                    actions.onSetLayoutVariant(
-                        supportedLayoutVariants.getOrElse(index) { LayoutVariant.M3E }
-                    )
-                }
-            )
         }
         item {
             val supportedSupportLinks = SupportLinksStyle.supported
