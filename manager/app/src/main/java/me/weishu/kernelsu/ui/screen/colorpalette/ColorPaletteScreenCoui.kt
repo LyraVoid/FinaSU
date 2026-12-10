@@ -1,7 +1,5 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -20,12 +18,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedDropdownItem
@@ -65,26 +62,11 @@ fun ColorPaletteScreenCoui(
         navigationIcon = { CouiTopBarBackButton(onClick = actions.onBack) },
     ) { contentModifier ->
         Column(modifier = contentModifier) {
-            if (LocalCouiCapabilities.current.segmentedControl) {
-                ThemeModeSegmentedControl(
-                    activeMode = activeMode,
-                    onSelect = onSelectMode,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
-            } else {
-                SegmentedColumn(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    content = themeModeChoices.map { choice ->
-                        {
-                            SegmentedRadioItem(
-                                title = stringResource(choice.labelRes),
-                                selected = activeMode == choice.mode,
-                                onClick = { onSelectMode(choice.mode) },
-                            )
-                        }
-                    },
-                )
-            }
+            ThemeModeSegmentedControl(
+                activeMode = activeMode,
+                onSelect = onSelectMode,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
 
             SegmentedColumn(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
@@ -158,14 +140,13 @@ fun ColorPaletteScreenCoui(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @Composable
 private fun ThemeModeSegmentedControl(
     activeMode: ColorMode,
     onSelect: (ColorMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SegmentedControl(
+    CouiSegmentedBar(
         modifier = modifier.fillMaxWidth(),
         labels = themeModeChoices.map { stringResource(it.labelRes) },
         selectedIndex = themeModeChoices.indexOfFirst { it.mode == activeMode }.coerceAtLeast(0),

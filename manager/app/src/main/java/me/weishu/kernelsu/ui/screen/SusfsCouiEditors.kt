@@ -23,14 +23,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.button.Button as CouiButton
-import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.checkbox.Checkbox as CouiCheckbox
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch as CouiSwitch
@@ -44,8 +42,8 @@ import me.weishu.kernelsu.data.susfs.SusfsCapabilityState
 import me.weishu.kernelsu.data.susfs.SusfsInputs
 import me.weishu.kernelsu.data.susfs.SusfsStatus
 import me.weishu.kernelsu.ui.component.AppIconImage
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.LocalCouiListSurface
-import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedDropdownItem
@@ -56,7 +54,6 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.kernel.BootSlotSourceCoui
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
 import me.weishu.kernelsu.ui.viewmodel.SusfsViewModel
 import org.json.JSONArray
@@ -906,31 +903,13 @@ private fun PriorityAppPickerContentCoui(
 
 @Composable
 private fun SusfsEditorTabsCoui(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    if (LocalCouiCapabilities.current.segmentedControl) {
-        SegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            labels = labels,
-            selectedIndex = selected,
-            onSelected = onSelect,
-            dark = CouiTheme.isDark,
-        )
-    } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            labels.forEachIndexed { index, label ->
-                ManagerActionButton(
-                    onClick = { onSelect(index) },
-                    modifier = Modifier.weight(1f),
-                    colors = if (index == selected) {
-                        CouiButtonDefaults.primaryColors()
-                    } else {
-                        CouiButtonDefaults.secondaryColors()
-                    },
-                ) {
-                    Text(label)
-                }
-            }
-        }
-    }
+    CouiSegmentedBar(
+        modifier = Modifier.fillMaxWidth(),
+        labels = labels,
+        selectedIndex = selected,
+        onSelected = onSelect,
+        dark = CouiTheme.isDark,
+    )
 }
 
 @Composable

@@ -48,13 +48,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.itos.coui.button.Button as CouiButton
-import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
@@ -62,10 +60,9 @@ import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
-import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.SegmentedCheckboxItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.screen.themestore.ThemePreviewImageCoui
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -442,28 +439,13 @@ private fun ThemeDeviceTypeSelectorCoui(type: String, onSelect: (String) -> Unit
         "tablet" to R.string.theme_type_tablet,
     )
     val selected = types.indexOfFirst { it.first == type }.coerceAtLeast(0)
-    if (LocalCouiCapabilities.current.segmentedControl) {
-        SegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            labels = types.map { stringResource(it.second) },
-            selectedIndex = selected,
-            onSelected = { onSelect(types[it].first) },
-            dark = CouiTheme.isDark,
-        )
-    } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            types.forEachIndexed { index, (value, label) ->
-                ManagerActionButton(
-                    onClick = { onSelect(value) },
-                    modifier = Modifier.weight(1f),
-                    colors = if (index == selected) CouiButtonDefaults.primaryColors()
-                    else CouiButtonDefaults.secondaryColors(),
-                ) {
-                    Text(stringResource(label))
-                }
-            }
-        }
-    }
+    CouiSegmentedBar(
+        modifier = Modifier.fillMaxWidth(),
+        labels = types.map { stringResource(it.second) },
+        selectedIndex = selected,
+        onSelected = { onSelect(types[it].first) },
+        dark = CouiTheme.isDark,
+    )
 }
 
 @Composable

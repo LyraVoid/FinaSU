@@ -33,9 +33,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonStyle
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.theme.LocalCouiDarkTheme
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.SegmentedCheckboxItem
@@ -47,7 +47,6 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.util.LkmSelection
 
 @Composable
@@ -93,35 +92,16 @@ private fun InstallModePickerCoui(
     onSelectMode: (InstallMode) -> Unit,
 ) {
     val modes = listOf(InstallMode.Lkm, InstallMode.AnyKernel)
-    if (LocalCouiCapabilities.current.segmentedControl) {
-        SegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            labels = listOf(
-                stringResource(R.string.install_mode_lkm),
-                stringResource(R.string.install_mode_anykernel),
-            ),
-            selectedIndex = modes.indexOf(selectedMode).coerceAtLeast(0),
-            onSelected = { index -> modes.getOrNull(index)?.let(onSelectMode) },
-            dark = LocalCouiDarkTheme.current == true,
-        )
-    } else {
-        SegmentedColumn(
-            content = modes.map { mode ->
-                {
-                    SegmentedRadioItem(
-                        title = stringResource(
-                            when (mode) {
-                                InstallMode.Lkm -> R.string.install_mode_lkm
-                                InstallMode.AnyKernel -> R.string.install_mode_anykernel
-                            }
-                        ),
-                        selected = mode == selectedMode,
-                        onClick = { onSelectMode(mode) },
-                    )
-                }
-            }
-        )
-    }
+    CouiSegmentedBar(
+        modifier = Modifier.fillMaxWidth(),
+        labels = listOf(
+            stringResource(R.string.install_mode_lkm),
+            stringResource(R.string.install_mode_anykernel),
+        ),
+        selectedIndex = modes.indexOf(selectedMode).coerceAtLeast(0),
+        onSelected = { index -> modes.getOrNull(index)?.let(onSelectMode) },
+        dark = LocalCouiDarkTheme.current == true,
+    )
 }
 
 @Composable

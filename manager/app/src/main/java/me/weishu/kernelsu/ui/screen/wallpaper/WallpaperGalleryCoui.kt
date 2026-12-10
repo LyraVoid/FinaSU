@@ -38,19 +38,16 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
-import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
-import me.weishu.kernelsu.ui.component.coui.SegmentedRadioItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.viewmodel.WallpaperGalleryUiState
 import me.weishu.kernelsu.ui.viewmodel.WallpaperGalleryViewModel
@@ -226,61 +223,30 @@ private fun GalleryDisplaySheetCoui(
         ),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            if (LocalCouiCapabilities.current.segmentedControl) {
-                SegmentedControl(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 20.dp, end = 20.dp, top = 16.dp),
-                    labels = devices.map { stringResource(it.labelRes) },
-                    selectedIndex = devices.indexOf(device),
-                    onSelected = { onDeviceSelected(devices[it]) },
-                    dark = CouiTheme.isDark,
-                )
-                Text(
-                    text = stringResource(R.string.wallpaper_gallery_display_layout),
-                    modifier = Modifier.padding(start = 24.dp, top = 24.dp),
-                    color = CouiTheme.colorScheme.onSurfaceVariant,
-                    style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
-                )
-                SegmentedControl(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
-                    labels = layoutLabels,
-                    selectedIndex = layoutIndex,
-                    onSelected = onLayoutSelected,
-                    dark = CouiTheme.isDark,
-                )
-            } else {
-                Column(modifier = Modifier.padding(top = 16.dp, bottom = 16.dp)) {
-                    SegmentedColumn(modifier = Modifier.padding(horizontal = 16.dp)) {
-                        devices.forEach { entry ->
-                            item(key = entry.name) {
-                                SegmentedRadioItem(
-                                    title = stringResource(entry.labelRes),
-                                    selected = entry == device,
-                                    onClick = { onDeviceSelected(entry) },
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                    SegmentedColumn(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        title = stringResource(R.string.wallpaper_gallery_display_layout),
-                    ) {
-                        layoutLabels.forEachIndexed { index, label ->
-                            item(key = index) {
-                                SegmentedRadioItem(
-                                    title = label,
-                                    selected = index == layoutIndex,
-                                    onClick = { onLayoutSelected(index) },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            CouiSegmentedBar(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp),
+                labels = devices.map { stringResource(it.labelRes) },
+                selectedIndex = devices.indexOf(device),
+                onSelected = { onDeviceSelected(devices[it]) },
+                dark = CouiTheme.isDark,
+            )
+            Text(
+                text = stringResource(R.string.wallpaper_gallery_display_layout),
+                modifier = Modifier.padding(start = 24.dp, top = 24.dp),
+                color = CouiTheme.colorScheme.onSurfaceVariant,
+                style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
+            )
+            CouiSegmentedBar(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+                labels = layoutLabels,
+                selectedIndex = layoutIndex,
+                onSelected = onLayoutSelected,
+                dark = CouiTheme.isDark,
+            )
         }
     }
 }

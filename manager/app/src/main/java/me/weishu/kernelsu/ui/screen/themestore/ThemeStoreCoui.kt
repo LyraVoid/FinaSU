@@ -77,13 +77,12 @@ import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.dialog.SingleChoiceDialog
 import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
@@ -759,35 +758,21 @@ private fun ThemeFilterSheetCoui(
                     )
                 }
             }
-            if (LocalCouiCapabilities.current.segmentedControl) {
-                Column {
-                    Text(
-                        text = sourceTitle,
-                        modifier = Modifier.padding(start = 4.dp),
-                        color = CouiTheme.colorScheme.onSurfaceVariant,
-                        style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    SegmentedControl(
-                        modifier = Modifier.fillMaxWidth(),
-                        labels = sources.map { it.second },
-                        selectedIndex = sources.indexOfFirst { it.first == source }.coerceAtLeast(0),
-                        onSelected = { source = sources[it].first },
-                        dark = CouiTheme.isDark,
-                    )
-                }
-            } else {
-                SegmentedColumn(title = sourceTitle) {
-                    sources.forEach { (value, label) ->
-                        item(key = value) {
-                            SegmentedRadioItem(
-                                title = label,
-                                selected = source == value,
-                                onClick = { source = value },
-                            )
-                        }
-                    }
-                }
+            Column {
+                Text(
+                    text = sourceTitle,
+                    modifier = Modifier.padding(start = 4.dp),
+                    color = CouiTheme.colorScheme.onSurfaceVariant,
+                    style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
+                )
+                Spacer(Modifier.height(8.dp))
+                CouiSegmentedBar(
+                    modifier = Modifier.fillMaxWidth(),
+                    labels = sources.map { it.second },
+                    selectedIndex = sources.indexOfFirst { it.first == source }.coerceAtLeast(0),
+                    onSelected = { source = sources[it].first },
+                    dark = CouiTheme.isDark,
+                )
             }
             SegmentedColumn(title = typeTitle) {
                 item {

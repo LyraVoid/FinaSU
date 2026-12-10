@@ -87,7 +87,6 @@ import com.itos.coui.dialog.SingleChoiceDialog
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.menu.rememberCouiWindowBackdrop
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -97,6 +96,7 @@ import me.weishu.kernelsu.data.modulestore.StoreModule
 import me.weishu.kernelsu.data.modulestore.StoreRepository
 import me.weishu.kernelsu.data.modulestore.StoreSourceKind
 import me.weishu.kernelsu.ui.component.coui.CompactSearchListSpacing
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.LocalManagerCouiBodyBackdrop
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
@@ -114,9 +114,7 @@ import me.weishu.kernelsu.ui.component.coui.withoutTopPadding
 import me.weishu.kernelsu.ui.component.dialog.ConfirmDialogHandle
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.markdown.LazyDocumentColumn
-import me.weishu.kernelsu.ui.component.material.ExpressiveTabRow
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.util.PagerNavigationSpringSpec
 import me.weishu.kernelsu.ui.util.download
@@ -728,26 +726,16 @@ fun ModuleRepoDetailScreenCoui(
                 val tabInsets = Modifier.windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
                 )
-                if (LocalCouiCapabilities.current.segmentedControl) {
-                    SegmentedControl(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(tabInsets)
-                            .padding(horizontal = 20.dp, vertical = 12.dp),
-                        labels = tabs,
-                        selectedIndex = pagerState.currentPage,
-                        onSelected = selectTab,
-                        dark = CouiTheme.isDark,
-                    )
-                } else {
-                    ExpressiveTabRow(
-                        selectedTabIndex = pagerState.currentPage,
-                        tabs = tabs,
-                        onTabClick = selectTab,
-                        modifier = tabInsets,
-                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    )
-                }
+                CouiSegmentedBar(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(tabInsets)
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    labels = tabs,
+                    selectedIndex = pagerState.currentPage,
+                    onSelected = selectTab,
+                    dark = CouiTheme.isDark,
+                )
             }
         },
         contentWindowInsets = WindowInsets.systemBars.add(WindowInsets.displayCutout).only(WindowInsetsSides.Horizontal),

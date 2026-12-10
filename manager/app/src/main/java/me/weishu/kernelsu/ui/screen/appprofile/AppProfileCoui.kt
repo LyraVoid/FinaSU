@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Android
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -40,20 +38,15 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.itos.coui.menu.CouiMenuItem
-import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.coui.CouiIconMapping
-import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
+import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerMoreIcon
@@ -65,7 +58,6 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
 import me.weishu.kernelsu.ui.component.coui.managerVerticalScroll
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
-import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.profile.AppProfileConfig
 import me.weishu.kernelsu.ui.component.profile.RootProfileConfig
@@ -405,53 +397,20 @@ private fun ProfileBox(
         Mode.Custom to stringResource(R.string.profile_custom),
     )
 
-    if (LocalCouiCapabilities.current.segmentedControl) {
-        SegmentedControl(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            labels = options.map { it.second },
-            selectedIndex = options.indexOfFirst { it.first == mode }.coerceAtLeast(0),
-            onSelected = { index ->
-                val target = options.getOrNull(index)?.first ?: return@SegmentedControl
-                if (target == Mode.Template && !hasTemplate) return@SegmentedControl
-                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                onModeChange(target)
-            },
-            dark = CouiTheme.isDark,
-        )
-        return
-    }
-
-    Row(
+    CouiSegmentedBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        options.forEachIndexed { index, (m, label) ->
-            ExpressiveToggleButton(
-                checked = mode == m,
-                onCheckedChange = { checked ->
-                    if (checked && (m != Mode.Template || hasTemplate)) {
-                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onModeChange(m)
-                    }
-                },
-                enabled = if (m == Mode.Template) hasTemplate else true,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { role = Role.RadioButton },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-            ) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
+        labels = options.map { it.second },
+        selectedIndex = options.indexOfFirst { it.first == mode }.coerceAtLeast(0),
+        onSelected = { index ->
+            val target = options.getOrNull(index)?.first ?: return@CouiSegmentedBar
+            if (target == Mode.Template && !hasTemplate) return@CouiSegmentedBar
+            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+            onModeChange(target)
+        },
+        dark = CouiTheme.isDark,
+    )
 }
 
 @Preview
