@@ -765,7 +765,8 @@ fun MainScreen(
         val renderPagerPages = contentReady || mainPagerState.isNavigating
         val floatingBarRevision = FloatingBarConfig.revision.collectAsStateWithLifecycle().value
         val navMode = remember(navModeRevision) { NavModeConfig.mode }
-        val floatingBarEnabled = LocalUiSkin.current == UiSkin.COUI || navMode == NavMode.Floating
+        val floatingBarEnabled = isFullFeatured &&
+            (LocalUiSkin.current == UiSkin.COUI || navMode == NavMode.Floating)
         val floatingBarStyle = remember(floatingBarRevision) { FloatingBarConfig.style }
         val floatingBarCompact = remember(floatingBarRevision) { FloatingBarConfig.compact }
         val floatingBarGlassEnabled = floatingBarEnabled &&
@@ -808,7 +809,12 @@ fun MainScreen(
             }
         }
 
-        if (useNavigationRail && LocalUiSkin.current != UiSkin.COUI) {
+        if (!isFullFeatured) {
+            val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            FolkScaffold(containerColor = folkContainerColor()) {
+                pagerContent(navBarBottomPadding)
+            }
+        } else if (useNavigationRail && LocalUiSkin.current != UiSkin.COUI) {
             val startInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
                 .only(WindowInsetsSides.Start)
             val navBarBottomPadding = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
