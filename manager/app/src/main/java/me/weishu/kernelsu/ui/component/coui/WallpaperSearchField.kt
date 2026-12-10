@@ -17,8 +17,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -111,10 +109,14 @@ internal fun WallpaperSearchField(
                 secondColor = base.secondColor.copy(alpha = base.secondColor.alpha * material.alpha),
                 extension = with(density) { 4.dp.roundToPx() },
             )
-            val shadow = CouiTopAppBarButtonDefaults.shadow(
+            val shadowProgressScale = maxOf(shadowProgress, ((progress - .8f) / .2f).coerceIn(0f, 1f)) * material.alpha
+            val baseShadow = CouiTopAppBarButtonDefaults.shadow(
                 dark, true, density.density, contour, search = true,
-                alphaScale = maxOf(shadowProgress, ((progress - .8f) / .2f).coerceIn(0f, 1f)),
+                alphaScale = shadowProgressScale,
             )
+            val shadow = baseShadow.copy(causticColor = baseShadow.causticColor.copy(
+                alpha = baseShadow.causticColor.alpha * shadowProgressScale,
+            ))
             Modifier.couiFloatingPair(
                 backdrop = backdrop,
                 renderer = renderer,
@@ -164,7 +166,7 @@ internal fun WallpaperSearchField(
                             Modifier.size(defaults.innerIconSlot).clickable(role = Role.Button) { onQueryChange("") },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Default.Close, clearDescription, Modifier.size(18.dp), colors.secondary)
+                            Icon(CouiIconMapping.close, clearDescription, Modifier.size(18.dp), colors.secondary)
                         }
                     }
                 }

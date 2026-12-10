@@ -49,6 +49,8 @@ import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.ManagerNextIcon
+import me.weishu.kernelsu.ui.component.coui.SearchWallpaperCanvas
+import me.weishu.kernelsu.ui.component.coui.WallpaperSearchField
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.settings.SettingsCategory
@@ -57,6 +59,7 @@ import me.weishu.kernelsu.ui.screen.settings.search.SettingsSearchResult
 import me.weishu.kernelsu.ui.screen.settings.search.SettingsSearchTarget
 import me.weishu.kernelsu.ui.screen.settings.search.rememberSettingsSearchEntries
 import me.weishu.kernelsu.ui.screen.settings.search.settingsSearchGroups
+import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 private val MatchEmphasis = SpanStyle(fontWeight = FontWeight.SemiBold)
 
@@ -76,6 +79,7 @@ fun SettingsSearchDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val background = CouiTheme.colorScheme.background
+        val wallpaper = LocalFolkWallpaperTokens.current
         val backdrop = rememberCouiBackdrop()
         Scaffold(
             modifier = Modifier
@@ -83,15 +87,31 @@ fun SettingsSearchDialog(
                 .background(background)
                 .imePadding(),
             topBar = {
-                SearchBar(
-                    modifier = Modifier
+                val searchModifier = Modifier
                         .fillMaxWidth()
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(
                                 WindowInsetsSides.Top + WindowInsetsSides.Horizontal
                             )
                         )
-                        .padding(top = 8.dp, bottom = 4.dp),
+                        .padding(top = 8.dp, bottom = 4.dp)
+                if (wallpaper != null) {
+                    WallpaperSearchField(
+                        modifier = searchModifier,
+                        backdrop = backdrop,
+                        material = wallpaper.raised,
+                        expanded = true,
+                        progress = 1f,
+                        shadowProgress = 0f,
+                        query = query,
+                        onQueryChange = { query = it },
+                        onExpandedChange = { if (!it) onDismiss() },
+                        placeholder = stringResource(R.string.settings_search_hint),
+                        cancelText = stringResource(android.R.string.cancel),
+                        clearDescription = stringResource(R.string.close),
+                    )
+                } else SearchBar(
+                    modifier = searchModifier,
                     state = rememberCouiSearchBarState(expanded = true),
                     query = query,
                     onQueryChange = { query = it },
@@ -106,6 +126,7 @@ fun SettingsSearchDialog(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
         ) { padding ->
             Box(Modifier.fillMaxSize().couiBackdrop(backdrop).consumeWindowInsets(padding)) {
+                if (wallpaper != null) SearchWallpaperCanvas(Modifier.matchParentSize())
                 val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                 val contentPadding = PaddingValues(
                     top = padding.calculateTopPadding() + 8.dp,

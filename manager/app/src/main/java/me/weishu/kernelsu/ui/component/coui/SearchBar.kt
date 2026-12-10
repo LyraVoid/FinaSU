@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -63,6 +64,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.drawCouiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.search.CouiSearchBarState
@@ -77,6 +79,7 @@ import com.itos.coui.topappbar.CouiCollapsingAppBarState
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.TopAppBarSurface
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.wallpaper.LocalCouiWallpaperBackdrop
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import kotlin.math.roundToInt
 
@@ -195,7 +198,8 @@ fun SearchAppBar(
             }
             val background = CouiTheme.colorScheme.background
             // The moving capsule still needs the page behind the translucent overlay.
-            val backdrop = rememberCouiBackdrop(parent = toolbarBackdrop)
+            val wallpaper = LocalCouiWallpaperBackdrop.current
+            val backdrop = rememberCouiBackdrop(parent = if (chromeFill == null) toolbarBackdrop else null)
             val density = LocalDensity.current
             ProvideCouiMenuBackdrop { windowSource ->
                 Scaffold(
@@ -257,8 +261,12 @@ fun SearchAppBar(
                 ) { padding ->
                     Box(
                         Modifier.fillMaxSize().couiBackdrop(backdrop)
-                            .background(background.copy(alpha = progress)).consumeWindowInsets(padding)
+                            .then(if (chromeFill == null) Modifier.background(background.copy(alpha = progress)) else Modifier)
+                            .consumeWindowInsets(padding)
                     ) {
+                        if (chromeFill != null) {
+                            SearchWallpaperCanvas(Modifier.matchParentSize(), wallpaper) { progress }
+                        }
                         val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                         val topPadding = padding.calculateTopPadding() + CompactSearchListSpacing
                         if (targetExpanded) {
@@ -272,6 +280,26 @@ fun SearchAppBar(
             }
         }
     }
+}
+
+@Composable
+internal fun SearchWallpaperCanvas(
+    modifier: Modifier,
+    wallpaper: CouiBackdrop? = LocalCouiWallpaperBackdrop.current,
+    alpha: () -> Float = { 1f },
+) {
+    val fill = LocalFolkWallpaperTokens.current?.group?.tint ?: CouiTheme.colorScheme.background
+    Box(
+        modifier.graphicsLayer { this.alpha = alpha() }
+            .background(fill)
+            .then(
+                if (wallpaper == null) Modifier else Modifier.drawCouiBackdrop(
+                    backdrop = wallpaper,
+                    shape = { RectangleShape },
+                    effects = {},
+                )
+            )
+    )
 }
 
 @Composable
