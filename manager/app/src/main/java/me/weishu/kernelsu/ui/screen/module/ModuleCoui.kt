@@ -1110,6 +1110,7 @@ internal fun CouiModuleActionButton(config: ModuleButtonConfig, iconOnly: Boolea
         onClick = config.onClick,
         enabled = config.enabled,
         onLongClick = config.onLongClick,
+        style = if (config.role == ModuleButtonRole.Primary) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
         colors = colors,
         contentPadding = if (iconOnly) {
             PaddingValues(0.dp)

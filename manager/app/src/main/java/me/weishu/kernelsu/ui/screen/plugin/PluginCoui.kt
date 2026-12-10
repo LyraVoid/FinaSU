@@ -90,6 +90,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.menu.CouiMenuItem
@@ -707,6 +708,7 @@ private fun PluginActionButton(config: ModuleButtonConfig, iconOnly: Boolean) {
         onClick = config.onClick,
         enabled = config.enabled,
         onLongClick = config.onLongClick,
+        style = if (config.role == ModuleButtonRole.Primary) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
         colors = colors,
         contentPadding = if (iconOnly) {
             PaddingValues(0.dp)
