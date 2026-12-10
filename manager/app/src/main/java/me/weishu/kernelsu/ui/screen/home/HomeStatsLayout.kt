@@ -69,6 +69,7 @@ internal fun StatsHomeContent(
             ) {
                 StatsStatusSection(state, actions, superuserCount, moduleEnabledCount)
                 StatsMonitorTile(metrics = metrics)
+                SupportLinks(onOpenUrl = actions.onOpenUrl)
             }
             Column(
                 modifier = Modifier.weight(1f),

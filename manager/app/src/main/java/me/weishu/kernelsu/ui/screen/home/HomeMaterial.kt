@@ -150,7 +150,10 @@ internal fun HomeBody(
                 onSusfs = actions.onSusfs,
             )
         }
-        SupportLinks(onOpenUrl = actions.onOpenUrl)
+        val supportLinksInBoard = layout == HomeLayoutStyle.STATS && isWideLayout(withOrientation = false)
+        if (!supportLinksInBoard) {
+            SupportLinks(onOpenUrl = actions.onOpenUrl)
+        }
         Spacer(
             Modifier.height(
                 bottomInnerPadding + if (!useFullFeaturedLayout())
