@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.material.FolkButton
@@ -106,6 +107,17 @@ internal fun StatusJailbreakButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (isCouiHomeSkin()) {
+        CouiButton(
+            text = stringResource(R.string.home_jailbreak),
+            onClick = onClick,
+            modifier = modifier,
+            style = CouiButtonStyle.Secondary,
+            colors = CouiButtonDefaults.secondaryColors()
+                .copy(content = MaterialTheme.colorScheme.error),
+        )
+        return
+    }
     FolkButton(
         onClick = onClick,
         modifier = modifier,
