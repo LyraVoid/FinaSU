@@ -172,11 +172,12 @@ internal fun ApiMarketplaceCoui(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) { innerPadding ->
         val listTopPadding = innerPadding.calculateTopPadding()
+        val showRefreshIndicator = viewModel.isLoading && viewModel.items.isNotEmpty()
         PullToRefreshBox(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding.withoutTopPadding()),
-            isRefreshing = viewModel.isLoading,
+            isRefreshing = showRefreshIndicator,
             onRefresh = {
                 haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 viewModel.refresh()
@@ -185,7 +186,7 @@ internal fun ApiMarketplaceCoui(
             indicator = {
                 PullToRefreshDefaults.LoadingIndicator(
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = listTopPadding),
-                    isRefreshing = viewModel.isLoading,
+                    isRefreshing = showRefreshIndicator,
                     state = pullToRefreshState,
                 )
             },

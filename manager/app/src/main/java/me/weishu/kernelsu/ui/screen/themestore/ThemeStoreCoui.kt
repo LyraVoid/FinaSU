@@ -226,11 +226,12 @@ internal fun ThemeStoreCoui(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
     ) { innerPadding ->
         val listTopPadding = innerPadding.calculateTopPadding()
+        val showRefreshIndicator = viewModel.isRefreshing && viewModel.themes.isNotEmpty()
         PullToRefreshBox(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding.withoutTopPadding()),
-            isRefreshing = viewModel.isRefreshing,
+            isRefreshing = showRefreshIndicator,
             onRefresh = {
                 haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 viewModel.refresh()
@@ -239,7 +240,7 @@ internal fun ThemeStoreCoui(
             indicator = {
                 PullToRefreshDefaults.LoadingIndicator(
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = listTopPadding),
-                    isRefreshing = viewModel.isRefreshing,
+                    isRefreshing = showRefreshIndicator,
                     state = pullToRefreshState,
                 )
             },
