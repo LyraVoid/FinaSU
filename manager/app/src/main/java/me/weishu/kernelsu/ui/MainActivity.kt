@@ -264,8 +264,6 @@ open class MainActivity : FragmentActivity() {
                     me.weishu.kernelsu.data.sui.SuiPermissionHost.register(this@MainActivity)
                 }
             }
-            me.weishu.kernelsu.ui.screen.sui.SuiPermissionRequestDialog()
-
             DisposableEffect(darkMode) {
                 enableEdgeToEdge(
                     statusBarStyle = SystemBarStyle.auto(
@@ -335,6 +333,7 @@ open class MainActivity : FragmentActivity() {
                 LocalAppAuthenticator provides authenticationSession.authenticator,
             ) {
                 KernelSUTheme(appSettings = appSettings, skin = uiState.uiSkin) {
+                    me.weishu.kernelsu.ui.screen.sui.SuiPermissionRequestDialog()
                     IntentDispatcher(intentChannel = intentChannel)
                     val flashRoute = navigator.current() as? Route.Flash
                     var flashBackEnabled by remember(flashRoute) { mutableStateOf(false) }

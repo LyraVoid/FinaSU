@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -84,7 +85,12 @@ internal fun AvatarSourceDialog(
                 label = stringResource(android.R.string.cancel),
             ),
         ) {
-            CouiSegmentedColumn {
+            CouiSegmentedColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+            ) {
                 AvatarSource.entries.forEach { source ->
                     item(key = source.name) {
                         CouiSegmentedListItem(
