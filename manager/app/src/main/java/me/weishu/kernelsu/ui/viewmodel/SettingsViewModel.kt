@@ -2,6 +2,8 @@ package me.weishu.kernelsu.ui.viewmodel
 
 import me.weishu.kernelsu.ui.screen.builtinzygisk.FolkZygiskStore
 import me.weishu.kernelsu.ui.screen.builtinzygisk.PanelAction
+import android.content.Context
+import android.content.SharedPreferences
 import android.system.OsConstants
 import android.util.Log
 import android.widget.Toast
@@ -35,18 +37,54 @@ class SettingsViewModel(
     private val repo: SettingsRepository = SettingsRepositoryImpl(),
 ) : ViewModel() {
 
+    private val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
+    private val themeSettingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key in themeSettingKeys) {
+            _uiState.update(::readThemeSettings)
+        }
+    }
     private var refreshGeneration = 0
     private var initialized = false
 
     init {
+        prefs.registerOnSharedPreferenceChangeListener(themeSettingsListener)
+        _uiState.update(::readThemeSettings)
         viewModelScope.launch {
             FolkZygiskStore.state.collect { snapshot ->
                 _uiState.update { it.copy(folkZygiskStatus = snapshot.status, folkZygiskReadError = snapshot.readError,
                     isFolkZygiskLoading = snapshot.checked == null, isFolkZygiskWriting = snapshot.busy) }
             }
         }
+    }
+
+    override fun onCleared() {
+        prefs.unregisterOnSharedPreferenceChangeListener(themeSettingsListener)
+    }
+
+    private fun readThemeSettings(state: SettingsUiState): SettingsUiState = state.copy(
+        themeMode = repo.themeMode,
+        keyColor = repo.keyColor,
+        homeLayoutStyle = repo.homeLayoutStyle,
+        statsTopLayout = repo.statsTopLayout,
+        listWorkingCardModeHidden = repo.listWorkingCardModeHidden,
+        uiSkin = repo.uiSkin,
+        colorStyle = repo.colorStyle,
+        colorSpec = repo.colorSpec,
+    )
+
+    private companion object {
+        val themeSettingKeys = setOf(
+            "color_mode",
+            "key_color",
+            "home_layout_style",
+            "stats_top_layout",
+            "list_working_card_mode_hidden",
+            "ui_skin",
+            "color_style",
+            "color_spec",
+        )
     }
 
     fun ensureLoaded() {
@@ -62,25 +100,17 @@ class SettingsViewModel(
         viewModelScope.launch {
             val checkUpdate = repo.checkUpdate
             val checkModuleUpdate = repo.checkModuleUpdate
-            val themeMode = repo.themeMode
-            val keyColor = repo.keyColor
             val enablePredictiveBack = repo.enablePredictiveBack
             val enableNavigationBadge = repo.enableNavigationBadge
             val pageScale = repo.pageScale
             val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
             val enableWebDebugging = repo.enableWebDebugging
-            val homeLayoutStyle = repo.homeLayoutStyle
-            val statsTopLayout = repo.statsTopLayout
-            val listWorkingCardModeHidden = repo.listWorkingCardModeHidden
             val supportLinksStyle = repo.supportLinksStyle
             val supportLinksCustomTitle = repo.supportLinksCustomTitle
             val supportLinksCustomSubtitle = repo.supportLinksCustomSubtitle
             val supportLinksCustomUrl = repo.supportLinksCustomUrl
             val themeStoreMode = repo.themeStoreMode
             val layoutVariant = repo.layoutVariant
-            val uiSkin = repo.uiSkin
-            val colorStyle = repo.colorStyle
-            val colorSpec = repo.colorSpec
             val isLkmMode = repo.isLkmMode()
 
             val folkMountJob = async { repo.getFolkMountStatus() }
@@ -156,16 +186,11 @@ class SettingsViewModel(
                 it.copy(
                     checkUpdate = checkUpdate,
                     checkModuleUpdate = checkModuleUpdate,
-                    themeMode = themeMode,
-                    keyColor = keyColor,
                     enablePredictiveBack = enablePredictiveBack,
                     enableNavigationBadge = enableNavigationBadge,
                     pageScale = pageScale,
                     moduleDescriptionMaxLines = moduleDescriptionMaxLines,
                     enableWebDebugging = enableWebDebugging,
-                    homeLayoutStyle = homeLayoutStyle,
-                    statsTopLayout = statsTopLayout,
-                    listWorkingCardModeHidden = listWorkingCardModeHidden,
                     homeBadge = repo.homeBadge,
                     homeBadgeText = repo.homeBadgeText,
                     supportLinksStyle = supportLinksStyle,
@@ -174,7 +199,6 @@ class SettingsViewModel(
                     supportLinksCustomUrl = supportLinksCustomUrl,
                     themeStoreMode = themeStoreMode,
                     layoutVariant = layoutVariant,
-                    uiSkin = uiSkin,
                     hideHomeFingerprint = repo.hideHomeFingerprint,
                     hideHomeZygisk = repo.hideHomeZygisk,
                     hideHomeSusfs = repo.hideHomeSusfs,
@@ -184,8 +208,6 @@ class SettingsViewModel(
                     hookTypeAvailable = hookTypeAvailable,
                     kernelFullVersionAvailable = kernelFullVersionAvailable,
                     susfsDetected = susfsDetected,
-                    colorStyle = colorStyle,
-                    colorSpec = colorSpec,
                     suCompatStatus = suCompatStatus,
                     suCompatMode = suCompatMode,
                     isSuEnabled = isSuEnabled,

@@ -57,7 +57,6 @@ fun CategorySettingsScreen(categoryKey: String) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val actions = rememberSettingsActions(navigator, viewModel)
     LaunchedEffect(Unit) { viewModel.ensureLoaded() }
-    // A pushed theme or wallpaper screen can change theme-owned settings; re-read them on return.
     var initialResumeHandled by rememberSaveable { mutableStateOf(false) }
     val activity = LocalActivity.current
     LifecycleResumeEffect(Unit, activity ?: LocalLifecycleOwner.current) {
