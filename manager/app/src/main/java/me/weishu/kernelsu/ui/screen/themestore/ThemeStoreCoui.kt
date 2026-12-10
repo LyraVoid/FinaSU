@@ -72,9 +72,10 @@ import me.weishu.kernelsu.data.themestore.LocalTheme
 import me.weishu.kernelsu.data.themestore.RemoteTheme
 import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import com.itos.coui.button.Button as CouiButton
-import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.dialog.SingleChoiceDialog
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
@@ -394,35 +395,33 @@ internal fun ThemeStoreCoui(
         onDismiss = { filterVisible.value = false },
     )
 
-    CouiDialog(
+    SingleChoiceDialog(
         visible = showOnboarding,
-        onDismissRequest = { onboardingDismissed = true },
         title = stringResource(R.string.theme_store_mode_onboarding_title),
         message = stringResource(R.string.theme_store_mode_onboarding_msg),
-        confirmAction = CouiDialogAction(
-            text = stringResource(R.string.theme_store_cancel),
-            onClick = { onboardingDismissed = true },
-            style = CouiButtonStyle.Transparent,
+        items = listOf(
+            CouiSingleChoiceItem(
+                value = ThemeStoreMode.BUILTIN,
+                text = stringResource(R.string.theme_store_mode_builtin),
+            ),
+            CouiSingleChoiceItem(
+                value = ThemeStoreMode.COMPAT,
+                text = stringResource(R.string.theme_store_mode_compat),
+            ),
+        ),
+        selectedValue = null,
+        onItemSelected = { viewModel.updateThemeStoreMode(it) },
+        onDismissRequest = { onboardingDismissed = true },
+        actionRows = listOf(
+            listOf(
+                CouiDialogAction(
+                    text = stringResource(R.string.theme_store_cancel),
+                    onClick = { onboardingDismissed = true },
+                ),
+            ),
         ),
         dark = CouiTheme.isDark,
-    ) {
-        SegmentedColumn {
-            item {
-                SegmentedListItem(
-                    onClick = { viewModel.updateThemeStoreMode(ThemeStoreMode.BUILTIN) },
-                    headlineContent = { Text(stringResource(R.string.theme_store_mode_builtin)) },
-                    supportingContent = { Text(stringResource(R.string.theme_store_mode_builtin_desc)) },
-                )
-            }
-            item {
-                SegmentedListItem(
-                    onClick = { viewModel.updateThemeStoreMode(ThemeStoreMode.COMPAT) },
-                    headlineContent = { Text(stringResource(R.string.theme_store_mode_compat)) },
-                    supportingContent = { Text(stringResource(R.string.theme_store_mode_compat_desc)) },
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable
