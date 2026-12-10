@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonStyle
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.material.FolkButton
 import me.weishu.kernelsu.ui.component.material.LocalWallpaperSupportingColor
@@ -80,6 +82,15 @@ internal fun StatusInstallButton(
     modifier: Modifier = Modifier,
     label: String = stringResource(R.string.install),
 ) {
+    if (isCouiHomeSkin()) {
+        CouiButton(
+            text = label,
+            onClick = onClick,
+            modifier = modifier,
+            style = CouiButtonStyle.Primary,
+        )
+        return
+    }
     FolkButton(
         onClick = onClick,
         modifier = modifier,

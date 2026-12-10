@@ -128,7 +128,7 @@ internal fun HomeTileCard(
     // its opaque semantic colours instead of white text over nothing.
     val overImage = background != null && backgroundUri != null && photo.ready
     val photoContentColor = if (overImage) photo.contentColor(background, isInDarkTheme()) else null
-    val containerColor = if (overImage) Color.Transparent else MaterialTheme.colorScheme.surfaceBright
+    val containerColor = if (overImage) Color.Transparent else homeNeutralCardColor()
     HomeCard(
         modifier = modifier,
         containerColor = containerColor,

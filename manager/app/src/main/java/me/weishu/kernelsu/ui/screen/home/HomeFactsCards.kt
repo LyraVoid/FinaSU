@@ -134,13 +134,30 @@ internal fun HomeFactRow(
     value: String,
 ) {
     val overColor = LocalHomeTileCardContentColor.current
+    val supportingColor = overColor?.copy(alpha = 0.8f)
+        ?: LocalWallpaperSupportingColor.current
+        ?: MaterialTheme.colorScheme.onSurfaceVariant
+    if (isCouiHomeSkin()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = label,
+                style = FolkType.Caption,
+                color = supportingColor,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = value,
+                style = FolkType.Title,
+                color = overColor ?: MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        return
+    }
     Row(verticalAlignment = Alignment.Top) {
         Text(
             text = "$label: ",
             style = FolkType.Summary,
-            color = overColor?.copy(alpha = 0.8f)
-                ?: LocalWallpaperSupportingColor.current
-                ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            color = supportingColor,
         )
         Text(
             text = value,
@@ -299,8 +316,17 @@ private fun SusfsHomeRow(status: me.weishu.kernelsu.data.susfs.SusfsStatus, onCl
                     ?: LocalWallpaperSupportingColor.current
                     ?: MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(stringResource(if (status.writable) R.string.susfs_manage else R.string.susfs_view_status), style = FolkType.Summary,
-            color = overColor ?: MaterialTheme.colorScheme.primary)
+        if (isCouiHomeSkin()) {
+            Icon(
+                painter = painterResource(R.drawable.manager_coui_next),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = overColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text(stringResource(if (status.writable) R.string.susfs_manage else R.string.susfs_view_status), style = FolkType.Summary,
+                color = overColor ?: MaterialTheme.colorScheme.primary)
+        }
     }
 }
 
