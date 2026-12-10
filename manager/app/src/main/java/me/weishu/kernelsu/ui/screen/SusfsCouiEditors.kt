@@ -352,6 +352,7 @@ internal fun SusfsRuleSectionCoui(
     var deleting by remember { mutableStateOf<String?>(null) }
     var editingStatic by remember { mutableStateOf(false) }
     var batchAdding by remember { mutableStateOf(false) }
+    val addingApp = remember { mutableStateOf(false) }
     val supported = when (kind) {
         "path" -> status.capabilities.path
         "map" -> status.capabilities.map
@@ -397,6 +398,18 @@ internal fun SusfsRuleSectionCoui(
                 headlineContent = { Text(stringResource(R.string.susfs_add_rule)) },
                 supportingContent = susfsDisabledReason(status, supported, writable)?.let { reason -> { Text(reason) } },
                 leadingContent = { Icon(Icons.Rounded.Add, null) },
+            )
+        }
+        item(visible = kind == "path") {
+            SegmentedListItem(
+                enabled = writable && supported,
+                onClick = { addingApp.value = true },
+                headlineContent = { Text(stringResource(R.string.susfs_app_path_add)) },
+                supportingContent = {
+                    Text(susfsDisabledReason(status, supported, writable)
+                        ?: stringResource(R.string.susfs_app_path_hint))
+                },
+                leadingContent = { Icon(Icons.Filled.Apps, null) },
             )
         }
         item(visible = kind != "kstat") {
@@ -487,6 +500,16 @@ internal fun SusfsRuleSectionCoui(
         onSave = { additions ->
             vm.change { SusfsInputs.addRules(it, additions) }
             batchAdding = false
+        },
+    )
+    SusfsAppPathDialogCoui(
+        visible = addingApp,
+        config = config,
+        writable = writable && supported,
+        onDismiss = { addingApp.value = false },
+        onSave = { additions ->
+            vm.change { SusfsInputs.addRules(it, additions) }
+            addingApp.value = false
         },
     )
     var lastDeleting by remember { mutableStateOf<String?>(null) }
@@ -1154,6 +1177,91 @@ private fun SusfsBatchRuleDialogCoui(
         }
         if (kind == "path") {
             SusfsToggleRowCoui(stringResource(R.string.susfs_loop), looping) { looping = it }
+        }
+    }
+}
+
+@Composable
+private fun SusfsAppPathDialogCoui(
+    visible: MutableState<Boolean>,
+    config: JSONObject?,
+    writable: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (List<JSONObject>) -> Unit,
+) {
+    var selected by remember { mutableStateOf(emptySet<String>()) }
+    var query by remember { mutableStateOf("") }
+    var apps by remember { mutableStateOf<List<AppInfo>?>(null) }
+    var error by remember { mutableStateOf(false) }
+    val existing = remember(config?.toString()) { config?.let(SusfsInputs::appPathPackages).orEmpty() }
+    val remaining = remember(config?.toString()) { config?.let(SusfsInputs::remainingRules) ?: 0 }
+    val additions = remember(selected) { selected.flatMap { SusfsInputs.appPathRules(it) } }
+    LaunchedEffect(visible.value) {
+        if (!visible.value) return@LaunchedEffect
+        selected = emptySet()
+        query = ""
+        apps = null
+        error = false
+        try {
+            apps = susfsAppPathApps(existing)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            error = true
+        }
+    }
+    BottomSheet(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        scrollableContent = false,
+        titleContent = {
+            Text(stringResource(R.string.susfs_app_path_add), style = rememberCouiTextStyle(CouiTextKind.SheetTitle))
+        },
+        leadingButton = CouiSheetButton(onClick = onDismiss, label = stringResource(R.string.susfs_cancel)),
+        trailingButton = CouiSheetButton(
+            onClick = { onSave(additions) },
+            label = stringResource(R.string.susfs_save),
+            enabled = writable && additions.isNotEmpty() && additions.size <= remaining,
+        ),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.susfs_app_path_selected, selected.size),
+                modifier = Modifier.fillMaxWidth(),
+                color = CouiTheme.colorScheme.onSurfaceVariant,
+                style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+            )
+            SegmentedColumn {
+                item {
+                    SegmentedTextField(
+                        label = stringResource(R.string.susfs_priority_search),
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.susfs_app_path_scope),
+                color = CouiTheme.colorScheme.onSurfaceVariant,
+                style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+            )
+            PriorityAppPickerContentCoui(
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                apps = apps,
+                error = error,
+                selected = selected,
+                saved = emptySet(),
+                query = query,
+                showSystemApps = false,
+                editable = writable,
+                onToggle = { packageName ->
+                    selected = if (packageName in selected) selected - packageName else selected + packageName
+                },
+            )
         }
     }
 }

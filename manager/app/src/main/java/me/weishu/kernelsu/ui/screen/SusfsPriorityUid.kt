@@ -253,7 +253,7 @@ private fun SusfsPriorityPicker(
 }
 
 @Composable
-private fun PrioritySearchField(
+internal fun PrioritySearchField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
@@ -280,7 +280,7 @@ private fun PrioritySearchField(
 }
 
 @Composable
-private fun PriorityAppPickerContent(
+internal fun PriorityAppPickerContent(
     modifier: Modifier = Modifier,
     apps: List<AppInfo>?,
     error: Boolean,
