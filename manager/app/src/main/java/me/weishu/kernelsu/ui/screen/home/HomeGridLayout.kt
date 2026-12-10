@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,6 +28,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline as CouiHelpOutline
+import androidx.compose.material.icons.outlined.Block as CouiBlock
+import androidx.compose.material.icons.outlined.CheckCircle as CouiCheckCircle
+import androidx.compose.material.icons.outlined.Warning as CouiWarning
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
@@ -48,7 +54,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.ui.util.useFullFeaturedLayout
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.SurfaceOptionsDialog
@@ -131,6 +139,7 @@ private fun GridStatusCard(
         working = ksuActive && !hookFailed,
         surface = workCardSurface,
         photo = workCardPhoto,
+        unavailable = !ksuActive,
     )
     val containerColor = workCardStyle.containerColor
     val contentColor = workCardStyle.contentColor ?: contentColorFor(containerColor)
@@ -173,11 +182,22 @@ private fun GridStatusCard(
         notInstalled -> Icons.Rounded.Warning
         else -> Icons.Rounded.Block
     }
+    val couiStatusIcon = when {
+        ksuActive && hookFailed -> Icons.Outlined.CouiWarning
+        ksuActive -> Icons.Outlined.CouiCheckCircle
+        notInstalled -> Icons.AutoMirrored.Outlined.CouiHelpOutline
+        else -> Icons.Outlined.CouiBlock
+    }
     val statusTitle = when {
         ksuActive && hookFailed -> kernelHookValue(state.kernelHook)
         ksuActive -> stringResource(R.string.home_working)
         notInstalled -> stringResource(R.string.home_not_installed)
         else -> stringResource(R.string.home_unsupported)
+    }
+    val statusSummary = when {
+        ksuActive -> stringResource(R.string.home_working_version, "${state.ksuVersion}-${state.kernelUAPIVersion}")
+        notInstalled -> stringResource(R.string.home_click_to_install)
+        else -> stringResource(R.string.home_unsupported_reason)
     }
     val workingMode = workingModeLabel(state)
     val badgeOverride = rememberHomeThemeSettings().badgeOverride
@@ -218,35 +238,97 @@ private fun GridStatusCard(
                         },
                 )
             }
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
-                    Text(
-                        text = statusTitle,
-                        style = FolkType.Title
+            if (isCouiHomeSkin()) {
+                val watermarkTint = when {
+                    backgroundUri != null -> contentColor.copy(alpha = 0.5f)
+                    ksuActive && hookFailed -> MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                    ksuActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                }
+                if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
+                    Icon(
+                        imageVector = couiStatusIcon,
+                        contentDescription = statusTitle,
+                        tint = watermarkTint,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 38.dp, y = 45.dp)
+                            .size(170.dp),
                     )
                 }
-                if (workingMode.isNotEmpty()) {
-                    if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
-                        HomeModeBadge(badgeOverride ?: workingMode)
-                    }
-                } else if (notInstalled && state.isSELinuxPermissive) {
-                    StatusJailbreakButton(onClick = actions.onJailbreakClick)
-                }
-            }
-            if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
-                Icon(
-                    imageVector = statusIcon,
-                    contentDescription = statusTitle,
-                    tint = contentColor,
+                Column(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .size(48.dp)
-                )
+                        .align(Alignment.TopStart)
+                        .padding(16.dp)
+                ) {
+                    val titleColor = if (backgroundUri != null) {
+                        contentColor
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
+                    val summaryColor = if (backgroundUri != null) {
+                        contentColor.copy(alpha = 0.7f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
+                        Text(
+                            text = statusTitle,
+                            style = FolkType.Title.copy(
+                                fontSize = 20.sp,
+                                lineHeight = 26.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = titleColor,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = statusSummary,
+                            style = FolkType.Caption.copy(fontWeight = FontWeight.Medium),
+                            color = summaryColor,
+                        )
+                    }
+                    if (workingMode.isNotEmpty()) {
+                        if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
+                            Spacer(Modifier.height(10.dp))
+                            HomeModeBadge(badgeOverride ?: workingMode)
+                        }
+                    } else if (notInstalled && state.isSELinuxPermissive) {
+                        Spacer(Modifier.height(10.dp))
+                        StatusJailbreakButton(onClick = actions.onJailbreakClick)
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
+                        Text(
+                            text = statusTitle,
+                            style = FolkType.Title
+                        )
+                    }
+                    if (workingMode.isNotEmpty()) {
+                        if (!workCardSurface.hasFlag(SurfaceFlag.HideMode)) {
+                            HomeModeBadge(badgeOverride ?: workingMode)
+                        }
+                    } else if (notInstalled && state.isSELinuxPermissive) {
+                        StatusJailbreakButton(onClick = actions.onJailbreakClick)
+                    }
+                }
+                if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
+                    Icon(
+                        imageVector = statusIcon,
+                        contentDescription = statusTitle,
+                        tint = contentColor,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(48.dp)
+                    )
+                }
             }
             if (backgroundUri != null && reduceMotion && pressed) {
                 Box(
