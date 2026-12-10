@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">波及以下凡器</string>
     <string name="settings_check_update">察仙法更新</string>
     <string name="settings_check_update_summary">启开仙府时自动察新篇。</string>
+    <string name="settings_check_patch_update">察补丁更新</string>
+    <string name="settings_check_patch_update_summary">内嵌 LKM 若有新篇，于首页示之。</string>
     <string name="settings_enable_predictive_back">仙预返回手势</string>
     <string name="settings_enable_predictive_back_summary">启用仙预返回手势之承。</string>
     <string name="settings_enable_swipe_dismiss">横移返回手势</string>

@@ -43,7 +43,8 @@ import me.weishu.kernelsu.ui.util.setSELinuxEnforcing
 import org.json.JSONObject
 import java.security.SecureRandom
 
-private const val SETTINGS_PREFS = "settings"
+internal const val SETTINGS_PREFS = "settings"
+internal const val KEY_CHECK_PATCH_UPDATE = "check_patch_update"
 private const val KEY_USE_SOFT_REBOOT = "soft_reboot"
 
 /** Partitions backed up by default; the runtime list is filtered by what the device actually has. */
@@ -91,6 +92,10 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var checkUpdate: Boolean
         get() = prefs.getBoolean("check_update", true)
         set(value) = prefs.edit { putBoolean("check_update", value) }
+
+    override var checkPatchUpdate: Boolean
+        get() = prefs.getBoolean(KEY_CHECK_PATCH_UPDATE, true)
+        set(value) = prefs.edit { putBoolean(KEY_CHECK_PATCH_UPDATE, value) }
 
     override var checkModuleUpdate: Boolean
         get() = prefs.getBoolean("module_check_update", true)

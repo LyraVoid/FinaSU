@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">Memengaruhi aplikasi berikut</string>
     <string name="settings_check_update">Periksa pembaruan</string>
     <string name="settings_check_update_summary">Secara otomatis memeriksa pembaruan saat membuka aplikasi</string>
+    <string name="settings_check_patch_update">Periksa pembaruan patch</string>
+    <string name="settings_check_patch_update_summary">Tampilkan pembaruan LKM bawaan yang tersedia di Beranda.</string>
     <string name="settings_enable_predictive_back">Gestur kembali prediktif</string>
     <string name="settings_enable_predictive_back_summary">Aktifkan dukungan gestur kembali prediktif</string>
     <string name="settings_enable_swipe_dismiss">Gerakan kembali geser</string>

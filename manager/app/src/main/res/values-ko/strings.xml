@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">다음 앱에 영향</string>
     <string name="settings_check_update">업데이트 확인</string>
     <string name="settings_check_update_summary">앱 실행 시 자동으로 업데이트를 확인합니다.</string>
+    <string name="settings_check_patch_update">패치 업데이트 확인</string>
+    <string name="settings_check_patch_update_summary">내장 LKM의 업데이트가 있으면 홈 화면에 표시합니다.</string>
     <string name="settings_enable_predictive_back">예측 뒤로 가기 제스처</string>
     <string name="settings_enable_predictive_back_summary">예측 뒤로 가기 제스처 지원을 활성화합니다.</string>
     <string name="settings_enable_swipe_dismiss">스와이프 뒤로 가기 제스처</string>

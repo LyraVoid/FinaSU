@@ -226,6 +226,8 @@
     <string name="app_profile_affects_following_apps">影響以下應用程式</string>
     <string name="settings_check_update">檢查更新</string>
     <string name="settings_check_update_summary">開啟本應用程式時，自動檢查更新</string>
+    <string name="settings_check_patch_update">檢查修補程式更新</string>
+    <string name="settings_check_patch_update_summary">在首頁顯示內建 LKM 的可用更新</string>
     <string name="settings_enable_predictive_back">預測性返回手勢</string>
     <string name="settings_enable_predictive_back_summary">啟用預測性返回手勢支援</string>
     <string name="settings_enable_swipe_dismiss">橫移返回手勢</string>

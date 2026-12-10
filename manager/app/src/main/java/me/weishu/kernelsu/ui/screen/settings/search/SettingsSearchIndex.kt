@@ -219,6 +219,15 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
     )
     add(
         SettingsCategory.GENERAL.row(
+            id = "general.check_patch_update",
+            titleRes = R.string.settings_check_patch_update,
+            summaryRes = R.string.settings_check_patch_update_summary,
+            icon = Icons.Filled.SystemUpdateAlt,
+            aliases = listOf("patch", "lkm", "kernel", "补丁", "更新"),
+        )
+    )
+    add(
+        SettingsCategory.GENERAL.row(
             id = "general.check_module_update",
             titleRes = R.string.settings_module_check_update,
             summaryRes = R.string.settings_check_update_summary,

@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">Aşağıdaki uygulamaları etkiler</string>
     <string name="settings_check_update">Güncellemeleri kontrol et</string>
     <string name="settings_check_update_summary">Uygulamayı açarken güncellemeleri otomatik denetle.</string>
+    <string name="settings_check_patch_update">Yama güncellemelerini kontrol et</string>
+    <string name="settings_check_patch_update_summary">Yerleşik LKM için mevcut güncellemeleri ana ekranda göster.</string>
     <string name="settings_enable_predictive_back">Tahmin edilebilir geri hareket</string>
     <string name="settings_enable_predictive_back_summary">Tahminli geri hareket desteğini etkinleştir.</string>
     <string name="settings_enable_swipe_dismiss">Kaydırarak geri hareketi</string>

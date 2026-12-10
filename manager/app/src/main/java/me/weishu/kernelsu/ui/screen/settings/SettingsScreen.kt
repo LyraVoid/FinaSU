@@ -94,6 +94,7 @@ fun rememberSettingsActions(
     }
     return SettingsScreenActions(
         onSetCheckUpdate = viewModel::setCheckUpdate,
+        onSetCheckPatchUpdate = viewModel::setCheckPatchUpdate,
         onSetCheckModuleUpdate = viewModel::setCheckModuleUpdate,
         onSetGithubMirror = viewModel::setGithubMirror,
         onOpenTheme = { navigator.push(Route.ColorPalette) },

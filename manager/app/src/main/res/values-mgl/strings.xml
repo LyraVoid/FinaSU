@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">将牵动以下应用</string>
     <string name="settings_check_update">检查更新</string>
     <string name="settings_check_update_summary">应用觉醒后自动感知新的星辉</string>
+    <string name="settings_check_patch_update">感知补丁更新</string>
+    <string name="settings_check_patch_update_summary">内嵌 LKM 有新的星辉时在首页提醒</string>
     <string name="settings_enable_predictive_back">预知回归手势</string>
     <string name="settings_enable_predictive_back_summary">点亮预知回归手势的守护</string>
     <string name="settings_enable_swipe_dismiss">横移回归手势</string>

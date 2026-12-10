@@ -26,6 +26,8 @@ import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.SupportLinksStyle
 import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.data.repository.KEY_CHECK_PATCH_UPDATE
+import me.weishu.kernelsu.data.repository.SETTINGS_PREFS
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.data.susfs.SusfsRepository
@@ -37,20 +39,20 @@ class SettingsViewModel(
     private val repo: SettingsRepository = SettingsRepositoryImpl(),
 ) : ViewModel() {
 
-    private val prefs = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private val prefs = ksuApp.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
-    private val themeSettingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key in themeSettingKeys) {
-            _uiState.update(::readThemeSettings)
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key in observedSettingKeys) {
+            _uiState.update(::readObservedSettings)
         }
     }
     private var refreshGeneration = 0
     private var initialized = false
 
     init {
-        prefs.registerOnSharedPreferenceChangeListener(themeSettingsListener)
-        _uiState.update(::readThemeSettings)
+        prefs.registerOnSharedPreferenceChangeListener(settingsListener)
+        _uiState.update(::readObservedSettings)
         viewModelScope.launch {
             FolkZygiskStore.state.collect { snapshot ->
                 _uiState.update { it.copy(folkZygiskStatus = snapshot.status, folkZygiskReadError = snapshot.readError,
@@ -60,10 +62,11 @@ class SettingsViewModel(
     }
 
     override fun onCleared() {
-        prefs.unregisterOnSharedPreferenceChangeListener(themeSettingsListener)
+        prefs.unregisterOnSharedPreferenceChangeListener(settingsListener)
     }
 
-    private fun readThemeSettings(state: SettingsUiState): SettingsUiState = state.copy(
+    private fun readObservedSettings(state: SettingsUiState): SettingsUiState = state.copy(
+        checkPatchUpdate = repo.checkPatchUpdate,
         themeMode = repo.themeMode,
         keyColor = repo.keyColor,
         homeLayoutStyle = repo.homeLayoutStyle,
@@ -75,7 +78,8 @@ class SettingsViewModel(
     )
 
     private companion object {
-        val themeSettingKeys = setOf(
+        val observedSettingKeys = setOf(
+            KEY_CHECK_PATCH_UPDATE,
             "color_mode",
             "key_color",
             "home_layout_style",
@@ -322,6 +326,10 @@ class SettingsViewModel(
     fun setCheckUpdate(enabled: Boolean) {
         repo.checkUpdate = enabled
         _uiState.update { it.copy(checkUpdate = enabled) }
+    }
+
+    fun setCheckPatchUpdate(enabled: Boolean) {
+        repo.checkPatchUpdate = enabled
     }
 
     fun setCheckModuleUpdate(enabled: Boolean) {

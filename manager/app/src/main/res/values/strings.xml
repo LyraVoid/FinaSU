@@ -242,6 +242,8 @@
     <string name="app_profile_affects_following_apps">Affects the following apps</string>
     <string name="settings_check_update">Check for updates</string>
     <string name="settings_check_update_summary">Automatically check for updates when opening the app.</string>
+    <string name="settings_check_patch_update">Check for patch updates</string>
+    <string name="settings_check_patch_update_summary">Show available updates for the bundled LKM on the Home screen.</string>
     <string name="settings_enable_predictive_back">Predictive back gesture</string>
     <string name="settings_enable_predictive_back_summary">Enable predictive back gesture support.</string>
     <string name="settings_enable_swipe_dismiss">Swipe back gesture</string>

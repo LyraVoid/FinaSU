@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">يؤثر على التطبيقات التالية</string>
     <string name="settings_check_update">التحقق من التحديث</string>
     <string name="settings_check_update_summary">التحقق تلقائيًا من وجود تحديثات عند فتح التطبيق</string>
+    <string name="settings_check_patch_update">التحقق من تحديثات التصحيحات</string>
+    <string name="settings_check_patch_update_summary">عرض التحديثات المتاحة لوحدة LKM المضمّنة في الشاشة الرئيسية.</string>
     <string name="settings_enable_predictive_back">إيماءة الرجوع التنبؤية</string>
     <string name="settings_enable_predictive_back_summary">تفعيل دعم إيماءة الرجوع التنبؤية.</string>
     <string name="settings_enable_swipe_dismiss">إيماءة الرجوع بالسحب</string>

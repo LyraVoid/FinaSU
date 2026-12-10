@@ -19,6 +19,7 @@ import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 @Immutable
 data class SettingsUiState(
     val checkUpdate: Boolean = true,
+    val checkPatchUpdate: Boolean = true,
     val checkModuleUpdate: Boolean = true,
     val githubMirror: Boolean = false,
     val themeMode: Int = 0,
@@ -135,6 +136,7 @@ internal fun canChangeKernelUmount(status: String, value: Long?, writing: Boolea
 @Immutable
 data class SettingsScreenActions(
     val onSetCheckUpdate: (Boolean) -> Unit,
+    val onSetCheckPatchUpdate: (Boolean) -> Unit,
     val onSetCheckModuleUpdate: (Boolean) -> Unit,
     val onSetGithubMirror: (Boolean) -> Unit,
     val onOpenTheme: () -> Unit,

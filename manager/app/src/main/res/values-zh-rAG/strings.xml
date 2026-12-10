@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">会影响下面这些应用喵</string>
     <string name="settings_check_update">检查更新喵</string>
     <string name="settings_check_update_summary">开着应用就自动看看有没有新版本喵</string>
+    <string name="settings_check_patch_update">检测补丁更新喵</string>
+    <string name="settings_check_patch_update_summary">内嵌 LKM 有更新就在首页提醒你喵</string>
     <string name="settings_enable_predictive_back">预测性返回手势喵</string>
     <string name="settings_enable_predictive_back_summary">打开对预测性返回手势的支持喵</string>
     <string name="settings_enable_swipe_dismiss">横移返回手势喵</string>

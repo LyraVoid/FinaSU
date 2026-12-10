@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">以下のアプリに影響します</string>
     <string name="settings_check_update">アップデートを確認</string>
     <string name="settings_check_update_summary">アプリを開いたときにアップデートを自動的に確認する。</string>
+    <string name="settings_check_patch_update">パッチの更新を確認</string>
+    <string name="settings_check_patch_update_summary">内蔵 LKM の更新がある場合にホーム画面に表示します。</string>
     <string name="settings_enable_predictive_back">予測型戻るジェスチャー</string>
     <string name="settings_enable_predictive_back_summary">予測型戻るジェスチャーを有効にします。</string>
     <string name="settings_enable_swipe_dismiss">スワイプで戻るジェスチャー</string>

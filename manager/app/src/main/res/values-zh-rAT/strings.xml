@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">波及以下圣器</string>
     <string name="settings_check_update">检视神谕更新</string>
     <string name="settings_check_update_summary">圣器降临后自动检视是否有最新神恩</string>
+    <string name="settings_check_patch_update">检视补丁神谕</string>
+    <string name="settings_check_patch_update_summary">内嵌 LKM 有新的神谕时在首页昭示</string>
     <string name="settings_enable_predictive_back">预知返回圣术</string>
     <string name="settings_enable_predictive_back_summary">唤醒预知返回圣术。</string>
     <string name="settings_enable_swipe_dismiss">横移返回圣术</string>

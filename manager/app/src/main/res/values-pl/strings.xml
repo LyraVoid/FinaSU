@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">Wpływa na następujące aplikacje</string>
     <string name="settings_check_update">Wyszukaj aktualizacje</string>
     <string name="settings_check_update_summary">Wyszukuj aktualizacje automatycznie przy otwieraniu aplikacji.</string>
+    <string name="settings_check_patch_update">Sprawdzaj aktualizacje poprawki</string>
+    <string name="settings_check_patch_update_summary">Pokazuj dostępne aktualizacje wbudowanego LKM na ekranie głównym.</string>
     <string name="settings_enable_predictive_back">Predykcyjne gesty wstecz</string>
     <string name="settings_enable_predictive_back_summary">Włącz obsługę predykcyjnych gestów wstecz.</string>
     <string name="settings_enable_swipe_dismiss">Gest przesunięcia wstecz</string>

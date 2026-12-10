@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">Afeta os seguintes apps</string>
     <string name="settings_check_update">Verificar por atualizações</string>
     <string name="settings_check_update_summary">Verifique automaticamente se há atualizações ao abrir o app</string>
+    <string name="settings_check_patch_update">Verificar atualizações do patch</string>
+    <string name="settings_check_patch_update_summary">Mostrar na tela inicial as atualizações disponíveis do LKM integrado.</string>
     <string name="settings_enable_predictive_back">Gesto de retorno preditivo</string>
     <string name="settings_enable_predictive_back_summary">Ativar o suporte ao gesto de retorno preditivo.</string>
     <string name="settings_enable_swipe_dismiss">Gesto de deslizar para voltar</string>

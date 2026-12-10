@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">Влияет на следующие приложения</string>
     <string name="settings_check_update">Проверять наличие обновлений</string>
     <string name="settings_check_update_summary">Автоматическая проверка обновлений при открытии приложения.</string>
+    <string name="settings_check_patch_update">Проверять обновления патча</string>
+    <string name="settings_check_patch_update_summary">Показывать доступные обновления встроенного LKM на главном экране.</string>
     <string name="settings_enable_predictive_back">Жест предсказуемого возврата</string>
     <string name="settings_enable_predictive_back_summary">Включить поддержку жеста предсказуемого возврата.</string>
     <string name="settings_enable_swipe_dismiss">Жест возврата свайпом</string>

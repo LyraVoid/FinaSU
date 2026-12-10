@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">Afecta a las siguientes aplicaciones</string>
     <string name="settings_check_update">Comprobar actualización</string>
     <string name="settings_check_update_summary">Comprobar automáticamente si hay actualizaciones al abrir la aplicación.</string>
+    <string name="settings_check_patch_update">Buscar actualizaciones del parche</string>
+    <string name="settings_check_patch_update_summary">Mostrar en Inicio las actualizaciones disponibles del LKM incluido.</string>
     <string name="settings_enable_predictive_back">Gesto de retroceso predictivo</string>
     <string name="settings_enable_predictive_back_summary">Activar la compatibilidad con el gesto de retroceso predictivo.</string>
     <string name="settings_enable_swipe_dismiss">Gesto de deslizar atrás</string>

@@ -225,6 +225,8 @@
     <string name="app_profile_affects_following_apps">牵连这几位</string>
     <string name="settings_check_update">瞧瞧有没有新菜</string>
     <string name="settings_check_update_summary">一开张就自动瞧有没有新版本。</string>
+    <string name="settings_check_patch_update">瞧瞧补丁有没有换新</string>
+    <string name="settings_check_patch_update_summary">内嵌 LKM 有新版本就在首页招呼一声</string>
     <string name="settings_enable_predictive_back">预判返回手势</string>
     <string name="settings_enable_predictive_back_summary">开开预判返回手势。</string>
     <string name="settings_enable_swipe_dismiss">横着划拉返回</string>

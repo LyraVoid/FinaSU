@@ -119,6 +119,15 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
                 {
                     SettingsSwitch(
                         icon = Icons.Filled.SystemUpdateAlt,
+                        title = stringResource(R.string.settings_check_patch_update),
+                        summary = stringResource(R.string.settings_check_patch_update_summary),
+                        checked = uiState.checkPatchUpdate,
+                        onCheckedChange = actions.onSetCheckPatchUpdate,
+                    )
+                },
+                {
+                    SettingsSwitch(
+                        icon = Icons.Filled.SystemUpdateAlt,
                         title = stringResource(id = R.string.settings_module_check_update),
                         summary = stringResource(id = R.string.settings_check_update_summary),
                         checked = uiState.checkModuleUpdate,
