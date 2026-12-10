@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.LocaleList
 import me.weishu.kernelsu.ksuApp
 import com.materialkolor.PaletteStyle
+import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
@@ -17,15 +18,15 @@ internal object ThemeSettingsMapping {
     internal const val LEGACY_KEY_COLOR = "folksu_keyColor"
 
     // The interface a theme was designed for. Themes without it, and tokens this build does not
-    // know, are Material: the expressive skin predates the field and stays the fallback.
+    // know, fall back to the app default rather than forcing the other skin on the user.
     internal const val KEY_UI_STYLE = "uiStyle"
     internal const val UI_STYLE_MATERIAL = "material"
     internal const val UI_STYLE_NATIVE = "native"
 
-    // FP applies these defaults for old/config-only themes. Language is intentionally absent:
-    // a missing language field keeps the user's locale, while an explicit empty field resets it.
+    // Applied to old/config-only themes. Language is intentionally absent: a missing language
+    // field keeps the user's locale, while an explicit empty field resets it.
     val importDefaults: Map<String, Any> = mapOf(
-        "customColor" to "indigo", "homeLayoutStyle" to "circle", "statsTopLayout" to "list",
+        "customColor" to "indigo", "homeLayoutStyle" to HomeLayoutStyle.GRID, "statsTopLayout" to "list",
         "nightModeEnabled" to true, "nightModeFollowSys" to true, "useSystemDynamicColor" to true,
         "colorGenerationMode" to "classic", "colorStandard" to "MD3_2021",
         "colorStyle" to "TONAL_SPOT", "colorContrast" to "STANDARD",
@@ -110,7 +111,7 @@ internal object ThemeSettingsMapping {
         }
         if (json.has("statsTopLayout")) repo.statsTopLayout = json.getString("statsTopLayout")
         if (json.has("isListWorkingCardModeHidden")) repo.listWorkingCardModeHidden = json.getBoolean("isListWorkingCardModeHidden")
-        repo.uiSkin = if (json.optString(KEY_UI_STYLE) == UI_STYLE_NATIVE) UiSkin.COUI else UiSkin.MATERIAL
+        repo.uiSkin = UiSkin.fromValue(json.optString(KEY_UI_STYLE))
     }
 
     /**
