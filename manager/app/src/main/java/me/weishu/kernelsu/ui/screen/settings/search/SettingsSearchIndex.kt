@@ -75,6 +75,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.rounded.SpaceDashboard
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.SwipeUp
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -533,6 +534,15 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             icon = Icons.Rounded.SpaceDashboard,
             aliases = listOf("navigation", "bar", "rail", "bottom", "floating"),
             available = { it.uiSkin != UiSkin.COUI },
+        )
+    )
+    add(
+        SettingsCategory.BEHAVIOR.row(
+            id = "behavior.page_swipe",
+            titleRes = R.string.settings_swipe_switch_pages,
+            summaryRes = R.string.settings_swipe_switch_pages_summary,
+            icon = Icons.Rounded.SwipeLeft,
+            aliases = listOf("navigation", "swipe", "page", "gesture", "horizontal"),
         )
     )
     add(

@@ -627,6 +627,8 @@
     <string name="settings_navigation_badge_summary">Tampilkan jumlah aplikasi yang diberi akses dan modul aktif pada bilah navigasi</string>
     <string name="settings_nav_custom_icons">Ikon navigasi kustom</string>
     <string name="settings_nav_custom_icons_summary">Gunakan gambar Anda sendiri untuk ikon navigasi bawah</string>
+    <string name="settings_swipe_switch_pages">Geser untuk berpindah halaman</string>
+    <string name="settings_swipe_switch_pages_summary">Jika dimatikan, halaman hanya bisa diganti lewat bilah navigasi</string>
     <string name="settings_nav_layout_title">Tata letak navigasi</string>
     <string name="settings_show_plugin">Tampilkan plugin</string>
     <string name="settings_show_superuser">Tampilkan superuser</string>

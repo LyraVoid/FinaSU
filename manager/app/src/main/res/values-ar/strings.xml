@@ -629,6 +629,8 @@
     <string name="settings_navigation_badge_summary">إظهار عدد التطبيقات الممنوحة والوحدات المفعّلة على شريط التنقل</string>
     <string name="settings_nav_custom_icons">أيقونات تنقل مخصصة</string>
     <string name="settings_nav_custom_icons_summary">استخدم صورًا خاصة بك لأيقونات التنقل السفلية</string>
+    <string name="settings_swipe_switch_pages">السحب للتبديل بين الصفحات</string>
+    <string name="settings_swipe_switch_pages_summary">عند الإيقاف يتم التبديل بين الصفحات عبر شريط التنقل فقط</string>
     <string name="settings_nav_layout_title">تخطيط التنقل</string>
     <string name="settings_show_plugin">إظهار الملحق</string>
     <string name="settings_show_superuser">إظهار المستخدم الخارق</string>

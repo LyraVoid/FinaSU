@@ -629,6 +629,8 @@
     <string name="settings_navigation_badge_summary">Показывать количество приложений с правами и включённых модулей на панели навигации</string>
     <string name="settings_nav_custom_icons">Пользовательские значки навигации</string>
     <string name="settings_nav_custom_icons_summary">Использовать собственные изображения для значков нижней навигации</string>
+    <string name="settings_swipe_switch_pages">Переключение страниц свайпом</string>
+    <string name="settings_swipe_switch_pages_summary">Если выключено, страницы переключаются только панелью навигации</string>
     <string name="settings_nav_layout_title">Макет навигации</string>
     <string name="settings_show_plugin">Показывать плагин</string>
     <string name="settings_show_superuser">Показывать суперюзера</string>

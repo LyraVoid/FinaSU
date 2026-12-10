@@ -627,6 +627,8 @@
     <string name="settings_navigation_badge_summary">Mostrar el número de aplicaciones con permiso y de módulos activados en la barra de navegación</string>
     <string name="settings_nav_custom_icons">Iconos de navegación personalizados</string>
     <string name="settings_nav_custom_icons_summary">Usar tus propias imágenes para los iconos de la barra de navegación inferior</string>
+    <string name="settings_swipe_switch_pages">Deslizar para cambiar de página</string>
+    <string name="settings_swipe_switch_pages_summary">Si se desactiva, solo se cambia de página con la barra de navegación</string>
     <string name="settings_nav_layout_title">Diseño de navegación</string>
     <string name="settings_show_plugin">Mostrar complemento</string>
     <string name="settings_show_superuser">Mostrar superusuario</string>

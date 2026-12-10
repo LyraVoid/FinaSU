@@ -627,6 +627,8 @@
     <string name="settings_navigation_badge_summary">在星图导航上现出已授权应用与已点亮魔法阵的数量</string>
     <string name="settings_nav_custom_icons">自定义星图导航图标</string>
     <string name="settings_nav_custom_icons_summary">用你自己的图片替换星图导航图标</string>
+    <string name="settings_swipe_switch_pages">滑动切换星页</string>
+    <string name="settings_swipe_switch_pages_summary">关闭后只能靠星图导航栏切换星页</string>
     <string name="settings_nav_layout_title">星图导航布局设置</string>
     <string name="settings_show_plugin">显示魔导器</string>
     <string name="settings_show_superuser">显示魔法使</string>

@@ -629,6 +629,8 @@
     <string name="settings_navigation_badge_summary">Gezinme çubuğunda izin verilen uygulama ve etkin modül sayılarını göster</string>
     <string name="settings_nav_custom_icons">Özel gezinme simgeleri</string>
     <string name="settings_nav_custom_icons_summary">Alt gezinme simgeleri için kendi görsellerinizi kullanın</string>
+    <string name="settings_swipe_switch_pages">Kaydırarak sayfa değiştir</string>
+    <string name="settings_swipe_switch_pages_summary">Kapalıyken sayfalar yalnızca gezinme çubuğuyla değiştirilir</string>
     <string name="settings_nav_layout_title">Gezinme düzeni</string>
     <string name="settings_show_plugin">Eklentiyi göster</string>
     <string name="settings_show_superuser">Süper kullanıcıyı göster</string>

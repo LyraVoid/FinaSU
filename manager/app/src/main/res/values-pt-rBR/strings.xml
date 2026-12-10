@@ -629,6 +629,8 @@
     <string name="settings_navigation_badge_summary">Mostrar a contagem de apps autorizados e módulos ativados na barra de navegação</string>
     <string name="settings_nav_custom_icons">Ícones de navegação personalizados</string>
     <string name="settings_nav_custom_icons_summary">Usar suas próprias imagens para os ícones da barra de navegação inferior</string>
+    <string name="settings_swipe_switch_pages">Deslizar para trocar de página</string>
+    <string name="settings_swipe_switch_pages_summary">Quando desativado, as páginas só mudam pela barra de navegação</string>
     <string name="settings_nav_layout_title">Layout da navegação</string>
     <string name="settings_show_plugin">Mostrar plugin</string>
     <string name="settings_show_superuser">Mostrar SuperUsuário</string>

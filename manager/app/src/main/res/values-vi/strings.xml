@@ -627,6 +627,8 @@
     <string name="settings_navigation_badge_summary">Hiển thị số lượng ứng dụng được cấp phép và số lượng module được kích hoạt trên thanh điều hướng.</string>
     <string name="settings_nav_custom_icons">Biểu tượng điều hướng tuỳ chỉnh</string>
     <string name="settings_nav_custom_icons_summary">Dùng hình ảnh của riêng bạn cho các biểu tượng điều hướng dưới cùng</string>
+    <string name="settings_swipe_switch_pages">Vuốt để chuyển trang</string>
+    <string name="settings_swipe_switch_pages_summary">Khi tắt, chỉ có thể chuyển trang bằng thanh điều hướng</string>
     <string name="settings_nav_layout_title">Bố cục điều hướng</string>
     <string name="settings_show_plugin">Hiện plugin</string>
     <string name="settings_show_superuser">Hiện Superuser</string>

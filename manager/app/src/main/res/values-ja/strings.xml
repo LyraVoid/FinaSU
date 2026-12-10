@@ -627,6 +627,8 @@
     <string name="settings_navigation_badge_summary">許可されたアプリと有効なモジュールの数をナビゲーションバーに表示します</string>
     <string name="settings_nav_custom_icons">カスタムナビゲーションアイコン</string>
     <string name="settings_nav_custom_icons_summary">下部ナビゲーションのアイコンに独自の画像を使用します</string>
+    <string name="settings_swipe_switch_pages">スワイプでページを切り替え</string>
+    <string name="settings_swipe_switch_pages_summary">オフにすると、ページの切り替えはナビゲーションバーからのみになります</string>
     <string name="settings_nav_layout_title">ナビゲーションのレイアウト</string>
     <string name="settings_show_plugin">プラグインを表示</string>
     <string name="settings_show_superuser">Superuser を表示</string>

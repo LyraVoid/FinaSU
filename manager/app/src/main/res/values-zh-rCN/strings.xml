@@ -661,6 +661,8 @@
     <string name="settings_navigation_badge_summary">在导航栏显示已授权应用和已启用模块数量</string>
     <string name="settings_nav_custom_icons">自定义底部导航图标</string>
     <string name="settings_nav_custom_icons_summary">用你自己的图片替换底部导航图标</string>
+    <string name="settings_swipe_switch_pages">滑动切换页面</string>
+    <string name="settings_swipe_switch_pages_summary">关闭后只能通过导航栏按钮切换页面</string>
     <string name="settings_nav_layout_title">导航布局设置</string>
     <string name="settings_show_plugin">显示插件</string>
     <string name="settings_show_superuser">显示超级用户</string>

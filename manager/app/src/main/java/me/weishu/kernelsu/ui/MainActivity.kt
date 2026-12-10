@@ -643,7 +643,9 @@ fun MainScreen(
         animatePageChanges = !useNavigationRail,
     )
     val isFullFeatured = useFullFeaturedLayout()
-    var userScrollEnabled by remember(isFullFeatured) { mutableStateOf(isFullFeatured) }
+    val navModeRevision = NavModeConfig.revision.collectAsStateWithLifecycle().value
+    val pageSwipe = remember(navModeRevision) { NavModeConfig.pageSwipe }
+    val userScrollEnabled = isFullFeatured && pageSwipe
 
     // Re-probe identity and the root shell whenever the app returns to the foreground, so a
     // grant/revocation done while we were backgrounded is reflected without a restart.
@@ -762,7 +764,6 @@ fun MainScreen(
         val contentReady = rememberContentReady()
         val renderPagerPages = contentReady || mainPagerState.isNavigating
         val floatingBarRevision = FloatingBarConfig.revision.collectAsStateWithLifecycle().value
-        val navModeRevision = NavModeConfig.revision.collectAsStateWithLifecycle().value
         val navMode = remember(navModeRevision) { NavModeConfig.mode }
         val floatingBarEnabled = LocalUiSkin.current == UiSkin.COUI || navMode == NavMode.Floating
         val floatingBarStyle = remember(floatingBarRevision) { FloatingBarConfig.style }

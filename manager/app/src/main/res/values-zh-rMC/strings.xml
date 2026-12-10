@@ -636,6 +636,8 @@
     <string name="settings_navigation_badge_summary">在物品栏显示已授权应用和已启用模组数量</string>
     <string name="settings_nav_custom_icons">自定义底部物品栏图标</string>
     <string name="settings_nav_custom_icons_summary">用你自己的图片替换底部物品栏图标</string>
+    <string name="settings_swipe_switch_pages">滑动切换页面</string>
+    <string name="settings_swipe_switch_pages_summary">关掉后只能靠快捷栏按钮换页</string>
     <string name="settings_nav_layout_title">物品栏布局设置</string>
     <string name="settings_show_plugin">显示插件</string>
     <string name="settings_show_superuser">显示OP权限</string>

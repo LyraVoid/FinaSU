@@ -636,6 +636,8 @@
     <string name="settings_navigation_badge_summary">于导航仙阵现出已授权凡器与已启仙符之数</string>
     <string name="settings_nav_custom_icons">自定导航道印</string>
     <string name="settings_nav_custom_icons_summary">以自绘之图易导航道印</string>
+    <string name="settings_swipe_switch_pages">滑动换页之法</string>
+    <string name="settings_swipe_switch_pages_summary">止之，则唯凭导航仙阵换页</string>
     <string name="settings_nav_layout_title">导航仙阵布局</string>
     <string name="settings_show_plugin">现出法宝</string>
     <string name="settings_show_superuser">现出登仙至尊</string>

@@ -631,6 +631,8 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="settings_navigation_badge_summary">Pokazuj liczbę aplikacji z przyznanym dostępem i włączonych modułów na pasku nawigacji</string>
     <string name="settings_nav_custom_icons">Własne ikony nawigacji</string>
     <string name="settings_nav_custom_icons_summary">Używaj własnych obrazów jako ikon dolnej nawigacji</string>
+    <string name="settings_swipe_switch_pages">Przesuń, aby zmienić stronę</string>
+    <string name="settings_swipe_switch_pages_summary">Po wyłączeniu strony zmieniasz tylko paskiem nawigacji</string>
     <string name="settings_nav_layout_title">Układ nawigacji</string>
     <string name="settings_show_plugin">Pokaż wtyczkę</string>
     <string name="settings_show_superuser">Pokaż superużytkownika</string>

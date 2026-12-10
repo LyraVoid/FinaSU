@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.SpaceDashboard
 import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.SwipeLeft
 import androidx.compose.material.icons.rounded.SwipeUp
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WbTwilight
@@ -217,6 +218,7 @@ private fun NavLayoutSection() {
 private fun NavModeSection() {
     val navModeRevision by NavModeConfig.revision.collectAsState()
     val navMode = remember(navModeRevision) { NavModeConfig.mode }
+    val pageSwipe = remember(navModeRevision) { NavModeConfig.pageSwipe }
     val coui = LocalUiSkin.current == UiSkin.COUI
     val floatingRevision by FloatingBarConfig.revision.collectAsState()
     val floatingStyle = remember(floatingRevision) { FloatingBarConfig.style }
@@ -254,6 +256,15 @@ private fun NavModeSection() {
     SettingsColumn(
         modifier = SectionModifier,
         content = buildList<@Composable () -> Unit> {
+            add {
+                SettingsSwitch(
+                    icon = Icons.Rounded.SwipeLeft,
+                    title = stringResource(R.string.settings_swipe_switch_pages),
+                    summary = stringResource(R.string.settings_swipe_switch_pages_summary),
+                    checked = pageSwipe,
+                    onCheckedChange = { NavModeConfig.pageSwipe = it },
+                )
+            }
             if (!coui) {
                 add {
                     SettingsDropdown(
