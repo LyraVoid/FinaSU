@@ -476,9 +476,9 @@
     <string name="settings_theme_store_mode">Tema magazasi modu</string>
     <string name="settings_theme_store_mode_summary">Temalarin uygulamada mi yoksa tarayicida mi indirilecegini secin.</string>
     <string name="settings_layout_variant">Düzen varyantı</string>
-    <string name="settings_layout_variant_summary">Material 3 Expressive büyük başlıkları daraltılabilir satır içi arama çubuğuyla kullanın ya da klasik kompakt üst çubukları koruyun.</string>
+    <string name="settings_layout_variant_summary">Büyük başlıkları daraltılabilir satır içi arama çubuğuyla kullanın ya da klasik kompakt üst çubukları koruyun.</string>
     <string name="settings_layout_variant_traditional">Geleneksel</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">Büyük başlık</string>
     <string name="plugin_search_hint">Eklenti ara</string>
     <string name="superuser_search_hint">Uygulama ara</string>
     <string name="module_search_hint">Modül ara</string>
@@ -1001,7 +1001,7 @@
     <string name="kernel_modules_unknown">Bilinmiyor</string>
     <string name="settings_theme_options">Tema seçenekleri</string>
     <string name="settings_ui_skin">Arayüz görünümü</string>
-    <string name="settings_ui_skin_summary">Uygulama genelinde Material 3 Expressive veya ColorOS tarzı yüzeylere sahip COUI bileşenlerini kullanın. COUI, kendi çubukları, düğmeleri ve bulanıklığı için Android 14 veya üstünü gerektirir.</string>
+    <string name="settings_ui_skin_summary">Uygulama genelinde Material veya yerel çubuklar, düğmeler ve bulanıklık sunan COUI bileşenlerini kullanın. Bazı bileşenler Android 14 veya üstünü gerektirir.</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Düzen</string>

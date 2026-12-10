@@ -476,9 +476,9 @@
     <string name="settings_theme_store_mode">وضع متجر السمات</string>
     <string name="settings_theme_store_mode_summary">اختر تنزيل السمات داخل التطبيق أو في المتصفح.</string>
     <string name="settings_layout_variant">نمط التخطيط</string>
-    <string name="settings_layout_variant_summary">استخدم عناوين Material 3 Expressive الكبيرة مع شريط بحث مضمّن قابل للطي، أو أبقِ الأشرطة العلوية المدمجة الكلاسيكية.</string>
+    <string name="settings_layout_variant_summary">استخدم عناوين كبيرة مع شريط بحث مضمّن قابل للطي، أو أبقِ الأشرطة العلوية المدمجة الكلاسيكية.</string>
     <string name="settings_layout_variant_traditional">التقليدي</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">عنوان كبير</string>
     <string name="plugin_search_hint">ابحث عن الملحقات</string>
     <string name="superuser_search_hint">ابحث عن التطبيقات</string>
     <string name="module_search_hint">ابحث عن الإضافات</string>
@@ -1001,7 +1001,7 @@
     <string name="kernel_modules_unknown">غير معروف</string>
     <string name="settings_theme_options">خيارات المظهر</string>
     <string name="settings_ui_skin">مظهر الواجهة</string>
-    <string name="settings_ui_skin_summary">استخدم Material 3 Expressive في كل مكان، أو مكونات COUI بأسطح بنمط ColorOS. يتطلب COUI نظام Android 14 أو أحدث لأشرطته وأزراره وضبابه الأصلي.</string>
+    <string name="settings_ui_skin_summary">استخدم Material في كل مكان، أو مكونات COUI بأشرطة وأزرار وضباب أصلية. بعض المكونات تتطلب Android 14 أو أحدث.</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">التخطيط</string>

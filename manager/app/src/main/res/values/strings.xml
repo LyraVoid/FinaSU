@@ -471,7 +471,7 @@
     <string name="settings_theme_summary">Choose the app theme mode.</string>
     <string name="settings_theme_options">Theme options</string>
     <string name="settings_ui_skin">Interface skin</string>
-    <string name="settings_ui_skin_summary">Use Material 3 Expressive everywhere, or COUI components with ColorOS-style surfaces. COUI needs Android 14 or newer for its native bars, buttons and blur.</string>
+    <string name="settings_ui_skin_summary">Use Material throughout, or COUI components with native bars, buttons and blur. Some components need Android 14 or newer.</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_home_layout">Home layout</string>
@@ -505,9 +505,9 @@
     <string name="settings_theme_store_mode">Theme store mode</string>
     <string name="settings_theme_store_mode_summary">Choose whether themes download in the app or in the browser.</string>
     <string name="settings_layout_variant">Layout variant</string>
-    <string name="settings_layout_variant_summary">Use Material 3 Expressive large titles with a collapsible inline search bar, or keep the classic compact top bars everywhere.</string>
+    <string name="settings_layout_variant_summary">Use large titles with a collapsible inline search bar, or keep the classic compact top bars everywhere.</string>
     <string name="settings_layout_variant_traditional">Traditional</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">Large title</string>
     <string name="plugin_search_hint">Search plugins</string>
     <string name="superuser_search_hint">Search apps</string>
     <string name="module_search_hint">Search modules</string>

@@ -483,9 +483,9 @@
     <string name="settings_theme_store_mode">主题商店模式喵</string>
     <string name="settings_theme_store_mode_summary">要在应用里下载主题，还是交给浏览器喵？</string>
     <string name="settings_layout_variant">布局变体喵</string>
-    <string name="settings_layout_variant_summary">插件、超级用户和模块页用 Material 3 Expressive 大标题和能折叠的内嵌搜索栏，或者照旧用紧凑顶栏喵</string>
+    <string name="settings_layout_variant_summary">插件、超级用户和模块页用大标题和能折叠的内嵌搜索栏，或者照旧用紧凑顶栏喵</string>
     <string name="settings_layout_variant_traditional">传统喵</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">大标题喵</string>
     <string name="plugin_search_hint">搜索插件喵</string>
     <string name="superuser_search_hint">搜索应用喵</string>
     <string name="module_search_hint">搜索模块喵</string>
@@ -1009,7 +1009,7 @@
     <string name="kernel_modules_unknown">不知道喵</string>
     <string name="settings_theme_options">主题选项喵</string>
     <string name="settings_ui_skin">界面风格</string>
-    <string name="settings_ui_skin_summary">整个应用都用 Material 3 Expressive，或者换成 COUI 组件和 ColorOS 风格表面喵。COUI 的原生栏位、按钮和模糊材质得 Android 14 以上喵。</string>
+    <string name="settings_ui_skin_summary">整个应用都用 Material，或者换成 COUI 组件喵。部分原生栏位、按钮和模糊材质得 Android 14 以上喵。</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_amoled_theme">AMOLED 纯黑主题喵</string>

@@ -474,9 +474,9 @@
     <string name="settings_theme_store_mode">Mode toko tema</string>
     <string name="settings_theme_store_mode_summary">Pilih apakah tema diunduh di aplikasi atau di browser.</string>
     <string name="settings_layout_variant">Varian tata letak</string>
-    <string name="settings_layout_variant_summary">Gunakan judul besar Material 3 Expressive dengan bilah pencarian sebaris yang dapat diciutkan, atau pertahankan bilah atas ringkas klasik.</string>
+    <string name="settings_layout_variant_summary">Gunakan judul besar dengan bilah pencarian sebaris yang dapat diciutkan, atau pertahankan bilah atas ringkas klasik.</string>
     <string name="settings_layout_variant_traditional">Tradisional</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">Judul besar</string>
     <string name="plugin_search_hint">Cari plugin</string>
     <string name="superuser_search_hint">Cari aplikasi</string>
     <string name="module_search_hint">Cari modul</string>
@@ -999,7 +999,7 @@
     <string name="kernel_modules_unknown">Tidak diketahui</string>
     <string name="settings_theme_options">Opsi tema</string>
     <string name="settings_ui_skin">Tampilan antarmuka</string>
-    <string name="settings_ui_skin_summary">Gunakan Material 3 Expressive di seluruh aplikasi, atau komponen COUI dengan permukaan bergaya ColorOS. COUI memerlukan Android 14 atau lebih baru untuk bilah, tombol, dan efek blur aslinya.</string>
+    <string name="settings_ui_skin_summary">Gunakan Material di seluruh aplikasi atau komponen COUI dengan bilah, tombol, dan efek blur aslinya. Sebagian komponen memerlukan Android 14 atau lebih baru.</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Tata letak</string>

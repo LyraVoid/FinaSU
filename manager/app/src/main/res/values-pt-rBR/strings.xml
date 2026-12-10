@@ -476,9 +476,9 @@
     <string name="settings_theme_store_mode">Modo da loja de temas</string>
     <string name="settings_theme_store_mode_summary">Escolha se os temas sao baixados no app ou no navegador.</string>
     <string name="settings_layout_variant">Variante de layout</string>
-    <string name="settings_layout_variant_summary">Use os títulos grandes do Material 3 Expressive com uma barra de pesquisa integrada e recolhível, ou mantenha as barras superiores compactas clássicas.</string>
+    <string name="settings_layout_variant_summary">Use os títulos grandes com uma barra de pesquisa integrada e recolhível, ou mantenha as barras superiores compactas clássicas.</string>
     <string name="settings_layout_variant_traditional">Tradicional</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">Título grande</string>
     <string name="plugin_search_hint">Pesquisar plugins</string>
     <string name="superuser_search_hint">Pesquisar apps</string>
     <string name="module_search_hint">Pesquisar módulos</string>
@@ -1001,7 +1001,7 @@
     <string name="kernel_modules_unknown">Desconhecido</string>
     <string name="settings_theme_options">Opções de tema</string>
     <string name="settings_ui_skin">Aparência da interface</string>
-    <string name="settings_ui_skin_summary">Use Material 3 Expressive em todo o app, ou componentes COUI com superfícies no estilo ColorOS. O COUI exige Android 14 ou mais recente para suas barras, botões e desfoque nativos.</string>
+    <string name="settings_ui_skin_summary">Use Material em todo o app ou componentes COUI com barras, botões e desfoque nativos. Alguns componentes exigem Android 14 ou mais recente.</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Layout</string>

@@ -336,7 +336,7 @@
     <string name="settings_theme_summary">自定义更多主题选项</string>
     <string name="settings_theme_options">主题选项</string>
     <string name="settings_ui_skin">界面风格</string>
-    <string name="settings_ui_skin_summary">全应用使用 Material 3 Expressive，或改用 COUI 组件与 ColorOS 风格表面。COUI 的原生栏位、按钮与模糊材质需要 Android 14 及以上。</string>
+    <string name="settings_ui_skin_summary">全应用使用 Material，或改用带原生栏位、按钮与模糊材质的 COUI。部分组件需要 Android 14 及以上。</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_home_layout">首页布局</string>
@@ -370,9 +370,9 @@
     <string name="settings_theme_store_mode">主题商店模式</string>
     <string name="settings_theme_store_mode_summary">选择在应用内下载主题，还是交给浏览器下载。</string>
     <string name="settings_layout_variant">布局变体</string>
-    <string name="settings_layout_variant_summary">在插件、超级用户与模块页面使用 Material 3 Expressive 大标题与可折叠的内嵌搜索栏，或沿用经典的紧凑顶栏。</string>
+    <string name="settings_layout_variant_summary">在插件、超级用户与模块页面使用大标题与可折叠的内嵌搜索栏，或沿用经典的紧凑顶栏。</string>
     <string name="settings_layout_variant_traditional">传统</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">大标题</string>
     <string name="plugin_search_hint">搜索插件</string>
     <string name="superuser_search_hint">搜索应用</string>
     <string name="module_search_hint">搜索模块</string>

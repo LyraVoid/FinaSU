@@ -478,9 +478,9 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="settings_theme_store_mode">Tryb sklepu z motywami</string>
     <string name="settings_theme_store_mode_summary">Wybierz, czy motywy maja byc pobierane w aplikacji, czy w przegladarce.</string>
     <string name="settings_layout_variant">Wariant układu</string>
-    <string name="settings_layout_variant_summary">Używaj dużych tytułów Material 3 Expressive ze zwijanym polem wyszukiwania albo zachowaj klasyczne kompaktowe górne paski.</string>
+    <string name="settings_layout_variant_summary">Używaj dużych tytułów ze zwijanym polem wyszukiwania albo zachowaj klasyczne kompaktowe górne paski.</string>
     <string name="settings_layout_variant_traditional">Tradycyjny</string>
-    <string name="settings_layout_variant_m3e">M3E</string>
+    <string name="settings_layout_variant_m3e">Duży tytuł</string>
     <string name="plugin_search_hint">Szukaj wtyczek</string>
     <string name="superuser_search_hint">Szukaj aplikacji</string>
     <string name="module_search_hint">Szukaj modułów</string>
@@ -1003,7 +1003,7 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="kernel_modules_unknown">Nieznany</string>
     <string name="settings_theme_options">Opcje motywu</string>
     <string name="settings_ui_skin">Wygląd interfejsu</string>
-    <string name="settings_ui_skin_summary">Używaj Material 3 Expressive w całej aplikacji albo komponentów COUI z powierzchniami w stylu ColorOS. COUI wymaga Androida 14 lub nowszego dla natywnych pasków, przycisków i rozmycia.</string>
+    <string name="settings_ui_skin_summary">Używaj Material w całej aplikacji albo komponentów COUI z natywnymi paskami, przyciskami i rozmyciem. Część komponentów wymaga Androida 14 lub nowszego.</string>
     <string name="settings_ui_skin_material">Material</string>
     <string name="settings_ui_skin_coui">COUI</string>
     <string name="settings_section_layout">Układ</string>
