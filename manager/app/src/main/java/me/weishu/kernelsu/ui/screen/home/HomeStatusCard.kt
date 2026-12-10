@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Block
@@ -163,10 +164,14 @@ internal fun StatusCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(24.dp),
+                .padding(if (isCouiHomeSkin()) 20.dp else 24.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(statusIcon, contentDescription = statusTitle)
+            Icon(
+                statusIcon,
+                contentDescription = statusTitle,
+                modifier = Modifier.size(if (isCouiHomeSkin()) 28.dp else 24.dp),
+            )
             Spacer(Modifier.width(20.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

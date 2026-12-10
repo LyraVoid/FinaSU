@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -167,8 +169,11 @@ internal fun InfoCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(
+                    horizontal = 20.dp,
+                    vertical = if (isCouiHomeSkin()) 20.dp else 24.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(if (isCouiHomeSkin()) 20.dp else 16.dp),
         ) {
             InfoRow(
                 icon = Icons.Filled.Tag,
@@ -254,12 +259,23 @@ internal fun InfoCard(
                                 onSusfs()
                             },
                         ),
-                    trailingContent = {
-                        Text(
-                            text = stringResource(if (susfs.writable) R.string.susfs_manage else R.string.susfs_view_status),
-                            style = FolkType.Summary,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                    trailingContent = if (isCouiHomeSkin()) {
+                        {
+                            Icon(
+                                painter = painterResource(R.drawable.manager_coui_next),
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    } else {
+                        {
+                            Text(
+                                text = stringResource(if (susfs.writable) R.string.susfs_manage else R.string.susfs_view_status),
+                                style = FolkType.Summary,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     },
                 )
             }
@@ -296,13 +312,38 @@ internal fun InfoRow(
     modifier: Modifier = Modifier,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
+    // On wallpaper the material carries its own supporting colour, tuned against the translucent
+    // fill; off it we keep the semantic greys.
+    val supportingColor = LocalWallpaperSupportingColor.current
+    if (isCouiHomeSkin()) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = label,
+                    style = FolkType.Caption,
+                    color = supportingColor ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = value,
+                    style = FolkType.Title,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            if (trailingContent != null) {
+                Spacer(Modifier.width(16.dp))
+                trailingContent()
+            }
+        }
+        return
+    }
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // On wallpaper the material carries its own supporting colour, tuned against the translucent
-        // fill; off it we keep the semantic greys.
-        val supportingColor = LocalWallpaperSupportingColor.current
         Icon(
             imageVector = icon,
             contentDescription = label,

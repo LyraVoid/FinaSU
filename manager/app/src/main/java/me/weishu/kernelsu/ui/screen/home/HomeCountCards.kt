@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.MorphDigits
 import me.weishu.kernelsu.ui.component.material.LocalWallpaperSupportingColor
+import me.weishu.kernelsu.ui.coui.CouiIconMapping
 import me.weishu.kernelsu.ui.theme.FolkType
 
 /** The axis a host lays the two count cards along. */
@@ -92,13 +93,14 @@ internal fun CountCardPair(
 
     val superuserLabel = stringResource(R.string.superuser)
     val moduleLabel = stringResource(R.string.module)
+    val superuserIcon = if (isCouiHomeSkin()) CouiIconMapping.shieldUser else Icons.Outlined.Person
 
     when (layout) {
         CountCardLayout.Horizontal -> Row(
             modifier = modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(pairSpacing),
         ) {
-            card(Modifier.weight(1f), Icons.Outlined.Person, superuserLabel, superuserCount, onOpenSuperUser)
+            card(Modifier.weight(1f), superuserIcon, superuserLabel, superuserCount, onOpenSuperUser)
             card(Modifier.weight(1f), Icons.Outlined.Extension, moduleLabel, moduleEnabledCount, onOpenModule)
         }
 
@@ -106,7 +108,7 @@ internal fun CountCardPair(
             modifier = modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(pairSpacing),
         ) {
-            card(Modifier.fillMaxWidth().weight(1f), Icons.Outlined.Person, superuserLabel, superuserCount, onOpenSuperUser)
+            card(Modifier.fillMaxWidth().weight(1f), superuserIcon, superuserLabel, superuserCount, onOpenSuperUser)
             card(Modifier.fillMaxWidth().weight(1f), Icons.Outlined.Extension, moduleLabel, moduleEnabledCount, onOpenModule)
         }
     }

@@ -27,8 +27,10 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.HomeMetrics
 import me.weishu.kernelsu.data.model.HomeLayoutStyle
+import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.magica.MagicaService
 import me.weishu.kernelsu.ui.LocalMainPagerState
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.dialog.rememberLoadingDialog
 import me.weishu.kernelsu.ui.navigation3.Navigator
@@ -120,13 +122,25 @@ fun HomePager(
         uiState.copy(mount = uiState.mount.copy(metamodule = metamodule))
     }
 
-    HomePagerMaterial(
-        state = state,
-        actions = actions,
-        bottomInnerPadding = bottomInnerPadding,
-        superuserCount = superuserCount,
-        moduleEnabledCount = moduleEnabledCount,
-        pluginEnabledCount = pluginEnabledCount,
-        metrics = metrics,
-    )
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        HomePagerCoui(
+            state = state,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+            superuserCount = superuserCount,
+            moduleEnabledCount = moduleEnabledCount,
+            pluginEnabledCount = pluginEnabledCount,
+            metrics = metrics,
+        )
+    } else {
+        HomePagerMaterial(
+            state = state,
+            actions = actions,
+            bottomInnerPadding = bottomInnerPadding,
+            superuserCount = superuserCount,
+            moduleEnabledCount = moduleEnabledCount,
+            pluginEnabledCount = pluginEnabledCount,
+            metrics = metrics,
+        )
+    }
 }

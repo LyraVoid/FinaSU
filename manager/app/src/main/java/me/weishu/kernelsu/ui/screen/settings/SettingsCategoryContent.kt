@@ -517,7 +517,7 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
                 leadingContent = { Icon(Icons.Rounded.TextFields, null) },
             )
         }
-        item(visible = customCardSelected) {
+        item(visible = customCardSelected && uiState.uiSkin != UiSkin.COUI) {
             SettingsItem(
                 onClick = {
                     editingCustomField = SupportLinksCustomField.SUBTITLE
