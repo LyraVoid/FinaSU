@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,6 +88,41 @@ internal fun GridHomeContent(
     moduleEnabledCount: Int,
 ) {
     val countsAvailable = useFullFeaturedLayout() && state.isRootAvailable
+    if (isCouiHomeSkin()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val tileSize = (maxWidth - GridTileSpacing) / 2
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(tileSize),
+                horizontalArrangement = Arrangement.spacedBy(GridTileSpacing)
+            ) {
+                GridStatusCard(
+                    state = state,
+                    actions = actions,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                CountCardPair(
+                    superuserCount = superuserCount,
+                    moduleEnabledCount = moduleEnabledCount,
+                    onOpenSuperUser = actions.onOpenSuperUser,
+                    onOpenModule = actions.onOpenModule,
+                    layout = CountCardLayout.Vertical,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    pairSpacing = GridTileSpacing,
+                    // Keep enough room for the label and value in each tile.
+                    contentPadding = PaddingValues(18.dp),
+                    emphasis = CountCardEmphasis.Value,
+                    available = countsAvailable,
+                )
+            }
+        }
+        return
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -221,7 +257,10 @@ private fun GridStatusCard(
         Box(
             modifier = Modifier
                 // Size the image's actual parent, not only the outer Card's Column.
-                .heightIn(min = 160.dp)
+                .then(
+                    if (isCouiHomeSkin()) Modifier
+                    else Modifier.heightIn(min = 160.dp)
+                )
                 .fillMaxSize()
                 .onSizeChanged { SurfaceBounds.report(SurfaceRegistry.GRID_WORK_CARD, it.width, it.height) },
         ) {
