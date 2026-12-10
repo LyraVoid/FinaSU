@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
@@ -35,6 +36,7 @@ import com.itos.coui.topappbar.CouiTopAppBarScrollBehavior
 import com.itos.coui.topappbar.LargeTopAppBar
 import com.itos.coui.topappbar.TopAppBarSurface
 import com.itos.coui.topappbar.TopAppBar as CouiTopAppBar
+import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 internal val CompactSearchListSpacing = CouiPageDefaults.groupSpacing / 2
 // The COUI large title's blur extends below the measured top bar.
@@ -48,13 +50,14 @@ internal fun ManagerCouiCompactHeader(
     actions: @Composable RowScope.() -> Unit,
     belowTitle: @Composable () -> Unit,
 ) {
-    val colors = CouiTopAppBarDefaults.colors()
+    val colors = managerTopAppBarColors()
     TopAppBarSurface(
         modifier = Modifier.fillMaxWidth(),
         backdrop = backdrop,
         referenceBlurRadius = with(LocalDensity.current) { 30f.toDp() },
         bottomExtension = CompactSearchListSpacing - 2.dp,
         gradientSpeed = 3f,
+        gradientColor = colors.backgroundColor,
     ) {
         Column {
             CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
@@ -151,6 +154,7 @@ fun ManagerLargeTopAppBar(
             windowInsets = windowInsets,
             backdrop = backdrop,
             scrollBehavior = scrollBehavior?.coui,
+            colors = managerTopAppBarColors(),
         )
     }
 }
@@ -172,6 +176,12 @@ fun ManagerTopAppBar(
             actions = actions,
             windowInsets = windowInsets,
             backdrop = backdrop,
+            colors = managerTopAppBarColors(),
         )
     }
 }
+
+@Composable
+private fun managerTopAppBarColors() = CouiTopAppBarDefaults.colors(
+    backgroundColor = LocalFolkWallpaperTokens.current?.chrome?.fill ?: Color.Unspecified,
+)

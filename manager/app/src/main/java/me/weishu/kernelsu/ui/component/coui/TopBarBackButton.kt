@@ -33,6 +33,7 @@ import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import com.itos.coui.topappbar.TopAppBarButton
 import kotlinx.coroutines.withTimeoutOrNull
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 internal val LocalManagerCouiToolbar = staticCompositionLocalOf { false }
 internal val ManagerTopBarIconSize = 22.dp
@@ -53,6 +54,8 @@ fun ManagerTopBarButton(
             }
         }
         if (renderer != null) {
+            val style = CouiTopAppBarButtonDefaults.style(CouiTheme.isDark)
+            val opacity = LocalFolkWallpaperTokens.current?.raised?.alpha
             TopAppBarButton(
                 modifier = modifier.then(
                     if (onLongClick == null) Modifier else Modifier.longPressObserver(enabled, onLongClick)
@@ -60,7 +63,13 @@ fun ManagerTopBarButton(
                 onClick = onClick,
                 enabled = enabled,
                 renderer = renderer,
-                style = CouiTopAppBarButtonDefaults.style(CouiTheme.isDark),
+                style = if (opacity == null) style else style.copy(material = { capsule ->
+                    val material = style.material(capsule)
+                    material.copy(
+                        firstColor = material.firstColor.copy(alpha = material.firstColor.alpha * opacity),
+                        secondColor = material.secondColor.copy(alpha = material.secondColor.alpha * opacity),
+                    )
+                }),
             ) {
                 Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center, content = { content() })
             }

@@ -75,6 +75,7 @@ import com.itos.coui.topappbar.CouiCollapsingAppBarState
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.TopAppBarSurface
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import kotlin.math.roundToInt
 
 @Composable
@@ -93,6 +94,7 @@ fun SearchAppBar(
     searchContent: @Composable BoxScope.(topPadding: Dp, bottomPadding: Dp, closeSearch: () -> Unit) -> Unit = { _, _, _ -> },
 ) {
     val toolbarBackdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current)
+    val chromeFill = LocalFolkWallpaperTokens.current?.chrome?.fill
     val searchDensity = LocalDensity.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     // The resting field and the overlay live in different windows.
@@ -163,6 +165,7 @@ fun SearchAppBar(
             referenceBlurRadius = with(density) { 30f.toDp() },
             bottomExtension = compactBlurExtension,
             gradientSpeed = 3f,
+            gradientColor = chromeFill ?: Color.Unspecified,
             topExtension = {
                 with(density) {
                     ((expandedHeight.roundToPx() - collapsedHeight.roundToPx()) * sharedState.collapsedFraction).toDp()
@@ -202,7 +205,7 @@ fun SearchAppBar(
                             backdrop = backdrop,
                             bottomExtension = compactBlurExtension,
                             backgroundAlpha = progress,
-                            gradientColor = background,
+                            gradientColor = chromeFill ?: background,
                         ) {
                             Box(
                                 modifier = Modifier.fillMaxWidth()
