@@ -149,6 +149,7 @@ internal fun CouiFloatingBar(
             onSelect = onSelect,
             modifier = modifier,
             wallpaperFill = wallpaper?.fill,
+            floating = true,
         )
     }
 }
@@ -297,6 +298,7 @@ private fun CouiStaticCapsule(
     onSelect: (BottomBarDestination) -> Unit,
     modifier: Modifier = Modifier,
     wallpaperFill: Color? = null,
+    floating: Boolean = false,
 ) {
     val density = LocalDensity.current
     BoxWithConstraints(
@@ -324,13 +326,13 @@ private fun CouiStaticCapsule(
                 .height(BarHeight),
             shape = CouiCapsuleShape,
             color = wallpaperFill ?: CouiTheme.colorScheme.card,
+            shadowElevation = if (floating) 8.dp else 0.dp,
         ) {
             CouiNavRow(
                 destinations = destinations,
                 selectedIndex = selectedIndex,
                 navigationBadge = navigationBadge,
                 onSelect = onSelect,
-                selectedContainer = CouiTheme.colorScheme.onSurface.copy(alpha = 0.10f),
             )
         }
     }
@@ -342,7 +344,6 @@ private fun CouiNavRow(
     selectedIndex: Int,
     navigationBadge: NavigationBadgeState,
     onSelect: (BottomBarDestination) -> Unit,
-    selectedContainer: Color? = null,
     modifier: Modifier = Modifier,
 ) {
     val dark = CouiTheme.isDark
@@ -392,15 +393,6 @@ private fun CouiNavRow(
                 modifier = Modifier
                     .weight(1f)
                     .height(ItemHeight)
-                    .then(
-                        if (selectedContainer != null) {
-                            Modifier
-                                .clip(CouiCapsuleShape)
-                                .background(if (selected) selectedContainer else Color.Transparent)
-                        } else {
-                            Modifier
-                        }
-                    )
                     .selectable(
                         selected = selected,
                         interactionSource = interactionSource,
