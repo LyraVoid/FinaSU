@@ -190,7 +190,7 @@ import me.weishu.kernelsu.ui.viewmodel.PluginViewModel
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperPage
-import me.weishu.kernelsu.wallpaper.WallpaperBackgroundLayer
+import me.weishu.kernelsu.wallpaper.WithWallpaperBackground
 import me.weishu.kernelsu.ui.theme.FontConfig
 import me.weishu.kernelsu.wallpaper.WallpaperConfig
 
@@ -514,8 +514,9 @@ open class MainActivity : FragmentActivity() {
                             .fillMaxSize()
                             .trackNavPointer(navOriginState)
                     ) {
-                        WallpaperBackgroundLayer()
-                        FolkScaffold(containerColor = folkContainerColor()) { navDisplay() }
+                        WithWallpaperBackground {
+                            FolkScaffold(containerColor = folkContainerColor()) { navDisplay() }
+                        }
                     }
                     val prefs = remember {
                         ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)

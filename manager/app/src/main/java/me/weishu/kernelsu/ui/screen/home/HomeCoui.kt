@@ -43,9 +43,7 @@ import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.managerVerticalScroll
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
-import me.weishu.kernelsu.ui.component.material.ChromeEdge
 import me.weishu.kernelsu.ui.component.material.PreviewTopBarNavigation
-import me.weishu.kernelsu.ui.component.material.WallpaperChromeZone
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
 import me.weishu.kernelsu.ui.navigation3.LocalNavOriginState
 import me.weishu.kernelsu.ui.navigation3.captureNavOrigin
@@ -68,18 +66,13 @@ fun HomePagerCoui(
 
     ExpressiveScaffold(
         topBar = {
-            WallpaperChromeZone(
-                edge = ChromeEdge.Top,
-                progress = { scrollBehavior.coui.state.collapsedFraction },
-            ) {
-                ManagerLargeTopAppBar(
-                    title = { HomeTitleImage() },
-                    navigationIcon = { PreviewTopBarNavigation() },
-                    actions = { HomeCouiActions(state = state, actions = actions) },
-                    windowInsets = insets,
-                    scrollBehavior = scrollBehavior,
-                )
-            }
+            ManagerLargeTopAppBar(
+                title = { HomeTitleImage() },
+                navigationIcon = { PreviewTopBarNavigation() },
+                actions = { HomeCouiActions(state = state, actions = actions) },
+                windowInsets = insets,
+                scrollBehavior = scrollBehavior,
+            )
         },
         contentWindowInsets = insets,
         topBarScrollBehavior = scrollBehavior,

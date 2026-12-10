@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
+import me.weishu.kernelsu.wallpaper.LocalCouiWallpaperBackdrop
 
 internal val LocalManagerCouiBodyBackdrop = staticCompositionLocalOf<CouiBackdrop?> { null }
 
@@ -43,7 +44,7 @@ fun ExpressiveScaffold(
     topBarScrollBehavior: ManagerTopBarScrollBehavior? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val backdrop = rememberCouiBackdrop()
+    val backdrop = rememberCouiBackdrop(parent = LocalCouiWallpaperBackdrop.current)
     Scaffold(
         modifier = modifier,
         topBar = {
