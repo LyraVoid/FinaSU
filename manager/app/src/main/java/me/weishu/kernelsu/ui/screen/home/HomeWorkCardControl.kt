@@ -64,10 +64,10 @@ object HomeWorkCardControl {
      */
     @Composable
     private fun circleStyle(working: Boolean): HomeWorkCardStyle {
-        val containerColor = if (working) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.errorContainer
+        val containerColor = when {
+            working -> MaterialTheme.colorScheme.secondaryContainer
+            isCouiHomeSkin() -> homeNeutralCardColor()
+            else -> MaterialTheme.colorScheme.errorContainer
         }
         return if (LocalFolkWallpaperTokens.current != null) {
             HomeWorkCardStyle(
@@ -78,7 +78,7 @@ object HomeWorkCardControl {
         } else {
             HomeWorkCardStyle(
                 containerColor = containerColor,
-                contentColor = null,
+                contentColor = if (isCouiHomeSkin()) MaterialTheme.colorScheme.onSurface else null,
                 wallpaperRole = null,
             )
         }
