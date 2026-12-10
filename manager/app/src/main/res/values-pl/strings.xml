@@ -929,6 +929,8 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="settings_bug_feedback">Zgłoś błąd</string>
     <string name="settings_search_hint">Szukaj ustawień</string>
     <string name="settings_search_empty">Nie znaleziono ustawień</string>
+    <string name="manager_search_hint">Szukaj</string>
+    <string name="manager_search_clear">Wyczyść wyszukiwanie</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">Deweloper | Opiekun</string>
     <string name="developer_profile_picture">Zdjęcie profilowe dewelopera</string>

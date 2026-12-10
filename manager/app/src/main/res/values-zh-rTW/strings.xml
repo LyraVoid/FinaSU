@@ -937,6 +937,8 @@
     <string name="settings_bug_feedback">Bug 回報</string>
     <string name="settings_search_hint">搜尋設定</string>
     <string name="settings_search_empty">找不到相關設定</string>
+    <string name="manager_search_hint">搜尋</string>
+    <string name="manager_search_clear">清空搜尋</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">開發者 | 維護者</string>
     <string name="developer_profile_picture">開發者頭像</string>

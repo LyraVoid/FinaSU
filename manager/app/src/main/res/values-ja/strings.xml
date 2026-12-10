@@ -925,6 +925,8 @@
     <string name="settings_bug_feedback">バグ報告</string>
     <string name="settings_search_hint">設定を検索</string>
     <string name="settings_search_empty">設定が見つかりません</string>
+    <string name="manager_search_hint">検索</string>
+    <string name="manager_search_clear">検索をクリア</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">開発者 | メンテナ</string>
     <string name="developer_profile_picture">開発者のプロフィール画像</string>

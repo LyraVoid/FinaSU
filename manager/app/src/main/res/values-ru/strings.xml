@@ -927,6 +927,8 @@
     <string name="settings_bug_feedback">Сообщить об ошибке</string>
     <string name="settings_search_hint">Поиск настроек</string>
     <string name="settings_search_empty">Настройки не найдены</string>
+    <string name="manager_search_hint">Поиск</string>
+    <string name="manager_search_clear">Очистить поиск</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">Разработчик | Сопровождающий</string>
     <string name="developer_profile_picture">Фото профиля разработчика</string>

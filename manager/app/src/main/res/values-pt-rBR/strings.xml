@@ -927,6 +927,8 @@
     <string name="settings_bug_feedback">Relatar bug</string>
     <string name="settings_search_hint">Pesquisar configurações</string>
     <string name="settings_search_empty">Nenhuma configuração encontrada</string>
+    <string name="manager_search_hint">Pesquisar</string>
+    <string name="manager_search_clear">Limpar pesquisa</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">Desenvolvedor | Mantenedor</string>
     <string name="developer_profile_picture">Foto de perfil do desenvolvedor</string>

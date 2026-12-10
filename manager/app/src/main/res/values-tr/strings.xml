@@ -927,6 +927,8 @@
     <string name="settings_bug_feedback">Hata bildir</string>
     <string name="settings_search_hint">Ayar ara</string>
     <string name="settings_search_empty">Ayar bulunamadı</string>
+    <string name="manager_search_hint">Ara</string>
+    <string name="manager_search_clear">Aramayı temizle</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">Geliştirici | Bakımcı</string>
     <string name="developer_profile_picture">Geliştirici profil resmi</string>

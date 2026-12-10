@@ -925,6 +925,8 @@
     <string name="settings_bug_feedback">버그 신고</string>
     <string name="settings_search_hint">설정 검색</string>
     <string name="settings_search_empty">설정을 찾을 수 없습니다</string>
+    <string name="manager_search_hint">검색</string>
+    <string name="manager_search_clear">검색어 지우기</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">개발자 | 유지보수자</string>
     <string name="developer_profile_picture">개발자 프로필 사진</string>

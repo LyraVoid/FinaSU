@@ -935,6 +935,8 @@
     <string name="settings_bug_feedback">Bug 反馈</string>
     <string name="settings_search_hint">翻找秘籍</string>
     <string name="settings_search_empty">没翻到相关条目</string>
+    <string name="manager_search_hint">翻找</string>
+    <string name="manager_search_clear">清空翻找</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">掌勺大厨 | 传人</string>
     <string name="developer_profile_picture">开发者招牌</string>

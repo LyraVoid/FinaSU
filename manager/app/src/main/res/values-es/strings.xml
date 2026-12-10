@@ -925,6 +925,8 @@
     <string name="settings_bug_feedback">Informar de un error</string>
     <string name="settings_search_hint">Buscar ajustes</string>
     <string name="settings_search_empty">No se encontraron ajustes</string>
+    <string name="manager_search_hint">Buscar</string>
+    <string name="manager_search_clear">Borrar búsqueda</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">Desarrollador | Mantenedor</string>
     <string name="developer_profile_picture">Foto de perfil del desarrollador</string>

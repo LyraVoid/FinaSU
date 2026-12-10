@@ -927,6 +927,8 @@
     <string name="settings_bug_feedback">الإبلاغ عن خطأ</string>
     <string name="settings_search_hint">البحث في الإعدادات</string>
     <string name="settings_search_empty">لا توجد إعدادات مطابقة</string>
+    <string name="manager_search_hint">بحث</string>
+    <string name="manager_search_clear">مسح البحث</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">المطور | المشرف</string>
     <string name="developer_profile_picture">الصورة الرمزية للمطور</string>

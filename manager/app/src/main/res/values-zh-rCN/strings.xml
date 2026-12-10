@@ -973,6 +973,8 @@
     <string name="settings_bug_feedback">Bug 反馈</string>
     <string name="settings_search_hint">搜索设置</string>
     <string name="settings_search_empty">未找到相关设置</string>
+    <string name="manager_search_hint">搜索</string>
+    <string name="manager_search_clear">清空搜索</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">开发者 | 维护者</string>
     <string name="developer_profile_picture">开发者头像</string>

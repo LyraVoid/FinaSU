@@ -935,6 +935,8 @@
     <string name="settings_bug_feedback">缺陷奏报</string>
     <string name="settings_search_hint">搜寻神谕</string>
     <string name="settings_search_empty">未寻得相关神谕</string>
+    <string name="manager_search_hint">搜寻</string>
+    <string name="manager_search_clear">清空搜寻</string>
     <string name="settings_folk_zygisk">FolkZygisk</string>
     <string name="developer_and_maintainer">圣光使者 | 圣域守护者</string>
     <string name="developer_profile_picture">开发者圣像</string>
