@@ -88,6 +88,7 @@ import me.weishu.kernelsu.ui.component.bottombar.NavBarIcon
 import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.badgeFor
 import me.weishu.kernelsu.ui.util.useFullFeaturedLayout
+import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 val CouiFloatingBarReservedHeight: Dp = 96.dp
 
@@ -108,6 +109,9 @@ internal fun CouiFloatingBar(
     val mainPagerState = LocalMainPagerState.current
     val destinations = mainPagerState.destinations
     if (destinations.isEmpty()) return
+    val wallpaper = LocalFolkWallpaperTokens.current?.group?.let {
+        it.copy(alpha = 0.16f + 0.82f * it.alpha)
+    }
 
     val renderer = remember {
         if (Build.VERSION.SDK_INT >= 34) {
@@ -134,6 +138,7 @@ internal fun CouiFloatingBar(
             onSelect = onSelect,
             backdrop = backdrop,
             renderer = renderer,
+            wallpaperOpacity = wallpaper?.alpha,
             modifier = modifier,
         )
     } else {
@@ -143,6 +148,7 @@ internal fun CouiFloatingBar(
             navigationBadge = navigationBadge,
             onSelect = onSelect,
             modifier = modifier,
+            wallpaperFill = wallpaper?.fill,
         )
     }
 }
@@ -179,12 +185,20 @@ private fun CouiFloatingCapsule(
     onSelect: (BottomBarDestination) -> Unit,
     backdrop: CouiBackdrop,
     renderer: CouiFloatingRenderer,
+    wallpaperOpacity: Float?,
     modifier: Modifier = Modifier,
 ) {
     val dark = CouiTheme.isDark
     val density = LocalDensity.current
     val style = CouiNavigationBarDefaults.transparentActionStyle(dark)
-    val material = style.material.copy(index = 1, extension = with(density) { 4.dp.roundToPx() })
+    val base = style.material
+    val opacity = wallpaperOpacity ?: 1f
+    val material = base.copy(
+        index = 1,
+        extension = with(density) { 4.dp.roundToPx() },
+        firstColor = base.firstColor.copy(alpha = base.firstColor.alpha * opacity),
+        secondColor = base.secondColor.copy(alpha = base.secondColor.alpha * opacity),
+    )
     val contour = LocalCouiContourGlowEnabled.current
     val shadow = style.shadow.copy(
         color = if (contour) Color(0x2D000000) else style.shadow.color,
@@ -282,6 +296,7 @@ private fun CouiStaticCapsule(
     navigationBadge: NavigationBadgeState,
     onSelect: (BottomBarDestination) -> Unit,
     modifier: Modifier = Modifier,
+    wallpaperFill: Color? = null,
 ) {
     val density = LocalDensity.current
     BoxWithConstraints(
@@ -308,7 +323,7 @@ private fun CouiStaticCapsule(
                 .width(width)
                 .height(BarHeight),
             shape = CouiCapsuleShape,
-            color = CouiTheme.colorScheme.card,
+            color = wallpaperFill ?: CouiTheme.colorScheme.card,
         ) {
             CouiNavRow(
                 destinations = destinations,

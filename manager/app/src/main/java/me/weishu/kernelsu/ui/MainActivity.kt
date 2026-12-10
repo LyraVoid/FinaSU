@@ -188,6 +188,7 @@ import me.weishu.kernelsu.ui.viewmodel.MainPagerConfig
 import me.weishu.kernelsu.ui.viewmodel.ModuleViewModel
 import me.weishu.kernelsu.ui.viewmodel.PluginViewModel
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
+import me.weishu.kernelsu.wallpaper.LocalCouiWallpaperBackdrop
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.wallpaper.LocalWallpaperPage
 import me.weishu.kernelsu.wallpaper.WithWallpaperBackground
@@ -873,7 +874,7 @@ private fun FloatingNavHost(
         else -> visibility.visible && !visibility.isScrollingDown
     }
     val couiBackdrop = if (LocalUiSkin.current == UiSkin.COUI && Build.VERSION.SDK_INT >= 34) {
-        rememberCouiBackdrop()
+        rememberCouiBackdrop(parent = LocalCouiWallpaperBackdrop.current)
     } else {
         null
     }
