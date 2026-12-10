@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">Trục chéo</string>
     <string name="settings_pager_gesture_ios_like">Kiểu iOS</string>
     <string name="settings_module_check_update">Kiểm tra cập nhật module</string>
+    <string name="settings_github_mirror">Tăng tốc tải xuống GitHub</string>
+    <string name="settings_github_mirror_summary">Tải tệp GitHub qua máy chủ gương công khai. Bật khi tải xuống hay thất bại hoặc rất chậm.</string>
     <string name="grant_root_failed">Cấp quyền Root thất bại!</string>
     <string name="root_recovering">Đang khôi phục quyền Root…</string>
     <string name="home_pr_build_warning">Đây là bản dựng gỡ lỗi cho yêu cầu kéo (PR). KHÔNG sử dụng nó trong môi trường sản xuất!</string>

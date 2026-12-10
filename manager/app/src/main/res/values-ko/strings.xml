@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">교차 축</string>
     <string name="settings_pager_gesture_ios_like">iOS 스타일</string>
     <string name="settings_module_check_update">모듈 업데이트 확인</string>
+    <string name="settings_github_mirror">GitHub 다운로드 가속</string>
+    <string name="settings_github_mirror_summary">GitHub 파일을 공용 미러로 내려받습니다. 다운로드가 자주 실패하거나 매우 느릴 때 켜세요.</string>
     <string name="grant_root_failed">루트 권한 부여 실패!</string>
     <string name="root_recovering">루트 권한 복구 중...</string>
     <string name="home_pr_build_warning">이 빌드는 PR 디버그 빌드입니다. 프로덕션 환경에서 사용하지 마세요!</string>

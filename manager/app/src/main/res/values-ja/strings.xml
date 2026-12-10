@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">クロス軸</string>
     <string name="settings_pager_gesture_ios_like">iOS 風</string>
     <string name="settings_module_check_update">モジュールの更新を確認する</string>
+    <string name="settings_github_mirror">GitHub ダウンロードの高速化</string>
+    <string name="settings_github_mirror_summary">GitHub のファイルを公共ミラー経由で取得します。ダウンロードが失敗する、または極端に遅いときにオンにしてください。</string>
     <string name="grant_root_failed">root の付与に失敗しました！</string>
     <string name="root_recovering">root アクセスを復元しています…</string>
     <string name="home_pr_build_warning">これは PR デバッグビルドです。本番環境では使用しないでください！</string>

@@ -20,6 +20,7 @@ import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 data class SettingsUiState(
     val checkUpdate: Boolean = true,
     val checkModuleUpdate: Boolean = true,
+    val githubMirror: Boolean = false,
     val themeMode: Int = 0,
     val keyColor: Int = 0,
     val colorStyle: String = PaletteStyle.TonalSpot.name,
@@ -135,6 +136,7 @@ internal fun canChangeKernelUmount(status: String, value: Long?, writing: Boolea
 data class SettingsScreenActions(
     val onSetCheckUpdate: (Boolean) -> Unit,
     val onSetCheckModuleUpdate: (Boolean) -> Unit,
+    val onSetGithubMirror: (Boolean) -> Unit,
     val onOpenTheme: () -> Unit,
     val onOpenLanguage: () -> Unit,
     val onOpenWallpaper: () -> Unit,

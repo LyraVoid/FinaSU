@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.PhonelinkLock
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.Translate
@@ -122,6 +123,15 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
                         summary = stringResource(id = R.string.settings_check_update_summary),
                         checked = uiState.checkModuleUpdate,
                         onCheckedChange = actions.onSetCheckModuleUpdate
+                    )
+                },
+                {
+                    SettingsSwitch(
+                        icon = Icons.Filled.Speed,
+                        title = stringResource(id = R.string.settings_github_mirror),
+                        summary = stringResource(id = R.string.settings_github_mirror_summary),
+                        checked = uiState.githubMirror,
+                        onCheckedChange = actions.onSetGithubMirror
                     )
                 }
             )

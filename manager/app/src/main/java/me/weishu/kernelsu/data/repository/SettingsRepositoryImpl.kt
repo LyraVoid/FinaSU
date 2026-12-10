@@ -96,6 +96,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getBoolean("module_check_update", true)
         set(value) = prefs.edit { putBoolean("module_check_update", value) }
 
+    override var githubMirror: Boolean
+        get() = prefs.getBoolean("github_mirror", false)
+        set(value) = prefs.edit { putBoolean("github_mirror", value) }
+
     override var themeMode: Int
         get() = prefs.getInt("color_mode", 0)
         set(value) = prefs.edit { putInt("color_mode", value) }

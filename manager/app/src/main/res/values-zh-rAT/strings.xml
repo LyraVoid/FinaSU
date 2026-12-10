@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">跨轴截取</string>
     <string name="settings_pager_gesture_ios_like">iOS 之仪</string>
     <string name="settings_module_check_update">检视圣光阵更新神恩</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">借公共镜像取 GitHub 之物。下载屡败或甚缓时开之。</string>
     <string name="grant_root_failed">求取 Root 神恩未至！</string>
     <string name="root_recovering">正在归元 Root 之权…</string>
     <string name="home_pr_build_warning">此乃 PR 试炼构筑，切勿于正式圣域施展！</string>

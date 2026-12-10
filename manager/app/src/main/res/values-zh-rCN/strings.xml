@@ -228,6 +228,8 @@
     <string name="settings_pager_gesture_cross_axis">跨轴拦截</string>
     <string name="settings_pager_gesture_ios_like">iOS 风格</string>
     <string name="settings_module_check_update">检查模块更新</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">通过公共镜像下载 GitHub 文件。下载经常失败或特别慢时打开。</string>
     <string name="grant_root_failed">获取 Root 失败！</string>
     <string name="root_recovering">正在恢复 Root 权限…</string>
     <string name="home_pr_build_warning">当前为 PR 调试构建，请勿在生产环境中使用！</string>

@@ -100,6 +100,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val checkUpdate = repo.checkUpdate
             val checkModuleUpdate = repo.checkModuleUpdate
+            val githubMirror = repo.githubMirror
             val enablePredictiveBack = repo.enablePredictiveBack
             val enableNavigationBadge = repo.enableNavigationBadge
             val pageScale = repo.pageScale
@@ -186,6 +187,7 @@ class SettingsViewModel(
                 it.copy(
                     checkUpdate = checkUpdate,
                     checkModuleUpdate = checkModuleUpdate,
+                    githubMirror = githubMirror,
                     enablePredictiveBack = enablePredictiveBack,
                     enableNavigationBadge = enableNavigationBadge,
                     pageScale = pageScale,
@@ -325,6 +327,11 @@ class SettingsViewModel(
     fun setCheckModuleUpdate(enabled: Boolean) {
         repo.checkModuleUpdate = enabled
         _uiState.update { it.copy(checkModuleUpdate = enabled) }
+    }
+
+    fun setGithubMirror(enabled: Boolean) {
+        repo.githubMirror = enabled
+        _uiState.update { it.copy(githubMirror = enabled) }
     }
 
     fun setThemeMode(mode: Int) {

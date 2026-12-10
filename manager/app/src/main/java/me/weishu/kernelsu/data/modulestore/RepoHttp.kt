@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import me.weishu.kernelsu.data.network.GithubMirror
 import me.weishu.kernelsu.ksuApp
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -69,7 +70,7 @@ object RepoHttp {
                 delay(INITIAL_BACKOFF_MS shl (attempt - 1))
             }
             try {
-                val request = Request.Builder().url(url).build()
+                val request = Request.Builder().url(GithubMirror.mirrorOrOriginal(url.toString())).build()
                 ksuApp.okhttpClient.newCall(request).execute().use { response ->
                     if (response.isSuccessful) {
                         return Result.success(response.body.string())

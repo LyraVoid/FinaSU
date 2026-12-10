@@ -251,6 +251,8 @@
     <string name="settings_pager_gesture_cross_axis">Cross-axis</string>
     <string name="settings_pager_gesture_ios_like">iOS-like</string>
     <string name="settings_module_check_update">Check for module updates</string>
+    <string name="settings_github_mirror">Speed up GitHub downloads</string>
+    <string name="settings_github_mirror_summary">Download GitHub files through a public mirror. Turn this on when downloads keep failing or are very slow.</string>
     <string name="grant_root_failed">Failed to grant Root!</string>
     <string name="root_recovering">Restoring root access...</string>
     <string name="home_pr_build_warning">This is a PR debug build. Do NOT use it in production!</string>

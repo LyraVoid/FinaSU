@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">Çapraz eksen</string>
     <string name="settings_pager_gesture_ios_like">iOS benzeri</string>
     <string name="settings_module_check_update">Modül güncellemelerini kontrol et</string>
+    <string name="settings_github_mirror">GitHub indirmelerini hızlandır</string>
+    <string name="settings_github_mirror_summary">GitHub dosyalarını herkese açık bir ayna üzerinden indirir. İndirmeler sık başarısız oluyorsa veya çok yavaşsa açın.</string>
     <string name="grant_root_failed">Root izni verilemedi!</string>
     <string name="root_recovering">Root erişimi geri yükleniyor…</string>
     <string name="home_pr_build_warning">Bu bir PR hata ayıklama sürümüdür. Üretim ortamında KESİNLİKLE KULLANMAYIN!</string>

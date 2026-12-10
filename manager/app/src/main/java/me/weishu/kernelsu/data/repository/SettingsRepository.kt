@@ -15,6 +15,7 @@ import me.weishu.kernelsu.data.modulestore.StoreSourceKind
 interface SettingsRepository {
     var checkUpdate: Boolean
     var checkModuleUpdate: Boolean
+    var githubMirror: Boolean
     var themeMode: Int
     var keyColor: Int
     var colorStyle: String

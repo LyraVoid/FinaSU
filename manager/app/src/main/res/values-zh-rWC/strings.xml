@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">跨轴拦截</string>
     <string name="settings_pager_gesture_ios_like">iOS 风韵</string>
     <string name="settings_module_check_update">察仙符更新</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">借公共镜像取 GitHub 之物。下载屡败或甚缓时启之。</string>
     <string name="grant_root_failed">授予 Root 败陨！</string>
     <string name="root_recovering">正在复还 Root 之权…</string>
     <string name="home_pr_build_warning">此乃 PR 试炼之构，切勿用于正道！</string>

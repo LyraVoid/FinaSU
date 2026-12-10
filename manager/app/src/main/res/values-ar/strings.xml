@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">محور متقاطع</string>
     <string name="settings_pager_gesture_ios_like">على غرار iOS</string>
     <string name="settings_module_check_update">التحقق من تحديثات الوحدات</string>
+    <string name="settings_github_mirror">تسريع تنزيلات GitHub</string>
+    <string name="settings_github_mirror_summary">نزّل ملفات GitHub عبر مرآة عامة. شغّل هذا الخيار عندما تفشل التنزيلات أو تكون بطيئة جدًا.</string>
     <string name="grant_root_failed">فشل في منح صلاحية الجذر!</string>
     <string name="root_recovering">جارٍ استعادة صلاحية الجذر...</string>
     <string name="home_pr_build_warning">هذا إصدار تصحيح (PR). لا تستخدمه في الإنتاج!</string>

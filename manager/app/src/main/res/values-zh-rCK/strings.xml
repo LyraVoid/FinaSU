@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">跨轴拦截</string>
     <string name="settings_pager_gesture_ios_like">iOS 范儿</string>
     <string name="settings_module_check_update">瞧招牌菜有没有新版本</string>
+    <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="settings_github_mirror_summary">走公共镜像端 GitHub 的货。老是上不来或者慢得离谱就开。</string>
     <string name="grant_root_failed">大厨权限没攥到手！</string>
     <string name="root_recovering">大厨权限正往回捞…</string>
     <string name="home_pr_build_warning">眼下是 PR 调试版本，正经下厨可别用！</string>

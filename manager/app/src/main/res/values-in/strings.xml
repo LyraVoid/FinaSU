@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">Lintas sumbu</string>
     <string name="settings_pager_gesture_ios_like">Seperti iOS</string>
     <string name="settings_module_check_update">Periksa pembaruan modul</string>
+    <string name="settings_github_mirror">Percepat unduhan GitHub</string>
+    <string name="settings_github_mirror_summary">Unduh berkas GitHub lewat mirror publik. Aktifkan jika unduhan sering gagal atau sangat lambat.</string>
     <string name="grant_root_failed">Gagal memberikan akses root!</string>
     <string name="root_recovering">Memulihkan akses Root...</string>
     <string name="home_pr_build_warning">Ini adalah build PR debug untuk permintaan perubahan. JANGAN gunakan di lingkungan produksi!</string>

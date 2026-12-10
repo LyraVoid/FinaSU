@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">Поперечная ось</string>
     <string name="settings_pager_gesture_ios_like">Как в iOS</string>
     <string name="settings_module_check_update">Проверять обновления модулей</string>
+    <string name="settings_github_mirror">Ускорение загрузок с GitHub</string>
+    <string name="settings_github_mirror_summary">Загружать файлы GitHub через публичное зеркало. Включите, если загрузки срываются или идут очень медленно.</string>
     <string name="grant_root_failed">Не удалось выдать root!</string>
     <string name="root_recovering">Восстановление root-доступа...</string>
     <string name="home_pr_build_warning">Это отладочная PR-сборка. НЕ используйте её в рабочей среде!</string>

@@ -234,6 +234,8 @@
     <string name="settings_pager_gesture_cross_axis">Eixo cruzado</string>
     <string name="settings_pager_gesture_ios_like">Estilo iOS</string>
     <string name="settings_module_check_update">Verificar atualizações de módulos</string>
+    <string name="settings_github_mirror">Acelerar downloads do GitHub</string>
+    <string name="settings_github_mirror_summary">Baixe arquivos do GitHub por um espelho público. Ative se os downloads falharem ou ficarem muito lentos.</string>
     <string name="grant_root_failed">Falha ao conceder acesso root!</string>
     <string name="root_recovering">Restaurando o acesso root...</string>
     <string name="home_pr_build_warning">Esta é uma compilação de depuração de PR. NÃO a use em produção!</string>

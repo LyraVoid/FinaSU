@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material.icons.filled.Translate
@@ -223,6 +224,15 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_check_update_summary,
             icon = Icons.Filled.SystemUpdateAlt,
             aliases = listOf("update", "module", "repo"),
+        )
+    )
+    add(
+        SettingsCategory.GENERAL.row(
+            id = "general.github_mirror",
+            titleRes = R.string.settings_github_mirror,
+            summaryRes = R.string.settings_github_mirror_summary,
+            icon = Icons.Filled.Speed,
+            aliases = listOf("github", "mirror", "proxy", "download", "slow"),
         )
     )
     add(
