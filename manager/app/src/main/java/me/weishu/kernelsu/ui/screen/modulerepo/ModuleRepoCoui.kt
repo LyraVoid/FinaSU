@@ -100,7 +100,7 @@ import me.weishu.kernelsu.ui.component.coui.CompactSearchListSpacing
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.LocalManagerCouiBodyBackdrop
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
-import me.weishu.kernelsu.ui.component.coui.ManagerCircleButton
+import me.weishu.kernelsu.ui.component.coui.ManagerDownloadButton
 import me.weishu.kernelsu.ui.component.coui.ManagerCouiCompactHeader
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
@@ -506,7 +506,7 @@ private fun ModuleDownloadButton(
     val isDownloaded = downloadedUri != null
     val onClick = if (isDownloaded) onInstallClick else onDownloadClick
 
-    ManagerCircleButton(onClick = onClick, enabled = !isDownloading) {
+    ManagerDownloadButton(onClick = onClick, enabled = !isDownloading) {
         when {
             isDownloading -> CircularWavyProgressIndicator(
                 progress = { progress / 100f },

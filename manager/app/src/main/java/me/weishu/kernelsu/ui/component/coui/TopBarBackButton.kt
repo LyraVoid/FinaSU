@@ -26,6 +26,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.itos.coui.backdrop.CouiBackdrop
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.theme.CouiTheme
@@ -33,6 +36,7 @@ import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import com.itos.coui.topappbar.TopAppBarButton
 import kotlinx.coroutines.withTimeoutOrNull
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.wallpaper.LocalCouiWallpaperBackdrop
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 internal val LocalManagerCouiToolbar = staticCompositionLocalOf { false }
@@ -46,7 +50,38 @@ fun ManagerTopBarButton(
     onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    if (Build.VERSION.SDK_INT >= 34 && LocalManagerCouiToolbar.current) {
+    ManagerOpticalCircleButton(onClick, modifier, enabled, onLongClick, null, content)
+}
+
+@Composable
+internal fun ManagerDownloadButton(
+    onClick: () -> Unit,
+    enabled: Boolean,
+    content: @Composable () -> Unit,
+) {
+    if (Build.VERSION.SDK_INT < 34) {
+        ManagerCircleButton(onClick, enabled = enabled, content = content)
+        return
+    }
+    val wallpaper = LocalCouiWallpaperBackdrop.current
+    val colors = CouiTheme.colorScheme
+    val backdrop = rememberCouiBackdrop(parent = wallpaper)
+    Box(contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(CircleShape).couiBackdrop(backdrop).background(colors.card))
+        ManagerOpticalCircleButton(onClick, Modifier, enabled, null, backdrop, content)
+    }
+}
+
+@Composable
+private fun ManagerOpticalCircleButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+    enabled: Boolean,
+    onLongClick: (() -> Unit)?,
+    backdrop: CouiBackdrop?,
+    content: @Composable () -> Unit,
+) {
+    if (Build.VERSION.SDK_INT >= 34 && (backdrop != null || LocalManagerCouiToolbar.current)) {
         val renderer = remember {
             runCatching { CouiFloatingRenderer.standalone() }.getOrElse { error ->
                 Log.w("ManagerTopBarButton", "Unable to initialize the COUI toolbar renderer", error)
@@ -56,22 +91,23 @@ fun ManagerTopBarButton(
         if (renderer != null) {
             val style = CouiTopAppBarButtonDefaults.style(CouiTheme.isDark)
             val opacity = LocalFolkWallpaperTokens.current?.raised?.alpha
-            TopAppBarButton(
-                modifier = modifier.then(
-                    if (onLongClick == null) Modifier else Modifier.longPressObserver(enabled, onLongClick)
-                ),
-                onClick = onClick,
-                enabled = enabled,
-                renderer = renderer,
-                style = if (opacity == null) style else style.copy(material = { capsule ->
-                    val material = style.material(capsule)
-                    material.copy(
-                        firstColor = material.firstColor.copy(alpha = material.firstColor.alpha * opacity),
-                        secondColor = material.secondColor.copy(alpha = material.secondColor.alpha * opacity),
-                    )
-                }),
-            ) {
+            val opticalStyle = if (opacity == null) style else style.copy(material = { capsule ->
+                val material = style.material(capsule)
+                material.copy(
+                    firstColor = material.firstColor.copy(alpha = material.firstColor.alpha * opacity),
+                    secondColor = material.secondColor.copy(alpha = material.secondColor.alpha * opacity),
+                )
+            })
+            val opticalModifier = modifier.then(
+                if (onLongClick == null) Modifier else Modifier.longPressObserver(enabled, onLongClick)
+            )
+            val icon: @Composable () -> Unit = {
                 Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center, content = { content() })
+            }
+            if (backdrop == null) {
+                TopAppBarButton(opticalModifier, onClick, enabled, renderer = renderer, style = opticalStyle) { icon() }
+            } else {
+                TopAppBarButton(opticalModifier, onClick, enabled, backdrop = backdrop, renderer = renderer, style = opticalStyle) { icon() }
             }
             return
         }

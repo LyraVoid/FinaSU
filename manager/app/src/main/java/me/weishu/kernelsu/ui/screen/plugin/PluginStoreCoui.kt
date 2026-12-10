@@ -54,7 +54,7 @@ import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.pluginstore.StorePlugin
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
-import me.weishu.kernelsu.ui.component.coui.ManagerCircleButton
+import me.weishu.kernelsu.ui.component.coui.ManagerDownloadButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
 import me.weishu.kernelsu.ui.component.coui.SegmentedItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
@@ -263,7 +263,7 @@ private fun StorePluginRowCoui(
             }
         },
         trailingContent = {
-            ManagerCircleButton(onClick = onInstall, enabled = !installing) {
+            ManagerDownloadButton(onClick = onInstall, enabled = !installing) {
                 if (installing) {
                     CircularWavyProgressIndicator(
                         modifier = Modifier.size(20.dp),
