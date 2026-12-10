@@ -48,15 +48,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.SegmentedCheckboxItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
+import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
 import me.weishu.kernelsu.ui.screen.themestore.ThemePreviewImageCoui
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -327,6 +336,15 @@ private fun ThemeMetadataRow(label: String, value: String) {
 @Composable
 fun ThemeMetadataEditor(initial: ThemeMetadata, onDismiss: () -> Unit, onExport: (ThemeMetadata) -> Unit) {
     var metadata by remember(initial) { mutableStateOf(initial) }
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        ThemeMetadataEditorCoui(
+            metadata = metadata,
+            onChange = { metadata = it },
+            onDismiss = onDismiss,
+            onExport = { onExport(metadata) },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.wallpaper_export)) },
@@ -348,6 +366,104 @@ fun ThemeMetadataEditor(initial: ThemeMetadata, onDismiss: () -> Unit, onExport:
         } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.theme_store_cancel)) } },
     )
+}
+
+@Composable
+private fun ThemeMetadataEditorCoui(
+    metadata: ThemeMetadata,
+    onChange: (ThemeMetadata) -> Unit,
+    onDismiss: () -> Unit,
+    onExport: () -> Unit,
+) {
+    val backdrop = rememberCouiWindowBackdrop()
+    CouiDialog(
+        visible = true,
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.wallpaper_export),
+        confirmAction = CouiDialogAction(
+            text = stringResource(R.string.wallpaper_export),
+            onClick = onExport,
+            enabled = metadata.name.isNotBlank(),
+        ),
+        dismissAction = CouiDialogAction(stringResource(R.string.theme_store_cancel), onDismiss),
+        backdrop = backdrop,
+        material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+            CouiDialogDefaults.material(CouiTheme.isDark)
+        } else {
+            null
+        },
+    ) {
+        Column(
+            Modifier
+                .padding(horizontal = CouiDialogDefaults.contentPadding)
+                .heightIn(max = 420.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ThemeMetadataField(stringResource(R.string.fpt_name), metadata.name) {
+                onChange(metadata.copy(name = it))
+            }
+            ThemeDeviceTypeSelectorCoui(metadata.type) { onChange(metadata.copy(type = it)) }
+            ThemeMetadataField(stringResource(R.string.fpt_version), metadata.version) {
+                onChange(metadata.copy(version = it))
+            }
+            ThemeMetadataField(stringResource(R.string.fpt_author), metadata.author) {
+                onChange(metadata.copy(author = it))
+            }
+            ThemeMetadataField(stringResource(R.string.fpt_description), metadata.description, maxLines = 4) {
+                onChange(metadata.copy(description = it))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeMetadataField(
+    title: String,
+    value: String,
+    maxLines: Int = 1,
+    onChange: (String) -> Unit,
+) {
+    UnderlinedTextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = Modifier.fillMaxWidth(),
+        title = title,
+        clearable = false,
+        minLines = 1,
+        maxLines = maxLines,
+    )
+}
+
+@Composable
+private fun ThemeDeviceTypeSelectorCoui(type: String, onSelect: (String) -> Unit) {
+    val types = listOf(
+        "phone" to R.string.theme_type_phone,
+        "tablet" to R.string.theme_type_tablet,
+    )
+    val selected = types.indexOfFirst { it.first == type }.coerceAtLeast(0)
+    if (LocalCouiCapabilities.current.segmentedControl) {
+        SegmentedControl(
+            modifier = Modifier.fillMaxWidth(),
+            labels = types.map { stringResource(it.second) },
+            selectedIndex = selected,
+            onSelected = { onSelect(types[it].first) },
+            dark = CouiTheme.isDark,
+        )
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            types.forEachIndexed { index, (value, label) ->
+                ManagerActionButton(
+                    onClick = { onSelect(value) },
+                    modifier = Modifier.weight(1f),
+                    colors = if (index == selected) CouiButtonDefaults.primaryColors()
+                    else CouiButtonDefaults.secondaryColors(),
+                ) {
+                    Text(stringResource(label))
+                }
+            }
+        }
+    }
 }
 
 @Composable
