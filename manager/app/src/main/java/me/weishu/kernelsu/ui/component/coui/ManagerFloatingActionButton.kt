@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.component.coui
 
+import android.content.res.Configuration
 import android.os.Build
 import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
@@ -11,18 +12,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,6 +45,9 @@ import com.itos.coui.floatingactionbutton.CouiFabDefaults
 import com.itos.coui.floatingactionbutton.Fab
 import com.itos.coui.shape.CouiShape
 import com.itos.coui.theme.CouiTheme
+import me.weishu.kernelsu.ui.component.bottombar.LocalFloatingBarReservedHeight
+import me.weishu.kernelsu.ui.component.bottombar.LocalFloatingBarVisible
+import me.weishu.kernelsu.ui.component.bottombar.LocalIsFloatingNavMode
 
 @Composable
 fun ManagerFloatingActionButton(
@@ -66,7 +73,20 @@ fun ManagerFloatingActionButton(
         label = "COUI FAB width",
     ).value
     val shape = remember(size) { CouiShape(size / 2, cornerWeight = 2f) }
-    val buttonModifier = modifier.width(width).height(size)
+    val floatingNavMode = LocalIsFloatingNavMode.current
+    val floatingBarVisible = LocalFloatingBarVisible.current
+    val floatingBarReserved = LocalFloatingBarReservedHeight.current
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val fabDrop by animateDpAsState(
+        targetValue = if (floatingNavMode && (isLandscape || !floatingBarVisible)) {
+            floatingBarReserved
+        } else {
+            0.dp
+        },
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "COUI FAB drop",
+    )
+    val buttonModifier = modifier.offset(y = fabDrop).width(width).height(size)
 
     val content: @Composable () -> Unit = {
         Box(Modifier.fillMaxSize().semantics { contentDescription = label }) {
