@@ -144,6 +144,7 @@ import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
+import me.weishu.kernelsu.ui.component.coui.rememberCouiMenuHeightModifier
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
@@ -634,6 +635,7 @@ private fun ModuleSortMenuCoui(
     }
 
     Menu(
+        modifier = rememberCouiMenuHeightModifier(),
         expanded = expanded,
         onDismissRequest = onDismiss,
         items = items,

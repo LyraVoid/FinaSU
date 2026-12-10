@@ -376,7 +376,7 @@ fun SegmentedDropdownItem(
         )
         CouiMenu(
             anchor = anchor,
-            modifier = Modifier.widthIn(min = 192.dp),
+            modifier = Modifier.widthIn(min = 192.dp).then(rememberCouiMenuHeightModifier()),
             expanded = expanded,
             onDismissRequest = { expanded = false },
             items = items.mapIndexed { index, text ->
