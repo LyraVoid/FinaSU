@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.component.coui
 
+import android.os.Build
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -45,7 +46,7 @@ fun CouiSegmentedBar(
     modifier: Modifier = Modifier,
     dark: Boolean = CouiTheme.isDark,
 ) {
-    if (LocalCouiCapabilities.current.segmentedControl) {
+    if (Build.VERSION.SDK_INT >= 34 && LocalCouiCapabilities.current.segmentedControl) {
         SegmentedControl(
             modifier = modifier,
             labels = labels,
