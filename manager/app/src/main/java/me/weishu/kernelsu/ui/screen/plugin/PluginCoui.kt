@@ -115,7 +115,7 @@ import me.weishu.kernelsu.ui.component.card.CardSubject
 import me.weishu.kernelsu.ui.component.coui.CouiCardFrame
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
-import me.weishu.kernelsu.ui.component.coui.ManagerCircleButton
+import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
@@ -238,7 +238,7 @@ fun PluginPagerCoui(
                     val originColor = CouiPageDefaults.themeColors(CouiTheme.isDark).card
                     val originThemeSignature = navThemeSignature(MaterialTheme.colorScheme)
                     var originBounds by remember { mutableStateOf(Rect.Zero) }
-                    ManagerCircleButton(
+                    ManagerTopBarButton(
                         onClick = {
                             val bounds = if (originBounds != Rect.Zero) {
                                 originBounds

@@ -6,6 +6,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -19,6 +21,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -27,6 +31,7 @@ import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import com.itos.coui.topappbar.TopAppBarButton
+import kotlinx.coroutines.withTimeoutOrNull
 import me.weishu.kernelsu.R
 
 internal val LocalManagerCouiToolbar = staticCompositionLocalOf { false }
@@ -37,6 +42,7 @@ fun ManagerTopBarButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     if (Build.VERSION.SDK_INT >= 34 && LocalManagerCouiToolbar.current) {
@@ -48,7 +54,9 @@ fun ManagerTopBarButton(
         }
         if (renderer != null) {
             TopAppBarButton(
-                modifier = modifier,
+                modifier = modifier.then(
+                    if (onLongClick == null) Modifier else Modifier.longPressObserver(enabled, onLongClick)
+                ),
                 onClick = onClick,
                 enabled = enabled,
                 renderer = renderer,
@@ -60,10 +68,30 @@ fun ManagerTopBarButton(
         }
     }
 
-    ManagerCircleButton(onClick = onClick, modifier = modifier, enabled = enabled) {
+    ManagerCircleButton(onClick = onClick, modifier = modifier, enabled = enabled, onLongClick = onLongClick) {
         Box(Modifier.size(ManagerTopBarIconSize), contentAlignment = Alignment.Center, content = { content() })
     }
 }
+
+private fun Modifier.longPressObserver(enabled: Boolean, onLongClick: () -> Unit): Modifier =
+    if (!enabled) this else pointerInput(enabled, onLongClick) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: return@withTimeoutOrNull true
+                    if (!change.pressed) return@withTimeoutOrNull true
+                    if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                        return@withTimeoutOrNull true
+                    }
+                }
+                @Suppress("UNREACHABLE_CODE")
+                true
+            }
+            if (released == null) onLongClick()
+        }
+    }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

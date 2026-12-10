@@ -140,7 +140,7 @@ import me.weishu.kernelsu.ui.component.card.CardSubject
 import me.weishu.kernelsu.ui.component.coui.CouiCardFrame
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
-import me.weishu.kernelsu.ui.component.coui.ManagerCircleButton
+import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.ManagerFloatingActionButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
@@ -311,7 +311,7 @@ fun ModulePagerCoui(
                     val originColor = CouiPageDefaults.themeColors(CouiTheme.isDark).card
                     val originThemeSignature = navThemeSignature(MaterialTheme.colorScheme)
                     var originBounds by remember { mutableStateOf(Rect.Zero) }
-                    ManagerCircleButton(
+                    ManagerTopBarButton(
                         onClick = {
                             val bounds = if (originBounds != Rect.Zero) {
                                 originBounds
@@ -340,7 +340,7 @@ fun ModulePagerCoui(
                 },
                 actions = {
                     val haptic = LocalHapticFeedback.current
-                    ManagerCircleButton(
+                    ManagerTopBarButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             actions.onOpenKernelModules()
@@ -362,7 +362,7 @@ fun ModulePagerCoui(
 
                     var showSortMenu by remember { mutableStateOf(false) }
                     Box {
-                        ManagerCircleButton(onClick = { showSortMenu = true }) {
+                        ManagerTopBarButton(onClick = { showSortMenu = true }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Sort,
                                 contentDescription = stringResource(id = R.string.module_sort)
