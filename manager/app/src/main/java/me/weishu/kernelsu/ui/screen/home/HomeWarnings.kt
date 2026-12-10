@@ -20,9 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.theme.LocalThemePreview
@@ -149,6 +152,37 @@ private fun WarningCard(
     level: WarningLevel = WarningLevel.Error,
     onClick: (() -> Unit)? = null
 ) {
+    if (isCouiHomeSkin()) {
+        val colors = CouiTheme.colorScheme
+        val fill = when (level) {
+            WarningLevel.Error -> MaterialTheme.colorScheme.errorContainer
+            WarningLevel.Notice -> colors.container
+        }
+        val contentColor = when (level) {
+            WarningLevel.Error -> contentColorFor(fill)
+            WarningLevel.Notice -> colors.onSurface
+        }
+        val content = @Composable {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = message,
+                    style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+                    color = contentColor,
+                )
+            }
+        }
+        if (onClick != null) {
+            HomeCard(containerColor = fill, contentColor = contentColor, onClick = onClick, content = content)
+        } else {
+            HomeCard(containerColor = fill, contentColor = contentColor, content = content)
+        }
+        return
+    }
+
     val containerColor = when (level) {
         WarningLevel.Error -> MaterialTheme.colorScheme.errorContainer
         WarningLevel.Notice -> MaterialTheme.colorScheme.tertiaryContainer
