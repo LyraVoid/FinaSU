@@ -40,9 +40,11 @@ import me.weishu.kernelsu.ui.component.HomeTitleImage
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.LargeTopBarContentSpacing
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
+import me.weishu.kernelsu.ui.component.coui.ManagerTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.managerVerticalScroll
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
+import me.weishu.kernelsu.ui.component.homeTitleImageFile
 import me.weishu.kernelsu.ui.component.material.PreviewTopBarNavigation
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
 import me.weishu.kernelsu.ui.navigation3.LocalNavOriginState
@@ -60,19 +62,29 @@ fun HomePagerCoui(
     metrics: HomeMetrics = HomeMetrics(),
 ) {
     val scrollState = rememberScrollState()
-    val scrollBehavior = rememberManagerTopBarScrollBehavior()
+    val titleImage = homeTitleImageFile() != null
+    val scrollBehavior = if (titleImage) null else rememberManagerTopBarScrollBehavior()
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-    val topSpacing = CouiPageDefaults.groupSpacing - LargeTopBarContentSpacing
+    val topSpacing = if (titleImage) 0.dp else CouiPageDefaults.groupSpacing - LargeTopBarContentSpacing
 
     ExpressiveScaffold(
         topBar = {
-            ManagerLargeTopAppBar(
-                title = { HomeTitleImage() },
-                navigationIcon = { PreviewTopBarNavigation() },
-                actions = { HomeCouiActions(state = state, actions = actions) },
-                windowInsets = insets,
-                scrollBehavior = scrollBehavior,
-            )
+            if (titleImage) {
+                ManagerTopAppBar(
+                    title = { HomeTitleImage() },
+                    navigationIcon = { PreviewTopBarNavigation() },
+                    actions = { HomeCouiActions(state = state, actions = actions) },
+                    windowInsets = insets,
+                )
+            } else {
+                ManagerLargeTopAppBar(
+                    title = { HomeTitleImage() },
+                    navigationIcon = { PreviewTopBarNavigation() },
+                    actions = { HomeCouiActions(state = state, actions = actions) },
+                    windowInsets = insets,
+                    scrollBehavior = scrollBehavior,
+                )
+            }
         },
         contentWindowInsets = insets,
         topBarScrollBehavior = scrollBehavior,
@@ -80,7 +92,10 @@ fun HomePagerCoui(
         HomeBody(
             modifier = Modifier
                 .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .then(
+                    if (scrollBehavior == null) Modifier
+                    else Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+                )
                 .managerVerticalScroll(
                     scrollState,
                     Modifier.padding(padding).padding(top = topSpacing),

@@ -16,13 +16,22 @@ import me.weishu.kernelsu.media.VisualMediaConfig
 import me.weishu.kernelsu.ui.theme.LocalThemePreview
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.wallpaper.AnimatedFileImage
+import java.io.File
+
+/** The custom title image, or null when the home top bar shows text. */
+@Composable
+fun homeTitleImageFile(): File? {
+    val preview = LocalThemePreview.current?.visualMedia
+    val titleEnabled = preview?.titleEnabled ?: VisualMediaConfig.titleEnabled
+    if (!titleEnabled) return null
+    return preview?.titleImage ?: VisualMediaConfig.file(LocalContext.current, false)
+}
 
 @Composable
 fun HomeTitleImage() {
     val preview = LocalThemePreview.current?.visualMedia
-    val file = preview?.titleImage ?: VisualMediaConfig.file(LocalContext.current, false)
-    val titleEnabled = preview?.titleEnabled ?: VisualMediaConfig.titleEnabled
-    if (!titleEnabled || file == null) {
+    val file = homeTitleImageFile()
+    if (file == null) {
         Text(homeTitleText())
         return
     }
