@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -28,7 +29,7 @@ fun homeTitleImageFile(): File? {
 }
 
 @Composable
-fun HomeTitleImage() {
+fun HomeTitleImage(fitTitleSlot: Boolean = false) {
     val preview = LocalThemePreview.current?.visualMedia
     val file = homeTitleImageFile()
     if (file == null) {
@@ -40,6 +41,16 @@ fun HomeTitleImage() {
     } else {
         preview?.titleDayOpacity ?: VisualMediaConfig.titleDayOpacity
     }
+    val offset = ((preview?.titleOffsetX ?: VisualMediaConfig.titleOffsetX) * 100f).dp
+    val positioning = if (fitTitleSlot) {
+        Modifier.layout { measurable, constraints ->
+            val image = measurable.measure(constraints)
+            val x = offset.roundToPx().coerceIn(0, constraints.maxWidth - image.width)
+            layout(image.width + x, image.height) { image.place(x, 0) }
+        }
+    } else {
+        Modifier.offset(x = offset)
+    }
     AnimatedFileImage(
         file = file,
         scaleType = ImageView.ScaleType.FIT_CENTER,
@@ -48,7 +59,7 @@ fun HomeTitleImage() {
         dim = preview?.titleDim ?: VisualMediaConfig.titleDim,
         modifier = Modifier
             .height(40.dp)
-            .offset(x = ((preview?.titleOffsetX ?: VisualMediaConfig.titleOffsetX) * 100f).dp)
+            .then(positioning)
             .alpha(opacity),
     )
 }

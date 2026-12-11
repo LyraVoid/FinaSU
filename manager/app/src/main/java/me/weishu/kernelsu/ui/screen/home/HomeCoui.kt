@@ -71,7 +71,7 @@ fun HomePagerCoui(
         topBar = {
             if (titleImage) {
                 ManagerTopAppBar(
-                    title = { HomeTitleImage() },
+                    title = { HomeTitleImage(fitTitleSlot = true) },
                     navigationIcon = { PreviewTopBarNavigation() },
                     actions = { HomeCouiActions(state = state, actions = actions) },
                     windowInsets = insets,
