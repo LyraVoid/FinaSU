@@ -56,8 +56,8 @@
     <string name="fz_update_failed">Engine update failed.</string>
     <string name="fz_no_modules">No module provides a Zygisk library.</string>
     <string name="fz_module_bits">Architectures: %1$s</string>
-    <string name="fz_zn_targets">ZN targets</string>
-    <string name="fz_no_zn_targets">No module declares a ZN target.</string>
+    <string name="fz_zn_targets">Zygisk Next injection</string>
+    <string name="fz_no_zn_targets">No module uses Zygisk Next API.</string>
     <string name="fz_zn_pids">PID: %1$s</string>
     <string name="fz_zn_not_running">Not running</string>
 </resources>
