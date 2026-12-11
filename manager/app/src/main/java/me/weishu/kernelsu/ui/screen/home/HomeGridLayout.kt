@@ -90,41 +90,28 @@ internal fun GridHomeContent(
     val countsAvailable = useFullFeaturedLayout() && state.isRootAvailable
     if (isCouiHomeSkin() && !isWideLayout(withOrientation = true)) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val tileSize = (maxWidth - GridTileSpacing) / 2
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(tileSize),
-                horizontalArrangement = Arrangement.spacedBy(GridTileSpacing)
-            ) {
-                GridStatusCard(
-                    state = state,
-                    actions = actions,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-                CountCardPair(
-                    superuserCount = superuserCount,
-                    moduleEnabledCount = moduleEnabledCount,
-                    onOpenSuperUser = actions.onOpenSuperUser,
-                    onOpenModule = actions.onOpenModule,
-                    layout = CountCardLayout.Vertical,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    pairSpacing = GridTileSpacing,
-                    // Keep enough room for the label and value in each tile.
-                    contentPadding = PaddingValues(18.dp),
-                    emphasis = CountCardEmphasis.Value,
-                    available = countsAvailable,
-                )
-            }
+            val squareHeight = ((maxWidth - GridTileSpacing) / 2).coerceAtLeast(0.dp)
+            GridHomeTiles(
+                state, actions, superuserCount, moduleEnabledCount, countsAvailable,
+                modifier = Modifier.heightIn(min = squareHeight),
+            )
         }
-        return
+    } else {
+        GridHomeTiles(state, actions, superuserCount, moduleEnabledCount, countsAvailable)
     }
+}
+
+@Composable
+private fun GridHomeTiles(
+    state: HomeUiState,
+    actions: HomeActions,
+    superuserCount: Int,
+    moduleEnabledCount: Int,
+    countsAvailable: Boolean,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing)
@@ -285,15 +272,14 @@ private fun GridStatusCard(
                     else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                 }
                 if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
-                    Icon(
-                        imageVector = couiStatusIcon,
-                        contentDescription = statusTitle,
-                        tint = watermarkTint,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .offset(x = 38.dp, y = 45.dp)
-                            .size(170.dp),
-                    )
+                    Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
+                        Icon(
+                            imageVector = couiStatusIcon,
+                            contentDescription = statusTitle,
+                            tint = watermarkTint,
+                            modifier = Modifier.offset(x = 38.dp, y = 45.dp).size(170.dp),
+                        )
+                    }
                 }
                 Column(
                     modifier = Modifier
