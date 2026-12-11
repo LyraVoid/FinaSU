@@ -56,8 +56,8 @@
     <string name="fz_update_failed">上次更新引擎失败。</string>
     <string name="fz_no_modules">没有模块提供 Zygisk 库。</string>
     <string name="fz_module_bits">架构：%1$s</string>
-    <string name="fz_zn_targets">ZN 目标</string>
-    <string name="fz_no_zn_targets">没有模块声明 ZN 目标。</string>
+    <string name="fz_zn_targets">Zygisk Next 注入</string>
+    <string name="fz_no_zn_targets">没有模块使用 Zygisk Next API。</string>
     <string name="fz_zn_pids">PID：%1$s</string>
     <string name="fz_zn_not_running">未运行</string>
 </resources>

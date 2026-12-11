@@ -858,9 +858,7 @@ fn zn_targets(modules: &Path, proc_root: &Path) -> Result<Vec<ZnTarget>> {
                 let matched = if by_path {
                     exe.as_deref() == Some(target.as_str())
                 } else {
-                    let exe_base = exe
-                        .as_deref()
-                        .and_then(|p| p.rsplit('/').next());
+                    let exe_base = exe.as_deref().and_then(|p| p.rsplit('/').next());
                     exe_base == Some(target.as_str()) || comm.as_deref() == Some(target.as_str())
                 };
                 matched.then_some(*pid)
