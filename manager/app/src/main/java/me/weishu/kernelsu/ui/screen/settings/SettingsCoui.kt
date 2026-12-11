@@ -16,16 +16,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,6 +39,7 @@ import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.text.CouiTextKind
+import kotlinx.coroutines.flow.first
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.CouiCard
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
@@ -72,8 +76,10 @@ fun SettingPagerCoui(
     val showDeveloperInfo = rememberSaveable { mutableStateOf(false) }
     val showProfileEditor = remember { mutableStateOf(false) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
+    var pendingSearchTarget by remember { mutableStateOf<SettingsSearchTarget?>(null) }
     val uriHandler = LocalUriHandler.current
     val navigator = LocalNavigator.current
+    val windowInfo = LocalWindowInfo.current
 
     val onSearchTarget: (SettingsSearchTarget) -> Unit = { target ->
         when (target) {
@@ -86,6 +92,13 @@ fun SettingPagerCoui(
                 SettingsHubAction.UNINSTALL -> showUninstallDialog.value = true
             }
         }
+    }
+
+    LaunchedEffect(pendingSearchTarget, windowInfo) {
+        val target = pendingSearchTarget ?: return@LaunchedEffect
+        snapshotFlow { windowInfo.isWindowFocused }.first { it }
+        pendingSearchTarget = null
+        onSearchTarget(target)
     }
 
     UninstallDialog(
@@ -201,8 +214,10 @@ fun SettingPagerCoui(
         SettingsSearchDialog(
             uiState = uiState,
             onDismiss = { searchOpen = false },
-            onOpenCategory = { key -> actions.onOpenCategory(key) },
-            onTarget = onSearchTarget,
+            onTarget = { target ->
+                searchOpen = false
+                pendingSearchTarget = target
+            },
         )
     }
 

@@ -67,7 +67,6 @@ private val MatchEmphasis = SpanStyle(fontWeight = FontWeight.SemiBold)
 fun SettingsSearchDialog(
     uiState: SettingsUiState,
     onDismiss: () -> Unit,
-    onOpenCategory: (String) -> Unit,
     onTarget: (SettingsSearchTarget) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -133,14 +132,11 @@ fun SettingsSearchDialog(
                     bottom = bottomPadding + 8.dp,
                 )
                 if (query.isEmpty()) {
-                    SearchShortcuts(onOpenCategory, contentPadding)
+                    SearchShortcuts({ key -> onTarget(SettingsSearchTarget.Category(key)) }, contentPadding)
                 } else {
                     SearchResults(
                         groups = groups,
-                        onSelect = { entry ->
-                            onTarget(entry.target)
-                            onDismiss()
-                        },
+                        onSelect = { entry -> onTarget(entry.target) },
                         contentPadding = contentPadding,
                     )
                 }
