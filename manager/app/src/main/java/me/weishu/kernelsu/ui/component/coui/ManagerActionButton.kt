@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.itos.coui.button.CouiButtonColors
@@ -37,6 +38,7 @@ import com.itos.coui.motion.couiTouchMotion
 import com.itos.coui.motion.rememberCouiPressMotion
 import com.itos.coui.motion.rememberCouiTouchMotion
 import com.itos.coui.theme.CouiTheme
+import me.weishu.kernelsu.ui.util.contrastRatio
 
 internal val ManagerTextButtonMinWidth = 80.dp
 
@@ -74,6 +76,19 @@ internal fun ManagerActionButton(
     }
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
     val surface = if (enabled) colors.surface else colors.disabledSurface
+    val foreground = when {
+        !enabled -> colors.disabledContent
+        style == CouiButtonStyle.Primary && surface.alpha == 1f &&
+            contrastRatio(surface.toArgb(), colors.content.toArgb()) < 4.5 -> {
+            val onAccent = CouiTheme.colorScheme.onAccent
+            when {
+                contrastRatio(surface.toArgb(), onAccent.toArgb()) >= 4.5 -> onAccent
+                contrastRatio(surface.toArgb(), Color.Black.toArgb()) >= 4.5 -> Color.Black
+                else -> Color.White
+            }
+        }
+        else -> colors.content
+    }
     Row(
         modifier = modifier
             .defaultMinSize(minWidth = CouiButtonDefaults.minHeight, minHeight = CouiButtonDefaults.minHeight)
@@ -129,7 +144,7 @@ internal fun ManagerActionButton(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalContentColor provides if (enabled) colors.content else colors.disabledContent) {
+        CompositionLocalProvider(LocalContentColor provides foreground) {
             content()
         }
     }

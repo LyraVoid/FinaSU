@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -50,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,9 +64,11 @@ import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.ui.util.useFullFeaturedLayout
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.SurfaceOptionsDialog
+import me.weishu.kernelsu.ui.component.material.LocalWallpaperSupportingColor
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.theme.FolkShape
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
+import me.weishu.kernelsu.ui.util.contrastRatio
 import me.weishu.kernelsu.wallpaper.AnimatedFileImage
 import me.weishu.kernelsu.wallpaper.WallpaperConfig
 import me.weishu.kernelsu.wallpaper.WallpaperManager
@@ -265,11 +270,24 @@ private fun GridStatusCard(
                 )
             }
             if (isCouiHomeSkin()) {
+                val titleColor = LocalContentColor.current
+                val summaryColor = when {
+                    backgroundUri != null -> titleColor.copy(alpha = 0.7f)
+                    workCardStyle.wallpaperRole != null -> LocalWallpaperSupportingColor.current ?: titleColor
+                    else -> titleColor.copy(alpha = 0.75f).compositeOver(containerColor).let {
+                        if (contrastRatio(it.toArgb(), containerColor.toArgb()) >= 4.5) it else titleColor
+                    }
+                }
                 val watermarkTint = when {
-                    backgroundUri != null -> contentColor.copy(alpha = 0.5f)
-                    ksuActive && hookFailed -> MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
-                    ksuActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                    backgroundUri != null -> titleColor.copy(alpha = 0.5f)
+                    ksuActive && hookFailed && workCardStyle.wallpaperRole != null ->
+                        MaterialTheme.colorScheme.error.copy(alpha = 0.6f)
+                    ksuActive && !hookFailed && workCardStyle.wallpaperRole == null ->
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.8f).let {
+                            if (contrastRatio(it.compositeOver(containerColor).toArgb(), containerColor.toArgb()) >= 2.0) it
+                            else titleColor.copy(alpha = 0.24f)
+                        }
+                    else -> titleColor.copy(alpha = 0.24f)
                 }
                 if (!workCardSurface.hasFlag(SurfaceFlag.HideIcon)) {
                     Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
@@ -286,16 +304,6 @@ private fun GridStatusCard(
                         .align(Alignment.TopStart)
                         .padding(16.dp)
                 ) {
-                    val titleColor = if (backgroundUri != null) {
-                        contentColor
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                    val summaryColor = if (backgroundUri != null) {
-                        contentColor.copy(alpha = 0.7f)
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
                     if (!workCardSurface.hasFlag(SurfaceFlag.HideText)) {
                         Text(
                             text = statusTitle,

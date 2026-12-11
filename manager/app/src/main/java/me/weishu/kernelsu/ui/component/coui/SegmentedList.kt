@@ -43,7 +43,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -63,8 +65,11 @@ import com.itos.coui.menu.Menu as CouiMenu
 import com.itos.coui.menu.couiMenuAnchor
 import com.itos.coui.menu.rememberCouiMenuAnchor
 import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
+import com.itos.coui.switch.CouiSwitchDefaults
 import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.launch
+import me.weishu.kernelsu.ui.util.contrastRatio
 
 val LocalListItemShapes = compositionLocalOf<ListItemShapes?> { null }
 
@@ -299,6 +304,8 @@ fun SegmentedSwitchItem(
     val leading: (@Composable () -> Unit)? = icon?.let { { Icon(it, title) } }
     val supporting: (@Composable () -> Unit)? = summary?.let { { Text(it) } }
     val trailing: @Composable () -> Unit = {
+        val scheme = CouiTheme.colorScheme
+        val switchColors = CouiSwitchDefaults.colors(scheme.controlAccent, CouiTheme.isDark)
         CouiSwitch(
             checked = checked,
             enabled = enabled,
@@ -307,6 +314,12 @@ fun SegmentedSwitchItem(
             onDragCheckedChange = onCheckedChange,
             loading = loading,
             loadingDescription = loadingDescription,
+            colors = if (checked && contrastRatio(switchColors.thumb.toArgb(), switchColors.checkedTrack.toArgb()) < 3.0) {
+                val thumb = if (contrastRatio(scheme.onAccent.toArgb(), switchColors.checkedTrack.toArgb()) >= 3.0) {
+                    scheme.onAccent
+                } else Color.Black
+                switchColors.copy(thumb = thumb)
+            } else switchColors,
         )
     }
     CouiListItem(

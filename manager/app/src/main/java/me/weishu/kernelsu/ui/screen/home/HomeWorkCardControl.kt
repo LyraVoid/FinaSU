@@ -119,7 +119,11 @@ object HomeWorkCardControl {
         } else {
             HomeWorkCardStyle(
                 containerColor = containerColor,
-                contentColor = null,
+                contentColor = if (isCouiHomeSkin()) when {
+                    unavailable -> MaterialTheme.colorScheme.onSurfaceVariant
+                    working -> MaterialTheme.colorScheme.onPrimaryContainer
+                    else -> MaterialTheme.colorScheme.onErrorContainer
+                } else null,
                 wallpaperRole = null,
             )
         }
