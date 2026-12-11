@@ -66,11 +66,12 @@ fun HomePagerCoui(
             if (titleImage) {
                 ManagerCouiCompactHeader(
                     backdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current),
-                    title = { HomeTitleImage(fitTitleSlot = true) },
+                    title = { HomeTitleImage() },
                     navigationIcon = { PreviewTopBarNavigation() },
                     actions = { HomeCouiActions(state = state, actions = actions) },
                     windowInsets = insets,
                     height = compactHeight,
+                    alignHomeTitle = true,
                     belowTitle = {},
                 )
             } else {
