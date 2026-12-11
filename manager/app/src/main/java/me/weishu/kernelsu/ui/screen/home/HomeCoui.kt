@@ -18,17 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -50,9 +44,6 @@ import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
 import me.weishu.kernelsu.ui.component.homeTitleImageFile
 import me.weishu.kernelsu.ui.component.material.PreviewTopBarNavigation
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
-import me.weishu.kernelsu.ui.navigation3.LocalNavOriginState
-import me.weishu.kernelsu.ui.navigation3.captureNavOrigin
-import me.weishu.kernelsu.ui.navigation3.navThemeSignature
 
 @Composable
 fun HomePagerCoui(
@@ -75,11 +66,12 @@ fun HomePagerCoui(
             if (titleImage) {
                 ManagerCouiCompactHeader(
                     backdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current),
-                    title = { HomeTitleImage(fitTitleSlot = true) },
+                    title = { HomeTitleImage() },
                     navigationIcon = { PreviewTopBarNavigation() },
                     actions = { HomeCouiActions(state = state, actions = actions) },
                     windowInsets = insets,
                     height = compactHeight,
+                    alignHomeTitle = true,
                     belowTitle = {},
                 )
             } else {
@@ -131,14 +123,6 @@ fun HomePagerCoui(
 
 @Composable
 private fun HomeCouiActions(state: HomeUiState, actions: HomeActions) {
-    val originState = LocalNavOriginState.current
-    val density = LocalDensity.current
-    val view = LocalView.current
-    val originColorScheme = MaterialTheme.colorScheme
-    val originColor = originColorScheme.surfaceContainer
-    val originThemeSignature = navThemeSignature(originColorScheme)
-    var installBounds by remember { mutableStateOf(Rect.Zero) }
-
     if (state.susfs.detected) {
         ManagerTopBarButton(onClick = actions.onSusfs) {
             Icon(Icons.Rounded.VisibilityOff, stringResource(R.string.susfs_title))
@@ -154,21 +138,7 @@ private fun HomeCouiActions(state: HomeUiState, actions: HomeActions) {
         }
     }
     ManagerTopBarButton(
-        onClick = {
-            if (installBounds != Rect.Zero) {
-                originState.recordOrigin(
-                    captureNavOrigin(
-                        view = view,
-                        rect = installBounds,
-                        cornerRadius = with(density) { 24.dp.toPx() },
-                        color = originColor,
-                        themeSignature = originThemeSignature,
-                    ),
-                )
-            }
-            actions.onInstallClick()
-        },
-        modifier = Modifier.onGloballyPositioned { installBounds = it.boundsInRoot() },
+        onClick = actions.onInstallClick,
         enabled = !state.isLateLoadMode,
     ) {
         Icon(

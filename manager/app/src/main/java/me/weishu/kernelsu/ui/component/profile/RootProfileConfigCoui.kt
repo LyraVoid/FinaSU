@@ -41,7 +41,6 @@ import me.weishu.kernelsu.toRootProfileFlags
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedTextField
-import me.weishu.kernelsu.ui.util.isSepolicyValid
 
 @Composable
 fun RootProfileConfigCoui(
@@ -136,11 +135,8 @@ fun RootProfileConfigCoui(
                 enabled = enabled,
                 context = profile.context,
                 rules = profile.rules,
-                onContextChange = { domain ->
-                    onProfileChange(profile.copy(context = domain, rootUseDefault = false))
-                },
-                onRulesChange = { rules ->
-                    onProfileChange(profile.copy(rules = rules, rootUseDefault = false))
+                onConfirm = { domain, rules ->
+                    onProfileChange(profile.copy(context = domain, rules = rules, rootUseDefault = false))
                 },
             )
         }
@@ -322,8 +318,7 @@ private fun SelinuxRowCoui(
     enabled: Boolean,
     context: String,
     rules: String,
-    onContextChange: (String) -> Unit,
-    onRulesChange: (String) -> Unit,
+    onConfirm: (String, String) -> Unit,
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
@@ -332,8 +327,7 @@ private fun SelinuxRowCoui(
         domain = context,
         rules = rules,
         onConfirm = { domain, newRules ->
-            onContextChange(domain)
-            onRulesChange(newRules)
+            onConfirm(domain, newRules)
             showDialog = false
         },
         onDismiss = { showDialog = false },
@@ -362,7 +356,7 @@ private fun SelinuxDialogCoui(
     val isDomainValid = remember(currentDomain) {
         currentDomain.matches(Regex("^[a-z_]+:[a-z0-9_]+:[a-z0-9_]+(:[a-z0-9_]+)?$"))
     }
-    val isRulesValid = remember(currentRules) { isSepolicyValid(currentRules) }
+    val isRulesValid = rememberSepolicyValidation(currentRules, visible) == true
     val confirmText = stringResource(R.string.confirm)
     val cancelText = stringResource(android.R.string.cancel)
 

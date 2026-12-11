@@ -4,7 +4,6 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,25 +42,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarIconConfig
+import me.weishu.kernelsu.ui.component.bottombar.CustomNavIcon
 import me.weishu.kernelsu.ui.component.bottombar.FloatingBarConfig
 import me.weishu.kernelsu.ui.component.bottombar.NavBarVisibilityConfig
 import me.weishu.kernelsu.ui.component.bottombar.NavIconAnimation
@@ -133,6 +132,7 @@ fun NavigationSettingsSection(uiState: SettingsUiState, actions: SettingsScreenA
 @Composable
 private fun NavCustomIconsSection() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val resources = LocalResources.current
     val revision by BottomBarIconConfig.revision.collectAsState()
     val customEnabled = remember(revision) { BottomBarIconConfig.isEnabled }
@@ -141,12 +141,16 @@ private fun NavCustomIconsSection() {
         val destination = iconPickTarget
         iconPickTarget = null
         if (uri != null && destination != null) {
-            val saved = BottomBarIconConfig.saveCustomIcon(context, destination.name, uri)
-            Toast.makeText(
-                context,
-                resources.getString(if (saved) R.string.nav_icon_set else R.string.nav_icon_set_failed),
-                Toast.LENGTH_SHORT
-            ).show()
+            scope.launch {
+                val saved = withContext(Dispatchers.IO) {
+                    BottomBarIconConfig.saveCustomIcon(context, destination.name, uri)
+                }
+                Toast.makeText(
+                    context,
+                    resources.getString(if (saved) R.string.nav_icon_set else R.string.nav_icon_set_failed),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 
@@ -409,14 +413,6 @@ private fun NavIconItemRow(
     val uri = remember(revision, destination.name) {
         BottomBarIconConfig.getCustomIconUri(destination.name)
     }
-    val bitmap by produceState<android.graphics.Bitmap?>(initialValue = null, uri) {
-        value = if (uri != null) {
-            withContext(Dispatchers.IO) { BottomBarIconConfig.loadIconBitmap(uri) }
-        } else {
-            null
-        }
-    }
-
     SettingsItem(
         onClick = onPick,
         headlineContent = { Text(stringResource(destination.label)) },
@@ -428,15 +424,7 @@ private fun NavIconItemRow(
             )
         },
         leadingContent = {
-            val loaded = bitmap
-            if (loaded != null) {
-                Image(
-                    bitmap = loaded.asImageBitmap(),
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp),
-                    contentScale = ContentScale.Fit,
-                )
-            } else {
+            if (!CustomNavIcon(uri, revision, Modifier.size(36.dp))) {
                 Icon(
                     imageVector = destination.iconSelected,
                     contentDescription = null,

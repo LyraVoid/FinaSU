@@ -14,7 +14,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
@@ -62,14 +68,22 @@ fun AppProfileScreen(uid: Int) {
     val initialProfile = remember(uid, packageName, primaryAppInfo.special) {
         Natives.getAppProfile(packageName, uid).let {
             if (primaryAppInfo.special) it.copy(allowSu = false) else it
-        }.also {
-            if (it.allowSu && !primaryAppInfo.special) {
-                it.rules = getSepolicy(packageName)
-            }
         }
     }
     var profile by rememberSaveable(uid, packageName) {
         mutableStateOf(initialProfile)
+    }
+    val needsRules = initialProfile.allowSu && !primaryAppInfo.special
+    var rulesLoaded by rememberSaveable(uid, packageName) { mutableStateOf(!needsRules) }
+    val loadedRules = remember(uid, packageName, needsRules) { CompletableDeferred<String>() }
+    val saveLock = remember(uid, packageName) { Mutex() }
+    LaunchedEffect(loadedRules) {
+        val rules = if (rulesLoaded) profile.rules else withContext(Dispatchers.IO) {
+            getSepolicy(packageName)
+        }
+        profile = profile.copy(rules = rules)
+        rulesLoaded = true
+        loadedRules.complete(rules)
     }
 
     // Dynamic manager (§5): flags come from the kernel, the switch is gated by the
@@ -124,6 +138,7 @@ fun AppProfileScreen(uid: Int) {
         isDynamicManager = dynamicManagerChecked,
         showDynamicManagerSwitch = showDynamicManagerSwitch,
         dynamicManagerEnabled = !dynamicManagerBusy,
+        rulesLoaded = rulesLoaded,
     )
 
     val actions = AppProfileActions(
@@ -132,39 +147,49 @@ fun AppProfileScreen(uid: Int) {
         onForceStopApp = ::forceStopApp,
         onRestartApp = ::restartApp,
         onViewTemplate = { templateId ->
-            getTemplateInfoById(templateId)?.let { info ->
-                navigator.push(Route.TemplateEditor(info, true))
+            scope.launch {
+                val info = withContext(Dispatchers.IO) { getTemplateInfoById(templateId) }
+                if (info != null && navigator.current() == Route.AppProfile(uid)) {
+                    navigator.push(Route.TemplateEditor(info, true))
+                }
             }
         },
         onManageTemplate = {
             navigator.push(Route.AppProfileTemplate)
         },
         onProfileChange = { updatedProfile ->
+            val awaitingRules = !rulesLoaded
+            val previousProfile = profile
             scope.launch {
-                val profileToSave = if (primaryAppInfo.special) {
-                    updatedProfile.copy(allowSu = false)
-                } else {
-                    updatedProfile
-                }
-                if (profileToSave.allowSu) {
-                    if (uid < 2000 && uid != 1000) {
+                saveLock.withLock {
+                    val expected = if (awaitingRules) previousProfile.copy(rules = loadedRules.await()) else previousProfile
+                    if (profile != expected) return@withLock
+                    val profileToSave = when {
+                        primaryAppInfo.special -> updatedProfile.copy(allowSu = false)
+                        awaitingRules -> updatedProfile.copy(rules = expected.rules)
+                        else -> updatedProfile
+                    }
+                    if (profileToSave.allowSu && uid < 2000 && uid != 1000) {
                         showMessage(suNotAllowed)
-                        return@launch
+                        return@withLock
                     }
-                    if (!profileToSave.rootUseDefault
-                        && profileToSave.rules.isNotEmpty()
-                        && !primaryAppInfo.special
-                        && !setSepolicy(profileToSave.name, profileToSave.rules)
-                    ) {
-                        showMessage(failToUpdateSepolicy)
-                        return@launch
+                    withContext(NonCancellable) {
+                        val error = withContext(Dispatchers.IO) {
+                            when {
+                                profileToSave.allowSu && !profileToSave.rootUseDefault &&
+                                    profileToSave.rules.isNotEmpty() &&
+                                    !setSepolicy(profileToSave.name, profileToSave.rules) -> failToUpdateSepolicy
+                                !Natives.setAppProfile(profileToSave) -> failToUpdateAppProfile
+                                else -> null
+                            }
+                        }
+                        if (error != null) {
+                            showMessage(error)
+                        } else {
+                            profile = profileToSave
+                            viewModel.loadAppList()
+                        }
                     }
-                }
-                if (!Natives.setAppProfile(profileToSave)) {
-                    showMessage(failToUpdateAppProfile)
-                } else {
-                    profile = profileToSave
-                    viewModel.loadAppList()
                 }
             }
         },

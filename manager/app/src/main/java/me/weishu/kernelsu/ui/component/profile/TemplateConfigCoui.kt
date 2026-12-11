@@ -9,18 +9,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialogCoui
-import me.weishu.kernelsu.ui.util.listAppProfileTemplates
-import me.weishu.kernelsu.ui.util.setSepolicy
-import me.weishu.kernelsu.ui.viewmodel.getTemplateInfoById
 
 private data class CouiTemplateOption(
     val id: String,
@@ -30,17 +30,19 @@ private data class CouiTemplateOption(
 @Composable
 fun TemplateConfigCoui(
     profile: Natives.Profile,
+    profileTemplates: List<String>?,
     onViewTemplate: (id: String) -> Unit = {},
     onManageTemplate: () -> Unit = {},
     onProfileChange: (Natives.Profile) -> Unit
 ) {
     val showDialog = remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val latestProfile = rememberUpdatedState(profile)
     val template = profile.rootTemplate ?: ""
-    val profileTemplates = listAppProfileTemplates()
-    val noTemplates = profileTemplates.isEmpty()
+    val noTemplates = profileTemplates?.isEmpty() == true
 
     val templateOptions = remember(profileTemplates) {
-        profileTemplates.map { tid ->
+        profileTemplates.orEmpty().map { tid ->
             CouiTemplateOption(tid, tid)
         }
     }
@@ -56,23 +58,11 @@ fun TemplateConfigCoui(
             selectedItem = selectedTemplate,
             itemTitle = { it.name },
             onConfirm = { selected ->
-                val tid = selected.id
-                val templateInfo = getTemplateInfoById(tid)
-                if (templateInfo != null && setSepolicy(tid, templateInfo.rules.joinToString("\n"))) {
-                    onProfileChange(
-                        profile.copy(
-                            rootTemplate = tid,
-                            rootUseDefault = false,
-                            uid = templateInfo.uid,
-                            gid = templateInfo.gid,
-                            groups = templateInfo.groups,
-                            capabilities = templateInfo.capabilities,
-                            context = templateInfo.context,
-                            namespace = templateInfo.namespace,
-                        )
-                    )
-                }
                 showDialog.value = false
+                scope.launch {
+                    val updated = loadTemplateProfile(profile, selected.id)
+                    if (updated != null && latestProfile.value == profile) onProfileChange(updated)
+                }
             },
             onDismiss = { showDialog.value = false },
             visible = showDialog.value,
@@ -96,7 +86,7 @@ fun TemplateConfigCoui(
                         }
                     },
                     onClick = {
-                        if (!noTemplates) {
+                        if (templateOptions.isNotEmpty()) {
                             showDialog.value = true
                         }
                     }

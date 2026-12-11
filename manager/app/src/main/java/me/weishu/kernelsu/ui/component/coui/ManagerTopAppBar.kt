@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.TopAppBarDefaults
@@ -18,6 +19,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -52,6 +54,7 @@ internal fun ManagerCouiCompactHeader(
     actions: @Composable RowScope.() -> Unit,
     windowInsets: WindowInsets = CouiTopAppBarDefaults.windowInsets,
     height: Dp = CouiTopAppBarDefaults.height,
+    alignHomeTitle: Boolean = false,
     belowTitle: @Composable () -> Unit,
 ) {
     val colors = managerTopAppBarColors()
@@ -68,13 +71,22 @@ internal fun ManagerCouiCompactHeader(
                 Row(
                     modifier = Modifier.fillMaxWidth()
                         .windowInsetsPadding(windowInsets)
+                        .then(if (alignHomeTitle) Modifier.clipToBounds() else Modifier)
                         .height(height)
-                        .padding(horizontal = 12.dp),
+                        .padding(start = if (alignHomeTitle) 0.dp else 12.dp, end = if (alignHomeTitle) 4.dp else 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CompositionLocalProvider(LocalContentColor provides colors.navigationIconColor, content = navigationIcon)
+                    CompositionLocalProvider(LocalContentColor provides colors.navigationIconColor) {
+                        if (alignHomeTitle) {
+                            Box(Modifier.widthIn(min = 12.dp).padding(start = 4.dp)) { navigationIcon() }
+                        } else {
+                            navigationIcon()
+                        }
+                    }
                     Box(
-                        Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
+                        Modifier.weight(1f)
+                            .padding(start = if (alignHomeTitle) 4.dp else 8.dp, end = if (alignHomeTitle) 4.dp else 8.dp)
+                            .semantics { heading() },
                     ) {
                         CompositionLocalProvider(LocalContentColor provides colors.titleColor) {
                             ProvideTextStyle(CouiTopAppBarDefaults.titleTextStyle(), title)

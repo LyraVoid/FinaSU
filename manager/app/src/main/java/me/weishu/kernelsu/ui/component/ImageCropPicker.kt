@@ -40,6 +40,7 @@ fun ImageCropPickerHost(
     onDismissRequest: () -> Unit,
     onPicked: (Uri) -> Unit,
     lossless: Boolean = false,
+    useOriginal: (suspend (Uri) -> Boolean)? = null,
 ) {
     var picked by rememberSaveable(trigger) { mutableStateOf<Uri?>(null) }
     var cropping by rememberSaveable(trigger) { mutableStateOf(false) }
@@ -60,6 +61,15 @@ fun ImageCropPickerHost(
     }
 
     val target = picked ?: return
+    if (useOriginal != null) {
+        var needsCropChoice by rememberSaveable(target) { mutableStateOf(false) }
+        LaunchedEffect(target) {
+            if (!needsCropChoice) {
+                if (useOriginal(target)) onPicked(target) else needsCropChoice = true
+            }
+        }
+        if (!needsCropChoice) return
+    }
     if (cropping) {
         SurfaceCropDialog(
             source = target,

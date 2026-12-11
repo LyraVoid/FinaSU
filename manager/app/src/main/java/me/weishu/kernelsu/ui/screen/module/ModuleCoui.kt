@@ -87,21 +87,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.FixedScale
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -155,9 +149,6 @@ import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.module.AdaptiveModuleButtonRow
 import me.weishu.kernelsu.ui.component.module.ModuleButtonConfig
 import me.weishu.kernelsu.ui.component.module.ModuleButtonRole
-import me.weishu.kernelsu.ui.navigation3.LocalNavOriginState
-import me.weishu.kernelsu.ui.navigation3.captureNavOrigin
-import me.weishu.kernelsu.ui.navigation3.navThemeSignature
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.util.reboot
@@ -307,33 +298,7 @@ fun ModulePagerCoui(
                 scrollBehavior = scrollBehavior,
                 isContentScrolled = { listState.canScrollBackward },
                 navigationIcon = {
-                    val originState = LocalNavOriginState.current
-                    val density = LocalDensity.current
-                    val view = LocalView.current
-                    val originColor = CouiPageDefaults.themeColors(CouiTheme.isDark).card
-                    val originThemeSignature = navThemeSignature(MaterialTheme.colorScheme)
-                    var originBounds by remember { mutableStateOf(Rect.Zero) }
-                    ManagerTopBarButton(
-                        onClick = {
-                            val bounds = if (originBounds != Rect.Zero) {
-                                originBounds
-                            } else {
-                                with(density) { Rect(24.dp.toPx(), 140.dp.toPx(), 144.dp.toPx(), 260.dp.toPx()) }
-                            }
-                            originState.recordOrigin(
-                                captureNavOrigin(
-                                    view = view,
-                                    rect = bounds,
-                                    cornerRadius = with(density) { 20.dp.toPx() },
-                                    color = originColor,
-                                    themeSignature = originThemeSignature,
-                                    originId = "module-store",
-                                ),
-                            )
-                            actions.onOpenRepo()
-                        },
-                        modifier = Modifier.onGloballyPositioned { originBounds = it.boundsInRoot() },
-                    ) {
+                    ManagerTopBarButton(onClick = actions.onOpenRepo) {
                         Icon(
                             imageVector = Icons.Outlined.Cloud,
                             contentDescription = stringResource(id = R.string.module_repos)
@@ -1212,17 +1177,6 @@ private fun ModuleShortcutSheetCoui(
                         bitmap = preview,
                         modifier = Modifier.size(100.dp),
                         contentDescription = null,
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(100.dp)
-                            .background(Color.White)
-                    )
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                        contentDescription = null,
-                        contentScale = FixedScale(1.5f)
                     )
                 }
             }

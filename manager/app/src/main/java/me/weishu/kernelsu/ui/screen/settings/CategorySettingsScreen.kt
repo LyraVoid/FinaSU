@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.Text
@@ -21,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +39,7 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
+import me.weishu.kernelsu.ui.component.coui.rememberManagerOverscrollEffect
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton as CouiTopBarBackButton
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
@@ -66,19 +70,31 @@ fun CategorySettingsScreen(categoryKey: String) {
     }
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val title = stringResource(category?.titleRes ?: R.string.settings)
+    val appearance = category == SettingsCategory.APPEARANCE
 
     if (LocalUiSkin.current == UiSkin.COUI) {
+        val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
         ManagerPageScaffold(
             title = title,
             navigationIcon = { CouiTopBarBackButton(onClick = { navigator.pop() }) },
+            lazyContent = if (appearance) { modifier, padding ->
+                val listPadding = remember(padding, bottomPadding) {
+                    object : PaddingValues by padding {
+                        override fun calculateBottomPadding() = padding.calculateBottomPadding() + bottomPadding
+                    }
+                }
+                LazyColumn(
+                    modifier = modifier,
+                    contentPadding = listPadding,
+                    overscrollEffect = rememberManagerOverscrollEffect(),
+                ) {
+                    appearanceCategoryContent(uiState, actions)
+                }
+            } else null,
         ) { contentModifier ->
             Column(modifier = contentModifier) {
                 CategoryContent(category, uiState, actions)
-                Spacer(
-                    modifier = Modifier.height(
-                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
-                    )
-                )
+                Spacer(Modifier.height(bottomPadding))
             }
         }
         return
@@ -94,15 +110,18 @@ fun CategorySettingsScreen(categoryKey: String) {
             )
         },
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .padding(innerPadding)
-                .wrapContentWidth(Alignment.CenterHorizontally)
-                .widthIn(max = SettingsContentMaxWidth)
-                .verticalScroll(rememberScrollState()),
-        ) {
+        val page = Modifier.fillMaxSize()
+            .nestedScroll(scrollBehavior.nestedScrollConnection)
+            .padding(innerPadding)
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = SettingsContentMaxWidth)
+        if (appearance) {
+            LazyColumn(page, contentPadding = PaddingValues(vertical = 8.dp)) {
+                appearanceCategoryContent(uiState, actions)
+            }
+            return@ExpressiveScaffold
+        }
+        Column(page.verticalScroll(rememberScrollState())) {
             Spacer(modifier = Modifier.height(8.dp))
             CategoryContent(category, uiState, actions)
             Spacer(modifier = Modifier.height(8.dp))
@@ -118,13 +137,12 @@ private fun CategoryContent(
 ) {
     when (category) {
         SettingsCategory.GENERAL -> GeneralCategoryContent(uiState, actions)
-        SettingsCategory.APPEARANCE -> AppearanceCategoryContent(uiState, actions)
         SettingsCategory.BEHAVIOR -> BehaviorCategoryContent(uiState, actions)
         SettingsCategory.FUNCTION -> FunctionCategoryContent(uiState, actions)
         SettingsCategory.SECURITY -> SecurityCategoryContent(uiState, actions)
         SettingsCategory.AUTHENTICATION -> AuthenticationSettingsContent()
         SettingsCategory.MULTIMEDIA -> MultimediaCategoryContent()
         SettingsCategory.BACKUP -> BackupSettingsContent()
-        null -> Unit
+        SettingsCategory.APPEARANCE, null -> Unit
     }
 }
