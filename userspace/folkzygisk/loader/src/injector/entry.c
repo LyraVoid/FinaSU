@@ -9,8 +9,20 @@
 #define INJECT_FLAG_TANGO (1 << 0)
 #define INJECT_FLAG_ZN    (1 << 1)
 
+typedef int (*main_fn_t)(int, char **, char **);
+
+static main_fn_t g_zn_orig_main = NULL;
+
+static int zn_main_trampoline(int argc, char **argv, char **envp) {
+  zn_entry();
+  if (g_zn_orig_main) {
+    return g_zn_orig_main(argc, argv, envp);
+  }
+  return 0;
+}
+
 __attribute__((visibility("default")))
-void entry(void *addr, size_t size, int inject_flags) {
+void *entry(void *addr, size_t size, int inject_flags, void *orig_main) {
   bool is_tango = (inject_flags & INJECT_FLAG_TANGO) != 0;
   bool is_zn = (inject_flags & INJECT_FLAG_ZN) != 0;
 
@@ -20,15 +32,15 @@ void entry(void *addr, size_t size, int inject_flags) {
   block_size = size;
 
   if (is_zn) {
-    zn_entry();
+    g_zn_orig_main = (main_fn_t)orig_main;
 
     struct kernel_version version = parse_kversion();
     if (version.major > 3 || (version.major == 3 && version.minor >= 8)) {
       perform_ptrace_message_clear();
     }
 
-    LOGD("ZN library execution done, addr: %p, size: %zu", addr, size);
-    return;
+    LOGD("ZN trampoline armed, orig_main: %p", orig_main);
+    return (void *)zn_main_trampoline;
   }
 
   LOGD("start plt hooking");
@@ -44,8 +56,9 @@ void entry(void *addr, size_t size, int inject_flags) {
   if (!rezygiskd_zygote_injected()) {
     LOGE("ReZygiskd is not running");
 
-    return;
+    return NULL;
   }
 
   LOGD("Zygisk library execution done, addr: %p, size: %zu", addr, size);
+  return NULL;
 }
