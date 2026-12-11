@@ -118,6 +118,7 @@ fun AppProfileScreenCoui(
             appVersionName = if (state.isUidGroup) "" else (state.appGroup.primary.packageInfo.versionName ?: ""),
             appVersionCode = if (state.isUidGroup) 0L else state.appGroup.primary.packageInfo.longVersionCode,
             profile = state.profile,
+            rulesLoaded = state.rulesLoaded,
             isUidGroup = state.isUidGroup,
             isSpecialApp = state.appGroup.primary.special,
             affectedApps = state.appGroup.apps,
@@ -153,6 +154,7 @@ private fun AppProfileInner(
     showDynamicManagerSwitch: Boolean = false,
     dynamicManagerEnabled: Boolean = true,
     onDynamicManagerChange: (Boolean) -> Unit = {},
+    rulesLoaded: Boolean = true,
 ) {
     val isRootGranted = !isSpecialApp && profile.allowSu
     val userId = appUid / 100000
@@ -287,7 +289,7 @@ private fun AppProfileInner(
                         RootProfileConfig(
                             modifier = Modifier.padding(horizontal = 16.dp),
                             fixedName = true,
-                            enabled = mode == Mode.Custom,
+                            enabled = mode == Mode.Custom && rulesLoaded,
                             profile = profile,
                             onProfileChange = onProfileChange
                         )

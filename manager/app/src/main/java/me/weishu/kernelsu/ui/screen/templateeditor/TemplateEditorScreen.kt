@@ -2,14 +2,20 @@ package me.weishu.kernelsu.ui.screen.templateeditor
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.toOrdinalList
@@ -26,11 +32,25 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     val isCreation = template.id.isBlank()
 
     var currentTemplate by rememberSaveable { mutableStateOf(template) }
-    var idErrorHint by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    var writing by remember { mutableStateOf(false) }
+    val currentId = currentTemplate.id
+    var conflictingId by remember(currentId) { mutableStateOf(false) }
 
     val saveTemplateFailed = stringResource(id = R.string.app_profile_template_save_failed)
     val idConflictError = stringResource(id = R.string.app_profile_template_id_exist)
     val idInvalidError = stringResource(id = R.string.app_profile_template_id_invalid)
+    val invalidId = !isValidTemplateId(currentId)
+    val idErrorHint = when {
+        conflictingId -> idConflictError
+        invalidId && currentId != template.id -> idInvalidError
+        else -> ""
+    }
+    LaunchedEffect(currentId, isCreation, readOnly) {
+        if (!isCreation || readOnly || invalidId) return@LaunchedEffect
+        delay(120)
+        conflictingId = withContext(Dispatchers.IO) { isTemplateExist(currentId) }
+    }
 
     fun showToast(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -57,18 +77,36 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     )
 
     fun saveCurrentTemplate() {
-        if (saveTemplate(currentTemplate, isCreation)) {
-            navigator.setResult("template_edit", true)
-        } else {
-            showToast(saveTemplateFailed)
+        if (writing) return
+        val snapshot = currentTemplate
+        val route = navigator.current()
+        writing = true
+        scope.launch {
+            try {
+                val saved = withContext(Dispatchers.IO) { saveTemplate(snapshot, isCreation) }
+                if (navigator.current() != route) return@launch
+                if (saved) navigator.setResult("template_edit", true) else showToast(saveTemplateFailed)
+            } finally {
+                writing = false
+            }
         }
     }
 
     val actions = TemplateEditorActions(
         onBack = dropUnlessResumed { finishEditing() },
         onDelete = {
-            if (deleteAppProfileTemplate(currentTemplate.id)) {
-                navigator.setResult("template_edit", true)
+            if (!writing) {
+                val id = currentTemplate.id
+                val route = navigator.current()
+                writing = true
+                scope.launch {
+                    try {
+                        val deleted = withContext(Dispatchers.IO) { deleteAppProfileTemplate(id) }
+                        if (deleted && navigator.current() == route) navigator.setResult("template_edit", true)
+                    } finally {
+                        writing = false
+                    }
+                }
             }
         },
         onSave = ::saveCurrentTemplate,
@@ -76,13 +114,6 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
             updateTemplate(currentTemplate.copy(name = value))
         },
         onIdChange = { value ->
-            idErrorHint = if (isTemplateExist(value)) {
-                idConflictError
-            } else if (!isValidTemplateId(value)) {
-                idInvalidError
-            } else {
-                ""
-            }
             currentTemplate = currentTemplate.copy(id = value)
         },
         onAuthorChange = { value ->

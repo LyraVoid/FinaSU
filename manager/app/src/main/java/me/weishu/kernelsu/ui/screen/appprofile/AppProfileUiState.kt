@@ -14,6 +14,7 @@ data class AppProfileUiState(
     val isDynamicManager: Boolean = false,
     val showDynamicManagerSwitch: Boolean = false,
     val dynamicManagerEnabled: Boolean = true,
+    val rulesLoaded: Boolean = true,
 ) {
     val isUidGroup get() = appGroup.apps.size > 1
 }

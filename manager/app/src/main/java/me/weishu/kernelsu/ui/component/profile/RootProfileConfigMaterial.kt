@@ -32,7 +32,6 @@ import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedTextField
 import me.weishu.kernelsu.ui.component.profile.dialogs.MultiSelectDialog
 import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
-import me.weishu.kernelsu.ui.util.isSepolicyValid
 
 @Composable
 fun RootProfileConfigMaterial(
@@ -103,11 +102,8 @@ fun RootProfileConfigMaterial(
             enabled = enabled,
             context = profile.context,
             rules = profile.rules,
-            onContextChange = { domain ->
-                onProfileChange(profile.copy(context = domain, rootUseDefault = false))
-            },
-            onRulesChange = { rules ->
-                onProfileChange(profile.copy(rules = rules, rootUseDefault = false))
+            onConfirm = { domain, rules ->
+                onProfileChange(profile.copy(context = domain, rules = rules, rootUseDefault = false))
             }
         )
     }
@@ -372,8 +368,7 @@ private fun SELinuxPanel(
     enabled: Boolean,
     context: String,
     rules: String,
-    onContextChange: (String) -> Unit,
-    onRulesChange: (String) -> Unit
+    onConfirm: (String, String) -> Unit,
 ) {
     val showDialog = remember { mutableStateOf(false) }
 
@@ -382,8 +377,7 @@ private fun SELinuxPanel(
             domain = context,
             rules = rules,
             onConfirm = { domain, r ->
-                onContextChange(domain)
-                onRulesChange(r)
+                onConfirm(domain, r)
                 showDialog.value = false
             },
             onDismiss = { showDialog.value = false }
@@ -418,7 +412,7 @@ private fun SELinuxDialog(
         val regex = Regex("^[a-z_]+:[a-z0-9_]+:[a-z0-9_]+(:[a-z0-9_]+)?$")
         currentDomain.matches(regex)
     }
-    val isRulesValid = remember(currentRules) { isSepolicyValid(currentRules) }
+    val isRulesValid = rememberSepolicyValidation(currentRules)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -442,7 +436,7 @@ private fun SELinuxDialog(
                     value = currentRules,
                     onValueChange = { currentRules = it },
                     label = { Text(stringResource(R.string.profile_selinux_rules)) },
-                    isError = !isRulesValid,
+                    isError = isRulesValid == false,
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Ascii
@@ -455,7 +449,7 @@ private fun SELinuxDialog(
         confirmButton = {
             FolkTextButton(
                 onClick = { onConfirm(currentDomain, currentRules) },
-                enabled = isDomainValid && isRulesValid
+                enabled = isDomainValid && isRulesValid == true
             ) {
                 Text(stringResource(R.string.confirm))
             }

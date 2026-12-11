@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,6 +49,7 @@ class SettingsViewModel(
         }
     }
     private var refreshGeneration = 0
+    private var refreshJob: Job? = null
     private var initialized = false
 
     init {
@@ -101,7 +103,8 @@ class SettingsViewModel(
         if (_uiState.value.isFolkZygiskWriting || _uiState.value.isKernelUmountWriting) return
         val generation = ++refreshGeneration
         _uiState.update { it.copy(isFolkMountLoading = true) }
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             val checkUpdate = repo.checkUpdate
             val checkModuleUpdate = repo.checkModuleUpdate
             val githubMirror = repo.githubMirror
@@ -122,6 +125,15 @@ class SettingsViewModel(
             val nomountJob = async { repo.getNomountStatus() }
             launch { FolkZygiskStore.refresh() }
             val suiJob = async { repo.getSuiStatus() }
+            val susfsJob = async {
+                try {
+                    SusfsRepository().status().detected
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    false
+                }
+            }
 
             // Async loading for natives/features
             val suCompatStatus = repo.getSuCompatStatus()
@@ -172,14 +184,7 @@ class SettingsViewModel(
             val nomountResult = nomountJob.await()
             val suiResult = suiJob.await()
 
-            // The home card's SUSFS row switch only makes sense when the kernel reports SUSFS.
-            val susfsDetected = try {
-                SusfsRepository().status().detected
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                false
-            }
+            val susfsDetected = susfsJob.await()
 
             if (generation != refreshGeneration) return@launch
             val suiManagement = if (suiResult.getOrNull()?.state == SuiStatus.STATE_ENABLED) {
@@ -187,6 +192,7 @@ class SettingsViewModel(
             } else {
                 null
             }
+            if (generation != refreshGeneration) return@launch
             _uiState.update {
                 it.copy(
                     checkUpdate = checkUpdate,
