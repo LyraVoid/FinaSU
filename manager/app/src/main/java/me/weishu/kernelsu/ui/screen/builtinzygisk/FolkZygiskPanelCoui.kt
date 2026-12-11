@@ -95,6 +95,7 @@ internal fun FolkZygiskPanelCoui(
             StatusSectionCoui(state, status, panel, unknown)
             if (panel != null) {
                 ModuleSectionCoui(panel)
+                ZnTargetSectionCoui(panel)
                 if (panel.actions.isNotEmpty()) {
                     ActionSectionCoui(panel.actions, state.busy) { pendingAction = it }
                 }
@@ -184,6 +185,22 @@ private fun ModuleSectionCoui(panel: PanelState) {
             InfoRowCoui(Icons.Filled.Extension, stringResource(R.string.settings_folk_zygisk), stringResource(R.string.fz_no_modules))
         } else for (module in panel.modules) item(key = module.title) {
             InfoRowCoui(Icons.Filled.Extension, module.title, stringResource(R.string.fz_module_bits, module.abis))
+        }
+    }
+}
+
+@Composable
+private fun ZnTargetSectionCoui(panel: PanelState) {
+    SegmentedColumn(title = stringResource(R.string.fz_zn_targets)) {
+        if (panel.znTargets.isEmpty()) item {
+            InfoRowCoui(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
+        } else for (target in panel.znTargets) item(key = "${target.target}:${target.moduleTitle}") {
+            val pidText = if (target.pids.isEmpty()) {
+                stringResource(R.string.fz_zn_not_running)
+            } else {
+                stringResource(R.string.fz_zn_pids, target.pids.joinToString(", "))
+            }
+            InfoRowCoui(Icons.Filled.Memory, target.target, "${target.moduleTitle}\n$pidText")
         }
     }
 }

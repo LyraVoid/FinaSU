@@ -13,20 +13,23 @@ int main(int argc, char **argv) {
 
     return 0;
   } else if (argc >= 3 && strcmp(argv[1], "trace") == 0) {
-      bool is_tango = false;
+      int inject_flags = 0;
       bool do_restart = false;
 
       for (int i = 3; i < argc; i++) {
         if (strcmp(argv[i], "--restart") == 0) do_restart = true;
-        else if (strcmp(argv[i], "--tango") == 0) is_tango = true;
+        else if (strcmp(argv[i], "--tango") == 0) inject_flags |= INJECT_FLAG_TANGO;
+        else if (strcmp(argv[i], "--zn") == 0) inject_flags |= INJECT_FLAG_ZN;
       }
+
+      bool is_tango = (inject_flags & INJECT_FLAG_TANGO) != 0;
 
       /* INFO: We need to be fast enough to not miss Tango's injection point,
                  so we just delay for Tango Zygote. */
       if (do_restart && !is_tango) rezygiskd_zygote_restart();
 
       long pid = strtol(argv[2], 0, 0);
-      if (!trace_zygote(pid, is_tango)) {
+      if (!trace_zygote(pid, inject_flags)) {
         kill(pid, SIGKILL);
 
         return 1;

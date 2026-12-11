@@ -699,6 +699,7 @@ pub struct ProviderStatus {
     pub runtime: Option<RuntimeStatus>,
     pub engine: EngineStatus,
     pub modules: Vec<ZygiskModule>,
+    pub zn_targets: Vec<ZnTarget>,
     pub startup_failures: u32,
     pub startup_blocked: bool,
     pub startup_failure_code: Option<&'static str>,
@@ -718,6 +719,14 @@ pub struct ZygiskModule {
     id: String,
     name: String,
     abis: Vec<&'static str>,
+}
+
+#[derive(Serialize)]
+pub struct ZnTarget {
+    target: String,
+    module_id: String,
+    module_name: String,
+    pids: Vec<i32>,
 }
 
 /// Modules the engine would load: a readable library per ABI, not disabled. Same rule as startup.
@@ -759,6 +768,117 @@ fn zygisk_modules(modules: &Path) -> Result<Vec<ZygiskModule>> {
     Ok(found)
 }
 
+fn zn_targets(modules: &Path, proc_root: &Path) -> Result<Vec<ZnTarget>> {
+    let entries = match fs::read_dir(modules) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(error).context("Scan ZN modules"),
+    };
+
+    let mut targets: Vec<(bool, String, String, String)> = Vec::new();
+    for entry in entries {
+        let entry = entry?;
+        let Some(id) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        let root = modules.join(&id);
+        if !root.is_dir() || root.join("disable").exists() || root.join("remove").exists() {
+            continue;
+        }
+        let manifest = root.join("zn_modules.txt");
+        let Ok(content) = fs::read_to_string(&manifest) else {
+            continue;
+        };
+        let name = fs::read_to_string(root.join("module.prop"))
+            .ok()
+            .and_then(|prop| {
+                prop.lines()
+                    .find_map(|line| line.strip_prefix("name="))
+                    .map(|name| name.trim().to_owned())
+            })
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| id.clone());
+
+        for line in content.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let Some((spec, _lib)) = line.split_once(char::is_whitespace) else {
+                continue;
+            };
+            let (by_path, target) = if let Some(p) = spec.strip_prefix("path=") {
+                (true, p.trim())
+            } else if let Some(n) = spec.strip_prefix("name=") {
+                (false, n.trim())
+            } else {
+                continue;
+            };
+            if target.is_empty() {
+                continue;
+            }
+            if !targets.iter().any(|(_, t, m, _)| t == target && m == &id) {
+                targets.push((by_path, target.to_owned(), id.clone(), name.clone()));
+            }
+        }
+    }
+
+    if targets.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let mut running: Vec<(i32, Option<String>, Option<String>)> = Vec::new();
+    if let Ok(proc_entries) = fs::read_dir(proc_root) {
+        for entry in proc_entries.flatten() {
+            let Some(pid_str) = entry.file_name().to_str().map(str::to_owned) else {
+                continue;
+            };
+            let Ok(pid) = pid_str.parse::<i32>() else {
+                continue;
+            };
+            let pdir = entry.path();
+            let exe = fs::read_link(pdir.join("exe"))
+                .ok()
+                .and_then(|p| p.to_str().map(str::to_owned));
+            let comm = fs::read_to_string(pdir.join("comm"))
+                .ok()
+                .map(|s| s.trim().to_owned())
+                .filter(|s| !s.is_empty());
+            if exe.is_some() || comm.is_some() {
+                running.push((pid, exe, comm));
+            }
+        }
+    }
+
+    let mut out = Vec::with_capacity(targets.len());
+    for (by_path, target, module_id, module_name) in targets {
+        let mut pids: Vec<i32> = running
+            .iter()
+            .filter_map(|(pid, exe, comm)| {
+                let matched = if by_path {
+                    exe.as_deref() == Some(target.as_str())
+                } else {
+                    let exe_base = exe
+                        .as_deref()
+                        .and_then(|p| p.rsplit('/').next());
+                    exe_base == Some(target.as_str()) || comm.as_deref() == Some(target.as_str())
+                };
+                matched.then_some(*pid)
+            })
+            .collect();
+        pids.sort_unstable();
+        out.push(ZnTarget {
+            target,
+            module_id,
+            module_name,
+            pids,
+        });
+    }
+
+    out.sort_by(|a, b| a.target.cmp(&b.target).then(a.module_id.cmp(&b.module_id)));
+    Ok(out)
+}
+
 pub fn provider_status() -> Result<ProviderStatus> {
     let runtime = read_runtime(Path::new(RUNTIME), Path::new("/proc"))?;
     let epoch = crate::startup_epoch::current_or_create()?;
@@ -768,6 +888,7 @@ pub fn provider_status() -> Result<ProviderStatus> {
     let external = providers(Path::new(MODULES), Path::new(UPDATES))?;
     let enabled = read_config(Path::new(CONFIG))?.enabled;
     let modules = zygisk_modules(Path::new(MODULES))?;
+    let zn_targets = zn_targets(Path::new(MODULES), Path::new("/proc"))?;
     let installed_version = crate::zygisk_assets::installed_version(
         Path::new(ENGINE).parent().context("Engine parent")?,
     )
@@ -799,6 +920,7 @@ pub fn provider_status() -> Result<ProviderStatus> {
             can_install,
         },
         modules,
+        zn_targets,
         startup_failures: guard.failures,
         startup_blocked: blocked,
         startup_failure_code: guard.last_issue.as_ref().map(|issue| issue.code.as_str()),

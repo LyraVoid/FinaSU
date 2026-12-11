@@ -358,5 +358,76 @@ bool rezygiskd_remove_module(size_t index) {
   return res == 1;
 }
 
+bool rezygiskd_read_zn_modules(const char *program, struct zn_modules_list *list) {
+  list->entries = NULL;
+  list->count = 0;
+
+  if (!program || program[0] == '\0') return false;
+
+  int fd = rezygiskd_connect(1);
+  if (fd == -1) return false;
+
+  safe_write(write_uint8_t(fd, (uint8_t)ReadZnModules), "ReadZnModules action", return false);
+  safe_write(write_string(fd, program), "program path", return false);
+
+  size_t count = 0;
+  safe_read(read_size_t(fd, &count), "zn modules count", return false);
+  if (count == 0) {
+    close(fd);
+    return true;
+  }
+
+  list->entries = calloc(count, sizeof(struct zn_module_entry));
+  if (!list->entries) {
+    close(fd);
+    return false;
+  }
+
+  for (size_t i = 0; i < count; i++) {
+    size_t idx = 0;
+    char *lib_path = NULL;
+    safe_read(read_size_t(fd, &idx), "zn module index", { free_zn_modules(list); return false; });
+    lib_path = read_string(fd);
+    if (!lib_path) {
+      free_zn_modules(list);
+      close(fd);
+      return false;
+    }
+    list->entries[i].index = idx;
+    list->entries[i].lib_path = lib_path;
+    list->count++;
+  }
+
+  close(fd);
+  return true;
+}
+
+void free_zn_modules(struct zn_modules_list *list) {
+  if (!list) return;
+  if (list->entries) {
+    for (size_t i = 0; i < list->count; i++) {
+      free(list->entries[i].lib_path);
+    }
+    free(list->entries);
+  }
+  list->entries = NULL;
+  list->count = 0;
+}
+
+int rezygiskd_connect_zn_companion(size_t index) {
+  int fd = rezygiskd_connect(1);
+  if (fd == -1) return -1;
+
+  safe_write(write_uint8_t(fd, (uint8_t)RequestZnCompanionSocket), "RequestZnCompanionSocket action", return -1);
+  safe_write(write_size_t(fd, index), "zn module index", return -1);
+
+  uint8_t ok = 0;
+  safe_read(read_uint8_t(fd, &ok), "zn companion result", return -1);
+  if (ok == 1) return fd;
+
+  close(fd);
+  return -1;
+}
+
 #undef safe_read
 #undef safe_write
