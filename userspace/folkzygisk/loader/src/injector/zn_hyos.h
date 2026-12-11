@@ -6,6 +6,7 @@
 
 void zn_hyos_init(void);
 bool zn_hyos_is_active(void);
+bool zn_hyos_in_child(void);
 const struct ZygiskNextRuntime *zn_hyos_get_runtime(void);
 void zn_hyos_install_hooks(void);
 

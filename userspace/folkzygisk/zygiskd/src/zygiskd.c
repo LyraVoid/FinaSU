@@ -6,6 +6,7 @@
 #include <elf.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
 
@@ -41,6 +42,41 @@ struct Context {
   struct ZnModule *zn_modules;
   size_t zn_len;
 };
+
+#define MAX_ZN_BROKERS 64
+
+struct ZnBroker {
+  int fd;
+  size_t zn_index;
+};
+
+static int read_broker_fd(int fd) {
+  char cmsgbuf[CMSG_SPACE(sizeof(int))];
+  char buf[1];
+  struct iovec iov = {
+    .iov_base = buf,
+    .iov_len = sizeof(buf)
+  };
+  struct msghdr msg = {
+    .msg_iov = &iov,
+    .msg_iovlen = 1,
+    .msg_control = cmsgbuf,
+    .msg_controllen = sizeof(cmsgbuf)
+  };
+
+  ssize_t ret = recvmsg(fd, &msg, MSG_DONTWAIT);
+  if (ret <= 0) return -1;
+
+  for (struct cmsghdr *cmsg = CMSG_FIRSTHDR(&msg); cmsg != NULL; cmsg = CMSG_NXTHDR(&msg, cmsg)) {
+    if (cmsg->cmsg_level == SOL_SOCKET && cmsg->cmsg_type == SCM_RIGHTS &&
+        cmsg->cmsg_len >= CMSG_LEN(sizeof(int))) {
+      int recv_fd = -1;
+      memcpy(&recv_fd, CMSG_DATA(cmsg), sizeof(int));
+      return recv_fd;
+    }
+  }
+  return -1;
+}
 
 struct rzd_msg_header {
   uint8_t cmd;
@@ -604,10 +640,86 @@ void zygiskd_start(char *restrict argv[]) {
   struct sigaction sa = { .sa_handler = SIG_IGN };
   sigaction(SIGPIPE, &sa, NULL);
 
+  struct ZnBroker brokers[MAX_ZN_BROKERS];
+  size_t broker_count = 0;
+
   bool first_process = true;
   while (1) {
+    struct pollfd pfds[1 + MAX_ZN_BROKERS];
+    pfds[0].fd = socket_fd;
+    pfds[0].events = POLLIN;
+    pfds[0].revents = 0;
+    for (size_t b = 0; b < broker_count; b++) {
+      pfds[1 + b].fd = brokers[b].fd;
+      pfds[1 + b].events = POLLIN;
+      pfds[1 + b].revents = 0;
+    }
+
+    int ready = poll(pfds, (nfds_t)(1 + broker_count), -1);
+    if (ready < 0) {
+      if (errno == EINTR) continue;
+      LOGE("poll: %s", strerror(errno));
+      break;
+    }
+
+    for (size_t b = 0; b < broker_count; ) {
+      short ev = pfds[1 + b].revents;
+      if (ev & POLLIN) {
+        int child_fd = read_broker_fd(brokers[b].fd);
+        if (child_fd >= 0) {
+          size_t idx = brokers[b].zn_index;
+          if (idx < context.zn_len) {
+            struct ZnModule *zm = &context.zn_modules[idx];
+            struct ZnModule *owner = (zm->companion_owner >= 0)
+                ? &context.zn_modules[zm->companion_owner]
+                : zm;
+            if (owner->companion >= 0 && !check_unix_socket(owner->companion, false)) {
+              LOGE(" - ZN companion for \"%s\" crashed", owner->mod_name);
+              close(owner->companion);
+              owner->companion = -1;
+            }
+            if (owner->companion < 0) {
+              owner->companion = spawn_companion(argv, owner->mod_name, owner->lib_fd, true);
+              if (owner->companion >= 0) {
+                LOGI(" - Spawned zn companion for \"%s\": %d", owner->mod_name, owner->companion);
+              } else {
+                LOGE(" - Failed to spawn zn companion for \"%s\"", owner->mod_name);
+              }
+            }
+            if (owner->companion >= 0) {
+              if (write_fd(owner->companion, child_fd) == -1) {
+                LOGE(" - Failed forwarding brokered zn companion fd for \"%s\"", owner->mod_name);
+                write_uint8_t(child_fd, 0);
+                close(owner->companion);
+                owner->companion = -1;
+              }
+            } else {
+              write_uint8_t(child_fd, 0);
+            }
+          } else {
+            write_uint8_t(child_fd, 0);
+          }
+          close(child_fd);
+        }
+      }
+      if (ev & (POLLHUP | POLLERR | POLLNVAL)) {
+        close(brokers[b].fd);
+        brokers[b] = brokers[broker_count - 1];
+        pfds[1 + b] = pfds[broker_count];
+        broker_count--;
+        continue;
+      }
+      b++;
+    }
+
+    if (!(pfds[0].revents & POLLIN)) {
+      if (pfds[0].revents & (POLLERR | POLLNVAL)) break;
+      continue;
+    }
+
     int client_fd = accept(socket_fd, NULL, NULL);
     if (client_fd == -1) {
+      if (errno == EINTR || errno == EAGAIN) continue;
       LOGE("accept: %s", strerror(errno));
 
       break;
@@ -620,13 +732,13 @@ void zygiskd_start(char *restrict argv[]) {
 
       close(client_fd);
 
-      break;
+      continue;
     } else if (len == 0) {
       LOGI("Client disconnected");
 
       close(client_fd);
 
-      break;
+      continue;
     }
 
     enum DaemonSocketAction action = (enum DaemonSocketAction)action8;
@@ -1037,11 +1149,35 @@ void zygiskd_start(char *restrict argv[]) {
 
         break;
       }
+      case RegisterZnCompanionBroker: {
+        size_t index = 0;
+        ssize_t ret = read_size_t(client_fd, &index);
+        ASSURE_SIZE_READ("RegisterZnCompanionBroker", "index", ret, sizeof(index), break);
+
+        int broker_fd = read_fd(client_fd);
+        if (broker_fd < 0 || index >= context.zn_len || broker_count >= MAX_ZN_BROKERS) {
+          if (broker_fd >= 0) close(broker_fd);
+          ret = write_uint8_t(client_fd, 0);
+          ASSURE_SIZE_WRITE("RegisterZnCompanionBroker", "response", ret, sizeof(uint8_t), break);
+          break;
+        }
+
+        brokers[broker_count].fd = broker_fd;
+        brokers[broker_count].zn_index = index;
+        broker_count++;
+
+        ret = write_uint8_t(client_fd, 1);
+        ASSURE_SIZE_WRITE("RegisterZnCompanionBroker", "response", ret, sizeof(uint8_t), break);
+        break;
+      }
     }
 
     close(client_fd);
   }
 
+  for (size_t b = 0; b < broker_count; b++) {
+    close(brokers[b].fd);
+  }
   close(socket_fd);
   free_modules(&context);
   root_impl_cleanup();

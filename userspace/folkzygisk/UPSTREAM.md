@@ -62,6 +62,16 @@ FinaSU modifications recorded below were made on 2026-10-11.
   companion dispatch in `zygiskd`, target matching in `monitor.c`, injector
   API and `/system_ext/bin/hyos_spawner` runtime hooks in `zn_api.c` and
   `zn_hyos.c`).
+- HyperOS runtime specialization is dispatched right after the original
+  `selinux_android_setcontext` returns, with `process_name` taken from
+  `/proc/self/cmdline` (falling back to thread comm or package name) and
+  child hooks unhooked using the saved original pointers. Companion requests
+  from specialized children are brokered over an inherited `AF_UNIX`
+  `SOCK_DGRAM` socketpair registered with `zygiskd` while the spawner is
+  still root, avoiding both a `fork` hook and `/data/adb` DAC denials.
+  `zn_inline_hook` relocates AArch64 PC-relative instructions into the
+  trampoline pool, and `zn_plt_hook` resolves ELF header addresses from
+  `dl_iterate_phdr`.
 
 The ksud startup guard is now wired to post-fs-data with a two-second readiness
 budget, current-boot attempt journal and a three-failed-boot latch. Safe mode
