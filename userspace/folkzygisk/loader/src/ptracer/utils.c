@@ -681,6 +681,16 @@ bool wait_linker_ready(int pid, uintptr_t *out_libc_init_resolved, uintptr_t *ou
   char pid_str[11];
   snprintf(pid_str, sizeof(pid_str), "%d", pid);
 
+  char exe_link[32];
+  char exe_path[PATH_MAX];
+  snprintf(exe_link, sizeof(exe_link), "/proc/%d/exe", pid);
+  ssize_t exe_len = readlink(exe_link, exe_path, sizeof(exe_path) - 1);
+  if (exe_len > 0) {
+    exe_path[exe_len] = '\0';
+  } else {
+    exe_path[0] = '\0';
+  }
+
   struct maps_info *remote_map = parse_maps(pid_str);
   if (!remote_map) {
     LOGE("Failed to parse remote maps for pid %d", pid);
@@ -688,9 +698,15 @@ bool wait_linker_ready(int pid, uintptr_t *out_libc_init_resolved, uintptr_t *ou
     return false;
   }
 
+  *out_libc_init_got_slot = 0;
   for (size_t i = 0; i < remote_map->length; i++) {
     const struct map_entry *m = &remote_map->maps[i];
-    if (!m->path || m->offset != 0 || !strstr(m->path, "app_process")) continue;
+    if (!m->path || m->offset != 0) continue;
+
+    bool match = (exe_path[0] != '\0')
+        ? (strcmp(m->path, exe_path) == 0)
+        : (strstr(m->path, "app_process") != NULL);
+    if (!match) continue;
 
     uintptr_t bias = 0, got_off = 0;
     if (!find_jump_slot_got_offset(m->path, "__libc_init", &bias, &got_off)) {
@@ -702,9 +718,15 @@ bool wait_linker_ready(int pid, uintptr_t *out_libc_init_resolved, uintptr_t *ou
     }
 
     *out_libc_init_got_slot = ((uintptr_t)m->start - bias) + got_off;
+    break;
   }
 
   free_maps(remote_map);
+
+  if (*out_libc_init_got_slot == 0) {
+    LOGE("Failed to locate __libc_init GOT slot for pid %d (%s)", pid, exe_path);
+    return false;
+  }
 
   uintptr_t initial_value = 0;
   if (read_proc(pid, *out_libc_init_got_slot, &initial_value, sizeof(initial_value)) != sizeof(initial_value)) {

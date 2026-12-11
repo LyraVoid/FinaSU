@@ -1090,6 +1090,49 @@ void init_monitor() {
   monitor_ready = true;
   if (!update_status(NULL)) exit(1);
 
+  {
+    bool zn_64 = false;
+    if (match_zn_target("/system_ext/bin/hyos_spawner", &zn_64)) {
+      DIR *proc = opendir("/proc");
+      if (proc) {
+        struct dirent *de;
+        while ((de = readdir(proc)) != NULL) {
+          char *end = NULL;
+          long p = strtol(de->d_name, &end, 10);
+          if (!end || *end != '\0' || p <= 1) continue;
+
+          char exe_link[64], exe_buf[PATH_MAX];
+          snprintf(exe_link, sizeof(exe_link), "/proc/%ld/exe", p);
+          ssize_t n = readlink(exe_link, exe_buf, sizeof(exe_buf) - 1);
+          if (n <= 0) continue;
+          exe_buf[n] = '\0';
+          if (strcmp(exe_buf, "/system_ext/bin/hyos_spawner") != 0) continue;
+
+          char stat_path[64], stat_buf[256];
+          snprintf(stat_path, sizeof(stat_path), "/proc/%ld/stat", p);
+          FILE *sf = fopen(stat_path, "r");
+          if (!sf) continue;
+          bool is_init_child = false;
+          if (fgets(stat_buf, sizeof(stat_buf), sf) != NULL) {
+            char *rp = strrchr(stat_buf, ')');
+            int ppid = 0;
+            if (rp && sscanf(rp + 2, "%*c %d", &ppid) == 1 && ppid == 1) {
+              is_init_child = true;
+            }
+          }
+          fclose(sf);
+
+          if (is_init_child) {
+            LOGI("Restarting pre-started hyos_spawner (pid %ld) for ZN injection", p);
+            kill((pid_t)p, SIGTERM);
+            break;
+          }
+        }
+        closedir(proc);
+      }
+    }
+  }
+
   monitor_events_loop();
 
   monitor_ready = false;
