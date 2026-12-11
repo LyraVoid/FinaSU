@@ -117,7 +117,7 @@ class SecurityRepositoryImpl(
                     overrides[SecurityTarget.MODULE_DISABLE] = method
                 }
 
-                version < 3 && key == LEGACY_KEY_SETTINGS -> Unit
+                key in RETIRED_TARGETS || (version < 3 && key == LEGACY_KEY_SETTINGS) -> Unit
                 else -> {
                     val target = requireNotNull(SecurityTarget.fromKey(key)) { "Unknown policy target" }
                     overrides[target] = method

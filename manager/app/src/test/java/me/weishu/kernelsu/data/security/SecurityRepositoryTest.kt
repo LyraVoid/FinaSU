@@ -130,6 +130,22 @@ class SecurityRepositoryTest {
         assertFalse(prefs.values.getValue("config").contains("theme_import"))
     }
 
+    @Test fun versionThreeDropsRetiredOverridesAndKeepsFlashProtection() = runBlocking {
+        val prefs = Prefs()
+        prefs.values["config"] = """{"version":3,"default":"none","fallback":false,"targets":{"app_start":"biometric","theme_import":"none","module_flash":"biometric"}}"""
+
+        val repo = repository(prefs)
+        repo.initialize()
+
+        assertFalse(repo.state.value.storageError)
+        assertTrue(repo.state.value.config.enabled)
+        assertEquals(setOf(SecurityTarget.MODULE_FLASH), repo.state.value.config.protectedTargets)
+        val restored = repository(prefs)
+        restored.initialize()
+        assertFalse(restored.state.value.storageError)
+        assertEquals(repo.state.value.config, restored.state.value.config)
+    }
+
     @Test fun emptyUpgradeLeavesTheSwitchOff() = runBlocking {
         val prefs = Prefs()
         prefs.values["config"] = "{\"version\":4,\"targets\":[\"app_start\"]}"
