@@ -18,6 +18,12 @@
 
 typedef void (*zygisk_companion_entry)(int);
 
+struct zn_companion_module_abi {
+  int target_api_version;
+  void (*on_companion_loaded)(void);
+  void (*on_module_connected)(int fd);
+};
+
 struct companion_module_thread_args {
   int fd;
   zygisk_companion_entry entry;
@@ -35,15 +41,24 @@ zygisk_companion_entry load_module(int fd) {
   }
 
   void *entry = dlsym(handle, "zygisk_companion_entry");
-  if (!entry) {
-    LOGE("Failed to dlsym zygisk_companion_entry: %s", dlerror());
-
-    dlclose(handle);
-
-    return NULL;
+  if (entry) {
+    return (zygisk_companion_entry)entry;
   }
 
-  return (zygisk_companion_entry)entry;
+  struct zn_companion_module_abi *zn_comp =
+      (struct zn_companion_module_abi *)dlsym(handle, "zn_companion_module");
+  if (zn_comp && zn_comp->target_api_version >= 1 && zn_comp->target_api_version <= 4 &&
+      zn_comp->on_module_connected != NULL) {
+    if (zn_comp->on_companion_loaded) {
+      zn_comp->on_companion_loaded();
+    }
+    return zn_comp->on_module_connected;
+  }
+
+  LOGE("Failed to dlsym companion entry: %s", dlerror());
+  dlclose(handle);
+
+  return NULL;
 }
 
 /* WARNING: Dynamic memory based */

@@ -140,6 +140,18 @@ fun FolkZygiskPanelScreen() {
                         Detail(Icons.Filled.Extension, module.title, stringResource(R.string.fz_module_bits, module.abis))
                     }
                 }
+                SegmentedColumn(title = stringResource(R.string.fz_zn_targets)) {
+                    if (panel.znTargets.isEmpty()) item {
+                        Detail(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
+                    } else for (target in panel.znTargets) item {
+                        val pidText = if (target.pids.isEmpty()) {
+                            stringResource(R.string.fz_zn_not_running)
+                        } else {
+                            stringResource(R.string.fz_zn_pids, target.pids.joinToString(", "))
+                        }
+                        Detail(Icons.Filled.Memory, target.target, "${target.moduleTitle}\n$pidText")
+                    }
+                }
                 if (panel.actions.isNotEmpty()) SegmentedColumn(title = stringResource(R.string.action)) {
                     for (action in panel.actions) item {
                         val title = stringResource(action.title); val hint = stringResource(action.consequence)

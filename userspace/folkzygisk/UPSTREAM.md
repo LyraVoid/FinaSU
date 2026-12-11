@@ -58,6 +58,10 @@ FinaSU modifications recorded below were made on 2026-10-11.
 - Readiness is published only after init tracing and both event listeners are
   registered. ksud must still provide runtime directory ownership/labeling,
   single-monitor locking, bounded readiness waiting and liveness validation.
+- Added Zygisk Next API v4 target loading (`zn_modules.txt` scanning and
+  companion dispatch in `zygiskd`, target matching in `monitor.c`, injector
+  API and `/system_ext/bin/hyos_spawner` runtime hooks in `zn_api.c` and
+  `zn_hyos.c`).
 
 The ksud startup guard is now wired to post-fs-data with a two-second readiness
 budget, current-boot attempt journal and a three-failed-boot latch. Safe mode

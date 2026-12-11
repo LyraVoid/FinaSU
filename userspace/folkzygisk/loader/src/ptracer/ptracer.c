@@ -19,7 +19,7 @@
 #include "remote_csoloader.h"
 #include "folkzygisk_paths.h"
 
-bool inject_on_main(int pid, const char *lib_path, uintptr_t libc_init_target, uintptr_t libc_init_got_slot, bool is_tango) {
+bool inject_on_main(int pid, const char *lib_path, uintptr_t libc_init_target, uintptr_t libc_init_got_slot, int inject_flags) {
   LOGI("injecting %s to zygote %d via GOT hook", lib_path, pid);
 
   uintptr_t break_addr = (uintptr_t)((intptr_t)(-0x0F & ~1) | (intptr_t)(libc_init_target & 1));
@@ -102,7 +102,7 @@ bool inject_on_main(int pid, const char *lib_path, uintptr_t libc_init_target, u
   long args[3] = {
     (long)remote_base,
     (long)remote_size,
-    is_tango ? 1 : 0
+    (long)inject_flags
   };
   remote_call(pid, &regs, injector_entry, (uintptr_t)libc_return_addr, args, 3);
 
@@ -139,7 +139,7 @@ bool inject_on_main(int pid, const char *lib_path, uintptr_t libc_init_target, u
     return false;                             \
   }
 
-bool trace_zygote(int pid, bool tango_flag) {
+bool trace_zygote(int pid, int inject_flags) {
   LOGI("start tracing %d (tracer %d)", pid, getpid());
 
   /* INFO: Set value 0 to make compiler happy. */
@@ -183,7 +183,7 @@ bool trace_zygote(int pid, bool tango_flag) {
 
   if (STOPPED_WITH(SIGSTOP, PTRACE_EVENT_STOP)) {
     char *lib_path = FOLKZYGISK_ENGINE_DIR "/lib" LP_SELECT("", "64") "/libzygisk.so";
-    if (!inject_on_main(pid, lib_path, libc_init_resolved, libc_init_got_slot, tango_flag)) {
+    if (!inject_on_main(pid, lib_path, libc_init_resolved, libc_init_got_slot, inject_flags)) {
       LOGE("failed to inject");
 
       return false;

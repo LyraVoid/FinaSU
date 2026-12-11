@@ -21,6 +21,7 @@ data class FolkZygiskStatus(
     val canInstall: Boolean = false,
     val pendingRestart: Boolean = false,
     val modules: List<FolkZygiskModule> = emptyList(),
+    val znTargets: List<FolkZygiskZnTarget> = emptyList(),
 ) {
     /**
      * Whether anything is actually injecting through Zygisk, the same test the home card uses to
@@ -88,6 +89,22 @@ data class FolkZygiskStatus(
                             List(abis.length()) { abis.getString(it) })
                     }
                 }.orEmpty(),
+                znTargets = json.optJSONArray("zn_targets")?.let { array ->
+                    List(array.length()) { index ->
+                        val item = array.getJSONObject(index)
+                        val moduleId = item.getString("module_id")
+                        val pidsArray = item.optJSONArray("pids")
+                        val pids = if (pidsArray == null) emptyList() else {
+                            List(pidsArray.length()) { pidsArray.getInt(it) }
+                        }
+                        FolkZygiskZnTarget(
+                            target = item.getString("target"),
+                            moduleId = moduleId,
+                            moduleName = item.optString("module_name").ifBlank { moduleId },
+                            pids = pids,
+                        )
+                    }
+                }.orEmpty(),
                 runtime = runtime,
                 engineVersion = engine?.opt("installed_version") as? String,
                 matchesAssets = engine?.opt("matches_embedded_assets") as? Boolean,
@@ -98,6 +115,13 @@ data class FolkZygiskStatus(
 }
 
 data class FolkZygiskModule(val id: String, val name: String, val abis: List<String>)
+
+data class FolkZygiskZnTarget(
+    val target: String,
+    val moduleId: String,
+    val moduleName: String,
+    val pids: List<Int>,
+)
 
 data class RuntimeStatus(val abis: Map<String, AbiStatus>)
 data class AbiStatus(val supported: Boolean, val injected: Boolean, val daemonRunning: Boolean,

@@ -36,11 +36,14 @@ data class AbiRow(val bits: String, val label: Int, val reason: String?, val dae
 
 data class ModuleRow(val title: String, val abis: String)
 
+data class ZnTargetRow(val target: String, val moduleTitle: String, val pids: List<Int>)
+
 data class PanelState(
     val phase: Phase,
     val actions: List<PanelAction>,
     val abis: List<AbiRow>,
     val modules: List<ModuleRow>,
+    val znTargets: List<ZnTargetRow>,
     val canToggle: Boolean,
 ) {
     val providing get() = phase == Phase.Injected || phase == Phase.Partial
@@ -90,6 +93,12 @@ fun mapStatus(status: FolkZygiskStatus, runtime: RuntimeStatus?): PanelState = w
             abi?.zygotePid?.takeIf { abi.supported && it > 0 })
     }, modules = modules.map {
         ModuleRow(if (it.name == it.id) it.name else "${it.name} (${it.id})", it.abis.joinToString(" / "))
+    }, znTargets = znTargets.map {
+        ZnTargetRow(
+            target = it.target,
+            moduleTitle = if (it.moduleName == it.moduleId) it.moduleName else "${it.moduleName} (${it.moduleId})",
+            pids = it.pids,
+        )
     },
         canToggle = enabled || engineAvailable && !startupBlocked && enableBlockers.isEmpty() && externalProviders.isEmpty())
 }

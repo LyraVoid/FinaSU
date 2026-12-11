@@ -11,15 +11,17 @@
 #define DAEMON_SET_ERROR_INFO LP_SELECT(9, 8)
 
 enum DaemonSocketAction {
-  ZygoteInjected         = 0,
-  GetProcessFlags        = 1,
-  GetInfo                = 2,
-  ReadModules            = 3,
-  RequestCompanionSocket = 4,
-  GetModuleDir           = 5,
-  ZygoteRestart          = 6,
-  UpdateMountNamespace   = 7,
-  RemoveModule           = 8
+  ZygoteInjected           = 0,
+  GetProcessFlags          = 1,
+  GetInfo                  = 2,
+  ReadModules              = 3,
+  RequestCompanionSocket   = 4,
+  GetModuleDir             = 5,
+  ZygoteRestart            = 6,
+  UpdateMountNamespace     = 7,
+  RemoveModule             = 8,
+  ReadZnModules            = 9,
+  RequestZnCompanionSocket = 10
 };
 
 enum ProcessFlags: uint32_t {

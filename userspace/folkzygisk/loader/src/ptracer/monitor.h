@@ -3,9 +3,12 @@
 
 #include <stdbool.h>
 
+#define INJECT_FLAG_TANGO (1 << 0)
+#define INJECT_FLAG_ZN    (1 << 1)
+
 void init_monitor();
 
-bool trace_zygote(int pid, bool is_tango);
+bool trace_zygote(int pid, int inject_flags);
 
 enum rezygiskd_command {
   START = 1,
