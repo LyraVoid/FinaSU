@@ -25,7 +25,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.itos.coui.backdrop.CouiBackdrop
@@ -48,6 +50,8 @@ internal fun ManagerCouiCompactHeader(
     title: @Composable () -> Unit,
     navigationIcon: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    windowInsets: WindowInsets = CouiTopAppBarDefaults.windowInsets,
+    height: Dp = CouiTopAppBarDefaults.height,
     belowTitle: @Composable () -> Unit,
 ) {
     val colors = managerTopAppBarColors()
@@ -63,8 +67,8 @@ internal fun ManagerCouiCompactHeader(
             CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .windowInsetsPadding(CouiTopAppBarDefaults.windowInsets)
-                        .height(CouiTopAppBarDefaults.height)
+                        .windowInsetsPadding(windowInsets)
+                        .height(height)
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -143,6 +147,8 @@ fun ManagerLargeTopAppBar(
     actions: @Composable RowScope.() -> Unit = {},
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     scrollBehavior: ManagerTopBarScrollBehavior? = null,
+    collapsedHeight: Dp = CouiTopAppBarDefaults.collapsedHeight,
+    collapsedTitleStyle: TextStyle = TextStyle.Default,
 ) {
     val backdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current)
     CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
@@ -154,6 +160,8 @@ fun ManagerLargeTopAppBar(
             windowInsets = windowInsets,
             backdrop = backdrop,
             scrollBehavior = scrollBehavior?.coui,
+            collapsedHeight = collapsedHeight,
+            collapsedTitleStyle = collapsedTitleStyle,
             colors = managerTopAppBarColors(),
         )
     }

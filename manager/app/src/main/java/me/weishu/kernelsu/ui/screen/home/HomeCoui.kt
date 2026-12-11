@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.home
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +41,9 @@ import me.weishu.kernelsu.media.MusicManager
 import me.weishu.kernelsu.ui.component.HomeTitleImage
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.LargeTopBarContentSpacing
+import me.weishu.kernelsu.ui.component.coui.LocalManagerCouiBodyBackdrop
+import me.weishu.kernelsu.ui.component.coui.ManagerCouiCompactHeader
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
-import me.weishu.kernelsu.ui.component.coui.ManagerTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.managerVerticalScroll
 import me.weishu.kernelsu.ui.component.coui.rememberManagerTopBarScrollBehavior
@@ -65,16 +68,19 @@ fun HomePagerCoui(
     val titleImage = homeTitleImageFile() != null
     val scrollBehavior = if (titleImage) null else rememberManagerTopBarScrollBehavior()
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
-    val topSpacing = if (titleImage) 0.dp else CouiPageDefaults.groupSpacing - LargeTopBarContentSpacing
+    val compactHeight = TopAppBarDefaults.TopAppBarExpandedHeight
 
     ExpressiveScaffold(
         topBar = {
             if (titleImage) {
-                ManagerTopAppBar(
+                ManagerCouiCompactHeader(
+                    backdrop = checkNotNull(LocalManagerCouiBodyBackdrop.current),
                     title = { HomeTitleImage(fitTitleSlot = true) },
                     navigationIcon = { PreviewTopBarNavigation() },
                     actions = { HomeCouiActions(state = state, actions = actions) },
                     windowInsets = insets,
+                    height = compactHeight,
+                    belowTitle = {},
                 )
             } else {
                 ManagerLargeTopAppBar(
@@ -83,12 +89,23 @@ fun HomePagerCoui(
                     actions = { HomeCouiActions(state = state, actions = actions) },
                     windowInsets = insets,
                     scrollBehavior = scrollBehavior,
+                    collapsedHeight = compactHeight,
+                    collapsedTitleStyle = MaterialTheme.typography.titleLarge,
                 )
             }
         },
         contentWindowInsets = insets,
         topBarScrollBehavior = scrollBehavior,
     ) { padding ->
+        val homePadding = if (scrollBehavior == null) padding else remember(padding, scrollBehavior) {
+            object : PaddingValues by padding {
+                override fun calculateTopPadding(): Dp {
+                    val expandedFraction = 1f - scrollBehavior.coui.state.collapsedFraction
+                    return (padding.calculateTopPadding() - LargeTopBarContentSpacing +
+                        CouiPageDefaults.groupSpacing * expandedFraction).coerceAtLeast(0.dp)
+                }
+            }
+        }
         HomeBody(
             modifier = Modifier
                 .fillMaxSize()
@@ -98,7 +115,7 @@ fun HomePagerCoui(
                 )
                 .managerVerticalScroll(
                     scrollState,
-                    Modifier.padding(padding).padding(top = topSpacing),
+                    Modifier.padding(homePadding),
                 )
                 .padding(horizontal = 16.dp),
             state = state,
