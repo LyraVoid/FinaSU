@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -29,7 +30,7 @@ struct companion_module_thread_args {
   zygisk_companion_entry entry;
 };
 
-zygisk_companion_entry load_module(int fd) {
+zygisk_companion_entry load_module(int fd, bool is_zn) {
   char path[PATH_MAX];
   snprintf(path, sizeof(path), "/proc/self/fd/%d", fd);
 
@@ -40,19 +41,26 @@ zygisk_companion_entry load_module(int fd) {
     return NULL;
   }
 
+  if (is_zn) {
+    struct zn_companion_module_abi *zn_comp =
+        (struct zn_companion_module_abi *)dlsym(handle, "zn_companion_module");
+    if (zn_comp && zn_comp->target_api_version >= 1 && zn_comp->target_api_version <= 4 &&
+        zn_comp->on_module_connected != NULL) {
+      if (zn_comp->on_companion_loaded) {
+        zn_comp->on_companion_loaded();
+      }
+      return zn_comp->on_module_connected;
+    }
+
+    LOGE("Failed to dlsym zn_companion_module: %s", dlerror());
+    dlclose(handle);
+
+    return NULL;
+  }
+
   void *entry = dlsym(handle, "zygisk_companion_entry");
   if (entry) {
     return (zygisk_companion_entry)entry;
-  }
-
-  struct zn_companion_module_abi *zn_comp =
-      (struct zn_companion_module_abi *)dlsym(handle, "zn_companion_module");
-  if (zn_comp && zn_comp->target_api_version >= 1 && zn_comp->target_api_version <= 4 &&
-      zn_comp->on_module_connected != NULL) {
-    if (zn_comp->on_companion_loaded) {
-      zn_comp->on_companion_loaded();
-    }
-    return zn_comp->on_module_connected;
   }
 
   LOGE("Failed to dlsym companion entry: %s", dlerror());
@@ -118,7 +126,16 @@ void companion_entry(int fd) {
 
   LOGI(" - Library fd: %d", library_fd);
 
-  zygisk_companion_entry module_entry = load_module(library_fd);
+  uint8_t is_zn = 0;
+  ret = read_uint8_t(fd, &is_zn);
+  if (ret != sizeof(uint8_t)) {
+    LOGE("Failed to read companion kind");
+    close(library_fd);
+
+    goto cleanup;
+  }
+
+  zygisk_companion_entry module_entry = load_module(library_fd, is_zn != 0);
   close(library_fd);
 
   if (module_entry == NULL) {

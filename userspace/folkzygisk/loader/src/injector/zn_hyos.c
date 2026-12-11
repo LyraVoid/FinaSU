@@ -10,6 +10,7 @@
 
 #include "logging.h"
 #include "plti.h"
+#include "zn_api.h"
 #include "zn_hyos.h"
 
 #define MAX_HYOS_MODULES 32
@@ -98,6 +99,7 @@ static int hook_selinux_android_setcontext(uid_t uid, bool is_system_server,
       snprintf(g_package_name, sizeof(g_package_name), "%s", pkgname);
     }
     g_pending_specialize = true;
+    zn_prepare_child_companions();
   }
 
   if (g_orig_setcontext) {
@@ -123,11 +125,13 @@ static int hook_pthread_setname_np(pthread_t thread, const char *name) {
       .se_info = g_se_info,
     };
 
+    LOGI("zn_hyos: specialize process=%s package=%s modules=%zu", name, pkg, g_hyos_module_count);
     for (size_t i = 0; i < g_hyos_module_count; i++) {
       if (g_hyos_modules[i].onAppSpecialized) {
         g_hyos_modules[i].onAppSpecialized(&args);
       }
     }
+    zn_close_unused_child_companions();
   }
 
   return rc;
@@ -216,6 +220,8 @@ void zn_hyos_install_hooks(void) {
   if (!ctx.setcontext_hooked || !ctx.setname_hooked) {
     LOGW("hyos: incomplete hooks (setcontext=%d, setname=%d)",
          ctx.setcontext_hooked, ctx.setname_hooked);
+  } else {
+    LOGI("hyos: installed hooks for %zu module(s)", g_hyos_module_count);
   }
   g_hooks_installed = true;
 }
