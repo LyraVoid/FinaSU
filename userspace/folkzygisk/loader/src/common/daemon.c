@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include <linux/un.h>
+#include <poll.h>
 #include <sys/socket.h>
 
 #include "logging.h"
@@ -426,6 +427,62 @@ int rezygiskd_connect_zn_companion(size_t index) {
   if (ok == 1) return fd;
 
   close(fd);
+  return -1;
+}
+
+bool rezygiskd_register_zn_broker(size_t index, int broker_fd) {
+  if (broker_fd < 0) return false;
+
+  int fd = rezygiskd_connect(1);
+  if (fd == -1) return false;
+
+  safe_write(write_uint8_t(fd, (uint8_t)RegisterZnCompanionBroker), "RegisterZnCompanionBroker action", return false);
+  safe_write(write_size_t(fd, index), "zn broker module index", return false);
+  if (write_fd(fd, broker_fd) == -1) {
+    close(fd);
+    return false;
+  }
+
+  uint8_t ok = 0;
+  safe_read(read_uint8_t(fd, &ok), "zn broker result", return false);
+  close(fd);
+  return ok == 1;
+}
+
+int rezygiskd_connect_zn_via_broker(int broker_fd) {
+  if (broker_fd < 0) return -1;
+
+  int sv[2] = { -1, -1 };
+  if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sv) != 0) {
+    PLOGE("socketpair for zn broker");
+    return -1;
+  }
+
+  if (write_fd(broker_fd, sv[1]) == -1) {
+    close(sv[0]);
+    close(sv[1]);
+    return -1;
+  }
+  close(sv[1]);
+
+  struct pollfd pfd = {
+    .fd = sv[0],
+    .events = POLLIN,
+    .revents = 0,
+  };
+  int ready = TEMP_FAILURE_RETRY(poll(&pfd, 1, 5000));
+  if (ready <= 0 || !(pfd.revents & POLLIN)) {
+    close(sv[0]);
+    return -1;
+  }
+
+  uint8_t ok = 0;
+  ssize_t n = TEMP_FAILURE_RETRY(read(sv[0], &ok, 1));
+  if (n == 1 && ok == 1) {
+    return sv[0];
+  }
+
+  close(sv[0]);
   return -1;
 }
 

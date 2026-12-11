@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/socket.h>
 #include <unistd.h>
 
 #include "daemon.h"
@@ -23,7 +24,7 @@
 struct loaded_zn_module {
   void *dl_handle;
   size_t daemon_index;
-  int preconnected_fd;
+  int broker_fd;
 };
 
 static struct loaded_zn_module g_loaded_modules[MAX_LOADED_ZN_MODULES];
@@ -35,14 +36,26 @@ static bool g_zn_plti_ready = false;
 
 struct phdr_find_ctx {
   uintptr_t base;
+  uintptr_t ehdr_addr;
   const char *name;
 };
 
 static int phdr_find_by_base(struct dl_phdr_info *info, size_t size, void *data) {
   (void)size;
   struct phdr_find_ctx *ctx = (struct phdr_find_ctx *)data;
-  if (info && (uintptr_t)info->dlpi_addr == ctx->base) {
+  if (!info) return 0;
+
+  uintptr_t ehdr_addr = (uintptr_t)info->dlpi_addr;
+  for (ElfW(Half) i = 0; i < info->dlpi_phnum; i++) {
+    if (info->dlpi_phdr[i].p_type == PT_LOAD && info->dlpi_phdr[i].p_offset == 0) {
+      ehdr_addr += (uintptr_t)info->dlpi_phdr[i].p_vaddr;
+      break;
+    }
+  }
+
+  if ((uintptr_t)info->dlpi_addr == ctx->base || ehdr_addr == ctx->base) {
     ctx->name = info->dlpi_name;
+    ctx->ehdr_addr = ehdr_addr;
     return 1;
   }
   return 0;
@@ -60,7 +73,11 @@ static int zn_plt_hook(void *base_addr, const char *symbol, void *hook_handler, 
     g_zn_plti_ready = true;
   }
 
-  struct phdr_find_ctx find = { .base = (uintptr_t)base_addr, .name = NULL };
+  struct phdr_find_ctx find = {
+    .base = (uintptr_t)base_addr,
+    .ehdr_addr = (uintptr_t)base_addr,
+    .name = NULL,
+  };
   dl_iterate_phdr(phdr_find_by_base, &find);
 
   const char *lib_name = find.name;
@@ -70,7 +87,7 @@ static int zn_plt_hook(void *base_addr, const char *symbol, void *hook_handler, 
     lib_name = fallback_name;
   }
 
-  plti_add_manual_lib(&g_zn_plti, lib_name, (uintptr_t)base_addr);
+  plti_add_manual_lib(&g_zn_plti, lib_name, find.ehdr_addr);
 
   void *backup = NULL;
   bool ok = plti_add_hook(&g_zn_plti, lib_name, symbol, hook_handler, &backup);
@@ -85,7 +102,7 @@ static int zn_plt_hook(void *base_addr, const char *symbol, void *hook_handler, 
 #if defined(__aarch64__)
 
 #define AARCH64_PATCH_SIZE 16
-#define TRAMPOLINE_SLOT_SIZE 32
+#define TRAMPOLINE_SLOT_SIZE 128
 
 struct inline_hook_rec {
   void *target;
@@ -99,12 +116,144 @@ static struct inline_hook_rec g_inline_hooks[MAX_INLINE_HOOKS];
 static uint8_t *g_tramp_pool = NULL;
 static size_t g_tramp_used = 0;
 
+static int64_t sign_extend(uint64_t val, unsigned bits) {
+  uint64_t shift = 64u - bits;
+  return (int64_t)(val << shift) >> shift;
+}
+
+static void emit_u32(uint8_t **out, uint32_t insn) {
+  memcpy(*out, &insn, sizeof(insn));
+  *out += sizeof(insn);
+}
+
+static void emit_u64(uint8_t **out, uint64_t val) {
+  memcpy(*out, &val, sizeof(val));
+  *out += sizeof(val);
+}
+
 static void write_aarch64_jump(void *dst, uintptr_t target_addr) {
   uint32_t *insns = (uint32_t *)dst;
   insns[0] = 0x58000050u; /* ldr x16, #8 */
   insns[1] = 0xd61f0200u; /* br x16 */
   uint64_t addr64 = (uint64_t)target_addr;
   memcpy(insns + 2, &addr64, sizeof(addr64));
+}
+
+/*
+ * Relocates a single AArch64 instruction from `pc` into `*out` so PC-relative
+ * loads and branches remain valid when executed from the trampoline pool.
+ */
+static void relocate_aarch64_insn(uint32_t insn, uintptr_t pc, uint8_t **out) {
+  /* ADRP Xd, #imm */
+  if ((insn & 0x9f000000u) == 0x90000000u) {
+    uint32_t rd = insn & 0x1fu;
+    uint64_t imm = (((insn >> 5) & 0x7ffffu) << 2) | ((insn >> 29) & 0x3u);
+    int64_t off = sign_extend(imm, 21) << 12;
+    uint64_t page = ((uint64_t)pc & ~0xfffULL) + (uint64_t)off;
+    emit_u32(out, 0x58000040u | rd); /* ldr Xd, #8 */
+    emit_u32(out, 0x14000003u);      /* b #12 */
+    emit_u64(out, page);
+    return;
+  }
+
+  /* ADR Xd, #imm */
+  if ((insn & 0x9f000000u) == 0x10000000u) {
+    uint32_t rd = insn & 0x1fu;
+    uint64_t imm = (((insn >> 5) & 0x7ffffu) << 2) | ((insn >> 29) & 0x3u);
+    int64_t off = sign_extend(imm, 21);
+    uint64_t addr = (uint64_t)pc + (uint64_t)off;
+    emit_u32(out, 0x58000040u | rd); /* ldr Xd, #8 */
+    emit_u32(out, 0x14000003u);      /* b #12 */
+    emit_u64(out, addr);
+    return;
+  }
+
+  /* B #imm */
+  if ((insn & 0xfc000000u) == 0x14000000u) {
+    int64_t off = sign_extend(insn & 0x03ffffffu, 26) << 2;
+    uint64_t dest = (uint64_t)pc + (uint64_t)off;
+    emit_u32(out, 0x58000050u); /* ldr x16, #8 */
+    emit_u32(out, 0xd61f0200u); /* br x16 */
+    emit_u64(out, dest);
+    return;
+  }
+
+  /* BL #imm */
+  if ((insn & 0xfc000000u) == 0x94000000u) {
+    int64_t off = sign_extend(insn & 0x03ffffffu, 26) << 2;
+    uint64_t dest = (uint64_t)pc + (uint64_t)off;
+    emit_u32(out, 0x100000beu); /* adr x30, #20 */
+    emit_u32(out, 0x58000050u); /* ldr x16, #8 */
+    emit_u32(out, 0xd61f0200u); /* br x16 */
+    emit_u64(out, dest);
+    return;
+  }
+
+  /* B.cond #imm */
+  if ((insn & 0xff000010u) == 0x54000000u) {
+    int64_t off = sign_extend((insn >> 5) & 0x7ffffu, 19) << 2;
+    uint64_t dest = (uint64_t)pc + (uint64_t)off;
+    uint32_t cond = insn & 0xfu;
+    if ((cond & 0xeu) != 0xeu) {
+      emit_u32(out, (insn & 0xff000010u) | (5u << 5) | (cond ^ 1u)); /* b.!cond #20 */
+    }
+    emit_u32(out, 0x58000050u); /* ldr x16, #8 */
+    emit_u32(out, 0xd61f0200u); /* br x16 */
+    emit_u64(out, dest);
+    return;
+  }
+
+  /* CBZ / CBNZ */
+  if ((insn & 0x7e000000u) == 0x34000000u) {
+    int64_t off = sign_extend((insn >> 5) & 0x7ffffu, 19) << 2;
+    uint64_t dest = (uint64_t)pc + (uint64_t)off;
+    uint32_t inv = ((insn ^ (1u << 24)) & 0xff00001fu) | (5u << 5);
+    emit_u32(out, inv);         /* cb(n)z Rt, #20 */
+    emit_u32(out, 0x58000050u); /* ldr x16, #8 */
+    emit_u32(out, 0xd61f0200u); /* br x16 */
+    emit_u64(out, dest);
+    return;
+  }
+
+  /* TBZ / TBNZ */
+  if ((insn & 0x7e000000u) == 0x36000000u) {
+    int64_t off = sign_extend((insn >> 5) & 0x3fffu, 14) << 2;
+    uint64_t dest = (uint64_t)pc + (uint64_t)off;
+    uint32_t inv = ((insn ^ (1u << 24)) & 0xfff8001fu) | (5u << 5);
+    emit_u32(out, inv);         /* tb(n)z Rt, #bit, #20 */
+    emit_u32(out, 0x58000050u); /* ldr x16, #8 */
+    emit_u32(out, 0xd61f0200u); /* br x16 */
+    emit_u64(out, dest);
+    return;
+  }
+
+  /* LDR (literal): GPR 32/64/SW or SIMD 32/64/128 */
+  if ((insn & 0x3b000000u) == 0x18000000u) {
+    uint32_t opc = (insn >> 30) & 0x3u;
+    bool is_simd = ((insn >> 26) & 0x1u) != 0;
+    if (opc != 3u) {
+      int64_t off = sign_extend((insn >> 5) & 0x7ffffu, 19) << 2;
+      uint64_t lit_addr = (uint64_t)pc + (uint64_t)off;
+      uint32_t rt = insn & 0x1fu;
+      uint32_t load_insn = 0;
+      if (!is_simd) {
+        if (opc == 0u) load_insn = 0xb9400200u | rt;      /* ldr Wt, [x16] */
+        else if (opc == 1u) load_insn = 0xf9400200u | rt; /* ldr Xt, [x16] */
+        else load_insn = 0xb9800200u | rt;                /* ldrsw Xt, [x16] */
+      } else {
+        if (opc == 0u) load_insn = 0xbd400200u | rt;      /* ldr St, [x16] */
+        else if (opc == 1u) load_insn = 0xfd400200u | rt; /* ldr Dt, [x16] */
+        else load_insn = 0x3dc00200u | rt;                /* ldr Qt, [x16] */
+      }
+      emit_u32(out, 0x58000070u); /* ldr x16, #12 */
+      emit_u32(out, load_insn);
+      emit_u32(out, 0x14000003u); /* b #12 */
+      emit_u64(out, lit_addr);
+      return;
+    }
+  }
+
+  emit_u32(out, insn);
 }
 
 static bool patch_code_bytes(void *target, const void *src, size_t len) {
@@ -164,9 +313,14 @@ static int zn_inline_hook(void *target, void *addr, void **original) {
   }
 
   uint8_t *tramp = g_tramp_pool + (g_tramp_used * TRAMPOLINE_SLOT_SIZE);
-  memcpy(tramp, target, AARCH64_PATCH_SIZE);
-  write_aarch64_jump(tramp + AARCH64_PATCH_SIZE, (uintptr_t)target + AARCH64_PATCH_SIZE);
-  __builtin___clear_cache((char *)tramp, (char *)tramp + TRAMPOLINE_SLOT_SIZE);
+  uint8_t *out = tramp;
+  const uint32_t *orig_insns = (const uint32_t *)target;
+  for (size_t i = 0; i < AARCH64_PATCH_SIZE / sizeof(uint32_t); i++) {
+    relocate_aarch64_insn(orig_insns[i], (uintptr_t)target + (i * sizeof(uint32_t)), &out);
+  }
+  write_aarch64_jump(out, (uintptr_t)target + AARCH64_PATCH_SIZE);
+  out += AARCH64_PATCH_SIZE;
+  __builtin___clear_cache((char *)tramp, (char *)out);
 
   uint8_t patch[AARCH64_PATCH_SIZE];
   write_aarch64_jump(patch, (uintptr_t)addr);
@@ -323,34 +477,14 @@ static void zn_for_each_symbols(struct ZnSymbolResolver *resolver,
   }
 }
 
-void zn_prepare_child_companions(void) {
-  for (size_t i = 0; i < g_loaded_count; i++) {
-    if (g_loaded_modules[i].preconnected_fd >= 0) {
-      close(g_loaded_modules[i].preconnected_fd);
-      g_loaded_modules[i].preconnected_fd = -1;
-    }
-    g_loaded_modules[i].preconnected_fd =
-        rezygiskd_connect_zn_companion(g_loaded_modules[i].daemon_index);
-  }
-}
-
-void zn_close_unused_child_companions(void) {
-  for (size_t i = 0; i < g_loaded_count; i++) {
-    if (g_loaded_modules[i].preconnected_fd >= 0) {
-      close(g_loaded_modules[i].preconnected_fd);
-      g_loaded_modules[i].preconnected_fd = -1;
-    }
-  }
-}
-
 static int zn_connect_companion(void *handle) {
   if (!handle) return -1;
   for (size_t i = 0; i < g_loaded_count; i++) {
     if (g_loaded_modules[i].dl_handle == handle) {
-      if (g_loaded_modules[i].preconnected_fd >= 0) {
-        int fd = g_loaded_modules[i].preconnected_fd;
-        g_loaded_modules[i].preconnected_fd = -1;
-        return fd;
+      if (g_loaded_modules[i].broker_fd >= 0) {
+        int fd = rezygiskd_connect_zn_via_broker(g_loaded_modules[i].broker_fd);
+        if (fd >= 0) return fd;
+        if (zn_hyos_in_child()) return -1;
       }
       return rezygiskd_connect_zn_companion(g_loaded_modules[i].daemon_index);
     }
@@ -414,9 +548,21 @@ void zn_entry(void) {
     }
 
     if (g_loaded_count < MAX_LOADED_ZN_MODULES) {
+      int broker_fd = -1;
+      if (zn_hyos_is_active()) {
+        int sv[2] = { -1, -1 };
+        if (socketpair(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0, sv) == 0) {
+          if (rezygiskd_register_zn_broker(list.entries[i].index, sv[1])) {
+            broker_fd = sv[0];
+          } else {
+            close(sv[0]);
+          }
+          close(sv[1]);
+        }
+      }
       g_loaded_modules[g_loaded_count].dl_handle = handle;
       g_loaded_modules[g_loaded_count].daemon_index = list.entries[i].index;
-      g_loaded_modules[g_loaded_count].preconnected_fd = -1;
+      g_loaded_modules[g_loaded_count].broker_fd = broker_fd;
       g_loaded_count++;
     }
 
