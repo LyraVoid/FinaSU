@@ -243,7 +243,19 @@ type zygisk_file file_type
 typeattribute zygisk_file mlstrustedobject
 allow zygote zygisk_file sock_file { read write }
 allow zygote adb_data_file dir search
-allow zygote adb_data_file file { read open getattr map }
+allow zygote adb_data_file file { read open getattr map execute }
+allow installd zygisk_file sock_file { read write }
+allow installd adb_data_file dir search
+allow installd adb_data_file file { read open getattr map execute }
+allow installd adb_data_file lnk_file read
+allow installd ksu unix_stream_socket connectto
+allow installd installd process execmem
+allow artd zygisk_file sock_file { read write }
+allow artd adb_data_file dir search
+allow artd adb_data_file file { read open getattr map execute }
+allow artd adb_data_file lnk_file read
+allow artd ksu unix_stream_socket connectto
+allow artd artd process execmem
 allow zygote ksu dir search
 allow zygote ksu file { read open getattr }
 allow zygote proc file { read open }

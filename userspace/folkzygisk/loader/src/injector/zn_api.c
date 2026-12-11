@@ -23,6 +23,7 @@
 struct loaded_zn_module {
   void *dl_handle;
   size_t daemon_index;
+  int preconnected_fd;
 };
 
 static struct loaded_zn_module g_loaded_modules[MAX_LOADED_ZN_MODULES];
@@ -322,10 +323,35 @@ static void zn_for_each_symbols(struct ZnSymbolResolver *resolver,
   }
 }
 
+void zn_prepare_child_companions(void) {
+  for (size_t i = 0; i < g_loaded_count; i++) {
+    if (g_loaded_modules[i].preconnected_fd >= 0) {
+      close(g_loaded_modules[i].preconnected_fd);
+      g_loaded_modules[i].preconnected_fd = -1;
+    }
+    g_loaded_modules[i].preconnected_fd =
+        rezygiskd_connect_zn_companion(g_loaded_modules[i].daemon_index);
+  }
+}
+
+void zn_close_unused_child_companions(void) {
+  for (size_t i = 0; i < g_loaded_count; i++) {
+    if (g_loaded_modules[i].preconnected_fd >= 0) {
+      close(g_loaded_modules[i].preconnected_fd);
+      g_loaded_modules[i].preconnected_fd = -1;
+    }
+  }
+}
+
 static int zn_connect_companion(void *handle) {
   if (!handle) return -1;
   for (size_t i = 0; i < g_loaded_count; i++) {
     if (g_loaded_modules[i].dl_handle == handle) {
+      if (g_loaded_modules[i].preconnected_fd >= 0) {
+        int fd = g_loaded_modules[i].preconnected_fd;
+        g_loaded_modules[i].preconnected_fd = -1;
+        return fd;
+      }
       return rezygiskd_connect_zn_companion(g_loaded_modules[i].daemon_index);
     }
   }
@@ -364,6 +390,8 @@ void zn_entry(void) {
     return;
   }
 
+  LOGI("zn: %s matched %zu module(s)", program, list.count);
+
   for (size_t i = 0; i < list.count; i++) {
     const char *lib_path = list.entries[i].lib_path;
     void *handle = dlopen(lib_path, RTLD_NOW | RTLD_LOCAL);
@@ -388,10 +416,12 @@ void zn_entry(void) {
     if (g_loaded_count < MAX_LOADED_ZN_MODULES) {
       g_loaded_modules[g_loaded_count].dl_handle = handle;
       g_loaded_modules[g_loaded_count].daemon_index = list.entries[i].index;
+      g_loaded_modules[g_loaded_count].preconnected_fd = -1;
       g_loaded_count++;
     }
 
     if (mod->onModuleLoaded) {
+      LOGI("zn: calling onModuleLoaded for %s", lib_path);
       mod->onModuleLoaded(handle, &g_zn_api);
     }
   }
