@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -55,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -182,8 +184,16 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
     )
 }
 
+internal fun LazyListScope.appearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    item("appearance") { AppearanceSettings(uiState, actions) }
+    item("layout") { AppearanceLayoutSettings(uiState, actions) }
+    item("title") { AdvancedTitleSettings(modifier = GroupModifier) }
+    item("home-info") { AppearanceHomeInfo(uiState, actions) }
+    item("density") { DisplayDensitySection(uiState, actions) }
+}
+
 @Composable
-fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActions) {
+private fun AppearanceSettings(uiState: SettingsUiState, actions: SettingsScreenActions) {
     val context = LocalContext.current
     var launcherIconStyle by remember { mutableStateOf(LauncherIconUtils.currentStyle(context)) }
     val launcherIconLabels = LauncherIconUtils.styles.associateWith { style ->
@@ -378,13 +388,17 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             }
         }
     )
+}
 
+@Composable
+private fun AppearanceLayoutSettings(uiState: SettingsUiState, actions: SettingsScreenActions) {
+    val context = LocalContext.current
     // Layout gathers the home screen's shape, the search pages' title treatment and the bottom
     // card, so everything that reshapes a page sits together. The three text rows below the card
     // picker only apply to the custom card, so they appear alongside it.
-    var editingCustomField by remember { mutableStateOf<SupportLinksCustomField?>(null) }
-    val customFieldEditorVisible = remember { mutableStateOf(false) }
-    val homeBadgeEditorVisible = remember { mutableStateOf(false) }
+    var editingCustomField by rememberSaveable { mutableStateOf<SupportLinksCustomField?>(null) }
+    val customFieldEditorVisible = rememberSaveable { mutableStateOf(false) }
+    val homeBadgeEditorVisible = rememberSaveable { mutableStateOf(false) }
     val customCardSelected = uiState.supportLinksStyle == SupportLinksStyle.CUSTOM
     SettingsColumn(
         modifier = GroupModifier,
@@ -634,9 +648,10 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
         },
         onDismiss = { customFieldEditorVisible.value = false },
     )
+}
 
-    AdvancedTitleSettings(modifier = GroupModifier)
-
+@Composable
+private fun AppearanceHomeInfo(uiState: SettingsUiState, actions: SettingsScreenActions) {
     // Optional rows only, mirroring FP: shortcuts to existing facts stay visible everywhere.
     val zygiskRowPresent = uiState.folkZygiskStatus?.providesImplementation() == true
     SettingsColumn(
@@ -698,8 +713,6 @@ fun AppearanceCategoryContent(uiState: SettingsUiState, actions: SettingsScreenA
             )
         }
     }
-
-    DisplayDensitySection(uiState, actions)
 }
 
 @Composable

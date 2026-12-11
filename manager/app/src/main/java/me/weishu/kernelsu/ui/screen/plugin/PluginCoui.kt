@@ -72,17 +72,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.boundsInRoot
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -129,9 +125,6 @@ import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.module.AdaptiveModuleButtonRow
 import me.weishu.kernelsu.ui.component.module.ModuleButtonConfig
 import me.weishu.kernelsu.ui.component.module.ModuleButtonRole
-import me.weishu.kernelsu.ui.navigation3.LocalNavOriginState
-import me.weishu.kernelsu.ui.navigation3.captureNavOrigin
-import me.weishu.kernelsu.ui.navigation3.navThemeSignature
 import me.weishu.kernelsu.ui.screen.module.ModuleButtonStyle
 import me.weishu.kernelsu.ui.screen.module.ModuleCardVisual
 import me.weishu.kernelsu.ui.screen.module.rememberModuleCardVisual
@@ -234,35 +227,7 @@ fun PluginPagerCoui(
                 scrollBehavior = scrollBehavior,
                 isContentScrolled = { listState.canScrollBackward },
                 navigationIcon = {
-                    val originState = LocalNavOriginState.current
-                    val density = LocalDensity.current
-                    val view = LocalView.current
-                    val originColor = CouiPageDefaults.themeColors(CouiTheme.isDark).card
-                    val originThemeSignature = navThemeSignature(MaterialTheme.colorScheme)
-                    var originBounds by remember { mutableStateOf(Rect.Zero) }
-                    ManagerTopBarButton(
-                        onClick = {
-                            val bounds = if (originBounds != Rect.Zero) {
-                                originBounds
-                            } else {
-                                with(density) {
-                                    Rect(24.dp.toPx(), 140.dp.toPx(), 144.dp.toPx(), 260.dp.toPx())
-                                }
-                            }
-                            originState.recordOrigin(
-                                captureNavOrigin(
-                                    view = view,
-                                    rect = bounds,
-                                    cornerRadius = with(density) { 20.dp.toPx() },
-                                    color = originColor,
-                                    themeSignature = originThemeSignature,
-                                    originId = "plugin-store",
-                                ),
-                            )
-                            actions.onOpenStore()
-                        },
-                        modifier = Modifier.onGloballyPositioned { originBounds = it.boundsInRoot() },
-                    ) {
+                    ManagerTopBarButton(onClick = actions.onOpenStore) {
                         Icon(
                             imageVector = Icons.Outlined.Cloud,
                             contentDescription = stringResource(R.string.plugin_store),
