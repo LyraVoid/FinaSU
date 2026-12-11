@@ -76,10 +76,11 @@ fun HomePager(
             // warnings and navigation agree again.
             CapabilityRepository.refresh()
             viewModel.refreshZygisk()
-            viewModel.refreshSusfs()
             if (!hasActivated) {
                 hasActivated = true
                 viewModel.refresh()
+            } else {
+                viewModel.refreshSusfs()
             }
         }
     }
