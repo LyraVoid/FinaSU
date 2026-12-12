@@ -1101,7 +1101,7 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                 {
                     // KPM is a module manager of its own, not a switch: the row
                     // opens the list so its state can report itself.
-                    SegmentedListItem(
+                    SettingsItem(
                         headlineContent = { Text(stringResource(id = R.string.settings_kpm)) },
                         supportingContent = { Text(stringResource(id = R.string.settings_kpm_summary)) },
                         leadingContent = { Icon(Icons.Filled.Extension, null) },
