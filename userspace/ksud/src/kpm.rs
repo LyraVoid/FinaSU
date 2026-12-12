@@ -237,8 +237,9 @@ pub fn boot_load() {
 ///
 /// This is the step that makes KPM possible at all: `kptools` injects
 /// KernelPatch into the kernel binary, exactly like APatch's on-device patcher.
-/// It refuses a kernel without `CONFIG_KALLSYMS_ALL`, because KernelPatch
-/// resolves symbols by name at runtime.
+/// KPatch-Next has initial support for kernels built with only
+/// `CONFIG_KALLSYMS=y`, so a missing `CONFIG_KALLSYMS_ALL` is no longer a hard
+/// refusal: `kptools` decides, and its error is reported when it cannot patch.
 pub fn patch_kernel(kernel: &[u8]) -> Result<Vec<u8>> {
     let kptools = binary("kptools")?;
     let kpimg = binary("kpimg")?;
@@ -259,7 +260,7 @@ pub fn patch_kernel(kernel: &[u8]) -> Result<Vec<u8>> {
         )
         .unwrap_or_default();
         if !info.contains("CONFIG_KALLSYMS_ALL=y") {
-            bail!("This kernel lacks CONFIG_KALLSYMS_ALL, which KernelPatch needs");
+            println!("- KernelPatch: CONFIG_KALLSYMS_ALL is not set; trying the reduced-symbol patch");
         }
         if info.contains("CONFIG_KPM=y") {
             bail!("This kernel already has KPM built in");
