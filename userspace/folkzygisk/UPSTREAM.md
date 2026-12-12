@@ -72,6 +72,12 @@ FinaSU modifications recorded below were made on 2026-10-11.
   `zn_inline_hook` relocates AArch64 PC-relative instructions into the
   trampoline pool, and `zn_plt_hook` resolves ELF header addresses from
   `dl_iterate_phdr`.
+- When ZN inject cannot remote-`openat` the library under `/data/adb`
+  (artd/installd), `remote_csoloader` falls back to a remote memfd
+  (`jit-cache`), copies the local `libzygisk.so` into it, and continues the
+  existing mmap-from-fd path. ksud sepolicy allows artd/installd tmpfs
+  read/write/getattr/map for that memfd. ZN module load also registers the
+  companion broker for every matched module, not only `hyos_spawner`.
 
 The ksud startup guard is now wired to post-fs-data with a two-second readiness
 budget, current-boot attempt journal and a three-failed-boot latch. Safe mode

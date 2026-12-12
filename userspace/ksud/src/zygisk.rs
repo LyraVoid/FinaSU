@@ -254,6 +254,7 @@ allow installd ksu lnk_file read
 allow installd ksu unix_stream_socket connectto
 allow installd zygote unix_stream_socket connectto
 allow installd installd process execmem
+allow installd tmpfs file { read write getattr map }
 allow artd zygisk_file sock_file { read write }
 allow artd adb_data_file dir search
 allow artd adb_data_file file { read open getattr map execute }
@@ -264,6 +265,7 @@ allow artd ksu lnk_file read
 allow artd ksu unix_stream_socket connectto
 allow artd zygote unix_stream_socket connectto
 allow artd artd process execmem
+allow artd tmpfs file { read write getattr map }
 allow zygote ksu dir search
 allow zygote ksu file { read open getattr }
 allow zygote proc file { read open }
