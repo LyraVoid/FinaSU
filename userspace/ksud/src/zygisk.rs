@@ -9,7 +9,7 @@ use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use std::fs::{self, File, OpenOptions};
-use std::io::Write;
+use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::Path;
@@ -688,6 +688,8 @@ pub enum Command {
     Status {
         #[arg(long)]
         json: bool,
+        #[arg(long)]
+        zn_targets: bool,
     },
     /// Enable FolkZygisk for the next boot
     Enable,
@@ -751,6 +753,18 @@ pub struct ZnTarget {
     pids: Vec<i32>,
 }
 
+fn module_name(root: &Path, id: &str) -> String {
+    fs::read_to_string(root.join("module.prop"))
+        .ok()
+        .and_then(|prop| {
+            prop.lines()
+                .find_map(|line| line.strip_prefix("name="))
+                .map(|name| name.trim().to_owned())
+        })
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| id.to_owned())
+}
+
 /// Modules the engine would load: a readable library per ABI, not disabled. Same rule as startup.
 fn zygisk_modules(modules: &Path) -> Result<Vec<ZygiskModule>> {
     let entries = match fs::read_dir(modules) {
@@ -774,15 +788,7 @@ fn zygisk_modules(modules: &Path) -> Result<Vec<ZygiskModule>> {
             .map(|(bits, _)| bits)
             .collect();
         if !abis.is_empty() {
-            let name = fs::read_to_string(root.join("module.prop"))
-                .ok()
-                .and_then(|prop| {
-                    prop.lines()
-                        .find_map(|line| line.strip_prefix("name="))
-                        .map(|name| name.trim().to_owned())
-                })
-                .filter(|name| !name.is_empty())
-                .unwrap_or_else(|| id.clone());
+            let name = module_name(&root, &id);
             found.push(ZygiskModule { id, name, abis });
         }
     }
@@ -797,106 +803,105 @@ fn zn_targets(modules: &Path, proc_root: &Path) -> Result<Vec<ZnTarget>> {
         Err(error) => return Err(error).context("Scan ZN modules"),
     };
 
-    let mut targets: Vec<(bool, String, String, String)> = Vec::new();
+    let mut targets = Vec::new();
+    let mut by_path = std::collections::BTreeMap::new();
+    let mut by_name = std::collections::BTreeMap::new();
     for entry in entries {
         let entry = entry?;
         let Some(id) = entry.file_name().to_str().map(str::to_owned) else {
             continue;
         };
-        let root = modules.join(&id);
-        if !root.is_dir() || root.join("disable").exists() || root.join("remove").exists() {
+        let root = entry.path();
+        if !entry.file_type()?.is_dir()
+            || root.join("disable").exists()
+            || root.join("remove").exists()
+        {
             continue;
         }
-        let manifest = root.join("zn_modules.txt");
-        let Ok(content) = fs::read_to_string(&manifest) else {
+        let Ok(content) = fs::read_to_string(root.join("zn_modules.txt")) else {
             continue;
         };
-        let name = fs::read_to_string(root.join("module.prop"))
-            .ok()
-            .and_then(|prop| {
-                prop.lines()
-                    .find_map(|line| line.strip_prefix("name="))
-                    .map(|name| name.trim().to_owned())
-            })
-            .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| id.clone());
-
+        let Ok(root) = root.canonicalize() else {
+            continue;
+        };
+        let name = module_name(&root, &id);
+        let mut seen = BTreeSet::new();
         for line in content.lines() {
-            let line = line.trim();
-            if line.is_empty() || line.starts_with('#') {
-                continue;
-            }
-            let Some((spec, _lib)) = line.split_once(char::is_whitespace) else {
-                continue;
-            };
-            let (by_path, target) = if let Some(p) = spec.strip_prefix("path=") {
-                (true, p.trim())
-            } else if let Some(n) = spec.strip_prefix("name=") {
-                (false, n.trim())
+            let mut fields = line
+                .split_ascii_whitespace()
+                .take_while(|word| !word.starts_with('#'));
+            let Some(spec) = fields.next() else { continue };
+            let (index, target) = if let Some(path) = spec.strip_prefix("path=") {
+                (&mut by_path, path)
+            } else if let Some(name) = spec.strip_prefix("name=") {
+                (&mut by_name, name)
             } else {
                 continue;
             };
-            if target.is_empty() {
+            let Some(lib) = fields.find(|word| *word != "companion") else {
+                continue;
+            };
+            let lib = if lib == "$moduleId" {
+                id.clone()
+            } else {
+                lib.replace("${moduleId}", &id)
+                    .replace("$moduleId/", &format!("{id}/"))
+            };
+            let Ok(path) = root.join(lib).canonicalize() else {
+                continue;
+            };
+            if target.is_empty() || !path.starts_with(&root) || !path.is_file() {
                 continue;
             }
-            if !targets.iter().any(|(_, t, m, _)| t == target && m == &id) {
-                targets.push((by_path, target.to_owned(), id.clone(), name.clone()));
+            let mut ident = [0; 16];
+            if File::open(path)
+                .and_then(|mut file| file.read_exact(&mut ident))
+                .is_err()
+                || &ident[..4] != b"\x7fELF"
+                || !matches!(ident[4], 1 | 2)
+                || !seen.insert(spec)
+            {
+                continue;
             }
+            index
+                .entry(target.to_owned())
+                .or_insert_with(Vec::new)
+                .push(targets.len());
+            targets.push(ZnTarget {
+                target: target.to_owned(),
+                module_id: id.clone(),
+                module_name: name.clone(),
+                pids: Vec::new(),
+            });
         }
     }
-
     if targets.is_empty() {
-        return Ok(Vec::new());
+        return Ok(targets);
     }
-
-    let mut running: Vec<(i32, Option<String>, Option<String>)> = Vec::new();
-    if let Ok(proc_entries) = fs::read_dir(proc_root) {
-        for entry in proc_entries.flatten() {
-            let Some(pid_str) = entry.file_name().to_str().map(str::to_owned) else {
-                continue;
-            };
-            let Ok(pid) = pid_str.parse::<i32>() else {
-                continue;
-            };
-            let pdir = entry.path();
-            let exe = fs::read_link(pdir.join("exe"))
-                .ok()
-                .and_then(|p| p.to_str().map(str::to_owned));
-            let comm = fs::read_to_string(pdir.join("comm"))
-                .ok()
-                .map(|s| s.trim().to_owned())
-                .filter(|s| !s.is_empty());
-            if exe.is_some() || comm.is_some() {
-                running.push((pid, exe, comm));
+    for entry in fs::read_dir(proc_root)?.flatten() {
+        let Some(pid) = entry
+            .file_name()
+            .to_str()
+            .and_then(|s| s.parse::<i32>().ok())
+        else {
+            continue;
+        };
+        let Ok(exe) = fs::read_link(entry.path().join("exe")) else {
+            continue;
+        };
+        let Some(path) = exe.to_str() else { continue };
+        let name = path.rsplit('/').next().unwrap_or(path);
+        for indices in [by_path.get(path), by_name.get(name)].into_iter().flatten() {
+            for &i in indices {
+                targets[i].pids.push(pid);
             }
         }
     }
-
-    let mut out = Vec::with_capacity(targets.len());
-    for (by_path, target, module_id, module_name) in targets {
-        let mut pids: Vec<i32> = running
-            .iter()
-            .filter_map(|(pid, exe, comm)| {
-                let matched = if by_path {
-                    exe.as_deref() == Some(target.as_str())
-                } else {
-                    let exe_base = exe.as_deref().and_then(|p| p.rsplit('/').next());
-                    exe_base == Some(target.as_str()) || comm.as_deref() == Some(target.as_str())
-                };
-                matched.then_some(*pid)
-            })
-            .collect();
-        pids.sort_unstable();
-        out.push(ZnTarget {
-            target,
-            module_id,
-            module_name,
-            pids,
-        });
+    for target in &mut targets {
+        target.pids.sort_unstable();
     }
-
-    out.sort_by(|a, b| a.target.cmp(&b.target).then(a.module_id.cmp(&b.module_id)));
-    Ok(out)
+    targets.sort_by(|a, b| a.target.cmp(&b.target).then(a.module_id.cmp(&b.module_id)));
+    Ok(targets)
 }
 
 pub fn provider_status() -> Result<ProviderStatus> {
@@ -908,7 +913,6 @@ pub fn provider_status() -> Result<ProviderStatus> {
     let external = providers(Path::new(MODULES), Path::new(UPDATES))?;
     let enabled = read_config(Path::new(CONFIG))?.enabled;
     let modules = zygisk_modules(Path::new(MODULES))?;
-    let zn_targets = zn_targets(Path::new(MODULES), Path::new("/proc"))?;
     let installed_version = crate::zygisk_assets::installed_version(
         Path::new(ENGINE).parent().context("Engine parent")?,
     )
@@ -940,7 +944,7 @@ pub fn provider_status() -> Result<ProviderStatus> {
             can_install,
         },
         modules,
-        zn_targets,
+        zn_targets: Vec::new(),
         startup_failures: guard.failures,
         startup_blocked: blocked,
         startup_failure_code: guard.last_issue.as_ref().map(|issue| issue.code.as_str()),
@@ -1264,8 +1268,14 @@ fn print_enable_hint() {
 pub fn run(command: &Command) -> Result<()> {
     let _lock = lock()?;
     match command {
-        Command::Status { json } => {
-            let status = provider_status()?;
+        Command::Status {
+            json,
+            zn_targets: details,
+        } => {
+            let mut status = provider_status()?;
+            if *details {
+                status.zn_targets = zn_targets(Path::new(MODULES), Path::new("/proc"))?;
+            }
             if *json {
                 println!("{}", serde_json::to_string(&status)?);
             } else {
@@ -1757,6 +1767,51 @@ mod tests {
         fs::write(&path, "broken")?;
         assert!(read_config(&path).is_err());
         assert!(write_config(&path, &Config { enabled: true }).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn zn_status_only_lists_configured_targets_and_exact_executables() -> Result<()> {
+        use std::os::unix::fs::symlink;
+        let dir = tempfile::tempdir()?;
+        let modules = dir.path().join("modules");
+        let root = modules.join("sample");
+        let proc = dir.path().join("proc");
+        fs::create_dir_all(&root)?;
+        assert!(zn_targets(&modules, &proc)?.is_empty());
+        fs::write(root.join("module.prop"), "name=Sample")?;
+        let mut ident = [0; 16];
+        ident[..5].copy_from_slice(b"\x7fELF\x02");
+        fs::write(root.join("sample.so"), ident)?;
+        fs::write(root.join("bad.so"), "invalid")?;
+        fs::write(modules.join("outside.so"), ident)?;
+        symlink("../outside.so", root.join("escape.so"))?;
+        fs::write(
+            root.join("zn_modules.txt"),
+            "name=one companion ${moduleId}.so # test\nname=one sample.so\npath=/bin/two sample.so companion\nname=bad bad.so\nname=missing missing.so\nname=empty companion # comment\nname=outside escape.so\n",
+        )?;
+        for (pid, exe) in [
+            (21, "/bin/one"),
+            (3, "/other/one"),
+            (9, "/bin/two"),
+            (8, "/other/two"),
+        ] {
+            let entry = proc.join(pid.to_string());
+            fs::create_dir_all(&entry)?;
+            symlink(exe, entry.join("exe"))?;
+            fs::write(entry.join("comm"), "one")?;
+        }
+        let rows = zn_targets(&modules, &proc)?;
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].module_name, "Sample");
+        assert_eq!(rows[0].target, "/bin/two");
+        assert_eq!(rows[0].pids, [9]);
+        assert_eq!(rows[1].pids, [3, 21]);
+        for marker in ["disable", "remove"] {
+            fs::write(root.join(marker), "")?;
+            assert!(zn_targets(&modules, &proc)?.is_empty());
+            fs::remove_file(root.join(marker))?;
+        }
         Ok(())
     }
 

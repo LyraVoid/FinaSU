@@ -430,12 +430,16 @@ class SettingsRepositoryImpl : SettingsRepository {
         }
     }
 
-    override suspend fun getFolkZygiskStatus(): Result<FolkZygiskStatus> =
+    override suspend fun getFolkZygiskStatus(includeZnTargets: Boolean): Result<FolkZygiskStatus> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val result = execKsudResult("zygisk status --json")
-                check(result.isSuccess) { "ksud zygisk status failed (exit ${result.code})" }
-                val payload = result.out.filter { it.isNotBlank() }
+                val command = "zygisk status --json"
+                val result = if (includeZnTargets) {
+                    execKsudResult("$command --zn-targets").takeUnless { it.code == 2 }
+                } else null
+                val response = result ?: execKsudResult(command)
+                check(response.isSuccess) { "ksud zygisk status failed (exit ${response.code})" }
+                val payload = response.out.filter { it.isNotBlank() }
                 check(payload.size == 1) { "Invalid ksud zygisk status output" }
                 FolkZygiskStatus.fromJson(JSONObject(payload.single()))
             }

@@ -49,7 +49,9 @@ data class ZnTargetLine(val target: String, val pids: List<Int>) {
         }
 }
 
-data class ZnModuleGroup(val moduleTitle: String, val targets: List<ZnTargetLine>)
+data class ZnModuleGroup(val moduleTitle: String, val targets: List<ZnTargetLine>) {
+    fun visibleTargets(expanded: Boolean) = if (expanded) targets else targets.take(1)
+}
 
 data class PanelState(
     val phase: Phase,
@@ -115,8 +117,8 @@ fun mapStatus(status: FolkZygiskStatus, runtime: RuntimeStatus?): PanelState = w
             ZnModuleGroup(
                 moduleTitle = if (name == moduleId) name else "$name ($moduleId)",
                 targets = rows
-                    .sortedBy { it.target }
-                    .map { ZnTargetLine(target = it.target, pids = it.pids) },
+                    .map { ZnTargetLine(target = it.target, pids = it.pids) }
+                    .sortedWith(compareBy({ it.processName != "hyos_spawner" }, { it.target })),
             )
         },
         canToggle = enabled || engineAvailable && !startupBlocked && enableBlockers.isEmpty() && externalProviders.isEmpty())

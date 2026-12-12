@@ -116,7 +116,7 @@ interface SettingsRepository {
     fun setSulogEnabled(enabled: Boolean): Boolean
 
     suspend fun getFolkMountStatus(): Result<FolkMountStatus>
-    suspend fun getFolkZygiskStatus(): Result<FolkZygiskStatus>
+    suspend fun getFolkZygiskStatus(includeZnTargets: Boolean = false): Result<FolkZygiskStatus>
     suspend fun getSuiStatus(): Result<SuiStatus>
     suspend fun setSuiEnabled(enabled: Boolean): Result<Unit>
     suspend fun repairSui(): Result<Unit>
