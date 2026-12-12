@@ -248,13 +248,21 @@ allow installd zygisk_file sock_file { read write }
 allow installd adb_data_file dir search
 allow installd adb_data_file file { read open getattr map execute }
 allow installd adb_data_file lnk_file read
+allow installd ksu dir search
+allow installd ksu file { read open getattr }
+allow installd ksu lnk_file read
 allow installd ksu unix_stream_socket connectto
+allow installd zygote unix_stream_socket connectto
 allow installd installd process execmem
 allow artd zygisk_file sock_file { read write }
 allow artd adb_data_file dir search
 allow artd adb_data_file file { read open getattr map execute }
 allow artd adb_data_file lnk_file read
+allow artd ksu dir search
+allow artd ksu file { read open getattr }
+allow artd ksu lnk_file read
 allow artd ksu unix_stream_socket connectto
+allow artd zygote unix_stream_socket connectto
 allow artd artd process execmem
 allow zygote ksu dir search
 allow zygote ksu file { read open getattr }

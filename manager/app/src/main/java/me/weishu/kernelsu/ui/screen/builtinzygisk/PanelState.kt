@@ -37,9 +37,18 @@ data class AbiRow(val bits: String, val label: Int, val reason: String?, val dae
 data class ModuleRow(val title: String, val abis: String)
 
 data class ZnTargetRow(val target: String, val moduleTitle: String, val pids: List<Int>) {
-    /** Basename for path= targets so the panel title stays short. */
-    val displayName: String
+    /** Process basename from a path= or name= target. */
+    val processName: String
         get() = target.substringAfterLast('/').ifEmpty { target }
+
+    /** User-facing title resource for well-known targets; null keeps processName. */
+    val titleRes: Int?
+        get() = when (processName) {
+            "hyos_spawner" -> R.string.fz_zn_name_hyos
+            "artd" -> R.string.fz_zn_name_artd
+            "installd" -> R.string.fz_zn_name_installd
+            else -> null
+        }
 }
 
 data class PanelState(
