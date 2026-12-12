@@ -96,7 +96,7 @@ fun PluginStoreScreenCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.plugin_store)) },
+                title = stringResource(R.string.plugin_store),
                 searchText = uiState.searchText,
                 onSearchTextChange = actions.onSearchTextChange,
                 onClearClick = actions.onClearSearch,

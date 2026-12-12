@@ -219,7 +219,7 @@ fun PluginPagerCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.plugin)) },
+                title = stringResource(R.string.plugin),
                 searchText = searchText,
                 onSearchTextChange = { searchText = it },
                 onClearClick = { searchText = "" },

@@ -64,20 +64,18 @@ internal fun FlashScreenCoui(
         )
     }
 
+    val title = stringResource(
+        when (state.flashingStatus) {
+            FlashingStatus.FLASHING -> R.string.flashing
+            FlashingStatus.SUCCESS -> R.string.flash_success
+            FlashingStatus.FAILED -> R.string.flash_failed
+        }
+    )
+
     ExpressiveScaffold(
         topBar = {
             ManagerTopAppBar(
-                title = {
-                    Text(
-                        stringResource(
-                            when (state.flashingStatus) {
-                                FlashingStatus.FLASHING -> R.string.flashing
-                                FlashingStatus.SUCCESS -> R.string.flash_success
-                                FlashingStatus.FAILED -> R.string.flash_failed
-                            }
-                        )
-                    )
-                },
+                title = title,
                 navigationIcon = { TopBarBackButton(onClick = actions.onBack) },
                 actions = {
                     ManagerTopBarButton(onClick = actions.onSaveLog) {

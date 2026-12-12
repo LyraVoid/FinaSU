@@ -164,7 +164,7 @@ internal fun NomountExclusionsCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.nomount_exclusions_title)) },
+                title = stringResource(R.string.nomount_exclusions_title),
                 searchText = query,
                 onSearchTextChange = { query = it },
                 onClearClick = { query = "" },

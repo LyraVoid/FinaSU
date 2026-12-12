@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -48,17 +49,20 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -84,7 +88,7 @@ import kotlin.math.roundToInt
 
 @Composable
 fun SearchAppBar(
-    title: @Composable () -> Unit,
+    title: String,
     searchText: String,
     onSearchTextChange: (String) -> Unit,
     onClearClick: () -> Unit,
@@ -155,7 +159,7 @@ fun SearchAppBar(
     if (compactCoui) {
         ManagerCouiCompactHeader(
             backdrop = toolbarBackdrop,
-            title = title,
+            title = { ManagerCompactTitle(title) },
             navigationIcon = { navigationIcon?.invoke() },
             actions = { actions() },
             belowTitle = searchField,
@@ -343,16 +347,30 @@ private val searchHeaderTitleEasing = CubicBezierEasing(.33f, 0f, .67f, 1f)
 @Composable
 private fun CouiSearchHeaderTitle(
     state: CouiCollapsingAppBarState,
-    title: @Composable () -> Unit,
+    title: String,
     navigationIcon: (@Composable () -> Unit)?,
     actions: (@Composable () -> Unit)?,
 ) {
     val colors = CouiTopAppBarDefaults.colors()
     val compactStyle = CouiTopAppBarDefaults.titleTextStyle()
-    val titleStyle = rememberCouiTextStyle(CouiTextKind.HomeTitle).copy(
+    val baseTitleStyle = rememberCouiTextStyle(CouiTextKind.HomeTitle).copy(
         fontFamily = compactStyle.fontFamily,
         fontWeight = compactStyle.fontWeight,
     )
+    val density = LocalDensity.current
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    var titleWidthPx by remember { mutableStateOf<Int?>(null) }
+    val fittedSize = rememberFittedTitleSize(
+        text = title,
+        base = baseTitleStyle,
+        maxWidth = titleWidthPx?.let { with(density) { it.toDp() } }
+            ?: (screenWidth - 44.dp).coerceAtLeast(1.dp),
+        maxHeight = (CouiTopAppBarDefaults.expandedHeight -
+            CouiCollapsingAppBarDefaults.titleOnlyTop).coerceAtLeast(1.dp),
+        minSize = LargeTitleMinSize,
+    )
+    val titleStyle = if (fittedSize == baseTitleStyle.fontSize) baseTitleStyle
+        else baseTitleStyle.withScaledFontSize(fittedSize)
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     // Keep the COUI large title and button placement inside the shared search surface.
     Layout(
@@ -366,12 +384,27 @@ private fun CouiSearchHeaderTitle(
                     CompositionLocalProvider(LocalContentColor provides colors.actionIconColor) { actions?.invoke() }
                 }
             }
-            Box(Modifier.semantics { heading() }) {
+            Box(
+                Modifier.semantics { heading() }
+                    .fillMaxWidth()
+                    .onGloballyPositioned { coordinates ->
+                        if (state.collapsedFraction == 0f) {
+                            val width = coordinates.size.width
+                            if (width > 0 && titleWidthPx != width) titleWidthPx = width
+                        }
+                    },
+            ) {
                 CompositionLocalProvider(
                     LocalContentColor provides colors.titleColor,
                     LocalTextStyle provides titleStyle,
-                    content = title,
-                )
+                ) {
+                    Text(
+                        text = title,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         },
     ) { children, constraints ->

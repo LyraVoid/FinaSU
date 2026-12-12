@@ -83,7 +83,7 @@ internal fun MyThemesCoui(
         snackbarHost = { SnackBarHost(hostState = snackbarHostState) },
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.my_themes_title)) },
+                title = stringResource(R.string.my_themes_title),
                 searchText = viewModel.localSearchQuery,
                 onSearchTextChange = viewModel::onLocalSearchQueryChange,
                 onClearClick = { viewModel.onLocalSearchQueryChange("") },

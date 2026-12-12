@@ -121,7 +121,7 @@ fun SuiPermissionsCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.sui_api_title)) },
+                title = stringResource(R.string.sui_api_title),
                 searchText = uiState.search,
                 onSearchTextChange = actions.onSearchTextChange,
                 onClearClick = actions.onClearSearch,

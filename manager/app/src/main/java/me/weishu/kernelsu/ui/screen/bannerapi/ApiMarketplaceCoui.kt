@@ -107,7 +107,7 @@ internal fun ApiMarketplaceCoui(
         snackbarHost = { SnackBarHost(hostState = snackbarHostState) },
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.api_marketplace_title)) },
+                title = stringResource(R.string.api_marketplace_title),
                 searchText = searchText,
                 onSearchTextChange = { searchText = it },
                 onClearClick = { searchText = "" },

@@ -352,7 +352,7 @@ private fun TopBar(
 ) {
     val haptic = LocalHapticFeedback.current
     ManagerLargeTopAppBar(
-        title = { Text(stringResource(R.string.profile)) },
+        title = stringResource(R.string.profile),
         navigationIcon = {
             TopBarBackButton(onClick = onBack)
         },

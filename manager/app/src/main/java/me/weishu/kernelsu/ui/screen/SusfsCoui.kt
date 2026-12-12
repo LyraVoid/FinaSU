@@ -88,7 +88,7 @@ internal fun SusfsCoui(
     ExpressiveScaffold(
         topBar = {
             ManagerLargeTopAppBar(
-                title = { Text(stringResource(R.string.susfs_title)) },
+                title = stringResource(R.string.susfs_title),
                 navigationIcon = { TopBarBackButton(onClick = { navigator.pop() }) },
                 actions = {
                     ManagerTopBarButton(onClick = viewModel::refresh, enabled = !state.busy) {

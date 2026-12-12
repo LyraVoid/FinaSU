@@ -141,7 +141,7 @@ fun ModuleRepoScreenCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.module_repos)) },
+                title = stringResource(R.string.module_repos),
                 searchText = state.searchStatus.searchText,
                 onSearchTextChange = actions.onSearchTextChange,
                 onClearClick = actions.onClearSearch,

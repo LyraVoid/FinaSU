@@ -174,7 +174,7 @@ fun KernelModuleScreenCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.kernel_modules)) },
+                title = stringResource(R.string.kernel_modules),
                 searchText = state.searchText,
                 onSearchTextChange = actions.onSearchTextChange,
                 onClearClick = { actions.onSearchTextChange("") },

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -35,7 +34,7 @@ fun ManagerPageScaffold(
         ExpressiveScaffold(
             topBar = {
                 ManagerTopAppBar(
-                    title = { Text(title) },
+                    title = title,
                     navigationIcon = navigationIcon,
                     actions = actions,
                     windowInsets = insets,
@@ -52,7 +51,7 @@ fun ManagerPageScaffold(
     ExpressiveScaffold(
         topBar = {
             ManagerLargeTopAppBar(
-                title = { Text(title) },
+                title = title,
                 navigationIcon = navigationIcon,
                 actions = actions,
                 windowInsets = insets,

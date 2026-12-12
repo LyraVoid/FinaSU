@@ -107,7 +107,7 @@ fun SulogScreenCoui(
     ExpressiveScaffold(
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.settings_sulog)) },
+                title = stringResource(R.string.settings_sulog),
                 searchText = localSearchText,
                 onSearchTextChange = {
                     localSearchText = it

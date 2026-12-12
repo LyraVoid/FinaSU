@@ -47,7 +47,7 @@ fun AboutScreenCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             ManagerLargeTopAppBar(
-                title = { Text(state.title) },
+                title = state.title,
                 navigationIcon = {
                     TopBarBackButton(onClick = actions.onBack)
                 },

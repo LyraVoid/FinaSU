@@ -85,7 +85,7 @@ internal fun ExecuteModuleActionScreenCoui(
     ExpressiveScaffold(
         topBar = {
             ManagerTopAppBar(
-                title = { Text(stringResource(R.string.action)) },
+                title = stringResource(R.string.action),
                 navigationIcon = { TopBarBackButton(onClick = actions.onBack) },
                 actions = {
                     ManagerTopBarButton(onClick = actions.onSaveLog) {

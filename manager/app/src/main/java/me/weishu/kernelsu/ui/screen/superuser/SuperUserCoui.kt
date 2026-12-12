@@ -103,7 +103,7 @@ fun SuperUserPagerCoui(
         topBarScrollBehavior = scrollBehavior,
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.superuser)) },
+                title = stringResource(R.string.superuser),
                 searchText = localSearchText,
                 onSearchTextChange = {
                     localSearchText = it

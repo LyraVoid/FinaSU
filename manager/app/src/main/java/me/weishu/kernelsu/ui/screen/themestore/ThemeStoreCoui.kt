@@ -163,7 +163,7 @@ internal fun ThemeStoreCoui(
         snackbarHost = { SnackBarHost(hostState = snackbarHostState) },
         topBar = {
             SearchAppBar(
-                title = { Text(stringResource(R.string.theme_store_title)) },
+                title = stringResource(R.string.theme_store_title),
                 searchText = viewModel.searchQuery,
                 onSearchTextChange = viewModel::onSearchQueryChange,
                 onClearClick = { viewModel.onSearchQueryChange("") },
