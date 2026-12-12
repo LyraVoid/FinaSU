@@ -48,10 +48,12 @@ import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import org.json.JSONObject
 
 @Composable
-private fun Detail(icon: ImageVector, title: String, value: String, click: (() -> Unit)? = null, enabled: Boolean = true) {
+private fun Detail(icon: ImageVector, title: String, value: String?, click: (() -> Unit)? = null, enabled: Boolean = true) {
     me.weishu.kernelsu.ui.component.material.SegmentedListItem(modifier = Modifier.semantics(mergeDescendants = true) {},
         leadingContent = { Icon(icon, null) },
-        headlineContent = { Text(title) }, supportingContent = { Text(value) }, onClick = click, enabled = enabled)
+        headlineContent = { Text(title) },
+        supportingContent = if (value != null) ({ Text(value) }) else null,
+        onClick = click, enabled = enabled)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -134,7 +136,7 @@ fun FolkZygiskPanelScreen() {
                         true -> stringResource(R.string.fz_match); false -> stringResource(R.string.fz_update); null -> unknown
                     }) }
                     item { Detail(Icons.Filled.RestartAlt, stringResource(if (status.enabled) R.string.folkzygisk_next_enabled else R.string.folkzygisk_next_disabled),
-                        if (status.pendingRestart || status.rebootRequired == true) stringResource(R.string.folkzygisk_reboot_required) else unknown) }
+                        if (status.pendingRestart || status.rebootRequired == true) stringResource(R.string.folkzygisk_reboot_required) else null) }
                 }
                 SegmentedColumn(title = stringResource(R.string.module)) {
                     if (panel.modules.isEmpty()) item {

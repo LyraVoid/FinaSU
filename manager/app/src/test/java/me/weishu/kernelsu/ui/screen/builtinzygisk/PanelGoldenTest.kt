@@ -28,6 +28,16 @@ class PanelGoldenTest {
         }
     }
 
+    @Test fun collapsedSummaryPrefersRunningTargetsWithoutReorderingDetails() {
+        val idle = ZnTargetLine("hyos_spawner", emptyList())
+        val running = ZnTargetLine("installd", listOf(3752))
+        val group = ZnModuleGroup("Sample", listOf(idle, running))
+        assertEquals(listOf(running), group.visibleTargets(false))
+        assertEquals(listOf(idle, running), group.visibleTargets(true))
+        val stopped = group.copy(targets = listOf(idle, running.copy(pids = emptyList())))
+        assertEquals(listOf(idle), stopped.visibleTargets(false))
+    }
+
     @Test fun contract() {
         data class Case(val file: String, val phase: Phase, val title: Int, val actions: List<PanelAction>)
         val cases = listOf(
