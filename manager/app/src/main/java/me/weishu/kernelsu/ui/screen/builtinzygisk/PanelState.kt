@@ -36,7 +36,11 @@ data class AbiRow(val bits: String, val label: Int, val reason: String?, val dae
 
 data class ModuleRow(val title: String, val abis: String)
 
-data class ZnTargetRow(val target: String, val moduleTitle: String, val pids: List<Int>)
+data class ZnTargetRow(val target: String, val moduleTitle: String, val pids: List<Int>) {
+    /** Basename for path= targets so the panel title stays short. */
+    val displayName: String
+        get() = target.substringAfterLast('/').ifEmpty { target }
+}
 
 data class PanelState(
     val phase: Phase,
