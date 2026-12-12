@@ -21,8 +21,7 @@ enum DaemonSocketAction {
   UpdateMountNamespace     = 7,
   RemoveModule             = 8,
   ReadZnModules            = 9,
-  RequestZnCompanionSocket = 10,
-  RegisterZnCompanionBroker = 11
+  RequestZnCompanionSocket = 10
 };
 
 enum ProcessFlags: uint32_t {

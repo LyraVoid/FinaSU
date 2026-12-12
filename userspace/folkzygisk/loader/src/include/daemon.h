@@ -16,8 +16,7 @@ enum rezygiskd_actions {
   UpdateMountNamespace,
   RemoveModule,
   ReadZnModules,
-  RequestZnCompanionSocket,
-  RegisterZnCompanionBroker
+  RequestZnCompanionSocket
 };
 
 struct zn_module_entry {
@@ -88,9 +87,5 @@ bool rezygiskd_read_zn_modules(const char *program, struct zn_modules_list *list
 void free_zn_modules(struct zn_modules_list *list);
 
 int rezygiskd_connect_zn_companion(size_t index);
-
-bool rezygiskd_register_zn_broker(size_t index, int broker_fd);
-
-int rezygiskd_connect_zn_via_broker(int broker_fd);
 
 #endif /* DAEMON_H */
