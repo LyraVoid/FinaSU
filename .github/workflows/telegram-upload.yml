@@ -19,8 +19,8 @@ name: Telegram artifact upload
 #      The `id` field is the chat_id (supergroups start with -100).
 #
 # Triggers:
-#   * push to main / master / panxcz, or a v* tag
-#   * published release (its assets are downloaded)
+#   * push to main / master / panxcz
+#   * published release (its APK assets are downloaded)
 #   * manual workflow_dispatch with a custom path list
 #   * push to panxcz triggers the LKM build, which sends its own APK through
 #     the `telegram` job inside panxcz-lkm.yml (a workflow_run trigger cannot
@@ -32,7 +32,6 @@ name: Telegram artifact upload
 on:
   push:
     branches: [main, master, panxcz]
-    tags: ["v*"]
   release:
     types: [published]
   workflow_dispatch:
@@ -40,7 +39,7 @@ on:
       paths:
         description: "Space-separated files, directories or globs to upload"
         required: false
-        default: "dist/ build/ release/ *.zip *.apk"
+        default: "dist/ build/ release/ *.apk"
       caption:
         description: "Extra line appended to the message"
         required: false
@@ -60,7 +59,7 @@ env:
   MAX_BYTES: "47000000"
   SPLIT_BYTES: "45M"
   # Names accepted from a triggering build run. Workspace paths are always kept.
-  INCLUDE_GLOBS: "*.apk *.zip *.exe *.dll *.tar.gz *.7z *.ko"
+  INCLUDE_GLOBS: "*.apk"
 
 jobs:
   collect:
@@ -81,12 +80,12 @@ jobs:
           set -euo pipefail
           mkdir -p incoming
           gh release download "${{ github.event.release.tag_name }}" \
-            --repo "$GITHUB_REPOSITORY" --dir incoming --clobber || true
+            --repo "$GITHUB_REPOSITORY" --dir incoming --clobber --pattern '*.apk' || true
 
       - name: Gather files
         id: scan
         env:
-          PATHS: ${{ github.event.inputs.paths || 'dist/ build/ release/ *.zip *.apk' }}
+          PATHS: ${{ github.event.inputs.paths || 'dist/ build/ release/ *.apk' }}
         run: |
           set -euo pipefail
           rm -rf staging && mkdir -p staging

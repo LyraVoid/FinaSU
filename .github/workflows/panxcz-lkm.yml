@@ -395,7 +395,8 @@ jobs:
         with:
           tag_name: panxcz-lkm-all-kmi
           name: PanxCZ FinaSU LKM (all GKI KMI)
-          prerelease: true
+          prerelease: false
+          make_latest: true
           body: |
             FinaSU manager for GKI arm64 devices, signed with this fork's key.
 
@@ -423,6 +424,8 @@ jobs:
             ko/*.ko
             guards/*.ko
             target/aarch64-linux-android/release/ksud
+            userspace/ksud/bin/aarch64/ksuinit
+          if-no-files-found: error
 
   # Delivery cannot live in a separate workflow: `workflow_run` only fires for
   # workflows that exist on the default branch, and this build runs from
@@ -473,7 +476,8 @@ jobs:
           fi
 
           shopt -s nullglob
-          files=(payload/dist/*.apk payload/finasu-panxcz-all-kmi.zip payload/legacy/*.zip)
+          # Telegram gets the manager APK only; the module bundle stays on the release.
+          files=(payload/dist/*.apk)
           if [ "${#files[@]}" -eq 0 ]; then
             echo "::warning::Build succeeded but produced no files to send."
             exit 0
@@ -510,5 +514,3 @@ jobs:
               echo "Sent $name ($size bytes)"
             fi
           done
-            userspace/ksud/bin/aarch64/ksuinit
-          if-no-files-found: error
