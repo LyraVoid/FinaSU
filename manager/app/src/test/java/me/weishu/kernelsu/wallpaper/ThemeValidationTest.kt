@@ -54,7 +54,7 @@ class ThemeValidationTest {
         val json = JSONObject()
         ThemeValidation.validate(json, emptyMap())
         assertEquals("indigo", json.getString("customColor"))
-        assertEquals("kernelsu", json.getString("homeLayoutStyle"))
+        assertEquals("circle", json.getString("homeLayoutStyle"))
         assertTrue(json.getBoolean("nightModeFollowSys"))
         assertFalse(json.has("appLanguage"))
     }

@@ -157,7 +157,7 @@ FRUIT_SALAD MONOCHROME FIDELITY CONTENT
 
 :::: warning 缺失设置不总是“保留当前值”
 
-导入校验会为一组历史字段补入默认值，包括 `customColor=indigo`、`homeLayoutStyle=kernelsu`（GridUI）、`statsTopLayout=list`、`nightModeFollowSys=true`、`useSystemDynamicColor=true`、`colorGenerationMode=classic`、`colorStandard=MD3_2021`、`colorStyle=TONAL_SPOT`、`colorContrast=STANDARD` 和 `isListWorkingCardModeHidden=false`。因此旧主题或纯配置主题可能被规范化到这些默认值。`appLanguage` 不在补默认列表内，`uiStyle` 也不补——缺少它时按管理器当前的默认皮肤处理。
+导入校验会为一组历史字段补入默认值，包括 `customColor=indigo`、`homeLayoutStyle=circle`（CircleUI）、`statsTopLayout=list`、`nightModeFollowSys=true`、`useSystemDynamicColor=true`、`colorGenerationMode=classic`、`colorStandard=MD3_2021`、`colorStyle=TONAL_SPOT`、`colorContrast=STANDARD` 和 `isListWorkingCardModeHidden=false`。因此旧主题或纯配置主题可能被规范化到这些默认值。`appLanguage` 不在补默认列表内，`uiStyle` 也不补——缺少它时按管理器当前的默认皮肤处理。
 
 ::::
 

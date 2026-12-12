@@ -24,7 +24,7 @@ object HomeLayoutStyle {
     const val STATS = "stats"
 
     /** Layout used when the preference is missing or holds an unsupported token. */
-    const val DEFAULT = GRID
+    const val DEFAULT = CIRCLE
 
     /** Normalise a stored value to a supported token. */
     fun fromValue(value: String?): String = when (value) {
