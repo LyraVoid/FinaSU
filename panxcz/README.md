@@ -2,8 +2,8 @@
 
 Every change here is about installing root as a loadable module on a GKI device
 with SUSFS in the same ramdisk, and about making BRENE's hardening work without
-installing BRENE. The tree is rebased on `LyraVoid/FinaSU@9b32bde4` (the upstream
-state this fork tracks), and the diff is deliberately small:
+installing BRENE. The tree is rebased on `LyraVoid/FinaSU@v2.0.2` (the upstream
+release this fork tracks), and the diff is deliberately small:
 
 1. **`boot_patch` writes the SUSFS guard into the ramdisk.** The stock
    `boot-patch` already adds `init` (ksuinit) and the `<kmi>_kernelsu.ko` that
@@ -48,7 +48,9 @@ state this fork tracks), and the diff is deliberately small:
    on the kernel block before repacking, which is what gives the kernel the
    KernelPatch syscall; afterwards `ksud kpm install|load|unload|remove|status`
    drives it, and `/data/adb/kp-next/kpm/*.kpm` is loaded at the service stage
-   the same way the module's `service.sh` did. No module, no WebUI, and the
+   the same way the module's `service.sh` did. A kernel with only
+   `CONFIG_KALLSYMS=y` is no longer refused: KPatch-Next's reduced-symbol patch
+   is attempted, and `kptools`' own error is reported if it cannot patch. No module, no WebUI, and the
    existing `/data/adb/kp-next` layout keeps working. The manager's Settings →
    KernelPatch modules page installs, loads, unloads and removes KPMs, and the
    Install screen's advanced options carry a **KernelPatch (KPM)** switch that
