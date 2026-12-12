@@ -60,4 +60,7 @@
     <string name="fz_no_zn_targets">没有模块使用 Zygisk Next API。</string>
     <string name="fz_zn_process_count">%1$d 个进程</string>
     <string name="fz_zn_idle">当前无实例</string>
+    <string name="fz_zn_name_hyos">澎湃运行时</string>
+    <string name="fz_zn_name_artd">ART 编译服务</string>
+    <string name="fz_zn_name_installd">安装服务</string>
 </resources>

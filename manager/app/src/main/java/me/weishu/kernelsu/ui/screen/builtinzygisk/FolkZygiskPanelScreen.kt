@@ -144,12 +144,13 @@ fun FolkZygiskPanelScreen() {
                     if (panel.znTargets.isEmpty()) item {
                         Detail(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
                     } else for (target in panel.znTargets) item {
+                        val title = target.titleRes?.let { stringResource(it) } ?: target.processName
                         val status = if (target.pids.isEmpty()) {
                             stringResource(R.string.fz_zn_idle)
                         } else {
                             stringResource(R.string.fz_zn_process_count, target.pids.size)
                         }
-                        Detail(Icons.Filled.Memory, target.displayName, "${target.moduleTitle} · $status")
+                        Detail(Icons.Filled.Memory, title, "${target.moduleTitle} · $status")
                     }
                 }
                 if (panel.actions.isNotEmpty()) SegmentedColumn(title = stringResource(R.string.action)) {
