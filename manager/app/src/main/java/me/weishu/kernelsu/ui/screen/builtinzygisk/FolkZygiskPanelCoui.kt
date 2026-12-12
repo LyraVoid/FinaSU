@@ -192,19 +192,18 @@ private fun ModuleSectionCoui(panel: PanelState) {
 @Composable
 private fun ZnTargetSectionCoui(panel: PanelState) {
     SegmentedColumn(title = stringResource(R.string.fz_zn_targets)) {
-        if (panel.znTargets.isEmpty()) item {
+        if (panel.znModules.isEmpty()) item {
             InfoRowCoui(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
-        } else for (target in panel.znTargets) item(key = "${target.target}:${target.moduleTitle}") {
-            val title = target.titleRes?.let { stringResource(it) } ?: target.processName
-            val status = if (target.pids.isEmpty()) {
-                stringResource(R.string.fz_zn_idle)
-            } else {
-                stringResource(R.string.fz_zn_process_count, target.pids.size)
-            }
-            InfoRowCoui(Icons.Filled.Memory, title, "${target.moduleTitle} · $status")
+        } else for (group in panel.znModules) item(key = group.moduleTitle) {
+            SegmentedListItem(
+                headlineContent = { Text(group.moduleTitle) },
+                supportingContent = { ZnModuleSupporting(group.targets) },
+                leadingContent = { Icon(Icons.Filled.Memory, null) },
+            )
         }
     }
 }
+
 
 @Composable
 private fun ActionSectionCoui(

@@ -36,12 +36,10 @@ data class AbiRow(val bits: String, val label: Int, val reason: String?, val dae
 
 data class ModuleRow(val title: String, val abis: String)
 
-data class ZnTargetRow(val target: String, val moduleTitle: String, val pids: List<Int>) {
-    /** Process basename from a path= or name= target. */
+data class ZnTargetLine(val target: String, val pids: List<Int>) {
     val processName: String
         get() = target.substringAfterLast('/').ifEmpty { target }
 
-    /** User-facing title resource for well-known targets; null keeps processName. */
     val titleRes: Int?
         get() = when (processName) {
             "hyos_spawner" -> R.string.fz_zn_name_hyos
@@ -51,12 +49,14 @@ data class ZnTargetRow(val target: String, val moduleTitle: String, val pids: Li
         }
 }
 
+data class ZnModuleGroup(val moduleTitle: String, val targets: List<ZnTargetLine>)
+
 data class PanelState(
     val phase: Phase,
     val actions: List<PanelAction>,
     val abis: List<AbiRow>,
     val modules: List<ModuleRow>,
-    val znTargets: List<ZnTargetRow>,
+    val znModules: List<ZnModuleGroup>,
     val canToggle: Boolean,
 ) {
     val providing get() = phase == Phase.Injected || phase == Phase.Partial
@@ -106,12 +106,18 @@ fun mapStatus(status: FolkZygiskStatus, runtime: RuntimeStatus?): PanelState = w
             abi?.zygotePid?.takeIf { abi.supported && it > 0 })
     }, modules = modules.map {
         ModuleRow(if (it.name == it.id) it.name else "${it.name} (${it.id})", it.abis.joinToString(" / "))
-    }, znTargets = znTargets.map {
-        ZnTargetRow(
-            target = it.target,
-            moduleTitle = if (it.moduleName == it.moduleId) it.moduleName else "${it.moduleName} (${it.moduleId})",
-            pids = it.pids,
-        )
-    },
+    }, znModules = znTargets
+        .groupBy { it.moduleId }
+        .entries
+        .sortedBy { it.key }
+        .map { (moduleId, rows) ->
+            val name = rows.first().moduleName
+            ZnModuleGroup(
+                moduleTitle = if (name == moduleId) name else "$name ($moduleId)",
+                targets = rows
+                    .sortedBy { it.target }
+                    .map { ZnTargetLine(target = it.target, pids = it.pids) },
+            )
+        },
         canToggle = enabled || engineAvailable && !startupBlocked && enableBlockers.isEmpty() && externalProviders.isEmpty())
 }
