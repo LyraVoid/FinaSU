@@ -1021,6 +1021,7 @@ mod tests {
             enabled,
             engine: crate::zygisk::EngineStatus::default(),
             modules: Vec::new(),
+            zn_targets: Vec::new(),
             engine_available: engine,
             enable_blockers: Vec::new(),
             external_providers: Vec::new(),

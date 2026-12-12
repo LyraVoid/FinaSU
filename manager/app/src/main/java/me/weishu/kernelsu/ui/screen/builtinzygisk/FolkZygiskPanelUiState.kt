@@ -48,7 +48,7 @@ internal object FolkZygiskStore {
             if (write?.isSuccess == true && action in setOf(PanelAction.Enable, PanelAction.Disable, PanelAction.Recover)) {
                 pendingGeneration = old.status?.startupGeneration
             }
-            val read = repo.getFolkZygiskStatus()
+            val read = repo.getFolkZygiskStatus(includeZnTargets = true)
             val fresh = read.getOrNull()?.let { it.copy(pendingRestart = pendingGeneration == it.startupGeneration) }
             mutable.value = FolkZygiskPanelUiState(
                 status = fresh ?: old.status, checked = System.currentTimeMillis(), readError = read.isFailure,

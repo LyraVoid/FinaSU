@@ -199,7 +199,7 @@ private fun ZnTargetSectionCoui(panel: PanelState) {
             InfoRowCoui(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
         } else for (group in panel.znModules) item(key = group.moduleTitle) {
             var expanded by rememberSaveable(group.moduleTitle) { mutableStateOf(false) }
-            val hasDetails = group.hasZnDetails()
+            val hasDetails = group.targets.size > 1
             SegmentedListItem(
                 onClick = if (hasDetails) {
                     { expanded = !expanded }
@@ -207,7 +207,7 @@ private fun ZnTargetSectionCoui(panel: PanelState) {
                     null
                 },
                 headlineContent = { Text(group.moduleTitle) },
-                supportingContent = { ZnModuleSupporting(group.targets, expanded = expanded) },
+                supportingContent = { ZnModuleSupporting(group.visibleTargets(expanded)) },
                 leadingContent = { Icon(Icons.Filled.Memory, null) },
                 trailingContent = if (hasDetails) {
                     {

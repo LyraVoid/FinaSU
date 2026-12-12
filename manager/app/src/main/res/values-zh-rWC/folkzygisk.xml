@@ -56,13 +56,12 @@
     <string name="fz_update_failed">法门更易未成。</string>
     <string name="fz_no_modules">未有模块呈 Zygisk 之库。</string>
     <string name="fz_module_bits">所涉架构：%1$s</string>
-    <string name="fz_zn_targets">Zygisk Next 注入</string>
-    <string name="fz_no_zn_targets">未有模块用 Zygisk Next API。</string>
+    <string name="fz_zn_targets">ZN 所指行程（非謂已注入）</string>
+    <string name="fz_no_zn_targets">未設 ZN 所指之行程。</string>
     <string name="fz_zn_pids">PID：%1$s</string>
-    <string name="fz_zn_not_running">未运行</string>
-    <string name="fz_zn_process_count">%1$d 个进程</string>
+    <string name="fz_zn_not_running">未行</string>
+    <string name="fz_zn_process_count">行程凡 %1$d</string>
     <string name="fz_zn_name_hyos">HyperOS Runtime</string>
-    <string name="fz_zn_native_targets">原生目标</string>
     <string name="fz_zn_name_artd">ART 编译之役</string>
     <string name="fz_zn_name_installd">安装之役</string>
 </resources>

@@ -2,6 +2,7 @@ package me.weishu.kernelsu.ui.screen.builtinzygisk
 
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.FolkZygiskStatus
+import me.weishu.kernelsu.data.model.FolkZygiskZnTarget
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -10,6 +11,22 @@ class PanelGoldenTest {
     private fun read(name: String) = FolkZygiskStatus.fromJson(JSONObject(
         checkNotNull(javaClass.getResource("/folkzygisk/$name.json")).readText(),
     ))
+
+    @Test fun znTargetsDoNotImplyInjectionOrHideCustomProcesses() {
+        val names = listOf("custom_a", "custom_b", "/system_ext/bin/hyos_spawner", "artd", "installd")
+        for (targets in listOf(names.take(2), names)) {
+            val status = read("disabled").copy(znTargets = targets.map {
+                FolkZygiskZnTarget(it, "sample", "Sample", listOf(123))
+            })
+            val panel = mapStatus(status, null)
+            assertEquals(Phase.Disabled, panel.phase)
+            assertFalse(panel.providing)
+            val group = panel.znModules.single()
+            assertEquals(if (targets.size == 2) "custom_a" else "hyos_spawner",
+                group.visibleTargets(false).single().processName)
+            assertEquals(targets.sorted(), group.visibleTargets(true).map { it.target }.sorted())
+        }
+    }
 
     @Test fun contract() {
         data class Case(val file: String, val phase: Phase, val title: Int, val actions: List<PanelAction>)
