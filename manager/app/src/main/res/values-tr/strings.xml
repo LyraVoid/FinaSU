@@ -1061,6 +1061,10 @@
     <string name="guide_docs_title">Takıldınız mı? Belgeleri okuyun</string>
     <string name="guide_docs_desc">Kurulum, modüller ve sorun giderme belgelenmiştir. Bu kılavuzu istediğiniz zaman Ayarlar → Hakkında bölümünden yeniden açabilirsiniz.</string>
     <string name="guide_docs_action">Belgeleri aç</string>
+    <string name="guide_skin_title">Stil seçin</string>
+    <string name="guide_skin_m3e">Hafif ve akıcı Material 3 Expressive tasarımı.</string>
+    <string name="guide_skin_coui">Cam efekti ve kademeli bulanıklık. Grafik gücü düşük cihazlarda takılmalar olabilir.</string>
+    <string name="guide_skin_hint">Daha sonra Ayarlar → Görünüm → Arayüz görünümü bölümünden değiştirebilirsiniz.</string>
     <string name="guide_next">İleri</string>
     <string name="guide_prev">Geri</string>
     <string name="guide_skip">Atla</string>

@@ -1063,6 +1063,10 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="guide_docs_title">Masz problem? Przeczytaj dokumentację</string>
     <string name="guide_docs_desc">Instalacja, moduły i rozwiązywanie problemów są opisane w dokumentacji. Ten przewodnik możesz ponownie otworzyć w Ustawienia → Informacje.</string>
     <string name="guide_docs_action">Otwórz dokumentację</string>
+    <string name="guide_skin_title">Wybierz styl</string>
+    <string name="guide_skin_m3e">Material 3 Expressive. Lekki i płynny interfejs.</string>
+    <string name="guide_skin_coui">Efekt szkła i stopniowe rozmycie. Na urządzeniach ze słabszą grafiką mogą wystąpić opóźnienia.</string>
+    <string name="guide_skin_hint">Styl zmienisz w sekcji Ustawienia → Wygląd → Wygląd interfejsu.</string>
     <string name="guide_next">Dalej</string>
     <string name="guide_prev">Wstecz</string>
     <string name="guide_skip">Pomiń</string>

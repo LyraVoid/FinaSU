@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">Gặp khó khăn? Hãy đọc tài liệu</string>
     <string name="guide_docs_desc">Tài liệu về cài đặt, mô-đun và xử lý sự cố đều có sẵn. Bạn có thể mở lại hướng dẫn này từ Cài đặt → Thông tin bất cứ lúc nào.</string>
     <string name="guide_docs_action">Mở tài liệu</string>
+    <string name="guide_skin_title">Chọn phong cách</string>
+    <string name="guide_skin_m3e">Thiết kế Material 3 Expressive nhẹ và mượt mà.</string>
+    <string name="guide_skin_coui">Hiệu ứng kính và làm mờ tăng dần. Có thể bị giật trên thiết bị có hiệu năng đồ họa thấp.</string>
+    <string name="guide_skin_hint">Bạn có thể đổi phong cách sau trong Cài đặt → Giao diện.</string>
     <string name="guide_next">Tiếp</string>
     <string name="guide_prev">Quay lại</string>
     <string name="guide_skip">Bỏ qua</string>

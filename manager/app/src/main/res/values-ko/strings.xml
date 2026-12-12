@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">어려운가요? 문서를 확인하세요</string>
     <string name="guide_docs_desc">설치, 모듈 및 문제 해결 방법이 모두 문서화되어 있습니다. 언제든지 설정 → 정보에서 이 가이드를 다시 열 수 있습니다.</string>
     <string name="guide_docs_action">문서 열기</string>
+    <string name="guide_skin_title">스타일 선택</string>
+    <string name="guide_skin_m3e">가볍고 부드러운 Material 3 Expressive 디자인입니다.</string>
+    <string name="guide_skin_coui">유리 질감과 점진적 흐림 효과를 사용합니다. 그래픽 성능이 낮은 기기에서는 끊길 수 있습니다.</string>
+    <string name="guide_skin_hint">나중에 설정 → 화면 → 인터페이스 스킨에서 변경할 수 있습니다.</string>
     <string name="guide_next">다음</string>
     <string name="guide_prev">이전</string>
     <string name="guide_skip">건너뛰기</string>

@@ -44,7 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,31 +74,44 @@ import me.weishu.kernelsu.ui.component.material.folkPressScale
 import me.weishu.kernelsu.ui.theme.FolkShape
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
-private const val GuidePageCount = 4
+internal const val GuidePageCount = 4
+internal const val SkinPickerPage = -1
 
 @Composable
-fun FirstRunGuide(onDismiss: () -> Unit) {
-    if (LocalUiSkin.current == UiSkin.COUI) {
-        FirstRunGuideCoui(onDismiss)
+fun FirstRunGuide(
+    currentPage: Int,
+    onPageChange: (Int) -> Unit,
+    onSkinSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val skin = LocalUiSkin.current
+    var selected by rememberSaveable { mutableStateOf(skin) }
+    val previous = if (currentPage > SkinPickerPage) ({ onPageChange(currentPage - 1) }) else null
+    fun advance(skip: Boolean) {
+        if (currentPage == SkinPickerPage) onSkinSelected(selected)
+        if (skip || currentPage == GuidePageCount - 1) onDismiss() else onPageChange(currentPage + 1)
+    }
+    val finish = { advance(skip = true) }
+    val next = { advance(skip = false) }
+    val picker = @Composable { GuideSkinPicker(selected) { selected = it } }
+    BackHandler(onBack = previous ?: finish)
+    if (skin == UiSkin.COUI) {
+        FirstRunGuideCoui(currentPage, previous, next, finish, picker)
     } else {
-        FirstRunGuideMaterial(onDismiss)
+        FirstRunGuideMaterial(currentPage, previous, next, finish, picker)
     }
 }
 
 @Composable
-private fun FirstRunGuideMaterial(onDismiss: () -> Unit) {
-    var currentPage by rememberSaveable { mutableIntStateOf(0) }
-
-    BackHandler {
-        if (currentPage == 0) {
-            onDismiss()
-        } else {
-            currentPage--
-        }
-    }
-
+private fun FirstRunGuideMaterial(
+    currentPage: Int,
+    previous: (() -> Unit)?,
+    next: () -> Unit,
+    onDismiss: () -> Unit,
+    picker: @Composable () -> Unit,
+) {
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = previous ?: onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             dismissOnClickOutside = false,
@@ -144,6 +157,7 @@ private fun FirstRunGuideMaterial(onDismiss: () -> Unit) {
                                 label = "guide-page",
                             ) { page ->
                                 when (page) {
+                                    SkinPickerPage -> Column(Modifier.verticalScroll(rememberScrollState())) { picker() }
                                     0 -> GuidePage(
                                         title = stringResource(R.string.guide_welcome_title),
                                         description = stringResource(R.string.guide_welcome_desc),
@@ -191,19 +205,19 @@ private fun FirstRunGuideMaterial(onDismiss: () -> Unit) {
                             }
 
                             Spacer(Modifier.height(20.dp))
-                            PageIndicator(currentPage)
+                            if (currentPage >= 0) PageIndicator(currentPage)
                             Spacer(Modifier.height(16.dp))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                if (currentPage == 0) {
+                                if (previous == null) {
                                     Spacer(Modifier.width(88.dp).height(48.dp))
                                 } else {
                                     GuideTextButton(
                                         text = stringResource(R.string.guide_prev),
-                                        onClick = { currentPage-- },
+                                        onClick = previous,
                                     )
                                 }
                                 GuideTextButton(
@@ -223,7 +237,7 @@ private fun FirstRunGuideMaterial(onDismiss: () -> Unit) {
                                 } else {
                                     GuideTextButton(
                                         text = stringResource(R.string.guide_next),
-                                        onClick = { currentPage++ },
+                                        onClick = next,
                                     )
                                 }
                             }

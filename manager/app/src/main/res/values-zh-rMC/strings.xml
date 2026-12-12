@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">不会用就看指南书</string>
     <string name="guide_docs_desc">安装、模块与常见问题都记在指南书里；随时可在「设置 → 关于这个世界」重新打开。</string>
     <string name="guide_docs_action">打开指南书</string>
+    <string name="guide_skin_title">选择界面风格</string>
+    <string name="guide_skin_m3e">Material 3 Expressive，轻量简洁，滑动流畅。</string>
+    <string name="guide_skin_coui">玻璃质感和渐进模糊需要更高的图形性能，部分设备上可能会掉帧。</string>
+    <string name="guide_skin_hint">稍后可在「设置 → 外观 → 界面风格」中切换。</string>
     <string name="guide_next">下一页</string>
     <string name="guide_prev">上一页</string>
     <string name="guide_skip">跳过</string>

@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">不会用就看文档喵</string>
     <string name="guide_docs_desc">安装、模块和常见问题都有文档喵；随时都能从「设置 → 关于」再把本引导叫出来喵。</string>
     <string name="guide_docs_action">打开文档喵</string>
+    <string name="guide_skin_title">选个界面风格吧</string>
+    <string name="guide_skin_m3e">Material 3 Expressive，轻巧又流畅喵。</string>
+    <string name="guide_skin_coui">玻璃质感和渐进模糊很漂亮，不过更吃图形性能，部分设备可能会卡顿喵。</string>
+    <string name="guide_skin_hint">以后也能在「设置 → 外观 → 界面风格」里换喵。</string>
     <string name="guide_next">下一步喵</string>
     <string name="guide_prev">上一步喵</string>
     <string name="guide_skip">跳过喵</string>

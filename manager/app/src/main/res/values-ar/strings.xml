@@ -1061,6 +1061,10 @@
     <string name="guide_docs_title">هل تحتاج إلى مساعدة؟ اقرأ الوثائق</string>
     <string name="guide_docs_desc">تتوفر وثائق التثبيت والوحدات واستكشاف الأخطاء وإصلاحها. يمكنك إعادة فتح هذا الدليل من الإعدادات ← حول في أي وقت.</string>
     <string name="guide_docs_action">فتح الوثائق</string>
+    <string name="guide_skin_title">اختر مظهر الواجهة</string>
+    <string name="guide_skin_m3e">تصميم Material 3 Expressive خفيف وسلس.</string>
+    <string name="guide_skin_coui">تأثيرات زجاجية وتمويه تدريجي. قد يتباطأ العرض على الأجهزة ذات الأداء الرسومي المحدود.</string>
+    <string name="guide_skin_hint">يمكنك تغييره لاحقًا من الإعدادات ← المظهر ← مظهر الواجهة.</string>
     <string name="guide_next">التالي</string>
     <string name="guide_prev">السابق</string>
     <string name="guide_skip">تخطي</string>

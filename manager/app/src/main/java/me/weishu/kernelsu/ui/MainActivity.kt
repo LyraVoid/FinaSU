@@ -130,6 +130,7 @@ import me.weishu.kernelsu.ui.component.bottombar.rememberMainPagerState
 import me.weishu.kernelsu.ui.component.bottombar.rememberNavBarGlassLiquidState
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.onboarding.FirstRunGuide
+import me.weishu.kernelsu.ui.component.onboarding.SkinPickerPage
 import me.weishu.kernelsu.ui.navigation3.EXTRA_INCOMING_URIS
 import me.weishu.kernelsu.ui.navigation3.IntentDispatcher
 import me.weishu.kernelsu.ui.navigation3.LocalNavOriginState
@@ -312,6 +313,10 @@ open class MainActivity : FragmentActivity() {
                 }
             }
 
+            val prefs = remember { ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE) }
+            var guidePage by rememberSaveable {
+                mutableStateOf(if (prefs.getBoolean("first_run_guide_done", false)) null else SkinPickerPage)
+            }
             CompositionLocalProvider(
                 LocalUriHandler provides object : UriHandler {
                     override fun openUri(uri: String) {
@@ -403,7 +408,7 @@ open class MainActivity : FragmentActivity() {
                             entryDecorators = entryDecorators,
                             entryProvider = entryProvider<NavKey> {
                                 entry<Route.Main> { mainScreenEntry() }
-                                entry<Route.About> { AboutScreen() }
+                                entry<Route.About> { AboutScreen(onShowGuide = { guidePage = SkinPickerPage }) }
                                 entry<Route.Sulog> { SulogScreen() }
                                 entry<Route.Susfs> { me.weishu.kernelsu.ui.screen.SusfsScreen() }
                                 entry<Route.UtsView> {
@@ -524,20 +529,14 @@ open class MainActivity : FragmentActivity() {
                             FolkScaffold(containerColor = folkContainerColor()) { navDisplay() }
                         }
                     }
-                    val prefs = remember {
-                        ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
-                    }
-                    var showFirstRunGuide by rememberSaveable {
-                        mutableStateOf(
-                            savedInstanceState == null &&
-                                !prefs.getBoolean("first_run_guide_done", false),
-                        )
-                    }
-                    if (showFirstRunGuide) {
+                    guidePage?.let { page ->
                         FirstRunGuide(
+                            currentPage = page,
+                            onPageChange = { guidePage = it },
+                            onSkinSelected = viewModel::setUiSkin,
                             onDismiss = {
                                 prefs.edit().putBoolean("first_run_guide_done", true).apply()
-                                showFirstRunGuide = false
+                                guidePage = null
                             },
                         )
                     }

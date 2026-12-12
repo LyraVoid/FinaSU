@@ -1074,6 +1074,10 @@
     <string name="guide_docs_title">Stuck? Read the docs</string>
     <string name="guide_docs_desc">Installation, modules and troubleshooting are all documented. You can reopen this guide from Settings → About at any time.</string>
     <string name="guide_docs_action">Open documentation</string>
+    <string name="guide_skin_title">Choose your style</string>
+    <string name="guide_skin_m3e">Material 3 Expressive. A lighter option for smoother scrolling.</string>
+    <string name="guide_skin_coui">Glass effects and progressive blur. May feel slower on less powerful devices.</string>
+    <string name="guide_skin_hint">Change this anytime in Settings → Appearance → Interface skin.</string>
     <string name="guide_next">Next</string>
     <string name="guide_prev">Back</string>
     <string name="guide_skip">Skip</string>

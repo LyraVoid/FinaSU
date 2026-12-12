@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">Bingung? Baca dokumentasi</string>
     <string name="guide_docs_desc">Instalasi, modul, dan pemecahan masalah semuanya didokumentasikan. Anda dapat membuka panduan ini lagi dari Setelan → Tentang kapan saja.</string>
     <string name="guide_docs_action">Buka dokumentasi</string>
+    <string name="guide_skin_title">Pilih gaya antarmuka</string>
+    <string name="guide_skin_m3e">Desain Material 3 Expressive yang ringan dan mulus.</string>
+    <string name="guide_skin_coui">Efek kaca dan buram bertahap. Bisa terasa lambat pada perangkat dengan kinerja grafis rendah.</string>
+    <string name="guide_skin_hint">Ubah nanti di Setelan → Tampilan → Tampilan antarmuka.</string>
     <string name="guide_next">Berikutnya</string>
     <string name="guide_prev">Kembali</string>
     <string name="guide_skip">Lewati</string>

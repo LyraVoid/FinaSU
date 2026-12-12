@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">道途受阻？且阅道藏</string>
     <string name="guide_docs_desc">安装、模块与疑难排解皆有道藏可循；随时可在「天机阁 → 仙门叙略」重开此引。</string>
     <string name="guide_docs_action">开启道藏</string>
+    <string name="guide_skin_title">择界面之相</string>
+    <string name="guide_skin_m3e">Material 3 Expressive，轻灵简约，运转流畅。</string>
+    <string name="guide_skin_coui">琉璃光影，渐次朦胧。对图形性能要求较高，部分设备或有卡顿。</string>
+    <string name="guide_skin_hint">道友日后可于「天机阁 → 道韵外观 → 界面之相」中切换。</string>
     <string name="guide_next">续行</string>
     <string name="guide_prev">回返</string>
     <string name="guide_skip">略过</string>

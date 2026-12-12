@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">不会用？翻翻菜谱</string>
     <string name="guide_docs_desc">安装、模块与常见问题都写成菜谱啦；随时能从「烹饪秘籍 → 咱家底细」再翻看这份新手指引。</string>
     <string name="guide_docs_action">打开菜谱</string>
+    <string name="guide_skin_title">选择界面风味</string>
+    <string name="guide_skin_m3e">Material 3 Expressive，清爽轻盈，滑动流畅。</string>
+    <string name="guide_skin_coui">玻璃质感配渐进模糊，更考验图形性能，部分设备可能会卡顿。</string>
+    <string name="guide_skin_hint">稍后也能在「烹饪秘籍 → 门面 → 界面风味」中更换。</string>
     <string name="guide_next">下一道</string>
     <string name="guide_prev">上一道</string>
     <string name="guide_skip">跳过</string>

@@ -41,6 +41,10 @@ class MainActivityViewModel(
         mainPageState.updateSelectedPage(page)
     }
 
+    fun setUiSkin(skin: String) {
+        settingRepo.uiSkin = skin
+    }
+
     private fun readUiState(): MainActivityUiState {
         return MainActivityUiState(
             appSettings = ThemeController.getAppSettings(),

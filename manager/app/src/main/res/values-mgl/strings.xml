@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">遇到阻碍？翻阅典藏</string>
     <string name="guide_docs_desc">安装、模块与问题排解皆有典藏；随时可在「魔法设定 → 关于」重启本引路。</string>
     <string name="guide_docs_action">翻阅典藏</string>
+    <string name="guide_skin_title">选择界面风格</string>
+    <string name="guide_skin_m3e">Material 3 Expressive，轻盈简洁，滑动流畅。</string>
+    <string name="guide_skin_coui">玻璃光影与渐进模糊更考验图形性能，部分设备可能会卡顿。</string>
+    <string name="guide_skin_hint">稍后可在「魔法设定 → 外观」中切换界面风格。</string>
     <string name="guide_next">下一则</string>
     <string name="guide_prev">上一则</string>
     <string name="guide_skip">跳过</string>

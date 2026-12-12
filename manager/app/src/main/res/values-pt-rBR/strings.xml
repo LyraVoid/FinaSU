@@ -1061,6 +1061,10 @@
     <string name="guide_docs_title">Precisa de ajuda? Leia a documentação</string>
     <string name="guide_docs_desc">Instalação, módulos e solução de problemas estão documentados. Você pode reabrir este guia em Configurações → Sobre a qualquer momento.</string>
     <string name="guide_docs_action">Abrir documentação</string>
+    <string name="guide_skin_title">Escolha um estilo</string>
+    <string name="guide_skin_m3e">Material 3 Expressive. Design leve e fluido.</string>
+    <string name="guide_skin_coui">Efeito de vidro e desfoque gradual. Pode ficar lento em aparelhos com menor desempenho gráfico.</string>
+    <string name="guide_skin_hint">Altere depois em Configurações → Aparência → Aparência da interface.</string>
     <string name="guide_next">Próximo</string>
     <string name="guide_prev">Voltar</string>
     <string name="guide_skip">Pular</string>

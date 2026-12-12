@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">困ったときはドキュメントへ</string>
     <string name="guide_docs_desc">インストール、モジュール、トラブルシューティングはすべて文書化されています。このガイドは「設定 → アプリについて」からいつでも再度開けます。</string>
     <string name="guide_docs_action">ドキュメントを開く</string>
+    <string name="guide_skin_title">スタイルを選択</string>
+    <string name="guide_skin_m3e">Material 3 Expressive を採用した、軽快でシンプルなデザインです。</string>
+    <string name="guide_skin_coui">ガラス調の質感と段階的なぼかしを使用します。端末の描画性能によっては動作が重くなります。</string>
+    <string name="guide_skin_hint">後から「設定 → 外観 → インターフェースのスタイル」で変更できます。</string>
     <string name="guide_next">次へ</string>
     <string name="guide_prev">戻る</string>
     <string name="guide_skip">スキップ</string>

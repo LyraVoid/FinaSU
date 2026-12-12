@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">不會用就看文件</string>
     <string name="guide_docs_desc">安裝、模組與常見問題都有文件；隨時可在「設定 → 關於」重新開啟本導引。</string>
     <string name="guide_docs_action">開啟文件</string>
+    <string name="guide_skin_title">選擇介面風格</string>
+    <string name="guide_skin_m3e">Material 3 Expressive 設計，輕巧簡潔，注重流暢度。</string>
+    <string name="guide_skin_coui">玻璃質感與漸進模糊，對圖形效能要求較高，部分裝置上可能不夠流暢。</string>
+    <string name="guide_skin_hint">稍後可在「設定 → 外觀 → 介面風格」中切換。</string>
     <string name="guide_next">下一步</string>
     <string name="guide_prev">上一步</string>
     <string name="guide_skip">略過</string>

@@ -1,6 +1,5 @@
 package me.weishu.kernelsu.ui.component.onboarding
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -33,10 +32,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
@@ -64,21 +59,16 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
-private const val CouiGuidePageCount = 4
-
 @Composable
-fun FirstRunGuideCoui(onDismiss: () -> Unit) {
-    var currentPage by rememberSaveable { mutableIntStateOf(0) }
-    val isLast = currentPage == CouiGuidePageCount - 1
+internal fun FirstRunGuideCoui(
+    currentPage: Int,
+    previous: (() -> Unit)?,
+    next: () -> Unit,
+    onDismiss: () -> Unit,
+    picker: @Composable () -> Unit,
+) {
+    val isLast = currentPage == GuidePageCount - 1
     val backdrop = rememberCouiWindowBackdrop()
-
-    BackHandler {
-        if (currentPage == 0) {
-            onDismiss()
-        } else {
-            currentPage--
-        }
-    }
 
     val nextLabel = stringResource(if (isLast) R.string.guide_start else R.string.guide_next)
     val prevLabel = stringResource(R.string.guide_prev)
@@ -87,16 +77,16 @@ fun FirstRunGuideCoui(onDismiss: () -> Unit) {
     CompositionLocalProvider(LocalFolkWallpaperTokens provides null) {
         CouiDialog(
             visible = true,
-            onDismissRequest = onDismiss,
+            onDismissRequest = previous ?: onDismiss,
             title = null,
             message = null,
             actionRows = listOf(
                 buildList {
-                    if (currentPage > 0) {
+                    if (previous != null) {
                         add(
                             CouiDialogAction(
                                 text = prevLabel,
-                                onClick = { currentPage -= 1 },
+                                onClick = previous,
                                 style = CouiButtonStyle.Secondary,
                             )
                         )
@@ -111,7 +101,7 @@ fun FirstRunGuideCoui(onDismiss: () -> Unit) {
                     add(
                         CouiDialogAction(
                             text = nextLabel,
-                            onClick = if (isLast) onDismiss else ({ currentPage += 1 }),
+                            onClick = next,
                             style = CouiButtonStyle.Primary,
                         )
                     )
@@ -128,13 +118,13 @@ fun FirstRunGuideCoui(onDismiss: () -> Unit) {
                 null
             },
         ) {
-            GuideContentCoui(currentPage)
+            GuideContentCoui(currentPage, picker)
         }
     }
 }
 
 @Composable
-private fun GuideContentCoui(currentPage: Int) {
+private fun GuideContentCoui(currentPage: Int, picker: @Composable () -> Unit) {
     val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
@@ -159,6 +149,7 @@ private fun GuideContentCoui(currentPage: Int) {
         label = "guide-page",
     ) { page ->
         when (page) {
+            SkinPickerPage -> picker()
             0 -> GuidePageCoui(
                 page = page,
                 title = stringResource(R.string.guide_welcome_title),
@@ -344,7 +335,7 @@ private fun PageIndicatorCoui(currentPage: Int, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        repeat(CouiGuidePageCount) { page ->
+        repeat(GuidePageCount) { page ->
             val selected = page == currentPage
             Box(
                 Modifier

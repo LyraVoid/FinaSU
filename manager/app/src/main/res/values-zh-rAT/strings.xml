@@ -1059,6 +1059,10 @@
     <string name="guide_docs_title">迷途了吗？请览圣典</string>
     <string name="guide_docs_desc">安装、模块与疑难解答皆有圣典记载；可随时从「神谕圣所 → 创世之纪」重开此引导。</string>
     <string name="guide_docs_action">开启圣典</string>
+    <string name="guide_skin_title">择界面之格</string>
+    <string name="guide_skin_m3e">Material 3 Expressive，简洁轻盈，行之流畅。</string>
+    <string name="guide_skin_coui">琉璃质感，渐次朦胧。所需图形性能较高，部分设备或有迟滞。</string>
+    <string name="guide_skin_hint">日后可于「神谕圣所 → 圣光外观 → 界面之格」中更易。</string>
     <string name="guide_next">续行</string>
     <string name="guide_prev">回返</string>
     <string name="guide_skip">略过</string>

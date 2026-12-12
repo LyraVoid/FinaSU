@@ -1061,6 +1061,10 @@
     <string name="guide_docs_title">Не получается? Читайте документацию</string>
     <string name="guide_docs_desc">Установка, модули и устранение неполадок описаны в документации. Это руководство можно снова открыть в разделе «Настройки → О приложении».</string>
     <string name="guide_docs_action">Открыть документацию</string>
+    <string name="guide_skin_title">Выберите стиль</string>
+    <string name="guide_skin_m3e">Material 3 Expressive. Лёгкий дизайн с плавной прокруткой.</string>
+    <string name="guide_skin_coui">Эффект стекла и плавное размытие. На устройствах со слабой графикой возможны задержки.</string>
+    <string name="guide_skin_hint">Изменить стиль можно в разделе «Настройки → Внешний вид → Оформление интерфейса».</string>
     <string name="guide_next">Далее</string>
     <string name="guide_prev">Назад</string>
     <string name="guide_skip">Пропустить</string>
