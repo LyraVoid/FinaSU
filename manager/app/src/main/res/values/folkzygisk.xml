@@ -62,6 +62,7 @@
     <string name="fz_zn_not_running">Not running</string>
     <string name="fz_zn_process_count">%1$d process(es)</string>
     <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_native_targets">Native targets</string>
     <string name="fz_zn_name_artd">ART compiler</string>
     <string name="fz_zn_name_installd">Package installer</string>
 </resources>
