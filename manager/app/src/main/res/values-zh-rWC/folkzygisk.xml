@@ -61,7 +61,7 @@
     <string name="fz_zn_pids">PID：%1$s</string>
     <string name="fz_zn_not_running">未运行</string>
     <string name="fz_zn_process_count">%1$d 个进程</string>
-    <string name="fz_zn_name_hyos">澎湃运行时</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
     <string name="fz_zn_name_artd">ART 编译之役</string>
     <string name="fz_zn_name_installd">安装之役</string>
 </resources>

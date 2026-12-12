@@ -1,16 +1,10 @@
 package me.weishu.kernelsu.ui.screen.builtinzygisk
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -24,9 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -34,92 +26,102 @@ import me.weishu.kernelsu.R
 
 @Composable
 internal fun ZnModuleSupporting(targets: List<ZnTargetLine>) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 2.dp),
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-        ) {
-            for (target in targets) {
-                ZnTargetRow(target)
+    when {
+        targets.isEmpty() -> Unit
+        targets.size <= 2 -> {
+            Column {
+                for (target in targets) {
+                    ZnTargetItem(target)
+                }
+            }
+        }
+        else -> {
+            Column {
+                ZnTargetItem(targets.first())
+                val rest = ArrayList<String>(targets.size - 1)
+                for (target in targets.drop(1)) {
+                    rest.add(znStatusText(target))
+                }
+                Text(
+                    text = rest.joinToString(" · "),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ZnTargetRow(target: ZnTargetLine) {
+private fun znStatusText(target: ZnTargetLine): String {
     val name = target.titleRes?.let { stringResource(it) } ?: target.processName
-    val running = target.pids.isNotEmpty()
-    val status = when {
-        !running -> stringResource(R.string.fz_zn_not_running)
-        target.pids.size == 1 -> stringResource(R.string.fz_zn_pids, target.pids.first().toString())
-        else -> stringResource(R.string.fz_zn_process_count, target.pids.size)
+    return when {
+        target.pids.isEmpty() -> "$name · ${stringResource(R.string.fz_zn_not_running)}"
+        target.pids.size == 1 -> "$name · ${stringResource(R.string.fz_zn_pids, target.pids.first().toString())}"
+        else -> "$name · ${stringResource(R.string.fz_zn_process_count, target.pids.size)}"
     }
-    val pidTooltip = if (target.pids.size > 1) {
-        stringResource(R.string.fz_zn_pids, target.pids.joinToString(", "))
-    } else {
-        null
-    }
+}
 
-    val row = @Composable { modifier: Modifier ->
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (running) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.outline,
-                    ),
-            )
+@Composable
+private fun ZnTargetItem(target: ZnTargetLine) {
+    val name = target.titleRes?.let { stringResource(it) } ?: target.processName
+    when {
+        target.pids.isEmpty() -> {
             Text(
-                text = name,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = status,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = "$name · ${stringResource(R.string.fz_zn_not_running)}",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        target.pids.size == 1 -> {
+            Text(
+                text = "$name · ${stringResource(R.string.fz_zn_pids, target.pids.first().toString())}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        else -> {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = name,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                ZnProcessCountTag(pids = target.pids)
+            }
+        }
     }
+}
 
-    if (pidTooltip == null) {
-        row(Modifier)
-    } else {
-        val tooltipState = rememberTooltipState(isPersistent = true)
-        val scope = rememberCoroutineScope()
-        TooltipBox(
-            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-            tooltip = {
-                PlainTooltip(modifier = Modifier.widthIn(max = 280.dp)) {
-                    Text(pidTooltip)
-                }
-            },
-            state = tooltipState,
+@Composable
+private fun ZnProcessCountTag(pids: List<Int>) {
+    val tooltipState = rememberTooltipState(isPersistent = true)
+    val scope = rememberCoroutineScope()
+    val countLabel = stringResource(R.string.fz_zn_process_count, pids.size)
+    val pidLabel = stringResource(R.string.fz_zn_pids, pids.joinToString(", "))
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = {
+            PlainTooltip(modifier = Modifier.widthIn(max = 280.dp)) {
+                Text(pidLabel)
+            }
+        },
+        state = tooltipState,
+    ) {
+        Surface(
+            onClick = { scope.launch { tooltipState.show() } },
+            shape = RoundedCornerShape(50),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         ) {
-            row(
-                Modifier.clickable(role = Role.Button) {
-                    scope.launch { tooltipState.show() }
-                },
+            Text(
+                text = countLabel,
+                modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp),
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
             )
         }
     }
