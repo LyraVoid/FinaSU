@@ -1,8 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <dirent.h>
-#include <elf.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -520,89 +518,6 @@ static bool ensure_daemon_created(bool is_64bit) {
   }
 
 #define APP_PROCESS "/system/bin/app_process"
-
-static bool match_zn_target(const char *program, bool *is_64bit) {
-  if (!program || program[0] != '/') return false;
-
-  const char *base = strrchr(program, '/');
-  base = base ? base + 1 : program;
-
-  DIR *dir = opendir("/data/adb/modules");
-  if (!dir) return false;
-
-  bool matched = false;
-  struct dirent *entry;
-  while (!matched && (entry = readdir(dir)) != NULL) {
-    if (entry->d_type != DT_DIR) continue;
-    if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
-
-    char path[PATH_MAX];
-    snprintf(path, sizeof(path), "/data/adb/modules/%s/disable", entry->d_name);
-    if (access(path, F_OK) == 0) continue;
-
-    snprintf(path, sizeof(path), "/data/adb/modules/%s/remove", entry->d_name);
-    if (access(path, F_OK) == 0) continue;
-
-    snprintf(path, sizeof(path), "/data/adb/modules/%s/zn_modules.txt", entry->d_name);
-    FILE *fp = fopen(path, "r");
-    if (!fp) continue;
-
-    char line[PATH_MAX * 2];
-    while (fgets(line, sizeof(line), fp) != NULL) {
-      char *p = line;
-      while (*p == ' ' || *p == '\t') p++;
-      if (*p == '\0' || *p == '\n' || *p == '\r' || *p == '#') continue;
-
-      bool by_path = false;
-      if (strncmp(p, "path=", 5) == 0) {
-        by_path = true;
-        p += 5;
-      } else if (strncmp(p, "name=", 5) == 0) {
-        by_path = false;
-        p += 5;
-      } else {
-        continue;
-      }
-
-      char *target = p;
-      while (*p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n') p++;
-      if (*p == '\0' || *p == '\r' || *p == '\n') continue;
-      *p = '\0';
-
-      if ((by_path && strcmp(program, target) == 0) ||
-          (!by_path && strcmp(base, target) == 0)) {
-        matched = true;
-        break;
-      }
-    }
-
-    fclose(fp);
-  }
-
-  closedir(dir);
-  if (!matched) return false;
-
-  int fd = open(program, O_RDONLY | O_CLOEXEC);
-  if (fd < 0) return false;
-
-  unsigned char ident[EI_NIDENT];
-  ssize_t n = read(fd, ident, sizeof(ident));
-  close(fd);
-
-  if (n != (ssize_t)sizeof(ident) || memcmp(ident, ELFMAG, SELFMAG) != 0) {
-    return false;
-  }
-
-  if (ident[EI_CLASS] == ELFCLASS64) {
-    *is_64bit = true;
-    return true;
-  }
-  if (ident[EI_CLASS] == ELFCLASS32) {
-    *is_64bit = false;
-    return true;
-  }
-  return false;
-}
 #define APP_PROCESS_64 APP_PROCESS "64"
 #define APP_PROCESS_32 APP_PROCESS "32"
 
@@ -835,7 +750,6 @@ void sigchld_listener_callback() {
 
           const char *tracer = NULL;
           bool is_tango = false;
-          bool is_zn = false;
 
           do {
             if (tracing_state != TRACING) {
@@ -848,22 +762,8 @@ void sigchld_listener_callback() {
             PRE_INJECT(32, false)
             PRE_INJECT_TANGO
 
-            if (tracer == NULL) {
-              bool zn_64 = false;
-              if (match_zn_target(program, &zn_64)) {
-                if (zn_64 && status64.supported) {
-                  tracer = FOLKZYGISK_TRACER_BASE "64";
-                  is_zn = true;
-                } else if (!zn_64 && status32.supported) {
-                  tracer = FOLKZYGISK_TRACER_BASE "32";
-                  is_zn = true;
-                }
-              }
-            }
-
             if (tracer != NULL) {
-              LOGD("Stopping %d (program: %s, tracer: %s, tango: %s, zn: %s)", pid, program, tracer,
-                   is_tango ? "yes" : "no", is_zn ? "yes" : "no");
+              LOGD("Stopping %d (program: %s, tracer: %s, tango: %s)", pid, program, tracer, is_tango ? "yes" : "no");
 
               kill(pid, SIGSTOP);
               ptrace(PTRACE_CONT, pid, 0, 0);
@@ -886,18 +786,16 @@ void sigchld_listener_callback() {
                   char pid_str[32];
                   sprintf(pid_str, "%d", pid);
 
-                  if (is_zn) {
-                    LOGI("exec tracer command: %s trace %s --zn", tracer, pid_str);
-                    execl(tracer, basename(tracer), "trace", pid_str, "--zn", NULL);
-                  } else if ((strcmp(program, APP_PROCESS_64) == 0 && count_zygote64 > 1) || ((strcmp(program, APP_PROCESS_32) == 0 || is_tango) && count_zygote32 > 1)) {
-                    LOGI("exec tracer command: %s trace %s --restart%s", tracer, pid_str, is_tango ? " --tango" : "");
+                  LOGI("exec tracer command: %s trace %s --restart%s", tracer, pid_str, is_tango ? " --tango" : "");
+
+                  /* INFO: Only restart companions if it's not the first time */
+                  if ((strcmp(program, APP_PROCESS_64) == 0 && count_zygote64 > 1) || ((strcmp(program, APP_PROCESS_32) == 0 || is_tango) && count_zygote32 > 1)) {
                     if (is_tango) {
                       execl(tracer, basename(tracer), "trace", pid_str, "--restart", "--tango", NULL);
                     } else {
                       execl(tracer, basename(tracer), "trace", pid_str, "--restart", NULL);
                     }
                   } else {
-                    LOGI("exec tracer command: %s trace %s%s", tracer, pid_str, is_tango ? " --tango" : "");
                     if (is_tango) {
                       execl(tracer, basename(tracer), "trace", pid_str, "--tango", NULL);
                     } else {
@@ -907,12 +805,12 @@ void sigchld_listener_callback() {
 
                   PLOGE("exec");
 
-                  kill(pid, is_zn ? SIGCONT : SIGKILL);
+                  kill(pid, SIGKILL);
                   exit(1);
                 } else if (p == -1) {
                   PLOGE("fork");
 
-                  kill(pid, is_zn ? SIGCONT : SIGKILL);
+                  kill(pid, SIGKILL);
                 }
               }
             }
@@ -1089,49 +987,6 @@ void init_monitor() {
 
   monitor_ready = true;
   if (!update_status(NULL)) exit(1);
-
-  {
-    bool zn_64 = false;
-    if (match_zn_target("/system_ext/bin/hyos_spawner", &zn_64)) {
-      DIR *proc = opendir("/proc");
-      if (proc) {
-        struct dirent *de;
-        while ((de = readdir(proc)) != NULL) {
-          char *end = NULL;
-          long p = strtol(de->d_name, &end, 10);
-          if (!end || *end != '\0' || p <= 1) continue;
-
-          char exe_link[64], exe_buf[PATH_MAX];
-          snprintf(exe_link, sizeof(exe_link), "/proc/%ld/exe", p);
-          ssize_t n = readlink(exe_link, exe_buf, sizeof(exe_buf) - 1);
-          if (n <= 0) continue;
-          exe_buf[n] = '\0';
-          if (strcmp(exe_buf, "/system_ext/bin/hyos_spawner") != 0) continue;
-
-          char stat_path[64], stat_buf[256];
-          snprintf(stat_path, sizeof(stat_path), "/proc/%ld/stat", p);
-          FILE *sf = fopen(stat_path, "r");
-          if (!sf) continue;
-          bool is_init_child = false;
-          if (fgets(stat_buf, sizeof(stat_buf), sf) != NULL) {
-            char *rp = strrchr(stat_buf, ')');
-            int ppid = 0;
-            if (rp && sscanf(rp + 2, "%*c %d", &ppid) == 1 && ppid == 1) {
-              is_init_child = true;
-            }
-          }
-          fclose(sf);
-
-          if (is_init_child) {
-            LOGI("Restarting pre-started hyos_spawner (pid %ld) for ZN injection", p);
-            kill((pid_t)p, SIGTERM);
-            break;
-          }
-        }
-        closedir(proc);
-      }
-    }
-  }
 
   monitor_events_loop();
 

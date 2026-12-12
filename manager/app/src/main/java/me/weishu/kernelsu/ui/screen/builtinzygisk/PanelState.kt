@@ -36,31 +36,11 @@ data class AbiRow(val bits: String, val label: Int, val reason: String?, val dae
 
 data class ModuleRow(val title: String, val abis: String)
 
-data class ZnTargetLine(val target: String, val pids: List<Int>) {
-    val processName: String
-        get() = target.substringAfterLast('/').ifEmpty { target }
-
-    val titleRes: Int?
-        get() = when (processName) {
-            "hyos_spawner" -> R.string.fz_zn_name_hyos
-            "artd" -> R.string.fz_zn_name_artd
-            "installd" -> R.string.fz_zn_name_installd
-            else -> null
-        }
-}
-
-data class ZnModuleGroup(val moduleTitle: String, val targets: List<ZnTargetLine>) {
-    fun visibleTargets(expanded: Boolean) = if (expanded) targets else listOfNotNull(
-        targets.firstOrNull { it.pids.isNotEmpty() } ?: targets.firstOrNull(),
-    )
-}
-
 data class PanelState(
     val phase: Phase,
     val actions: List<PanelAction>,
     val abis: List<AbiRow>,
     val modules: List<ModuleRow>,
-    val znModules: List<ZnModuleGroup>,
     val canToggle: Boolean,
 ) {
     val providing get() = phase == Phase.Injected || phase == Phase.Partial
@@ -110,18 +90,6 @@ fun mapStatus(status: FolkZygiskStatus, runtime: RuntimeStatus?): PanelState = w
             abi?.zygotePid?.takeIf { abi.supported && it > 0 })
     }, modules = modules.map {
         ModuleRow(if (it.name == it.id) it.name else "${it.name} (${it.id})", it.abis.joinToString(" / "))
-    }, znModules = znTargets
-        .groupBy { it.moduleId }
-        .entries
-        .sortedBy { it.key }
-        .map { (moduleId, rows) ->
-            val name = rows.first().moduleName
-            ZnModuleGroup(
-                moduleTitle = if (name == moduleId) name else "$name ($moduleId)",
-                targets = rows
-                    .map { ZnTargetLine(target = it.target, pids = it.pids) }
-                    .sortedWith(compareBy({ it.processName != "hyos_spawner" }, { it.target })),
-            )
-        },
+    },
         canToggle = enabled || engineAvailable && !startupBlocked && enableBlockers.isEmpty() && externalProviders.isEmpty())
 }

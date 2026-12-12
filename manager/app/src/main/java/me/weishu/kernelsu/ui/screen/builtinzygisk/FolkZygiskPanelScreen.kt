@@ -11,8 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Memory
@@ -21,7 +19,6 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -48,12 +45,10 @@ import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import org.json.JSONObject
 
 @Composable
-private fun Detail(icon: ImageVector, title: String, value: String?, click: (() -> Unit)? = null, enabled: Boolean = true) {
+private fun Detail(icon: ImageVector, title: String, value: String, click: (() -> Unit)? = null, enabled: Boolean = true) {
     me.weishu.kernelsu.ui.component.material.SegmentedListItem(modifier = Modifier.semantics(mergeDescendants = true) {},
         leadingContent = { Icon(icon, null) },
-        headlineContent = { Text(title) },
-        supportingContent = if (value != null) ({ Text(value) }) else null,
-        onClick = click, enabled = enabled)
+        headlineContent = { Text(title) }, supportingContent = { Text(value) }, onClick = click, enabled = enabled)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -136,42 +131,13 @@ fun FolkZygiskPanelScreen() {
                         true -> stringResource(R.string.fz_match); false -> stringResource(R.string.fz_update); null -> unknown
                     }) }
                     item { Detail(Icons.Filled.RestartAlt, stringResource(if (status.enabled) R.string.folkzygisk_next_enabled else R.string.folkzygisk_next_disabled),
-                        if (status.pendingRestart || status.rebootRequired == true) stringResource(R.string.folkzygisk_reboot_required) else null) }
+                        if (status.pendingRestart || status.rebootRequired == true) stringResource(R.string.folkzygisk_reboot_required) else unknown) }
                 }
                 SegmentedColumn(title = stringResource(R.string.module)) {
                     if (panel.modules.isEmpty()) item {
                         Detail(Icons.Filled.Extension, stringResource(R.string.settings_folk_zygisk), stringResource(R.string.fz_no_modules))
                     } else for (module in panel.modules) item {
                         Detail(Icons.Filled.Extension, module.title, stringResource(R.string.fz_module_bits, module.abis))
-                    }
-                }
-                SegmentedColumn(title = stringResource(R.string.fz_zn_targets)) {
-                    if (panel.znModules.isEmpty()) item {
-                        Detail(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
-                    } else for (group in panel.znModules) item {
-                        var expanded by rememberSaveable(group.moduleTitle) { mutableStateOf(false) }
-                        val hasDetails = group.targets.size > 1
-                        SegmentedListItem(
-                            modifier = Modifier.semantics(mergeDescendants = true) {},
-                            onClick = if (hasDetails) {
-                                { expanded = !expanded }
-                            } else {
-                                null
-                            },
-                            leadingContent = { Icon(Icons.Filled.Memory, null) },
-                            headlineContent = { Text(group.moduleTitle) },
-                            supportingContent = { ZnModuleSupporting(group.visibleTargets(expanded)) },
-                            trailingContent = if (hasDetails) {
-                                {
-                                    Icon(
-                                        if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                        contentDescription = null,
-                                    )
-                                }
-                            } else {
-                                null
-                            },
-                        )
                     }
                 }
                 if (panel.actions.isNotEmpty()) SegmentedColumn(title = stringResource(R.string.action)) {

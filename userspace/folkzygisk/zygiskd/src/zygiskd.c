@@ -3,10 +3,8 @@
 #include <string.h>
 
 #include <dirent.h>
-#include <elf.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <poll.h>
 #include <sys/socket.h>
 #include <sys/wait.h>
 
@@ -25,58 +23,10 @@ struct Module {
   int companion;
 };
 
-struct ZnModule {
-  char *mod_name;
-  char *target;
-  bool match_by_path;
-  bool has_companion;
-  char *lib_path;
-  int lib_fd;
-  int companion;
-  int companion_owner;
-};
-
 struct Context {
   struct Module *modules;
   size_t len;
-  struct ZnModule *zn_modules;
-  size_t zn_len;
 };
-
-#define MAX_ZN_BROKERS 64
-
-struct ZnBroker {
-  int fd;
-  size_t zn_index;
-};
-
-static int read_broker_fd(int fd) {
-  char cmsgbuf[CMSG_SPACE(sizeof(int))];
-  char buf[1];
-  struct iovec iov = {
-    .iov_base = buf,
-    .iov_len = sizeof(buf)
-  };
-  struct msghdr msg = {
-    .msg_iov = &iov,
-    .msg_iovlen = 1,
-    .msg_control = cmsgbuf,
-    .msg_controllen = sizeof(cmsgbuf)
-  };
-
-  ssize_t ret = recvmsg(fd, &msg, MSG_DONTWAIT);
-  if (ret <= 0) return -1;
-
-  for (struct cmsghdr *cmsg = CMSG_FIRSTHDR(&msg); cmsg != NULL; cmsg = CMSG_NXTHDR(&msg, cmsg)) {
-    if (cmsg->cmsg_level == SOL_SOCKET && cmsg->cmsg_type == SCM_RIGHTS &&
-        cmsg->cmsg_len >= CMSG_LEN(sizeof(int))) {
-      int recv_fd = -1;
-      memcpy(&recv_fd, CMSG_DATA(cmsg), sizeof(int));
-      return recv_fd;
-    }
-  }
-  return -1;
-}
 
 struct rzd_msg_header {
   uint8_t cmd;
@@ -198,203 +148,6 @@ static void load_modules(struct Context *restrict context) {
   closedir(dir);
 }
 
-static bool elf_matches_arch(const char *path) {
-  int fd = open(path, O_RDONLY | O_CLOEXEC);
-  if (fd < 0) return false;
-
-  unsigned char ident[EI_NIDENT];
-  ssize_t n = read(fd, ident, sizeof(ident));
-  close(fd);
-
-  if (n != (ssize_t)sizeof(ident)) return false;
-  if (memcmp(ident, ELFMAG, SELFMAG) != 0) return false;
-
-#ifdef __LP64__
-  return ident[EI_CLASS] == ELFCLASS64;
-#else
-  return ident[EI_CLASS] == ELFCLASS32;
-#endif
-}
-
-static void expand_module_id(const char *src, const char *mod_name, char *dst, size_t dst_size) {
-  size_t out = 0;
-  size_t mod_len = strlen(mod_name);
-  for (size_t i = 0; src[i] != '\0' && out + 1 < dst_size; ) {
-    if (strncmp(src + i, "${moduleId}", 11) == 0) {
-      size_t copy = mod_len < (dst_size - 1 - out) ? mod_len : (dst_size - 1 - out);
-      memcpy(dst + out, mod_name, copy);
-      out += copy;
-      i += 11;
-    } else if (strncmp(src + i, "$moduleId", 9) == 0 &&
-               (src[i + 9] == '\0' || src[i + 9] == '/')) {
-      size_t copy = mod_len < (dst_size - 1 - out) ? mod_len : (dst_size - 1 - out);
-      memcpy(dst + out, mod_name, copy);
-      out += copy;
-      i += 9;
-    } else {
-      dst[out++] = src[i++];
-    }
-  }
-  dst[out] = '\0';
-}
-
-static void parse_zn_manifest(struct Context *restrict context, const char *mod_name, const char *mod_dir) {
-  char manifest_path[PATH_MAX];
-  snprintf(manifest_path, sizeof(manifest_path), "%s/zn_modules.txt", mod_dir);
-
-  FILE *fp = fopen(manifest_path, "r");
-  if (!fp) return;
-
-  char resolved_mod_dir[PATH_MAX];
-  if (!realpath(mod_dir, resolved_mod_dir)) {
-    fclose(fp);
-    return;
-  }
-  size_t mod_dir_len = strlen(resolved_mod_dir);
-
-  char line[PATH_MAX * 2];
-  while (fgets(line, sizeof(line), fp) != NULL) {
-    char *p = line;
-    while (*p == ' ' || *p == '\t') p++;
-    if (*p == '\0' || *p == '\n' || *p == '\r' || *p == '#') continue;
-
-    bool match_by_path = false;
-    if (strncmp(p, "path=", 5) == 0) {
-      match_by_path = true;
-      p += 5;
-    } else if (strncmp(p, "name=", 5) == 0) {
-      match_by_path = false;
-      p += 5;
-    } else {
-      continue;
-    }
-
-    char *target = p;
-    while (*p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n') p++;
-    if (*p == '\0' || *p == '\r' || *p == '\n') continue;
-    *p++ = '\0';
-
-    bool has_companion = false;
-    char *lib = NULL;
-    while (*p && *p != '\r' && *p != '\n') {
-      while (*p == ' ' || *p == '\t') p++;
-      if (*p == '\0' || *p == '\r' || *p == '\n' || *p == '#') break;
-
-      char *tok = p;
-      while (*p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n') p++;
-      if (*p != '\0') *p++ = '\0';
-
-      if (strcmp(tok, "companion") == 0) {
-        has_companion = true;
-      } else if (!lib) {
-        lib = tok;
-      }
-    }
-
-    if (target[0] == '\0' || !lib || lib[0] == '\0') continue;
-
-    char expanded_lib[PATH_MAX];
-    expand_module_id(lib, mod_name, expanded_lib, sizeof(expanded_lib));
-
-    char candidate[PATH_MAX];
-    if (expanded_lib[0] == '/') {
-      snprintf(candidate, sizeof(candidate), "%s", expanded_lib);
-    } else {
-      snprintf(candidate, sizeof(candidate), "%s/%s", mod_dir, expanded_lib);
-    }
-
-    char resolved_lib[PATH_MAX];
-    if (!realpath(candidate, resolved_lib)) {
-      LOGW("Skipping unresolved zn library: %s", candidate);
-      continue;
-    }
-
-    if (strncmp(resolved_lib, resolved_mod_dir, mod_dir_len) != 0 ||
-        resolved_lib[mod_dir_len] != '/') {
-      LOGW("Skipping zn library outside module dir: %s", resolved_lib);
-      continue;
-    }
-
-    if (!elf_matches_arch(resolved_lib)) continue;
-
-    int lib_fd = open(resolved_lib, O_RDONLY | O_CLOEXEC);
-    if (lib_fd < 0) continue;
-
-    int companion_owner = -1;
-    for (size_t j = 0; j < context->zn_len; j++) {
-      if (strcmp(context->zn_modules[j].lib_path, resolved_lib) == 0) {
-        companion_owner = (context->zn_modules[j].companion_owner >= 0)
-            ? context->zn_modules[j].companion_owner
-            : (int)j;
-        if (has_companion) {
-          context->zn_modules[companion_owner].has_companion = true;
-        }
-        break;
-      }
-    }
-
-    struct ZnModule *grown = realloc(context->zn_modules, (context->zn_len + 1) * sizeof(struct ZnModule));
-    if (!grown) {
-      close(lib_fd);
-      break;
-    }
-    context->zn_modules = grown;
-
-    struct ZnModule *entry = &context->zn_modules[context->zn_len];
-    entry->mod_name = strdup(mod_name);
-    entry->target = strdup(target);
-    entry->match_by_path = match_by_path;
-    entry->has_companion = has_companion;
-    entry->lib_path = strdup(resolved_lib);
-    entry->lib_fd = lib_fd;
-    entry->companion = -1;
-    entry->companion_owner = companion_owner;
-
-    if (!entry->mod_name || !entry->target || !entry->lib_path) {
-      free(entry->mod_name);
-      free(entry->target);
-      free(entry->lib_path);
-      close(lib_fd);
-      continue;
-    }
-
-    context->zn_len++;
-    LOGI("Registered zn module \"%s\" (%s=%s%s -> %s)", mod_name,
-         match_by_path ? "path" : "name", target,
-         has_companion ? " companion" : "", resolved_lib);
-  }
-
-  fclose(fp);
-}
-
-static void load_zn_modules(struct Context *restrict context) {
-  context->zn_modules = NULL;
-  context->zn_len = 0;
-
-  DIR *dir = opendir(PATH_MODULES_DIR);
-  if (!dir) return;
-
-  struct dirent *entry;
-  while ((entry = readdir(dir)) != NULL) {
-    if (entry->d_type != DT_DIR) continue;
-    if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
-
-    char mod_dir[PATH_MAX];
-    snprintf(mod_dir, sizeof(mod_dir), "%s/%s", PATH_MODULES_DIR, entry->d_name);
-
-    char marker[PATH_MAX];
-    snprintf(marker, sizeof(marker), "%s/disable", mod_dir);
-    if (access(marker, F_OK) == 0) continue;
-
-    snprintf(marker, sizeof(marker), "%s/remove", mod_dir);
-    if (access(marker, F_OK) == 0) continue;
-
-    parse_zn_manifest(context, entry->d_name, mod_dir);
-  }
-
-  closedir(dir);
-}
-
 static void free_modules(struct Context *restrict context) {
   for (size_t i = 0; i < context->len; i++) {
     free(context->modules[i].name);
@@ -403,22 +156,6 @@ static void free_modules(struct Context *restrict context) {
   }
 
   free(context->modules);
-  context->modules = NULL;
-  context->len = 0;
-
-  for (size_t i = 0; i < context->zn_len; i++) {
-    free(context->zn_modules[i].mod_name);
-    free(context->zn_modules[i].target);
-    free(context->zn_modules[i].lib_path);
-    if (context->zn_modules[i].companion_owner < 0 && context->zn_modules[i].companion >= 0) {
-      close(context->zn_modules[i].companion);
-    }
-    if (context->zn_modules[i].lib_fd >= 0) close(context->zn_modules[i].lib_fd);
-  }
-
-  free(context->zn_modules);
-  context->zn_modules = NULL;
-  context->zn_len = 0;
 }
 
 static int create_daemon_socket(void) {
@@ -427,7 +164,7 @@ static int create_daemon_socket(void) {
   return unix_listener_from_path(PATH_CP_NAME);
 }
 
-static int spawn_companion(char *restrict argv[], char *restrict name, int lib_fd, bool is_zn) {
+static int spawn_companion(char *restrict argv[], char *restrict name, int lib_fd) {
   int sockets[2];
   if (socketpair(AF_UNIX, SOCK_STREAM, 0, sockets) == -1) {
     LOGE("Failed creating socket pair.");
@@ -472,14 +209,6 @@ static int spawn_companion(char *restrict argv[], char *restrict name, int lib_f
 
     if (write_fd(daemon_fd, lib_fd) == -1) {
       LOGE("Failed sending library fd.");
-
-      close(daemon_fd);
-
-      return -1;
-    }
-
-    if (write_uint8_t(daemon_fd, is_zn ? 1 : 0) != sizeof(uint8_t)) {
-      LOGE("Failed sending companion kind.");
 
       close(daemon_fd);
 
@@ -589,7 +318,6 @@ void zygiskd_start(char *restrict argv[]) {
     exit(EXIT_FAILURE);
   } else {
     load_modules(&context);
-    load_zn_modules(&context);
 
     size_t info_len = sizeof(struct rzd_info_payload);
     for (size_t i = 0; i < context.len; i++) {
@@ -640,86 +368,10 @@ void zygiskd_start(char *restrict argv[]) {
   struct sigaction sa = { .sa_handler = SIG_IGN };
   sigaction(SIGPIPE, &sa, NULL);
 
-  struct ZnBroker brokers[MAX_ZN_BROKERS];
-  size_t broker_count = 0;
-
   bool first_process = true;
   while (1) {
-    struct pollfd pfds[1 + MAX_ZN_BROKERS];
-    pfds[0].fd = socket_fd;
-    pfds[0].events = POLLIN;
-    pfds[0].revents = 0;
-    for (size_t b = 0; b < broker_count; b++) {
-      pfds[1 + b].fd = brokers[b].fd;
-      pfds[1 + b].events = POLLIN;
-      pfds[1 + b].revents = 0;
-    }
-
-    int ready = poll(pfds, (nfds_t)(1 + broker_count), -1);
-    if (ready < 0) {
-      if (errno == EINTR) continue;
-      LOGE("poll: %s", strerror(errno));
-      break;
-    }
-
-    for (size_t b = 0; b < broker_count; ) {
-      short ev = pfds[1 + b].revents;
-      if (ev & POLLIN) {
-        int child_fd = read_broker_fd(brokers[b].fd);
-        if (child_fd >= 0) {
-          size_t idx = brokers[b].zn_index;
-          if (idx < context.zn_len) {
-            struct ZnModule *zm = &context.zn_modules[idx];
-            struct ZnModule *owner = (zm->companion_owner >= 0)
-                ? &context.zn_modules[zm->companion_owner]
-                : zm;
-            if (owner->companion >= 0 && !check_unix_socket(owner->companion, false)) {
-              LOGE(" - ZN companion for \"%s\" crashed", owner->mod_name);
-              close(owner->companion);
-              owner->companion = -1;
-            }
-            if (owner->companion < 0) {
-              owner->companion = spawn_companion(argv, owner->mod_name, owner->lib_fd, true);
-              if (owner->companion >= 0) {
-                LOGI(" - Spawned zn companion for \"%s\": %d", owner->mod_name, owner->companion);
-              } else {
-                LOGE(" - Failed to spawn zn companion for \"%s\"", owner->mod_name);
-              }
-            }
-            if (owner->companion >= 0) {
-              if (write_fd(owner->companion, child_fd) == -1) {
-                LOGE(" - Failed forwarding brokered zn companion fd for \"%s\"", owner->mod_name);
-                write_uint8_t(child_fd, 0);
-                close(owner->companion);
-                owner->companion = -1;
-              }
-            } else {
-              write_uint8_t(child_fd, 0);
-            }
-          } else {
-            write_uint8_t(child_fd, 0);
-          }
-          close(child_fd);
-        }
-      }
-      if (ev & (POLLHUP | POLLERR | POLLNVAL)) {
-        close(brokers[b].fd);
-        brokers[b] = brokers[broker_count - 1];
-        pfds[1 + b] = pfds[broker_count];
-        broker_count--;
-        continue;
-      }
-      b++;
-    }
-
-    if (!(pfds[0].revents & POLLIN)) {
-      if (pfds[0].revents & (POLLERR | POLLNVAL)) break;
-      continue;
-    }
-
     int client_fd = accept(socket_fd, NULL, NULL);
     if (client_fd == -1) {
-      if (errno == EINTR || errno == EAGAIN) continue;
       LOGE("accept: %s", strerror(errno));
 
       break;
@@ -732,13 +384,13 @@ void zygiskd_start(char *restrict argv[]) {
 
       close(client_fd);
 
-      continue;
+      break;
     } else if (len == 0) {
       LOGI("Client disconnected");
 
       close(client_fd);
 
-      continue;
+      break;
     }
 
     enum DaemonSocketAction action = (enum DaemonSocketAction)action8;
@@ -921,7 +573,7 @@ void zygiskd_start(char *restrict argv[]) {
         }
 
         if (module->companion <= -1) {
-          module->companion = spawn_companion(argv, module->name, module->lib_fd, false);
+          module->companion = spawn_companion(argv, module->name, module->lib_fd);
 
           if (module->companion >= 0) {
             LOGI(" - Spawned companion for \"%s\": %d", module->name, module->companion);
@@ -1062,122 +714,11 @@ void zygiskd_start(char *restrict argv[]) {
 
         break;
       }
-      case ReadZnModules: {
-        char program[PATH_MAX];
-        ssize_t ret = read_string(client_fd, program, sizeof(program));
-        if (ret == -1) {
-          LOGE("Failed reading program path for ReadZnModules.");
-          break;
-        }
-
-        const char *base = strrchr(program, '/');
-        base = base ? base + 1 : program;
-
-        size_t match_count = 0;
-        for (size_t i = 0; i < context.zn_len; i++) {
-          struct ZnModule *zm = &context.zn_modules[i];
-          bool matched = zm->match_by_path
-              ? (strcmp(program, zm->target) == 0)
-              : (strcmp(base, zm->target) == 0);
-          if (matched) match_count++;
-        }
-
-        ret = write_size_t(client_fd, match_count);
-        ASSURE_SIZE_WRITE("ReadZnModules", "count", ret, sizeof(match_count), break);
-
-        for (size_t i = 0; i < context.zn_len; i++) {
-          struct ZnModule *zm = &context.zn_modules[i];
-          bool matched = zm->match_by_path
-              ? (strcmp(program, zm->target) == 0)
-              : (strcmp(base, zm->target) == 0);
-          if (!matched) continue;
-
-          ret = write_size_t(client_fd, i);
-          ASSURE_SIZE_WRITE("ReadZnModules", "index", ret, sizeof(i), break);
-
-          if (write_string(client_fd, zm->lib_path) == -1) {
-            LOGE("Failed writing zn module path.");
-            break;
-          }
-        }
-
-        break;
-      }
-      case RequestZnCompanionSocket: {
-        size_t index = 0;
-        ssize_t ret = read_size_t(client_fd, &index);
-        ASSURE_SIZE_READ("RequestZnCompanionSocket", "index", ret, sizeof(index), break);
-
-        if (index >= context.zn_len) {
-          LOGE("Invalid zn module index: %zu", index);
-          ret = write_uint8_t(client_fd, 0);
-          ASSURE_SIZE_WRITE("RequestZnCompanionSocket", "response", ret, sizeof(uint8_t), break);
-          break;
-        }
-
-        struct ZnModule *zm = &context.zn_modules[index];
-        struct ZnModule *owner = (zm->companion_owner >= 0)
-            ? &context.zn_modules[zm->companion_owner]
-            : zm;
-        if (owner->companion >= 0 && !check_unix_socket(owner->companion, false)) {
-          LOGE(" - ZN companion for \"%s\" crashed", owner->mod_name);
-          close(owner->companion);
-          owner->companion = -1;
-        }
-
-        if (owner->companion < 0) {
-          owner->companion = spawn_companion(argv, owner->mod_name, owner->lib_fd, true);
-          if (owner->companion >= 0) {
-            LOGI(" - Spawned zn companion for \"%s\": %d", owner->mod_name, owner->companion);
-          } else {
-            LOGE(" - Failed to spawn zn companion for \"%s\"", owner->mod_name);
-          }
-        }
-
-        if (owner->companion >= 0) {
-          if (write_fd(owner->companion, client_fd) == -1) {
-            LOGE(" - Failed sending zn companion fd for \"%s\"", owner->mod_name);
-            ret = write_uint8_t(client_fd, 0);
-            ASSURE_SIZE_WRITE("RequestZnCompanionSocket", "response", ret, sizeof(uint8_t), break);
-            close(owner->companion);
-            owner->companion = -1;
-          }
-        } else {
-          ret = write_uint8_t(client_fd, 0);
-          ASSURE_SIZE_WRITE("RequestZnCompanionSocket", "response", ret, sizeof(uint8_t), break);
-        }
-
-        break;
-      }
-      case RegisterZnCompanionBroker: {
-        size_t index = 0;
-        ssize_t ret = read_size_t(client_fd, &index);
-        ASSURE_SIZE_READ("RegisterZnCompanionBroker", "index", ret, sizeof(index), break);
-
-        int broker_fd = read_fd(client_fd);
-        if (broker_fd < 0 || index >= context.zn_len || broker_count >= MAX_ZN_BROKERS) {
-          if (broker_fd >= 0) close(broker_fd);
-          ret = write_uint8_t(client_fd, 0);
-          ASSURE_SIZE_WRITE("RegisterZnCompanionBroker", "response", ret, sizeof(uint8_t), break);
-          break;
-        }
-
-        brokers[broker_count].fd = broker_fd;
-        brokers[broker_count].zn_index = index;
-        broker_count++;
-
-        ret = write_uint8_t(client_fd, 1);
-        ASSURE_SIZE_WRITE("RegisterZnCompanionBroker", "response", ret, sizeof(uint8_t), break);
-        break;
-      }
     }
 
     close(client_fd);
   }
 
-  for (size_t b = 0; b < broker_count; b++) {
-    close(brokers[b].fd);
-  }
   close(socket_fd);
   free_modules(&context);
   root_impl_cleanup();
