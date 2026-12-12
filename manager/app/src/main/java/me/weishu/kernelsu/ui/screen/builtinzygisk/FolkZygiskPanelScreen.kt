@@ -11,6 +11,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Memory
@@ -19,6 +21,7 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -144,11 +147,28 @@ fun FolkZygiskPanelScreen() {
                     if (panel.znModules.isEmpty()) item {
                         Detail(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
                     } else for (group in panel.znModules) item {
+                        var expanded by rememberSaveable(group.moduleTitle) { mutableStateOf(false) }
+                        val hasDetails = group.hasZnDetails()
                         SegmentedListItem(
                             modifier = Modifier.semantics(mergeDescendants = true) {},
+                            onClick = if (hasDetails) {
+                                { expanded = !expanded }
+                            } else {
+                                null
+                            },
                             leadingContent = { Icon(Icons.Filled.Memory, null) },
                             headlineContent = { Text(group.moduleTitle) },
-                            supportingContent = { ZnModuleSupporting(group.targets) },
+                            supportingContent = { ZnModuleSupporting(group.targets, expanded = expanded) },
+                            trailingContent = if (hasDetails) {
+                                {
+                                    Icon(
+                                        if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                        contentDescription = null,
+                                    )
+                                }
+                            } else {
+                                null
+                            },
                         )
                     }
                 }

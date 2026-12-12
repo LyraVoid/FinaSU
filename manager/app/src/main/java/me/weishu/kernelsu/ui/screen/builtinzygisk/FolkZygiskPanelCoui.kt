@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Memory
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -195,10 +198,27 @@ private fun ZnTargetSectionCoui(panel: PanelState) {
         if (panel.znModules.isEmpty()) item {
             InfoRowCoui(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
         } else for (group in panel.znModules) item(key = group.moduleTitle) {
+            var expanded by rememberSaveable(group.moduleTitle) { mutableStateOf(false) }
+            val hasDetails = group.hasZnDetails()
             SegmentedListItem(
+                onClick = if (hasDetails) {
+                    { expanded = !expanded }
+                } else {
+                    null
+                },
                 headlineContent = { Text(group.moduleTitle) },
-                supportingContent = { ZnModuleSupporting(group.targets) },
+                supportingContent = { ZnModuleSupporting(group.targets, expanded = expanded) },
                 leadingContent = { Icon(Icons.Filled.Memory, null) },
+                trailingContent = if (hasDetails) {
+                    {
+                        Icon(
+                            if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                            contentDescription = null,
+                        )
+                    }
+                } else {
+                    null
+                },
             )
         }
     }
