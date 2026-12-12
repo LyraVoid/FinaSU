@@ -14,19 +14,7 @@ enum rezygiskd_actions {
   GetModuleDir,
   ZygoteRestart,
   UpdateMountNamespace,
-  RemoveModule,
-  ReadZnModules,
-  RequestZnCompanionSocket
-};
-
-struct zn_module_entry {
-  size_t index;
-  char *lib_path;
-};
-
-struct zn_modules_list {
-  struct zn_module_entry *entries;
-  size_t count;
+  RemoveModule
 };
 
 struct zygisk_modules {
@@ -81,11 +69,5 @@ void rezygiskd_zygote_restart();
 bool rezygiskd_update_mns(enum mount_namespace_state nms_state, char *buf, size_t buf_size);
 
 bool rezygiskd_remove_module(size_t index);
-
-bool rezygiskd_read_zn_modules(const char *program, struct zn_modules_list *list);
-
-void free_zn_modules(struct zn_modules_list *list);
-
-int rezygiskd_connect_zn_companion(size_t index);
 
 #endif /* DAEMON_H */
