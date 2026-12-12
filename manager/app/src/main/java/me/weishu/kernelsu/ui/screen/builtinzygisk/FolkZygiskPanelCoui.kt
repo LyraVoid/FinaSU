@@ -195,12 +195,12 @@ private fun ZnTargetSectionCoui(panel: PanelState) {
         if (panel.znTargets.isEmpty()) item {
             InfoRowCoui(Icons.Filled.Memory, stringResource(R.string.fz_zn_targets), stringResource(R.string.fz_no_zn_targets))
         } else for (target in panel.znTargets) item(key = "${target.target}:${target.moduleTitle}") {
-            val pidText = if (target.pids.isEmpty()) {
-                stringResource(R.string.fz_zn_not_running)
+            val status = if (target.pids.isEmpty()) {
+                stringResource(R.string.fz_zn_idle)
             } else {
-                stringResource(R.string.fz_zn_pids, target.pids.joinToString(", "))
+                stringResource(R.string.fz_zn_process_count, target.pids.size)
             }
-            InfoRowCoui(Icons.Filled.Memory, target.target, "${target.moduleTitle}\n$pidText")
+            InfoRowCoui(Icons.Filled.Memory, target.displayName, "${target.moduleTitle} · $status")
         }
     }
 }
