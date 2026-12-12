@@ -56,4 +56,12 @@
     <string name="fz_update_failed">上次未能更新魔导引擎。</string>
     <string name="fz_no_modules">没有模块献上 Zygisk 魔导库。</string>
     <string name="fz_module_bits">架构：%1$s</string>
+    <string name="fz_zn_targets">ZN 目标进程（不代表注入魔法已生效）</string>
+    <string name="fz_no_zn_targets">尚未指定 ZN 的施法目标。</string>
+    <string name="fz_zn_pids">PID：%1$s</string>
+    <string name="fz_zn_not_running">尚未启动</string>
+    <string name="fz_zn_process_count">%1$d 个进程</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">ART 编译工坊</string>
+    <string name="fz_zn_name_installd">安装工坊</string>
 </resources>

@@ -56,4 +56,12 @@
     <string name="fz_update_failed">エンジンを更新できませんでした。</string>
     <string name="fz_no_modules">Zygisk ライブラリを提供するモジュールはありません。</string>
     <string name="fz_module_bits">アーキテクチャ：%1$s</string>
+    <string name="fz_zn_targets">ZN の対象プロセス（注入済みとは限りません）</string>
+    <string name="fz_no_zn_targets">ZN の対象が設定されていません。</string>
+    <string name="fz_zn_pids">PID：%1$s</string>
+    <string name="fz_zn_not_running">未起動</string>
+    <string name="fz_zn_process_count">%1$d 個のプロセス</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">ART コンパイラ</string>
+    <string name="fz_zn_name_installd">パッケージ インストーラ</string>
 </resources>

@@ -56,4 +56,12 @@
     <string name="fz_update_failed">엔진 업데이트에 실패했습니다.</string>
     <string name="fz_no_modules">Zygisk 라이브러리를 제공하는 모듈이 없습니다.</string>
     <string name="fz_module_bits">아키텍처: %1$s</string>
+    <string name="fz_zn_targets">ZN 대상 프로세스(주입 여부와 무관)</string>
+    <string name="fz_no_zn_targets">설정된 ZN 대상이 없습니다.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">실행 중 아님</string>
+    <string name="fz_zn_process_count">프로세스 %1$d개</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">ART 컴파일러</string>
+    <string name="fz_zn_name_installd">패키지 설치 프로그램</string>
 </resources>

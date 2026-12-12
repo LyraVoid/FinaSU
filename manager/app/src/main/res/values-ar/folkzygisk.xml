@@ -56,4 +56,12 @@
     <string name="fz_update_failed">فشل تحديث المحرك.</string>
     <string name="fz_no_modules">لا توجد وحدة توفر مكتبة Zygisk.</string>
     <string name="fz_module_bits">المعماريات: %1$s</string>
+    <string name="fz_zn_targets">عمليات ZN المستهدفة (لا تؤكد الحقن)</string>
+    <string name="fz_no_zn_targets">لم يتم تحديد أهداف لـ ZN.</string>
+    <string name="fz_zn_pids">معرّف العملية: %1$s</string>
+    <string name="fz_zn_not_running">غير قيد التشغيل</string>
+    <string name="fz_zn_process_count">عدد العمليات: %1$d</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">مترجم ART</string>
+    <string name="fz_zn_name_installd">مثبّت الحزم</string>
 </resources>

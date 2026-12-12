@@ -56,4 +56,12 @@
     <string name="fz_update_failed">Motor güncellenemedi.</string>
     <string name="fz_no_modules">Zygisk kitaplığı sağlayan modül yok.</string>
     <string name="fz_module_bits">Mimari: %1$s</string>
+    <string name="fz_zn_targets">ZN hedef süreçleri (enjeksiyonu doğrulamaz)</string>
+    <string name="fz_no_zn_targets">ZN hedefi yapılandırılmadı.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">Çalışmıyor</string>
+    <string name="fz_zn_process_count">%1$d süreç</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">ART derleyicisi</string>
+    <string name="fz_zn_name_installd">Paket yükleyici</string>
 </resources>

@@ -56,4 +56,12 @@
     <string name="fz_update_failed">上次换引擎翻车了。</string>
     <string name="fz_no_modules">没模块带 Zygisk 的家伙。</string>
     <string name="fz_module_bits">跑哪几种：%1$s</string>
+    <string name="fz_zn_targets">ZN 盯上的进程（不一定注入了）</string>
+    <string name="fz_no_zn_targets">还没给 ZN 挑目标。</string>
+    <string name="fz_zn_pids">PID：%1$s</string>
+    <string name="fz_zn_not_running">没跑起来</string>
+    <string name="fz_zn_process_count">%1$d 个进程</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">ART 编译服务</string>
+    <string name="fz_zn_name_installd">安装服务</string>
 </resources>

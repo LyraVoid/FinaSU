@@ -56,4 +56,12 @@
     <string name="fz_update_failed">未能更新引擎。</string>
     <string name="fz_no_modules">沒有模組提供 Zygisk 程式庫。</string>
     <string name="fz_module_bits">架構：%1$s</string>
+    <string name="fz_zn_targets">ZN 目標行程（不代表已注入）</string>
+    <string name="fz_no_zn_targets">尚未設定 ZN 目標。</string>
+    <string name="fz_zn_pids">PID：%1$s</string>
+    <string name="fz_zn_not_running">未執行</string>
+    <string name="fz_zn_process_count">%1$d 個行程</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">ART 編譯器</string>
+    <string name="fz_zn_name_installd">套件安裝程式</string>
 </resources>

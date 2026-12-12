@@ -56,4 +56,12 @@
     <string name="fz_update_failed">Pembaruan mesin gagal.</string>
     <string name="fz_no_modules">Tidak ada modul yang menyediakan pustaka Zygisk.</string>
     <string name="fz_module_bits">Arsitektur: %1$s</string>
+    <string name="fz_zn_targets">Proses target ZN (bukan bukti injeksi)</string>
+    <string name="fz_no_zn_targets">Belum ada target ZN yang dikonfigurasi.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">Tidak berjalan</string>
+    <string name="fz_zn_process_count">%1$d proses</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">Kompilator ART</string>
+    <string name="fz_zn_name_installd">Penginstal paket</string>
 </resources>
