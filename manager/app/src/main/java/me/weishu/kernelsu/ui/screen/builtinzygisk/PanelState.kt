@@ -50,9 +50,7 @@ data class ZnTargetLine(val target: String, val pids: List<Int>) {
 }
 
 data class ZnModuleGroup(val moduleTitle: String, val targets: List<ZnTargetLine>) {
-    fun visibleTargets(expanded: Boolean) = if (expanded) targets else listOfNotNull(
-        targets.firstOrNull { it.pids.isNotEmpty() } ?: targets.firstOrNull(),
-    )
+    fun visibleTargets(expanded: Boolean) = if (expanded) targets else targets.take(1)
 }
 
 data class PanelState(
