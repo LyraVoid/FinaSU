@@ -907,12 +907,12 @@ void sigchld_listener_callback() {
 
                   PLOGE("exec");
 
-                  kill(pid, is_zn ? SIGCONT : SIGKILL);
+                  kill(pid, SIGKILL);
                   exit(1);
                 } else if (p == -1) {
                   PLOGE("fork");
 
-                  kill(pid, is_zn ? SIGCONT : SIGKILL);
+                  kill(pid, SIGKILL);
                 }
               }
             }

@@ -30,9 +30,7 @@ int main(int argc, char **argv) {
 
       long pid = strtol(argv[2], 0, 0);
       if (!trace_zygote(pid, inject_flags)) {
-        if (!(inject_flags & INJECT_FLAG_ZN)) {
-          kill(pid, SIGKILL);
-        }
+        kill(pid, SIGKILL);
 
         return 1;
       }
