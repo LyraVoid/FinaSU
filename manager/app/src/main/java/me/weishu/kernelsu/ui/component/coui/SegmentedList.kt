@@ -469,6 +469,9 @@ fun SegmentedCheckboxItem(
     )
 }
 
+// COUI twin of the material wrapper: same String-based contract, same
+// deprecated TextField bridge behind a single boundary.
+@Suppress("DEPRECATION")
 @Composable
 fun SegmentedTextField(
     modifier: Modifier = Modifier,

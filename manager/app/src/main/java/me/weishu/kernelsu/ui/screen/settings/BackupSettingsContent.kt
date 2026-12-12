@@ -179,6 +179,9 @@ fun BackupSettingsContent() {
     }
 }
 
+// PasswordVisualTransformation belongs to the deprecated TextField API used by
+// SettingsTextField; the field is masked until that wrapper moves to SecureTextField.
+@Suppress("DEPRECATION")
 @Composable
 private fun WebDavSettingsSection(
     viewModel: BackupViewModel,

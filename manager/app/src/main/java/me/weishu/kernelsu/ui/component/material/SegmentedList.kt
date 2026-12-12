@@ -936,6 +936,10 @@ fun SegmentedCheckboxItem(
     )
 }
 
+// The value/onValueChange wrapper is the public shape of this field; moving to
+// TextFieldState would change every caller. Keep the deprecated bridge until that
+// refactor happens, and silence only the API-level warnings in this wrapper.
+@Suppress("DEPRECATION")
 @Composable
 fun SegmentedTextField(
     modifier: Modifier = Modifier,
