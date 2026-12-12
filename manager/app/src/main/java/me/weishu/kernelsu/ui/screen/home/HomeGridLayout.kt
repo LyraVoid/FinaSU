@@ -239,7 +239,11 @@ private fun GridStatusCard(
         wallpaperRole = workCardStyle.wallpaperRole,
         interactionSource = interactionSource,
         onClick = {
-            if (backgroundUri != null) petCount++
+            if (notInstalled && !state.isLateLoadMode) {
+                actions.onInstallClick()
+            } else if (backgroundUri != null) {
+                petCount++
+            }
         },
         onLongClick = {
             longPressActive = true
