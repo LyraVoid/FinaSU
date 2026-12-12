@@ -462,6 +462,9 @@ fun SettingsItemContainer(
     }
 }
 
+// Same compatibility wrapper as SegmentedTextField: callers still own a String,
+// so the deprecated TextField API stays behind this one boundary.
+@Suppress("DEPRECATION")
 @Composable
 fun SettingsTextField(
     modifier: Modifier = Modifier,
