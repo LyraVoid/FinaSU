@@ -140,7 +140,8 @@ bool inject_on_main(int pid, const char *lib_path, uintptr_t libc_init_target, u
   uintptr_t remote_base = 0, injector_entry = 0;
   size_t remote_size = 0;
 
-  if (!remote_csoloader_load_and_resolve_entry(pid, &regs, map, local_map, lib_path, &remote_base, &remote_size, &injector_entry)) {
+  if (!remote_csoloader_load_and_resolve_entry(pid, &regs, map, local_map, lib_path, inject_flags,
+                                               &remote_base, &remote_size, &injector_entry)) {
     LOGE("Remote CSOLoader mapping failed");
 
     free_maps(local_map);

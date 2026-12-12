@@ -549,16 +549,14 @@ void zn_entry(void) {
 
     if (g_loaded_count < MAX_LOADED_ZN_MODULES) {
       int broker_fd = -1;
-      if (zn_hyos_is_active()) {
-        int sv[2] = { -1, -1 };
-        if (socketpair(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0, sv) == 0) {
-          if (rezygiskd_register_zn_broker(list.entries[i].index, sv[1])) {
-            broker_fd = sv[0];
-          } else {
-            close(sv[0]);
-          }
-          close(sv[1]);
+      int sv[2] = { -1, -1 };
+      if (socketpair(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0, sv) == 0) {
+        if (rezygiskd_register_zn_broker(list.entries[i].index, sv[1])) {
+          broker_fd = sv[0];
+        } else {
+          close(sv[0]);
         }
+        close(sv[1]);
       }
       g_loaded_modules[g_loaded_count].dl_handle = handle;
       g_loaded_modules[g_loaded_count].daemon_index = list.entries[i].index;

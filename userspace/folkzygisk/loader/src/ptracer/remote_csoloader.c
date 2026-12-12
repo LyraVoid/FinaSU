@@ -4,6 +4,7 @@
 
 #include "remote_csoloader.h"
 
+#include <errno.h>
 #include <stdlib.h>
 #include <inttypes.h>
 #include <string.h>
@@ -16,10 +17,18 @@
 #include <link.h>
 #include <sys/syscall.h>
 
+#include "monitor.h"
+#include "socket_utils.h"
+
 #undef SYS_mmap
 #define SYS_mmap LP_SELECT(__NR_mmap2, __NR_mmap)
 
-#include "socket_utils.h"
+#ifndef MFD_CLOEXEC
+  #define MFD_CLOEXEC 0x0001U
+#endif
+
+#define ZN_MEMFD_NAME "jit-cache"
+#define ZN_MEMFD_CHUNK (16 * 1024)
 
 #ifndef ALIGN_DOWN
   #define ALIGN_DOWN(x, a) ((x) & ~((a)-1))
@@ -681,10 +690,116 @@ static bool apply_relocations(int pid, int fd, const struct elf_dyn_info *info,
   return true;
 }
 
+static long remote_memfd_from_local(int pid, struct user_regs_struct *regs,
+                                    uintptr_t syscall_gadget, int local_fd,
+                                    uintptr_t stack_top) {
+  const char name[] = ZN_MEMFD_NAME;
+  size_t name_len = sizeof(name);
+  uintptr_t remote_name = stack_top - ALIGN_UP(name_len, 16);
+  if (write_proc(pid, remote_name, name, name_len) != (ssize_t)name_len) {
+    LOGE("Failed to write memfd name to remote stack");
+
+    return -1;
+  }
+
+  regs->REG_SP = remote_name;
+
+  long args[6];
+  args[0] = (long)remote_name;
+  args[1] = (long)MFD_CLOEXEC;
+  long remote_fd = remote_syscall(pid, regs, syscall_gadget, __NR_memfd_create, args, 2);
+  if (remote_fd < 0) {
+    LOGE("Failed to create remote memfd: %ld", remote_fd);
+
+    return -1;
+  }
+
+  if (lseek(local_fd, 0, SEEK_SET) < 0) {
+    PLOGE("lseek local fd for memfd copy");
+
+    args[0] = remote_fd;
+    remote_syscall(pid, regs, syscall_gadget, SYS_close, args, 1);
+
+    return -1;
+  }
+
+  uintptr_t remote_buf = remote_name - ALIGN_UP(ZN_MEMFD_CHUNK, 16);
+  regs->REG_SP = remote_buf;
+
+  char *chunk = (char *)malloc(ZN_MEMFD_CHUNK);
+  if (!chunk) {
+    LOGE("Failed to allocate memfd copy buffer");
+
+    args[0] = remote_fd;
+    remote_syscall(pid, regs, syscall_gadget, SYS_close, args, 1);
+
+    return -1;
+  }
+
+  for (;;) {
+    ssize_t n = TEMP_FAILURE_RETRY(read(local_fd, chunk, ZN_MEMFD_CHUNK));
+    if (n < 0) {
+      PLOGE("read local fd for memfd copy");
+
+      free(chunk);
+
+      args[0] = remote_fd;
+      remote_syscall(pid, regs, syscall_gadget, SYS_close, args, 1);
+
+      return -1;
+    }
+    if (n == 0) break;
+
+    if (write_proc(pid, remote_buf, chunk, (size_t)n) != n) {
+      LOGE("Failed to write memfd chunk to remote");
+
+      free(chunk);
+
+      args[0] = remote_fd;
+      remote_syscall(pid, regs, syscall_gadget, SYS_close, args, 1);
+
+      return -1;
+    }
+
+    size_t written = 0;
+    while (written < (size_t)n) {
+      args[0] = remote_fd;
+      args[1] = (long)(remote_buf + written);
+      args[2] = (long)((size_t)n - written);
+      long w = remote_syscall(pid, regs, syscall_gadget, SYS_write, args, 3);
+      if (w <= 0) {
+        LOGE("Failed to write remote memfd: %ld", w);
+
+        free(chunk);
+
+        args[0] = remote_fd;
+        remote_syscall(pid, regs, syscall_gadget, SYS_close, args, 1);
+
+        return -1;
+      }
+      written += (size_t)w;
+    }
+  }
+
+  free(chunk);
+
+  args[0] = remote_fd;
+  args[1] = 0;
+  args[2] = SEEK_SET;
+  if (remote_syscall(pid, regs, syscall_gadget, SYS_lseek, args, 3) < 0) {
+    LOGW("Failed to lseek remote memfd to 0; continuing");
+  }
+
+  LOGI("remote memfd %ld ready", remote_fd);
+
+  return remote_fd;
+}
+
 bool remote_csoloader_load_and_resolve_entry(int pid, struct user_regs_struct *regs,
                                              struct maps_info *remote_map, struct maps_info *local_map,
-                                             const char *lib_path, uintptr_t *out_base,
-                                             size_t *out_total_size, uintptr_t *out_entry) {
+                                             const char *lib_path, int inject_flags,
+                                             uintptr_t *out_base, size_t *out_total_size,
+                                             uintptr_t *out_entry) {
   struct user_regs_struct regs_saved = *regs;
 
   long page_size_long = sysconf(_SC_PAGESIZE);
@@ -755,10 +870,18 @@ bool remote_csoloader_load_and_resolve_entry(int pid, struct user_regs_struct *r
   if (remote_fd < 0) {
     LOGE("Failed to open remote file: %s (%ld)", lib_path, remote_fd);
 
-    free(phdr);
-    close(fd);
+    if ((inject_flags & INJECT_FLAG_ZN) == 0) {
+      free(phdr);
+      close(fd);
+      return false;
+    }
 
-    return false;
+    remote_fd = remote_memfd_from_local(pid, regs, syscall_gadget, fd, remote_path);
+    if (remote_fd < 0) {
+      free(phdr);
+      close(fd);
+      return false;
+    }
   }
 
   void *remote_path_zerod = calloc(1, ALIGN_UP(path_len, 16));
