@@ -56,4 +56,12 @@
     <string name="fz_update_failed">Không cập nhật được bộ máy.</string>
     <string name="fz_no_modules">Không có mô-đun nào cung cấp thư viện Zygisk.</string>
     <string name="fz_module_bits">Kiến trúc: %1$s</string>
+    <string name="fz_zn_targets">Tiến trình đích của ZN (không xác nhận đã tiêm mã)</string>
+    <string name="fz_no_zn_targets">Chưa cấu hình đích cho ZN.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">Không chạy</string>
+    <string name="fz_zn_process_count">%1$d tiến trình</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">Trình biên dịch ART</string>
+    <string name="fz_zn_name_installd">Trình cài đặt gói</string>
 </resources>

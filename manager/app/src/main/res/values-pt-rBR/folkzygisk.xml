@@ -56,4 +56,12 @@
     <string name="fz_update_failed">Falha ao atualizar o mecanismo.</string>
     <string name="fz_no_modules">Nenhum módulo fornece uma biblioteca Zygisk.</string>
     <string name="fz_module_bits">Arquiteturas: %1$s</string>
+    <string name="fz_zn_targets">Processos de destino do ZN (não confirmam a injeção)</string>
+    <string name="fz_no_zn_targets">Nenhum destino do ZN configurado.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">Fora de execução</string>
+    <string name="fz_zn_process_count">%1$d processos</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">Compilador ART</string>
+    <string name="fz_zn_name_installd">Instalador de pacotes</string>
 </resources>

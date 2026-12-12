@@ -56,4 +56,12 @@
     <string name="fz_update_failed">Nie udało się zaktualizować silnika.</string>
     <string name="fz_no_modules">Żaden moduł nie dostarcza biblioteki Zygisk.</string>
     <string name="fz_module_bits">Architektury: %1$s</string>
+    <string name="fz_zn_targets">Procesy docelowe ZN (nie potwierdzają wstrzyknięcia)</string>
+    <string name="fz_no_zn_targets">Nie skonfigurowano celów ZN.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">Nie działa</string>
+    <string name="fz_zn_process_count">Liczba procesów: %1$d</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">Kompilator ART</string>
+    <string name="fz_zn_name_installd">Instalator pakietów</string>
 </resources>

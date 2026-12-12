@@ -56,4 +56,12 @@
     <string name="fz_update_failed">Не удалось обновить движок.</string>
     <string name="fz_no_modules">Ни один модуль не предоставляет библиотеку Zygisk.</string>
     <string name="fz_module_bits">Архитектуры: %1$s</string>
+    <string name="fz_zn_targets">Целевые процессы ZN (не подтверждают внедрение)</string>
+    <string name="fz_no_zn_targets">Цели ZN не настроены.</string>
+    <string name="fz_zn_pids">PID: %1$s</string>
+    <string name="fz_zn_not_running">Не запущен</string>
+    <string name="fz_zn_process_count">Процессов: %1$d</string>
+    <string name="fz_zn_name_hyos">HyperOS Runtime</string>
+    <string name="fz_zn_name_artd">Компилятор ART</string>
+    <string name="fz_zn_name_installd">Установщик пакетов</string>
 </resources>
