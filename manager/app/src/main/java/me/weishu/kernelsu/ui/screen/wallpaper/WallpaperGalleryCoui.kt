@@ -42,8 +42,8 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
@@ -223,7 +223,7 @@ private fun GalleryDisplaySheetCoui(
         ),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            CouiSegmentedBar(
+            SegmentedControl(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 20.dp, end = 20.dp, top = 16.dp),
@@ -238,7 +238,7 @@ private fun GalleryDisplaySheetCoui(
                 color = CouiTheme.colorScheme.onSurfaceVariant,
                 style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
             )
-            CouiSegmentedBar(
+            SegmentedControl(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),

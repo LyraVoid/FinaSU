@@ -58,9 +58,9 @@ import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.SegmentedCheckboxItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.screen.themestore.ThemePreviewImageCoui
@@ -439,7 +439,7 @@ private fun ThemeDeviceTypeSelectorCoui(type: String, onSelect: (String) -> Unit
         "tablet" to R.string.theme_type_tablet,
     )
     val selected = types.indexOfFirst { it.first == type }.coerceAtLeast(0)
-    CouiSegmentedBar(
+    SegmentedControl(
         modifier = Modifier.fillMaxWidth(),
         labels = types.map { stringResource(it.second) },
         selectedIndex = selected,

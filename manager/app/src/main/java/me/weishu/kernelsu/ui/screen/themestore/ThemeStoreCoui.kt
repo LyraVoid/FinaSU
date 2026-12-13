@@ -81,8 +81,8 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerTopBarButton
 import me.weishu.kernelsu.ui.component.coui.SearchAppBar
@@ -766,7 +766,7 @@ private fun ThemeFilterSheetCoui(
                     style = rememberCouiTextStyle(CouiTextKind.GroupTitle),
                 )
                 Spacer(Modifier.height(8.dp))
-                CouiSegmentedBar(
+                SegmentedControl(
                     modifier = Modifier.fillMaxWidth(),
                     labels = sources.map { it.second },
                     selectedIndex = sources.indexOfFirst { it.first == source }.coerceAtLeast(0),

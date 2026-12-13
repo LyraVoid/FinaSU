@@ -34,8 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.theme.LocalCouiDarkTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.SegmentedCheckboxItem
@@ -92,7 +92,7 @@ private fun InstallModePickerCoui(
     onSelectMode: (InstallMode) -> Unit,
 ) {
     val modes = listOf(InstallMode.Lkm, InstallMode.AnyKernel)
-    CouiSegmentedBar(
+    SegmentedControl(
         modifier = Modifier.fillMaxWidth(),
         labels = listOf(
             stringResource(R.string.install_mode_lkm),

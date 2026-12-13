@@ -42,11 +42,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.coui.CouiIconMapping
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.coui.ManagerLargeTopAppBar
 import me.weishu.kernelsu.ui.component.coui.ManagerMoreIcon
@@ -399,15 +399,15 @@ private fun ProfileBox(
         Mode.Custom to stringResource(R.string.profile_custom),
     )
 
-    CouiSegmentedBar(
+    SegmentedControl(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         labels = options.map { it.second },
         selectedIndex = options.indexOfFirst { it.first == mode }.coerceAtLeast(0),
         onSelected = { index ->
-            val target = options.getOrNull(index)?.first ?: return@CouiSegmentedBar
-            if (target == Mode.Template && !hasTemplate) return@CouiSegmentedBar
+            val target = options.getOrNull(index)?.first ?: return@SegmentedControl
+            if (target == Mode.Template && !hasTemplate) return@SegmentedControl
             haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
             onModeChange(target)
         },

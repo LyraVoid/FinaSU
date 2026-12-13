@@ -17,7 +17,6 @@ class CouiCapabilitiesTest {
         assertFalse(caps.fab)
         assertFalse(caps.topBarButtons)
         assertFalse(caps.topBarSearch)
-        assertFalse(caps.segmentedControl)
         assertFalse(caps.chipTab)
         assertFalse(caps.shadows)
     }
@@ -30,7 +29,6 @@ class CouiCapabilitiesTest {
         assertTrue(caps.conicProgress)
         assertFalse(caps.nativeNavBar)
         assertFalse(caps.topBarSearch)
-        assertFalse(caps.segmentedControl)
         assertFalse(caps.shadows)
     }
 
@@ -41,7 +39,6 @@ class CouiCapabilitiesTest {
         assertTrue(caps.fab)
         assertTrue(caps.topBarButtons)
         assertTrue(caps.topBarSearch)
-        assertTrue(caps.segmentedControl)
         assertTrue(caps.chipTab)
         assertTrue(caps.shadows)
     }

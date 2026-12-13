@@ -35,6 +35,7 @@ import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.boot.KernelFacts
 import me.weishu.kernelsu.data.model.AppInfo
@@ -42,7 +43,6 @@ import me.weishu.kernelsu.data.susfs.SusfsCapabilityState
 import me.weishu.kernelsu.data.susfs.SusfsInputs
 import me.weishu.kernelsu.data.susfs.SusfsStatus
 import me.weishu.kernelsu.ui.component.AppIconImage
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.LocalCouiListSurface
 import me.weishu.kernelsu.ui.component.coui.ManagerEmptyState
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
@@ -903,7 +903,7 @@ private fun PriorityAppPickerContentCoui(
 
 @Composable
 private fun SusfsEditorTabsCoui(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    CouiSegmentedBar(
+    SegmentedControl(
         modifier = Modifier.fillMaxWidth(),
         labels = labels,
         selectedIndex = selected,

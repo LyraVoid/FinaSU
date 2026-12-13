@@ -23,7 +23,6 @@ data class CouiCapabilities(
     val fab: Boolean get() = floatingSurfaces
     val topBarButtons: Boolean get() = floatingSurfaces
     val topBarSearch: Boolean get() = floatingSurfaces
-    val segmentedControl: Boolean get() = floatingSurfaces
     val chipTab: Boolean get() = floatingSurfaces
     val shadows: Boolean get() = floatingSurfaces
 

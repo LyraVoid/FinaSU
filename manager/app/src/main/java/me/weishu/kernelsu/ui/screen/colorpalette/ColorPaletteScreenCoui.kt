@@ -19,10 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.theme.LocalCouiDarkTheme
+import com.itos.coui.segmentbutton.SegmentedControl
 import com.materialkolor.PaletteStyle
 import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.ui.component.coui.CouiSegmentedBar
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedDropdownItem
@@ -146,7 +146,7 @@ private fun ThemeModeSegmentedControl(
     onSelect: (ColorMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    CouiSegmentedBar(
+    SegmentedControl(
         modifier = modifier.fillMaxWidth(),
         labels = themeModeChoices.map { stringResource(it.labelRes) },
         selectedIndex = themeModeChoices.indexOfFirst { it.mode == activeMode }.coerceAtLeast(0),
