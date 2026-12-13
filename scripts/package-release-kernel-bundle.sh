@@ -59,8 +59,9 @@ package_ksud ksud-x86_64-pc-windows-gnu windows-x86_64.exe
 
 for arch in arm64 x86_64; do
     kernelsu=$(find "$stage/$arch" -maxdepth 1 -name '*_kernelsu.ko' | wc -l)
-    if [ "$kernelsu" -ne 8 ]; then
-        echo "$arch has $kernelsu kernelsu.ko; expected 8" >&2
+    # One module per KMI; android17-6.18 ships one per KMI generation.
+    if [ "$kernelsu" -ne 9 ]; then
+        echo "$arch has $kernelsu kernelsu.ko; expected 9" >&2
         exit 1
     fi
 done
