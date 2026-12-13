@@ -66,7 +66,7 @@ internal fun CouiSnackBarHost(
                 text = message,
                 style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
                 color = colors.surface,
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.weight(1f),
             )
             actionLabel?.let { label ->
                 Text(
