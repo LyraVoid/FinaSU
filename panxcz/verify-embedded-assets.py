@@ -52,11 +52,11 @@ def build_scanner(workdir):
     return scanner
 
 
-def payload_hashes(scanner, binary, workdir):
+def payload_hashes(scanner, binary, workdir, minimum):
     outdir = os.path.join(workdir, "payloads")
     os.makedirs(outdir, exist_ok=True)
     result = subprocess.run(
-        [scanner, binary, outdir],
+        [scanner, binary, outdir, str(minimum)],
         check=True,
         capture_output=True,
         text=True,
@@ -92,8 +92,11 @@ def main():
 
     expected = {}
     for name in sorted(os.listdir(args.assets)):
-        if name.endswith(".ko") or name == "ksuinit":
-            expected[name] = digest(os.path.join(args.assets, name))
+        path = os.path.join(args.assets, name)
+        # mkbootfs is a local build product, not a committed asset.
+        if not os.path.isfile(path) or name == "mkbootfs":
+            continue
+        expected[name] = digest(path)
     if not expected:
         sys.exit(f"{args.assets}: nothing staged")
 
@@ -104,7 +107,8 @@ def main():
     with tempfile.TemporaryDirectory() as workdir:
         library = read_library(args.binary, workdir)
         scanner = build_scanner(workdir)
-        present = payload_hashes(scanner, library, workdir)
+        # kpatch is only ~14 KiB; a 100 KiB cutoff would silently skip it.
+        present = payload_hashes(scanner, library, workdir, 4096)
 
     missing = [name for name, sha in expected.items() if sha not in present]
     for name in expected:
