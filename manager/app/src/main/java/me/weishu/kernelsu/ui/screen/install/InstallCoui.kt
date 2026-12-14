@@ -35,6 +35,8 @@ import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.theme.LocalCouiDarkTheme
 import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
@@ -74,13 +76,14 @@ internal fun InstallScreenCoui(
                 InstallMode.AnyKernel -> AnyKernelInstallContentCoui(uiState, actions)
             }
             CouiButton(
-                text = stringResource(R.string.install_next),
                 onClick = actions.onNext,
                 enabled = uiState.installMethod != null &&
                         (uiState.installMethod !is InstallMethod.AnyKernel || uiState.installMethod.uri != null),
                 modifier = Modifier.fillMaxWidth(),
                 style = CouiButtonStyle.Primary,
-            )
+            ) {
+                CouiText(text = stringResource(R.string.install_next), kind = CouiTextKind.Button)
+            }
             Spacer(Modifier.height(8.dp + bottomInset))
         }
     }

@@ -33,6 +33,7 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.segmentbutton.SegmentedControl
@@ -447,11 +448,12 @@ internal fun SusfsRuleSectionCoui(
                     },
                     trailingContent = {
                         CouiButton(
-                            text = stringResource(R.string.susfs_remove),
                             onClick = { deleting = rule.toString() },
                             enabled = writable,
                             style = CouiButtonStyle.Secondary,
-                        )
+                        ) {
+                            CouiText(text = stringResource(R.string.susfs_remove), kind = CouiTextKind.Button)
+                        }
                     },
                 )
             }
@@ -577,11 +579,12 @@ private fun SusfsExtensionSectionCoui(
                     headlineContent = { Text(entry) },
                     trailingContent = {
                         CouiButton(
-                            text = stringResource(R.string.susfs_remove),
                             onClick = { deleting = entry },
                             enabled = writable,
                             style = CouiButtonStyle.Secondary,
-                        )
+                        ) {
+                            CouiText(text = stringResource(R.string.susfs_remove), kind = CouiTextKind.Button)
+                        }
                     },
                 )
             }

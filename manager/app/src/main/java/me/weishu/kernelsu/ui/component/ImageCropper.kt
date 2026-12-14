@@ -45,6 +45,8 @@ import androidx.core.graphics.scale
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -228,13 +230,14 @@ private fun CropActionButton(
             )
         }
         CouiButton(
-            text = text,
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
             style = if (primary) CouiButtonStyle.Primary else CouiButtonStyle.Transparent,
             colors = colors,
-        )
+        ) {
+            CouiText(text = text, kind = CouiTextKind.Button)
+        }
         return
     }
     TextButton(onClick = onClick, modifier = modifier, enabled = enabled) {

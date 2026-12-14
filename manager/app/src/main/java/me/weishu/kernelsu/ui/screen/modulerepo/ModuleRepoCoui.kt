@@ -87,6 +87,8 @@ import com.itos.coui.dialog.SingleChoiceDialog
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.segmentbutton.SegmentedControl
 import kotlinx.coroutines.CoroutineScope
@@ -223,10 +225,11 @@ fun ModuleRepoScreenCoui(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 action = {
                     CouiButton(
-                        text = stringResource(R.string.network_retry),
                         onClick = actions.onRefresh,
                         style = CouiButtonStyle.Primary,
-                    )
+                    ) {
+                        CouiText(text = stringResource(R.string.network_retry), kind = CouiTextKind.Button)
+                    }
                 },
             )
 
