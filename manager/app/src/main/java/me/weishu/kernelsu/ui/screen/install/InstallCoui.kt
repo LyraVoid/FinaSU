@@ -204,6 +204,14 @@ private fun LkmInstallContentCoui(
         }
         item(visible = uiState.advancedOptionsShown) {
             SegmentedSwitchItem(
+                title = stringResource(R.string.install_kpm),
+                summary = stringResource(R.string.install_kpm_summary),
+                checked = uiState.kpm,
+                onCheckedChange = actions.onSelectKpm,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown) {
+            SegmentedSwitchItem(
                 title = stringResource(R.string.enable_adb),
                 summary = stringResource(R.string.enable_adb_summary),
                 checked = uiState.enableAdb,
