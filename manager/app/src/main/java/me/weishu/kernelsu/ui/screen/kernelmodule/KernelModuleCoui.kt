@@ -90,6 +90,7 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
@@ -844,17 +845,22 @@ private fun KernelModuleParamsSheetCoui(
                 horizontalArrangement = Arrangement.spacedBy(13.dp),
             ) {
                 CouiButton(
-                    text = stringResource(android.R.string.cancel),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                )
+                ) {
+                    CouiText(text = stringResource(android.R.string.cancel), kind = CouiTextKind.Button)
+                }
                 CouiButton(
-                    text = stringResource(R.string.kernel_modules_save_params),
                     onClick = onSave,
                     modifier = Modifier.weight(1f),
                     enabled = !pending,
                     style = CouiButtonStyle.Primary,
-                )
+                ) {
+                    CouiText(text = 
+                        stringResource(R.string.kernel_modules_save_params),
+                        kind = CouiTextKind.Button,
+                    )
+                }
             }
         }
     }

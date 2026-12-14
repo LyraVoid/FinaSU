@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.material.FolkButton
 import me.weishu.kernelsu.ui.component.material.LocalWallpaperSupportingColor
@@ -85,11 +87,12 @@ internal fun StatusInstallButton(
 ) {
     if (isCouiHomeSkin()) {
         CouiButton(
-            text = label,
             onClick = onClick,
             modifier = modifier,
             style = CouiButtonStyle.Primary,
-        )
+        ) {
+            CouiText(text = label, kind = CouiTextKind.Button)
+        }
         return
     }
     FolkButton(
@@ -109,13 +112,14 @@ internal fun StatusJailbreakButton(
 ) {
     if (isCouiHomeSkin()) {
         CouiButton(
-            text = stringResource(R.string.home_jailbreak),
             onClick = onClick,
             modifier = modifier,
             style = CouiButtonStyle.Secondary,
             colors = CouiButtonDefaults.secondaryColors()
                 .copy(content = MaterialTheme.colorScheme.error),
-        )
+        ) {
+            CouiText(text = stringResource(R.string.home_jailbreak), kind = CouiTextKind.Button)
+        }
         return
     }
     FolkButton(

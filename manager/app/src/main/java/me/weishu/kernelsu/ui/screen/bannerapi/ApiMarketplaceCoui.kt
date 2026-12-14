@@ -56,6 +56,7 @@ import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.layout.Divider as CouiDivider
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.modulebanner.ApiMarketplaceItem
@@ -208,10 +209,9 @@ internal fun ApiMarketplaceCoui(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        CouiButton(
-                            text = stringResource(R.string.api_marketplace_retry),
-                            onClick = viewModel::refresh,
-                        )
+                        CouiButton(onClick = viewModel::refresh) {
+                            CouiText(text = stringResource(R.string.api_marketplace_retry), kind = CouiTextKind.Button)
+                        }
                     }
                 }
 
@@ -333,11 +333,12 @@ private fun ApiMarketplaceRowCoui(
                 },
                 trailingContent = {
                     CouiButton(
-                        text = stringResource(R.string.api_marketplace_apply),
                         onClick = onApply,
                         enabled = !applying,
                         style = CouiButtonStyle.Secondary,
-                    )
+                    ) {
+                        CouiText(text = stringResource(R.string.api_marketplace_apply), kind = CouiTextKind.Button)
+                    }
                 },
             )
         }
