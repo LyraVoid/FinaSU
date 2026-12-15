@@ -252,7 +252,7 @@ flowchart TD
     F --> K["layout.dashboard.hero"]
 ```
 
-When the layout field is missing, the import uses GridUI (`kernelsu`). `uiStyle` selects the interface skin: `native` for COUI, `material` for Material; a missing or unrecognised value follows the current Manager default (COUI) instead of assuming Material.
+When the layout field is missing, the import uses GridUI (`kernelsu`). `uiStyle` selects the interface skin: `native` for COUI, `material` for Material; a missing or unrecognised value follows the current Manager default (Material).
 
 ## Validation and Compatibility
 

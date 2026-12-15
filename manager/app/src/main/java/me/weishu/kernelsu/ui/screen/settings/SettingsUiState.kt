@@ -42,7 +42,7 @@ data class SettingsUiState(
     val supportLinksCustomUrl: String = "",
     val themeStoreMode: String = ThemeStoreMode.UNSET,
     val layoutVariant: String = LayoutVariant.M3E,
-    val uiSkin: String = UiSkin.COUI,
+    val uiSkin: String = UiSkin.MATERIAL,
     val hideHomeFingerprint: Boolean = false,
     val hideHomeZygisk: Boolean = false,
     val hideHomeSusfs: Boolean = false,

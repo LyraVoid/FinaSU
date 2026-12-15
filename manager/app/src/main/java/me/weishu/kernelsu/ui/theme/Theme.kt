@@ -97,7 +97,7 @@ object ThemeController {
 fun KernelSUTheme(
     appSettings: AppSettings = ThemeController.getAppSettings(),
     preview: ThemePreviewSnapshot? = null,
-    skin: String = UiSkin.COUI,
+    skin: String = UiSkin.MATERIAL,
     content: @Composable () -> Unit
 ) {
     MaterialKernelSUTheme(

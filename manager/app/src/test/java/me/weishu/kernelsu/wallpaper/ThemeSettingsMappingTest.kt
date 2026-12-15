@@ -47,7 +47,7 @@ class ThemeSettingsMappingTest {
             "colorStyle" to "TonalSpot", "colorSpec" to "SPEC_2025",
             "colorGenerationMode" to "custom", "colorContrast" to "STANDARD",
             "statsTopLayout" to "list", "listWorkingCardModeHidden" to false,
-            "uiSkin" to "coui",
+            "uiSkin" to "material",
         ), values)
     }
 
@@ -55,7 +55,7 @@ class ThemeSettingsMappingTest {
         val values = mutableMapOf<String, Any>("themeMode" to 6, "keyColor" to 1234)
         ThemeSettingsMapping.apply(JSONObject(), repository(values))
         assertEquals(
-            mapOf("themeMode" to 6, "keyColor" to 1234, "uiSkin" to "coui"),
+            mapOf("themeMode" to 6, "keyColor" to 1234, "uiSkin" to "material"),
             values,
         )
         ThemeSettingsMapping.apply(JSONObject().put("customColor", "blue")
@@ -84,7 +84,7 @@ class ThemeSettingsMappingTest {
             JSONObject().put(ThemeSettingsMapping.KEY_UI_STYLE, "unknown"),
             repository(values),
         )
-        assertEquals("coui", values["uiSkin"])
+        assertEquals("material", values["uiSkin"])
         val json = JSONObject()
         ThemeSettingsMapping.writeInterface(
             json,

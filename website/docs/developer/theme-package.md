@@ -133,7 +133,7 @@ AES 密钥由应用内固定字符串的 SHA-256 派生。它能阻止普通解�
 | `colorStyle` | 9 个 UPPER_SNAKE 风格名 | 转为 `PaletteStyle` 名称 |
 | `colorContrast` | `STANDARD` / `MEDIUM` / `HIGH` | 0.0 / 0.5 / 1.0 对比度 |
 | `homeLayoutStyle` | `circle`、`kernelsu`、`focus`、`dashboard_ui`、`stats`，以及兼容 token `default`、`sign` | 后两者显示为 CircleUI |
-| `uiStyle` | `native` / `material` | `native` 使用 COUI 皮肤，`material` 使用 Material 皮肤；缺省或无法识别时使用管理器默认（COUI） |
+| `uiStyle` | `native` / `material` | `native` 使用 COUI 皮肤，`material` 使用 Material 皮肤；缺省或无法识别时使用管理器默认（Material） |
 | `statsTopLayout` | `list` / `grid` | Stats 顶部状态区形态 |
 | `isListWorkingCardModeHidden` | 布尔 | 隐藏 Circle / Stats 列表顶部状态卡的运行模式标签 |
 

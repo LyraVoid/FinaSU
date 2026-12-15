@@ -111,7 +111,10 @@ internal object ThemeSettingsMapping {
         }
         if (json.has("statsTopLayout")) repo.statsTopLayout = json.getString("statsTopLayout")
         if (json.has("isListWorkingCardModeHidden")) repo.listWorkingCardModeHidden = json.getBoolean("isListWorkingCardModeHidden")
-        repo.uiSkin = UiSkin.fromValue(json.optString(KEY_UI_STYLE))
+        repo.uiSkin = when (json.optString(KEY_UI_STYLE)) {
+            UI_STYLE_NATIVE -> UiSkin.COUI
+            else -> UiSkin.MATERIAL
+        }
     }
 
     /**
@@ -128,7 +131,7 @@ internal object ThemeSettingsMapping {
         repo.colorContrast = "STANDARD"
         repo.statsTopLayout = "list"
         repo.listWorkingCardModeHidden = false
-        repo.uiSkin = UiSkin.COUI
+        repo.uiSkin = UiSkin.MATERIAL
     }
 
     fun applyLanguage(json: JSONObject) {

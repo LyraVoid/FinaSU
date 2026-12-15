@@ -73,14 +73,14 @@ For theme details, see [Theme & Color](/en/setting/theme/).
 
 ## Interface Skin
 
-**Interface skin** decides which component set the Manager draws, and it defaults to **COUI**.
+**Interface skin** decides which component set the Manager draws, and it defaults to **Material**.
 
 ::: table The two skins
 
 | Option | Look | Good for |
 | --- | --- | --- |
-| **COUI** | Native-style bars, buttons, switches, cards, segmented controls and dialogs, with system-level blur materials and contour glow where available | The default, closest to the look of a built-in system app |
-| **Material** | Material 3 components throughout | People used to Material, or matching older screenshots |
+| **COUI** | Native-style bars, buttons, switches, cards, segmented controls and dialogs, with system-level blur materials and contour glow where available | Closest to the look of a built-in system app |
+| **Material** | Material 3 components throughout | The default: people used to Material, or matching older screenshots |
 
 Both skins share the same palette, wallpaper color extraction and home layouts; switching only changes the component look and never touches Root, modules or any data.
 
@@ -90,7 +90,7 @@ Floating surfaces, background blur, contour glow and the dynamic highlight rely 
 
 :::
 
-A theme package can carry a `uiStyle` field to declare which skin it was designed for. An import follows the theme; when the field is missing or holds an unknown value, the current Manager default (COUI) is used.
+A theme package can carry a `uiStyle` field to declare which skin it was designed for. An import follows the theme; when the field is missing or holds an unknown value, the current Manager default (Material) is used.
 
 ## Wallpaper
 
