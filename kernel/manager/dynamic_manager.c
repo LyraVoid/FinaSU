@@ -577,8 +577,8 @@ static bool valid_version_string(const char *full, size_t size)
             continue;
         if (first < 0xc2 || first > 0xf4 || p == end)
             return false;
-        if ((first == 0xe0 && *p < 0xa0) || (first == 0xed && *p >= 0xa0) ||
-            (first == 0xf0 && *p < 0x90) || (first == 0xf4 && *p >= 0x90))
+        if ((first == 0xe0 && *p < 0xa0) || (first == 0xed && *p >= 0xa0) || (first == 0xf0 && *p < 0x90) ||
+            (first == 0xf4 && *p >= 0x90))
             return false;
         n = first < 0xe0 ? 1 : first < 0xf0 ? 2 : 3;
         while (n--) {
