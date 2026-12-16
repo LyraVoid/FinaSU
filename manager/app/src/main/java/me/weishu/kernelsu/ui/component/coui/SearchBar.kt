@@ -108,7 +108,7 @@ fun SearchAppBar(
     // The resting field and the overlay live in different windows.
     var restingSearchBounds by remember { mutableStateOf<Rect?>(null) }
     var expandedSearchBounds by remember { mutableStateOf<Rect?>(null) }
-    val overlayReady = restingSearchBounds != null && expandedSearchBounds != null
+    val overlayReady = expandedSearchBounds != null && restingSearchBounds != null
     val targetExpanded = expanded && overlayReady
     val searchState = rememberCouiSearchBarState(targetExpanded)
     val transition = updateTransition(targetExpanded, label = "searchOverlay")
@@ -117,6 +117,9 @@ fun SearchAppBar(
         label = "searchPosition",
     ) { if (it) 1f else 0f }
     val showOverlay = expanded || transition.currentState || transition.isRunning || searchState.active
+    val trackBounds = if (showOverlay) {
+        Modifier.onGloballyPositioned { restingSearchBounds = it.searchBoundsOnScreen() }
+    } else Modifier
 
     val closeSearch: () -> Unit = {
         if (expanded) {
@@ -142,9 +145,7 @@ fun SearchAppBar(
         ) {
             ManagerSearchField(
                 backdrop = toolbarBackdrop,
-                modifier = Modifier
-                    .onGloballyPositioned { restingSearchBounds = it.searchBoundsOnScreen() }
-                    .graphicsLayer { alpha = if (showOverlay && overlayReady) 0f else 1f },
+                modifier = trackBounds.graphicsLayer { alpha = if (showOverlay && overlayReady) 0f else 1f },
                 state = rememberCouiSearchBarState(expanded = false),
                 query = "",
                 onQueryChange = {},
@@ -197,7 +198,10 @@ fun SearchAppBar(
             DisposableEffect(window) {
                 window.setDimAmount(0f)
                 window.setWindowAnimations(0)
-                onDispose { expandedSearchBounds = null }
+                onDispose {
+                    restingSearchBounds = null
+                    expandedSearchBounds = null
+                }
             }
             val background = CouiTheme.colorScheme.background
             // The moving capsule still needs the page behind the translucent overlay.

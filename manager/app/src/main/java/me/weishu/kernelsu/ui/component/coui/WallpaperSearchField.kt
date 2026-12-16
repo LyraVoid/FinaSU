@@ -79,11 +79,11 @@ internal fun WallpaperSearchField(
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val textMeasurer = rememberTextMeasurer()
-    val body = rememberGraphicsLayer()
-    val cancel = rememberGraphicsLayer()
     val renderer = if (Build.VERSION.SDK_INT >= 34) {
         remember { runCatching { CouiFloatingRenderer.pair() }.getOrNull() }
     } else null
+    val body = if (renderer != null) rememberGraphicsLayer() else null
+    val cancel = if (renderer != null) rememberGraphicsLayer() else null
     val focusRequester = remember { FocusRequester() }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -99,32 +99,39 @@ internal fun WallpaperSearchField(
             textMeasurer.measure(cancelText, cancelStyle, maxLines = 1).size.width.toDp() + 32.dp
         }.coerceAtMost(maxWidth / 2)
         val bodyWidth = (maxWidth - (cancelWidth + defaults.cancelGap) * progress).coerceAtLeast(1.dp)
-        val surfaceModifier = if (Build.VERSION.SDK_INT >= 34 && renderer != null) {
+        val surfaceModifier = if (Build.VERSION.SDK_INT >= 34 && renderer != null && body != null && cancel != null) {
             val dark = CouiTheme.isDark
             val contour = LocalCouiContourGlowEnabled.current
-            val base = CouiTopAppBarButtonDefaults.style(dark, search = true).material(true)
-            val optics = base.copy(
-                firstColor = base.firstColor.copy(alpha = base.firstColor.alpha * material.alpha),
-                secondColor = base.secondColor.copy(alpha = base.secondColor.alpha * material.alpha),
-                extension = with(density) { 4.dp.roundToPx() },
-            )
+            val tint = CouiTheme.materialTintFor(dark)
+            val materials = remember(dark, tint, material.alpha, density.density) {
+                val base = CouiTopAppBarButtonDefaults.systemMaterial(dark, capsule = true)
+                val optics = base.copy(
+                    themeTint = tint,
+                    firstColor = base.firstColor.copy(alpha = base.firstColor.alpha * material.alpha),
+                    secondColor = base.secondColor.copy(alpha = base.secondColor.alpha * material.alpha),
+                    extension = with(density) { 4.dp.roundToPx() },
+                )
+                listOf(optics.copy(index = 1), optics)
+            }
             val shadowProgressScale = maxOf(shadowProgress, ((progress - .8f) / .2f).coerceIn(0f, 1f)) * material.alpha
-            val baseShadow = CouiTopAppBarButtonDefaults.shadow(
-                dark, true, density.density, contour, search = true,
-                alphaScale = shadowProgressScale,
-            )
-            val shadow = baseShadow.copy(causticColor = baseShadow.causticColor.copy(
-                alpha = baseShadow.causticColor.alpha * shadowProgressScale,
-            ))
+            val shadows = remember(dark, density.density, contour, shadowProgressScale) {
+                val base = CouiTopAppBarButtonDefaults.shadow(
+                    dark, true, density.density, contour, search = true, alphaScale = shadowProgressScale,
+                )
+                val shadow = base.copy(causticColor = base.causticColor.copy(
+                    alpha = base.causticColor.alpha * shadowProgressScale,
+                ))
+                listOf(shadow, shadow)
+            }
             Modifier.couiFloatingPair(
                 backdrop = backdrop,
                 renderer = renderer,
-                materials = listOf(optics.copy(index = 1), optics),
-                shadows = listOf(shadow, shadow),
-                shapes = listOf(shape, shape),
-                contentLayers = listOf(body, cancel),
+                materials = materials,
+                shadows = shadows,
+                shapes = remember(shape) { listOf(shape, shape) },
+                contentLayers = remember(body, cancel) { listOf(body, cancel) },
                 contourGlowEnabled = contour,
-                drawOrder = listOf(1, 0),
+                drawOrder = remember { listOf(1, 0) },
                 foregroundComposition = true,
             ) {
                 with(density) {
@@ -147,7 +154,7 @@ internal fun WallpaperSearchField(
 
         Box(Modifier.fillMaxSize().then(surfaceModifier)) {
             val bodySurface = Modifier.align(Alignment.CenterStart).width(bodyWidth).height(defaults.surfaceHeight)
-                .searchMaterial(body, renderer != null, material, shape)
+                .searchMaterial(body, material, shape)
             val fieldDecoration: @Composable (@Composable () -> Unit) -> Unit = { field ->
                 Row(
                     Modifier.fillMaxSize().padding(start = defaults.iconStart, end = defaults.textEnd),
@@ -189,7 +196,7 @@ internal fun WallpaperSearchField(
                 Box(
                     Modifier.align(Alignment.CenterEnd).width(cancelWidth).height(defaults.surfaceHeight)
                         .graphicsLayer { alpha = if (renderer == null) progress else 1f }
-                        .searchMaterial(cancel, renderer != null, material, shape)
+                        .searchMaterial(cancel, material, shape)
                         .searchClick(cancelText, enabled = expanded) {
                             keyboard?.hide()
                             focus.clearFocus()
@@ -205,11 +212,10 @@ internal fun WallpaperSearchField(
 }
 
 private fun Modifier.searchMaterial(
-    layer: GraphicsLayer,
-    optical: Boolean,
+    layer: GraphicsLayer?,
     material: WallpaperMaterial,
     shape: androidx.compose.ui.graphics.Shape,
-): Modifier = if (optical) {
+): Modifier = if (layer != null) {
     drawWithContent { layer.record { this@drawWithContent.drawContent() } }.clip(shape)
 } else {
     background(material.fill, shape).clip(shape)
