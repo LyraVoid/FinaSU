@@ -41,6 +41,7 @@ import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.R
@@ -189,7 +190,9 @@ private fun GalleryEmptyCoui(title: String, retryLabel: String, onRetry: () -> U
             style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
             textAlign = TextAlign.Center,
         )
-        CouiButton(text = retryLabel, onClick = onRetry)
+        CouiButton(onClick = onRetry) {
+            CouiText(text = retryLabel, kind = CouiTextKind.Button)
+        }
     }
 }
 

@@ -101,6 +101,7 @@ sealed class FlashIt : Parcelable {
         val allowShell: Boolean = false,
         val enableAdb: Boolean = false,
         val backup: Boolean = false,
+        val kpm: Boolean = false,
     ) : FlashIt()
 
     @Parcelize
@@ -111,6 +112,7 @@ sealed class FlashIt : Parcelable {
         val allowShell: Boolean = false,
         val enableAdb: Boolean = false,
         val backup: Boolean = false,
+        val kpm: Boolean = false,
     ) : FlashIt()
 
     @Parcelize
@@ -149,6 +151,7 @@ suspend fun flashIt(
             flashIt.allowShell,
             flashIt.enableAdb,
             flashIt.backup,
+            flashIt.kpm,
             onStdout,
             onStderr
         )
@@ -160,6 +163,7 @@ suspend fun flashIt(
             flashIt.allowShell,
             flashIt.enableAdb,
             flashIt.backup,
+            flashIt.kpm,
             onStdout,
             onStderr
         )

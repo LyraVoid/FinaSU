@@ -80,6 +80,7 @@ import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.segmentbutton.SegmentedControl
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
@@ -260,10 +261,9 @@ internal fun ThemeStoreCoui(
                             style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
                         )
                         Spacer(Modifier.height(12.dp))
-                        CouiButton(
-                            text = stringResource(R.string.theme_store_retry),
-                            onClick = viewModel::refresh,
-                        )
+                        CouiButton(onClick = viewModel::refresh) {
+                            CouiText(text = stringResource(R.string.theme_store_retry), kind = CouiTextKind.Button)
+                        }
                     }
 
                 viewModel.themes.isEmpty() ->

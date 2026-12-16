@@ -32,6 +32,7 @@ import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.textfield.UnderlinedTextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -372,28 +373,31 @@ private fun CardBannerSheetCoui(
             )
             if (showBannerSection) {
                 CouiButton(
-                    text = stringResource(R.string.module_banner_select),
                     onClick = onPickBanner,
                     modifier = Modifier.fillMaxWidth(),
-                )
+                ) {
+                    CouiText(text = stringResource(R.string.module_banner_select), kind = CouiTextKind.Button)
+                }
                 if (hasBanner) {
                     CouiButton(
-                        text = stringResource(R.string.module_banner_clear),
                         onClick = onClearBanner,
                         modifier = Modifier.fillMaxWidth(),
                         colors = CouiButtonDefaults.secondaryColors()
                             .copy(content = MaterialTheme.colorScheme.error),
-                    )
+                    ) {
+                        CouiText(text = stringResource(R.string.module_banner_clear), kind = CouiTextKind.Button)
+                    }
                 }
             }
             CouiButton(
-                text = stringResource(R.string.module_banner_reset),
                 onClick = onReset,
                 enabled = canReset,
                 modifier = Modifier.fillMaxWidth(),
                 colors = CouiButtonDefaults.secondaryColors()
                     .copy(content = MaterialTheme.colorScheme.error),
-            )
+            ) {
+                CouiText(text = stringResource(R.string.module_banner_reset), kind = CouiTextKind.Button)
+            }
         }
     }
 }
