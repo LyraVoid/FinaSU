@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux コンテキスト</string>
     <string name="profile_umount_modules">モジュールのアンマウント</string>
     <string name="failed_to_update_app_profile">%s のアプリのプロファイルの更新をできませでした</string>
+    <string name="dynamic_compat">バージョン互換性</string>
+    <string name="dynamic_compat_code">バージョンコード</string>
+    <string name="dynamic_compat_full">完全なバージョン</string>
+    <string name="dynamic_compat_custom">完全なバージョンを指定</string>
+    <string name="dynamic_compat_hint">空欄では既定値を使います。バージョンを変更してもカーネルの機能は増えません。</string>
+    <string name="dynamic_compat_number">1～4294967295 を入力するか、空欄にしてください。</string>
+    <string name="dynamic_compat_length">1 行、UTF-8 で 63 バイトまでです。</string>
     <string name="set_as_dynamic_manager">動的マネージャーとして設定</string>
     <string name="set_as_dynamic_manager_summary">このアプリの署名を保存し、動的マネージャーとして信頼します</string>
     <string name="dynamic_manager_set_failed">%s を動的マネージャーとして設定できませんでした</string>

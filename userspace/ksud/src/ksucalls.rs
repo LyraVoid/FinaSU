@@ -604,6 +604,11 @@ pub fn set_ksu_no_new_privs() -> anyhow::Result<()> {
     Ok(())
 }
 
+pub fn dynamic_manager_compat(cmd: &mut ksu_uapi::ksu_dynamic_manager_compat_cmd) -> Result<()> {
+    ksuctl(ksu_uapi::KSU_IOCTL_DYNAMIC_MANAGER_COMPAT, cmd)?;
+    Ok(())
+}
+
 /// Atomically replace the kernel's dynamic-manager signature table.
 ///
 /// An empty slice clears the table.

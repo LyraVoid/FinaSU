@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux</string>
     <string name="profile_umount_modules">解除圣光阵</string>
     <string name="failed_to_update_app_profile">%s 之 App Profile 更新神恩未至！</string>
+    <string name="dynamic_compat">神恩相契</string>
+    <string name="dynamic_compat_code">神恩印记</string>
+    <string name="dynamic_compat_full">灵魂全卷</string>
+    <string name="dynamic_compat_custom">自定灵魂全卷</string>
+    <string name="dynamic_compat_hint">留空则承天意默认。改写神恩印记，亦不增灵魂之力之神能。</string>
+    <string name="dynamic_compat_number">请铭刻 1–4294967295，或留空待天意。</string>
+    <string name="dynamic_compat_length">仅容单行，至多 63 个 UTF-8 字节，逾则不纳。</string>
     <string name="set_as_dynamic_manager">立为动态管理器</string>
     <string name="set_as_dynamic_manager_summary">永铭此圣器之签名，并信其为动态管理器</string>
     <string name="dynamic_manager_set_failed">立 %s 为动态管理器未至</string>

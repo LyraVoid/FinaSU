@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux 컨텍스트</string>
     <string name="profile_umount_modules">모듈 마운트 해제를 기본값으로</string>
     <string name="failed_to_update_app_profile">%s에 대한 앱 프로필 업데이트 실패</string>
+    <string name="dynamic_compat">버전 호환성</string>
+    <string name="dynamic_compat_code">버전 코드</string>
+    <string name="dynamic_compat_full">전체 버전</string>
+    <string name="dynamic_compat_custom">사용자 지정 전체 버전</string>
+    <string name="dynamic_compat_hint">비워 두면 기본값을 사용합니다. 버전 정보를 바꿔도 커널 기능은 추가되지 않습니다.</string>
+    <string name="dynamic_compat_number">1~4294967295를 입력하거나 비워 두세요.</string>
+    <string name="dynamic_compat_length">한 줄에 UTF-8 기준 최대 63바이트입니다.</string>
     <string name="set_as_dynamic_manager">동적 매니저로 설정</string>
     <string name="set_as_dynamic_manager_summary">이 앱 서명을 유지하고 동적 매니저로 신뢰합니다</string>
     <string name="dynamic_manager_set_failed">%s을(를) 동적 매니저로 설정하지 못했습니다</string>

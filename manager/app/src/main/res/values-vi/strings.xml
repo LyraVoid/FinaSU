@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">Ngữ cảnh SELinux</string>
     <string name="profile_umount_modules">Umount modules</string>
     <string name="failed_to_update_app_profile">Cập nhật Hồ sơ ứng dụng cho %s thất bại!</string>
+    <string name="dynamic_compat">Tương thích phiên bản</string>
+    <string name="dynamic_compat_code">Mã phiên bản</string>
+    <string name="dynamic_compat_full">Phiên bản đầy đủ</string>
+    <string name="dynamic_compat_custom">Phiên bản đầy đủ tùy chỉnh</string>
+    <string name="dynamic_compat_hint">Để trống để dùng giá trị mặc định. Đổi phiên bản không thêm chức năng cho nhân.</string>
+    <string name="dynamic_compat_number">Nhập từ 1 đến 4294967295 hoặc để trống.</string>
+    <string name="dynamic_compat_length">Một dòng, tối đa 63 byte UTF-8.</string>
     <string name="set_as_dynamic_manager">Đặt làm trình quản lý động</string>
     <string name="set_as_dynamic_manager_summary">Lưu chữ ký của ứng dụng này và tin cậy nó như một trình quản lý động</string>
     <string name="dynamic_manager_set_failed">Đặt %s làm trình quản lý động thất bại</string>

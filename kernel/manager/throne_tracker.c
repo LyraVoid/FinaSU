@@ -82,7 +82,7 @@ static void note_candidate_manager(const char *apk, struct list_head *uid_data, 
         if (strncmp(np->package, pkg, KSU_MAX_PACKAGE_NAME) == 0) {
             pr_info("Noting dynamic manager candidate: %s(uid=%d), name=%s\n", pkg, np->uid,
                     match->name ? match->name : "unknown");
-            ksu_dynamic_manager_note_scanned(np->uid, match);
+            ksu_dynamic_manager_note_scanned(np->uid, pkg, match);
             break;
         }
     }
@@ -443,6 +443,9 @@ static void do_track_throne(bool prune_only)
     struct uid_data *np;
     struct uid_data *n;
 
+#ifdef CONFIG_KSU_DYNAMIC_MANAGER
+    ksu_dynamic_manager_prune(is_uid_exist, &uid_list);
+#endif
     if (prune_only)
         goto prune;
 

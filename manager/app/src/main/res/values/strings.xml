@@ -188,6 +188,13 @@
     <string name="profile_selinux_context">SELinux context</string>
     <string name="profile_umount_modules">Umount modules</string>
     <string name="failed_to_update_app_profile">Failed to update App Profile for %s</string>
+    <string name="dynamic_compat">Version compatibility</string>
+    <string name="dynamic_compat_code">Version code</string>
+    <string name="dynamic_compat_full">Full version</string>
+    <string name="dynamic_compat_custom">Custom full version</string>
+    <string name="dynamic_compat_hint">Leave fields blank to use defaults. Changing version information does not add kernel features.</string>
+    <string name="dynamic_compat_number">Enter 1–4294967295 or leave blank.</string>
+    <string name="dynamic_compat_length">Use one line of up to 63 UTF-8 bytes.</string>
     <string name="set_as_dynamic_manager">Set as dynamic manager</string>
     <string name="set_as_dynamic_manager_summary">Persist this app signature and trust it as a dynamic manager</string>
     <string name="dynamic_manager_set_failed">Failed to set %s as dynamic manager</string>

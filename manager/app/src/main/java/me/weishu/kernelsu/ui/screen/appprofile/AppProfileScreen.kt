@@ -93,11 +93,7 @@ fun AppProfileScreen(uid: Int) {
     val allowAnyDynamicManager = remember(uid) { settingsRepo.allowAnyDynamicManager }
     var dynamicManagerFlags by rememberSaveable(uid) { mutableIntStateOf(0) }
     var dynamicManagerChecked by rememberSaveable(uid) { mutableStateOf(false) }
-    var dynamicManagerBusy by rememberSaveable(uid) { mutableStateOf(false) }
-    var dynamicManagerSignature by remember(uid) {
-        mutableStateOf<KsuCli.DynamicManagerSignature?>(null)
-    }
-
+    var dynamicManagerBusy by remember(uid) { mutableStateOf(false) }
     LaunchedEffect(uid) {
         val flags = KsuCli.getDynamicManagerFlagsForUid(uid)
         dynamicManagerFlags = flags
@@ -105,11 +101,6 @@ fun AppProfileScreen(uid: Int) {
         // kernels without an authorized-appid list trust maps onto it.
         val granted = flags and Natives.DYNAMIC_MANAGER_FLAG_GRANTED != 0
         dynamicManagerChecked = granted
-        dynamicManagerSignature = if (granted) {
-            KsuCli.getDynamicManagerSignatureForUid(uid)
-        } else {
-            null
-        }
     }
 
     val isPresetManager = dynamicManagerFlags and Natives.DYNAMIC_MANAGER_FLAG_PRESET != 0
@@ -129,6 +120,9 @@ fun AppProfileScreen(uid: Int) {
         }
     }
 
+    val compat = if (showDynamicManagerSwitch && dynamicManagerChecked && KsuCli.dynamicManagerGrantsSupported()) {
+        androidx.compose.runtime.key(uid) { dynamicCompatEditor(uid) }
+    } else null
     val state = AppProfileUiState(
         uid = uid,
         packageName = packageName,
@@ -138,6 +132,7 @@ fun AppProfileScreen(uid: Int) {
         isDynamicManager = dynamicManagerChecked,
         showDynamicManagerSwitch = showDynamicManagerSwitch,
         dynamicManagerEnabled = !dynamicManagerBusy,
+        compatSummary = compat?.first,
         rulesLoaded = rulesLoaded,
     )
 
@@ -193,6 +188,7 @@ fun AppProfileScreen(uid: Int) {
                 }
             }
         },
+        onCompatClick = { compat?.second?.invoke() },
         onDynamicManagerChange = { checked ->
             scope.launch {
                 dynamicManagerBusy = true
@@ -200,7 +196,6 @@ fun AppProfileScreen(uid: Int) {
                     if (checked) {
                         // set-uid registers the certificate and authorizes the appid.
                         if (KsuCli.setDynamicManagerUid(uid)) {
-                            dynamicManagerSignature = KsuCli.getDynamicManagerSignatureForUid(uid)
                             dynamicManagerChecked = true
                             viewModel.loadAppList(force = true)
                         } else {
@@ -218,14 +213,12 @@ fun AppProfileScreen(uid: Int) {
                     } else {
                         // Legacy kernel: dropping the signature is the only way to
                         // stop it from making every app that shares it a manager.
-                        val signature = dynamicManagerSignature
-                            ?: KsuCli.getDynamicManagerSignatureForUid(uid)
+                        val signature = KsuCli.getDynamicManagerSignatureForUid(uid)
                         if (signature == null) {
                             showMessage(dynamicManagerSignatureUnavailable)
                             return@launch
                         }
                         if (KsuCli.deleteDynamicManager(signature)) {
-                            dynamicManagerSignature = signature
                             dynamicManagerChecked = false
                             viewModel.loadAppList(force = true)
                         } else {

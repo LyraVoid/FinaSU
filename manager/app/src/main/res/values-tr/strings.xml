@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux içeriği</string>
     <string name="profile_umount_modules">Modüllerin bağlantısını kes</string>
     <string name="failed_to_update_app_profile">%s için uygulama profili güncellenemedi</string>
+    <string name="dynamic_compat">Sürüm uyumluluğu</string>
+    <string name="dynamic_compat_code">Sürüm kodu</string>
+    <string name="dynamic_compat_full">Tam sürüm</string>
+    <string name="dynamic_compat_custom">Özel tam sürüm</string>
+    <string name="dynamic_compat_hint">Varsayılanlar için boş bırakın. Sürümü değiştirmek çekirdeğe özellik eklemez.</string>
+    <string name="dynamic_compat_number">1–4294967295 arasında bir sayı girin veya boş bırakın.</string>
+    <string name="dynamic_compat_length">Tek satır, en fazla 63 UTF-8 baytı.</string>
     <string name="set_as_dynamic_manager">Dinamik yönetici olarak ayarla</string>
     <string name="set_as_dynamic_manager_summary">Bu uygulama imzasını kalıcı hale getir ve dinamik yönetici olarak güven</string>
     <string name="dynamic_manager_set_failed">%s dinamik yönetici olarak ayarlanamadı</string>

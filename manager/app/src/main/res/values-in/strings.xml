@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">Konteks SELinux</string>
     <string name="profile_umount_modules">Umount modul</string>
     <string name="failed_to_update_app_profile">Gagal memperbarui profil aplikasi untuk %s</string>
+    <string name="dynamic_compat">Kompatibilitas versi</string>
+    <string name="dynamic_compat_code">Kode versi</string>
+    <string name="dynamic_compat_full">Versi lengkap</string>
+    <string name="dynamic_compat_custom">Versi lengkap khusus</string>
+    <string name="dynamic_compat_hint">Kosongkan untuk memakai nilai bawaan. Mengubah versi tidak menambah fitur kernel.</string>
+    <string name="dynamic_compat_number">Masukkan 1–4294967295 atau kosongkan.</string>
+    <string name="dynamic_compat_length">Satu baris, maksimal 63 byte UTF-8.</string>
     <string name="set_as_dynamic_manager">Tetapkan sebagai manajer dinamis</string>
     <string name="set_as_dynamic_manager_summary">Simpan tanda tangan aplikasi ini dan percayai sebagai manajer dinamis</string>
     <string name="dynamic_manager_set_failed">Gagal menetapkan %s sebagai manajer dinamis</string>

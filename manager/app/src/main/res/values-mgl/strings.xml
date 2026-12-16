@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux</string>
     <string name="profile_umount_modules">解除魔法阵</string>
     <string name="failed_to_update_app_profile">为 %s 更新 App Profile 变身失败！</string>
+    <string name="dynamic_compat">版本契约相容</string>
+    <string name="dynamic_compat_code">版本咒印</string>
+    <string name="dynamic_compat_full">心之契约全貌</string>
+    <string name="dynamic_compat_custom">自定义心之契约全貌</string>
+    <string name="dynamic_compat_hint">留空就沿用契约的默认值。改写版本咒印不会让内核多出新的魔法。</string>
+    <string name="dynamic_compat_number">请注入 1–4294967295 的魔力数值，或留空交给契约。</string>
+    <string name="dynamic_compat_length">只能写一行魔法咒文，最多 63 个 UTF-8 字节，太长会施法失败哦。</string>
     <string name="set_as_dynamic_manager">设为动态管理器</string>
     <string name="set_as_dynamic_manager_summary">铭记此应用的契约印记，并将其托付为动态管理器</string>
     <string name="dynamic_manager_set_failed">无法将 %s 设为动态管理器</string>

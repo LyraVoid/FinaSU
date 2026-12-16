@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux 上下文</string>
     <string name="profile_umount_modules">解除掛載模組功能</string>
     <string name="failed_to_update_app_profile">無法更新「%s」App Profile</string>
+    <string name="dynamic_compat">版本相容性</string>
+    <string name="dynamic_compat_code">版本碼</string>
+    <string name="dynamic_compat_full">完整版本</string>
+    <string name="dynamic_compat_custom">自訂完整版本</string>
+    <string name="dynamic_compat_hint">留空以使用預設值。修改版本資訊不會增加核心支援的功能。</string>
+    <string name="dynamic_compat_number">請輸入 1–4294967295，或留空。</string>
+    <string name="dynamic_compat_length">限單行，最多 63 個 UTF-8 位元組。</string>
     <string name="set_as_dynamic_manager">設為動態管理器</string>
     <string name="set_as_dynamic_manager_summary">保存此應用程式的簽章，並將其信任為動態管理器</string>
     <string name="dynamic_manager_set_failed">將 %s 設為動態管理器失敗</string>

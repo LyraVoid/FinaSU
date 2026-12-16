@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux</string>
     <string name="profile_umount_modules">卸载模块喵</string>
     <string name="failed_to_update_app_profile">给 %s 更新 App Profile 失败了啦喵！</string>
+    <string name="dynamic_compat">版本兼容喵</string>
+    <string name="dynamic_compat_code">版本码喵</string>
+    <string name="dynamic_compat_full">完整版本喵</string>
+    <string name="dynamic_compat_custom">自定义完整版本喵</string>
+    <string name="dynamic_compat_hint">空着就用默认值喵，改了版本信息也不会给内核多添本事喵。</string>
+    <string name="dynamic_compat_number">填 1–4294967295 喵，不想填就空着喵。</string>
+    <string name="dynamic_compat_length">只能写一行喵，最多 63 个 UTF-8 字节喵。</string>
     <string name="set_as_dynamic_manager">设为动态管理器喵</string>
     <string name="set_as_dynamic_manager_summary">把这个应用的签名记牢，并把它当成动态管理器来信任喵</string>
     <string name="dynamic_manager_set_failed">把 %s 设为动态管理器失败了喵…</string>

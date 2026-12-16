@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">Contexto SELinux</string>
     <string name="profile_umount_modules">Desmontar módulos</string>
     <string name="failed_to_update_app_profile">Error al actualizar el perfil de la aplicación para %s</string>
+    <string name="dynamic_compat">Compatibilidad de versiones</string>
+    <string name="dynamic_compat_code">Código de versión</string>
+    <string name="dynamic_compat_full">Versión completa</string>
+    <string name="dynamic_compat_custom">Versión completa personalizada</string>
+    <string name="dynamic_compat_hint">Deja los campos vacíos para usar los valores predeterminados. Cambiar la versión no añade funciones al kernel.</string>
+    <string name="dynamic_compat_number">Introduce un valor de 1 a 4294967295 o déjalo vacío.</string>
+    <string name="dynamic_compat_length">Una sola línea de hasta 63 bytes en UTF-8.</string>
     <string name="set_as_dynamic_manager">Establecer como gestor dinámico</string>
     <string name="set_as_dynamic_manager_summary">Conservar la firma de esta aplicación y confiar en ella como gestor dinámico</string>
     <string name="dynamic_manager_set_failed">Error al establecer %s como gestor dinámico</string>

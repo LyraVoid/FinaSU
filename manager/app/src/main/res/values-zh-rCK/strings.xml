@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux</string>
     <string name="profile_umount_modules">收起招牌菜</string>
     <string name="failed_to_update_app_profile">给 %s 更新 App Profile 翻车了！</string>
+    <string name="dynamic_compat">版本对味</string>
+    <string name="dynamic_compat_code">版本号牌</string>
+    <string name="dynamic_compat_full">整版名头</string>
+    <string name="dynamic_compat_custom">自个儿配的整版名头</string>
+    <string name="dynamic_compat_hint">留空就照旧用默认值。改了版本名号，秘酱料也不会多出一手新菜。</string>
+    <string name="dynamic_compat_number">填 1–4294967295 嘞，不想填就空着。</string>
+    <string name="dynamic_compat_length">只能占一行，最多 63 个 UTF-8 字节，写多了可就装不下啦。</string>
     <string name="set_as_dynamic_manager">封为流动掌柜</string>
     <string name="set_as_dynamic_manager_summary">把这应用的招牌印记住，认它当流动掌柜</string>
     <string name="dynamic_manager_set_failed">没封成 %s 当流动掌柜</string>

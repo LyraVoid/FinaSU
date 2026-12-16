@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">سياق SELinux</string>
     <string name="profile_umount_modules">الغاء تحميل الإضافات</string>
     <string name="failed_to_update_app_profile">فشل تحديث ملف تعريف التطبيق لـ %s</string>
+    <string name="dynamic_compat">توافق الإصدار</string>
+    <string name="dynamic_compat_code">رمز الإصدار</string>
+    <string name="dynamic_compat_full">الإصدار الكامل</string>
+    <string name="dynamic_compat_custom">إصدار كامل مخصص</string>
+    <string name="dynamic_compat_hint">اترك الحقول فارغة لاستخدام القيم الافتراضية. لا يضيف تغيير الإصدار ميزات إلى النواة.</string>
+    <string name="dynamic_compat_number">أدخل قيمة بين 1 و4294967295 أو اترك الحقل فارغًا.</string>
+    <string name="dynamic_compat_length">سطر واحد بحد أقصى 63 بايت بترميز UTF-8.</string>
     <string name="set_as_dynamic_manager">تعيين كمدير ديناميكي</string>
     <string name="set_as_dynamic_manager_summary">حفظ توقيع هذا التطبيق والوثوق به كمدير ديناميكي</string>
     <string name="dynamic_manager_set_failed">فشل تعيين %s كمدير ديناميكي</string>

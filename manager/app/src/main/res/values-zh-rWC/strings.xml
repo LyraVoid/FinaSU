@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">SELinux 上下文</string>
     <string name="profile_umount_modules">卸除仙符</string>
     <string name="failed_to_update_app_profile">为 %s 更新 App Profile 败陨</string>
+    <string name="dynamic_compat">篇次相合</string>
+    <string name="dynamic_compat_code">篇次印记</string>
+    <string name="dynamic_compat_full">道核全篇</string>
+    <string name="dynamic_compat_custom">自定道核全篇</string>
+    <string name="dynamic_compat_hint">留空则承袭默认。改易篇次印记，亦不增道核之神通。</string>
+    <string name="dynamic_compat_number">须铭 1–4294967295 之数，或留空承袭默认。</string>
+    <string name="dynamic_compat_length">仅容单行，至多 63 个 UTF-8 字节，逾限不纳。</string>
     <string name="set_as_dynamic_manager">设为动态仙使</string>
     <string name="set_as_dynamic_manager_summary">留存此器之仙印，信之为动态仙使</string>
     <string name="dynamic_manager_set_failed">设 %s 为动态仙使败陨</string>

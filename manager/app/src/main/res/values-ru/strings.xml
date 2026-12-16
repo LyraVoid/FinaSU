@@ -172,6 +172,13 @@
     <string name="profile_selinux_context">Контекст SELinux</string>
     <string name="profile_umount_modules">Размонтировать модули</string>
     <string name="failed_to_update_app_profile">Не удалось обновить App Profile для %s</string>
+    <string name="dynamic_compat">Совместимость версий</string>
+    <string name="dynamic_compat_code">Код версии</string>
+    <string name="dynamic_compat_full">Полная версия</string>
+    <string name="dynamic_compat_custom">Своя полная версия</string>
+    <string name="dynamic_compat_hint">Оставьте поля пустыми для значений по умолчанию. Изменение версии не добавляет функций ядра.</string>
+    <string name="dynamic_compat_number">Введите от 1 до 4294967295 или оставьте поле пустым.</string>
+    <string name="dynamic_compat_length">Одна строка, не более 63 байт в UTF-8.</string>
     <string name="set_as_dynamic_manager">Назначить динамическим менеджером</string>
     <string name="set_as_dynamic_manager_summary">Сохранить подпись этого приложения и доверять ей как динамическому менеджеру</string>
     <string name="dynamic_manager_set_failed">Не удалось назначить %s динамическим менеджером</string>

@@ -241,6 +241,22 @@ struct ksu_dynamic_manager_cmd {
  */
 #define KSU_DYNAMIC_MANAGER_FLAG_GRANTED (1U << 2)
 
+struct ksu_dynamic_manager_compat {
+    __u32 apk_version;
+    __u32 version;
+    __u32 uapi_version;
+    char version_full[64];
+};
+
+struct ksu_dynamic_manager_compat_cmd {
+    __u32 appid;
+    __u32 write;
+    __aligned_u64 revision;
+    char package[KSU_MAX_PACKAGE_NAME];
+    char hash[65];
+    struct ksu_dynamic_manager_compat compat;
+};
+
 struct ksu_dynamic_manager_app {
     __u32 appid; /* Output: application id */
     __u32 flags; /* Output: KSU_DYNAMIC_MANAGER_FLAG_* */
@@ -317,6 +333,8 @@ static const __u32 KSU_IOCTL_LOOKUP_SYMBOLS = _IOW('K', 22, struct ksu_lookup_sy
 static const __u32 KSU_IOCTL_CHECK_FASTBOOTD = _IOC(_IOC_READ, 'K', 34, 0);
 static const __u32 KSU_IOCTL_GET_UID_POLICY_SNAPSHOT = _IOWR('K', 35, struct ksu_get_uid_policy_snapshot_cmd);
 static const __u32 KSU_IOCTL_GET_UID_POLICY_EVENT_FD = _IOW('K', 36, struct ksu_get_uid_policy_event_fd_cmd);
+static const __u32 KSU_IOCTL_DYNAMIC_MANAGER_COMPAT = _IOWR('K', 37, struct ksu_dynamic_manager_compat_cmd);
+static const __u32 KSU_IOCTL_GET_FULL_VERSION_COMPAT = _IOC(_IOC_READ, 'K', 100, 0);
 static const __u32 KSU_IOCTL_SET_DYNAMIC_MANAGERS = _IOC(_IOC_WRITE, 'K', 22, 0);
 static const __u32 KSU_IOCTL_GET_DYNAMIC_MANAGERS = _IOWR('K', 23, struct ksu_get_dynamic_managers_cmd);
 static const __u32 KSU_IOCTL_SET_DYNAMIC_MANAGER_GRANTS = _IOC(_IOC_WRITE, 'K', 24, 0);
