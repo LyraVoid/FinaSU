@@ -264,7 +264,7 @@ jobs:
 
   repack-manager:
     needs: [build-manager, build-ksud, generate-key]
-    if: always() && needs.build-manager.result == 'success' && needs.build-ksud.result == 'success' && needs.generate-key.result == 'success'
+    if: ${{ false }}
     runs-on: ubuntu-latest
 
     steps:
