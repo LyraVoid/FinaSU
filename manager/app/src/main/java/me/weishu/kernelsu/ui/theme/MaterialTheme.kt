@@ -103,7 +103,8 @@ fun MaterialKernelSUTheme(
     // In wallpaper mode the neutral roles follow the wallpaper's intrinsic brightness so text stays
     // legible; a dark theme never flips to light, readability there is left to the night dim. The
     // scrim is intentionally not an input here: dragging the day dim must never invert polarity.
-    val wallpaperDim = previewWallpaper?.dim ?: WallpaperConfig.effectiveDim(darkTheme)
+    val wallpaperDim = (previewWallpaper?.dim ?: preview?.wallpaperDim)?.effectiveDim(darkTheme)
+        ?: WallpaperConfig.effectiveDim(darkTheme)
     val previewLuminance = remember(previewWallpaper?.file) {
         previewWallpaper?.file?.let { me.weishu.kernelsu.wallpaper.WallpaperManager.computeLuminance(it) } ?: -1f
     }
@@ -128,7 +129,7 @@ fun MaterialKernelSUTheme(
     // while the text inside it is still interpolating, leaving a transient low-contrast frame.
     val animatedColorScheme = adaptedColorScheme.animateAsState()
     val wallpaperTokens = if (wallpaperActive) {
-        resolveFolkWallpaperTokens(animatedColorScheme, previewWallpaper?.opacity ?: WallpaperConfig.opacity)
+        resolveFolkWallpaperTokens(animatedColorScheme, previewWallpaper?.opacity ?: preview?.wallpaperOpacity ?: WallpaperConfig.opacity)
     } else {
         null
     }

@@ -65,6 +65,8 @@ fun WallpaperBackgroundLayer(modifier: Modifier = Modifier) {
     // The master switch gates every mode, video included: with it off nothing is painted, even if a
     // per-page image or a video is still remembered, matching the manager-wide background toggle.
     if (snapshot == null && !WallpaperConfig.enabled) return
+    val darkTheme = isInDarkTheme()
+    val previewDim = snapshot?.let { (preview?.dim ?: it.wallpaperDim).effectiveDim(darkTheme) }
     val media = me.weishu.kernelsu.media.VisualMediaConfig
     val video = previewVideo ?: if (preview == null) {
         media.file(androidx.compose.ui.platform.LocalContext.current, true)
@@ -72,18 +74,18 @@ fun WallpaperBackgroundLayer(modifier: Modifier = Modifier) {
         null
     }
     if ((previewVideo != null || preview == null && media.videoEnabled) && video != null) {
-        val dim = preview?.dim
+        val dim = previewDim
             ?: LocalWallpaperDim.current
-            ?: WallpaperConfig.effectiveDim(isInDarkTheme())
+            ?: WallpaperConfig.effectiveDim(darkTheme)
         VideoBackgroundLayer(video, dim, modifier)
         return
     }
     val uri = preview?.let { Uri.fromFile(it.file).toString() }
         ?: WallpaperConfig.pageUri(LocalWallpaperPage.current) ?: return
     val blurRadius = preview?.blur ?: WallpaperConfig.blur
-    val scrim = (preview?.dim
+    val scrim = (previewDim
         ?: LocalWallpaperDim.current
-        ?: WallpaperConfig.effectiveDim(isInDarkTheme())).coerceIn(0f, 1f)
+        ?: WallpaperConfig.effectiveDim(darkTheme)).coerceIn(0f, 1f)
     val path = remember(uri) { Uri.parse(uri).path }
     val file = remember(path) { path?.let { File(it) } }
     val animatedFile = file?.takeIf { isAnimatedImageFile(it) }
