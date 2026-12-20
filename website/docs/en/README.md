@@ -8,7 +8,7 @@ config:
   - type: doc-hero
     full: true
     background: tint-plate
-    tintPlate: 236,229,210
+    tintPlate: 250,232,238
     hero:
       name: FinaSU
       tagline: Kernel-based Android Root
