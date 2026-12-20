@@ -4,15 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,6 +29,8 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
+import me.weishu.kernelsu.ui.component.material.FolkTextButton
 import me.weishu.kernelsu.ui.util.KsuCli
 import org.json.JSONObject
 
@@ -112,7 +109,7 @@ internal fun dynamicCompatEditor(uid: Int): Pair<String, () -> Unit>? {
             if (coui) {
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp, bottom = 16.dp)
             } else {
-                Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())
+                Modifier.fillMaxWidth()
             },
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -161,14 +158,21 @@ internal fun dynamicCompatEditor(uid: Int): Pair<String, () -> Unit>? {
             ),
         ) { content() }
     } else if (visible.value) {
-        AlertDialog(onDismissRequest = dismiss, title = { Text(title) }, text = content,
-            confirmButton = { TextButton(onClick = save, enabled = enabled) { Text(stringResource(R.string.profile_save)) } },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = reset, enabled = canReset) { Text(resetLabel) }
-                    TextButton(onClick = dismiss, enabled = !saving) { Text(stringResource(R.string.profile_cancel)) }
+        FolkAlertDialog(
+            title = title,
+            onDismissRequest = dismiss,
+            confirmText = stringResource(R.string.profile_save),
+            onConfirm = save,
+            confirmEnabled = enabled,
+            busy = saving,
+            dismissText = stringResource(R.string.profile_cancel),
+            content = {
+                content()
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    FolkTextButton(onClick = reset, enabled = canReset) { Text(resetLabel) }
                 }
-            })
+            },
+        )
     }
     return summary to { draft = data.values; error = null; visible.value = true }
 }

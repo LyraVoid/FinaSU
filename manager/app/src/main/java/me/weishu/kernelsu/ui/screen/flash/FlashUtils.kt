@@ -10,8 +10,6 @@ import androidx.compose.material.icons.rounded.Adb
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.RemoveModerator
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +40,7 @@ import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.LocalUiSkin
-import me.weishu.kernelsu.ui.component.material.FolkTextButton
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 import me.weishu.kernelsu.ui.util.FlashResult
 import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.downloadBoot
@@ -370,27 +368,13 @@ fun JailbreakFlashWarningDialog(
         return
     }
 
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(android.R.string.dialog_alert_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(android.R.string.dialog_alert_title)) },
-        text = {
-            Text(
-                stringResource(R.string.jailbreak_flash_warning),
-                style = MaterialTheme.typography.bodyMedium
-            )
-        },
-        confirmButton = {
-            FolkTextButton(
-                onClick = onConfirm,
-                enabled = countdown == 0
-            ) {
-                Text(confirmText)
-            }
-        },
-        dismissButton = {
-            FolkTextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        }
+        message = stringResource(R.string.jailbreak_flash_warning),
+        confirmText = confirmText,
+        onConfirm = onConfirm,
+        confirmEnabled = countdown == 0,
+        dismissText = stringResource(android.R.string.cancel),
     )
 }

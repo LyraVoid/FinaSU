@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
+import me.weishu.kernelsu.ui.component.material.FolkFilledTonalButton
 import me.weishu.kernelsu.ui.theme.ContinuousCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -179,55 +180,49 @@ private fun ThemeImportDialog(
 ) {
     var selected by remember(theme) { mutableStateOf(theme.available) }
     val allSelected = selected.size == theme.available.size
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.fpt_import_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.fpt_import_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                theme.previewFile?.let {
-                    AsyncImage(model = it, contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(160.dp).clip(ContinuousCornerShape(20.dp)))
-                }
-                ThemeMetadataSummary(theme.metadata)
-                Text(stringResource(R.string.fpt_resources, theme.resourceCount),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (theme.available.isNotEmpty()) {
-                    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(stringResource(R.string.fpt_parts),
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.titleSmall)
-                            TextButton(onClick = {
-                                selected = if (allSelected) emptySet() else theme.available
-                            }) {
-                                Text(stringResource(if (allSelected) R.string.fpt_select_none else R.string.fpt_select_all))
-                            }
+        confirmText = stringResource(R.string.theme_store_apply),
+        onConfirm = { onApply(ThemeSelection(selected)) },
+        confirmEnabled = selected.isNotEmpty(),
+        busy = busy,
+        dismissText = stringResource(R.string.theme_store_cancel),
+        content = {
+            theme.previewFile?.let {
+                AsyncImage(model = it, contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().height(160.dp).clip(ContinuousCornerShape(20.dp)))
+            }
+            ThemeMetadataSummary(theme.metadata)
+            Text(stringResource(R.string.fpt_resources, theme.resourceCount),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (theme.available.isNotEmpty()) {
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.fpt_parts),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall)
+                        TextButton(onClick = {
+                            selected = if (allSelected) emptySet() else theme.available
+                        }) {
+                            Text(stringResource(if (allSelected) R.string.fpt_select_none else R.string.fpt_select_all))
                         }
-                        ThemePartOrder.filter { it in theme.available }.forEach { part ->
-                            ThemePartRow(part, part in selected) { checked ->
-                                selected = if (checked) selected + part else selected - part
-                            }
+                    }
+                    ThemePartOrder.filter { it in theme.available }.forEach { part ->
+                        ThemePartRow(part, part in selected) { checked ->
+                            selected = if (checked) selected + part else selected - part
                         }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onApply(ThemeSelection(selected)) },
-                enabled = !busy && selected.isNotEmpty()) {
-                Text(stringResource(R.string.theme_store_apply))
-            }
-        },
-        dismissButton = {
-            Row {
-                TextButton(onClick = onDismiss, enabled = !busy) {
-                    Text(stringResource(R.string.theme_store_cancel))
-                }
-                TextButton(onClick = { onPreview(ThemeSelection(selected)) }, enabled = !busy) {
-                    Text(stringResource(R.string.theme_preview_action))
-                }
+            FolkFilledTonalButton(
+                onClick = { onPreview(ThemeSelection(selected)) },
+                enabled = !busy,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.theme_preview_action))
             }
         },
     )
@@ -342,26 +337,28 @@ fun ThemeMetadataEditor(initial: ThemeMetadata, onDismiss: () -> Unit, onExport:
         )
         return
     }
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.wallpaper_export),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.wallpaper_export)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(metadata.name, { metadata = metadata.copy(name = it) },
-                    label = { Text(stringResource(R.string.fpt_name)) }, singleLine = true)
-                ThemeDeviceTypeSelector(metadata.type) { metadata = metadata.copy(type = it) }
-                OutlinedTextField(metadata.version, { metadata = metadata.copy(version = it) },
-                    label = { Text(stringResource(R.string.fpt_version)) }, singleLine = true)
-                OutlinedTextField(metadata.author, { metadata = metadata.copy(author = it) },
-                    label = { Text(stringResource(R.string.fpt_author)) }, singleLine = true)
-                OutlinedTextField(metadata.description, { metadata = metadata.copy(description = it) },
-                    label = { Text(stringResource(R.string.fpt_description)) })
-            }
+        confirmText = stringResource(R.string.wallpaper_export),
+        onConfirm = { onExport(metadata) },
+        confirmEnabled = metadata.name.isNotBlank(),
+        dismissText = stringResource(R.string.theme_store_cancel),
+        content = {
+            OutlinedTextField(metadata.name, { metadata = metadata.copy(name = it) },
+                label = { Text(stringResource(R.string.fpt_name)) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth())
+            ThemeDeviceTypeSelector(metadata.type) { metadata = metadata.copy(type = it) }
+            OutlinedTextField(metadata.version, { metadata = metadata.copy(version = it) },
+                label = { Text(stringResource(R.string.fpt_version)) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(metadata.author, { metadata = metadata.copy(author = it) },
+                label = { Text(stringResource(R.string.fpt_author)) }, singleLine = true,
+                modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(metadata.description, { metadata = metadata.copy(description = it) },
+                label = { Text(stringResource(R.string.fpt_description)) },
+                modifier = Modifier.fillMaxWidth())
         },
-        confirmButton = { TextButton(onClick = { onExport(metadata) }, enabled = metadata.name.isNotBlank()) {
-            Text(stringResource(R.string.wallpaper_export))
-        } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.theme_store_cancel)) } },
     )
 }
 

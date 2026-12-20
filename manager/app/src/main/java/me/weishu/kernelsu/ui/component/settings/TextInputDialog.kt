@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -24,6 +22,7 @@ import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 
 /**
  * A one-field text editor for settings rows whose value is free-form text.
@@ -79,10 +78,14 @@ internal fun TextInputDialog(
         if (visible.value) value = initialValue
     }
     if (visible.value) {
-        AlertDialog(
+        FolkAlertDialog(
+            title = title,
             onDismissRequest = onDismiss,
-            title = { Text(title) },
-            text = {
+            confirmText = stringResource(android.R.string.ok),
+            onConfirm = { onConfirm(value.trim()) },
+            confirmEnabled = value.isNotBlank() && value.trim().length <= maxLength,
+            dismissText = stringResource(android.R.string.cancel),
+            content = {
                 OutlinedTextField(
                     value = value,
                     onValueChange = { if (it.length <= maxLength || it.length < value.length) value = it },
@@ -90,15 +93,6 @@ internal fun TextInputDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-            },
-            confirmButton = {
-                TextButton(
-                    enabled = value.isNotBlank() && value.trim().length <= maxLength,
-                    onClick = { onConfirm(value.trim()) },
-                ) { Text(stringResource(android.R.string.ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }

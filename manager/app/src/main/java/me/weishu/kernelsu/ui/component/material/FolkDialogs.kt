@@ -34,13 +34,15 @@ internal fun folkDialogBodyMaxHeight(screenHeight: Dp): Dp =
 
 @Composable
 fun FolkAlertDialog(
-    title: String,
+    title: String? = null,
     onDismissRequest: () -> Unit,
     confirmText: String? = null,
     onConfirm: (() -> Unit)? = null,
     dismissText: String? = null,
+    onDismiss: (() -> Unit)? = null,
     message: String? = null,
     confirmEnabled: Boolean = true,
+    dismissEnabled: Boolean = true,
     busy: Boolean = false,
     destructive: Boolean = false,
     content: (@Composable ColumnScope.() -> Unit)? = null,
@@ -49,7 +51,9 @@ fun FolkAlertDialog(
     CompositionLocalProvider(LocalFolkWallpaperTokens provides null) {
         AlertDialog(
             onDismissRequest = { if (!busy) onDismissRequest() },
-            title = { Text(text = title, style = MaterialTheme.typography.headlineSmall) },
+            title = title?.takeIf { it.isNotBlank() }?.let {
+                { Text(text = it, style = MaterialTheme.typography.headlineSmall) }
+            },
             text = if (message != null || content != null) {
                 {
                     Column(
@@ -88,8 +92,8 @@ fun FolkAlertDialog(
             dismissButton = dismissText?.let {
                 {
                     FolkTextButton(
-                        onClick = onDismissRequest,
-                        enabled = !busy,
+                        onClick = onDismiss ?: onDismissRequest,
+                        enabled = dismissEnabled && !busy,
                     ) {
                         Text(it)
                     }

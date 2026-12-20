@@ -13,12 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.TopAppBarDefaults
@@ -49,6 +47,7 @@ import me.weishu.kernelsu.modulebanner.ApiMarketplaceItem
 import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TonalCard
@@ -204,51 +203,38 @@ fun ApiMarketplaceScreen() {
     }
 
     previewItem?.let { item ->
-        AlertDialog(
+        FolkAlertDialog(
+            title = item.name.ifBlank { item.url },
             onDismissRequest = { previewItem = null },
-            title = { Text(item.name.ifBlank { item.url }) },
-            text = {
-                Column {
-                    AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data("${item.url}?t=${System.currentTimeMillis()}")
-                            .crossfade(true)
-                            .build(),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(200.dp)
-                            .clip(FolkShape.Corner16),
-                    )
-                    val description = item.localizedDescription()
-                    if (description.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(text = description, style = FolkType.Summary)
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = item.url,
-                        style = FolkType.Caption,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            confirmText = stringResource(R.string.api_marketplace_apply),
+            onConfirm = {
+                viewModel.apply(item)
+                previewItem = null
             },
-            confirmButton = {
-                TextButton(
-                    enabled = viewModel.applyingUrl == null,
-                    onClick = {
-                        viewModel.apply(item)
-                        previewItem = null
-                    },
-                ) {
-                    Text(stringResource(R.string.api_marketplace_apply))
+            confirmEnabled = viewModel.applyingUrl == null,
+            dismissText = stringResource(android.R.string.cancel),
+            content = {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data("${item.url}?t=${System.currentTimeMillis()}")
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(200.dp)
+                        .clip(FolkShape.Corner16),
+                )
+                val description = item.localizedDescription()
+                if (description.isNotBlank()) {
+                    Text(text = description, style = FolkType.Summary)
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { previewItem = null }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
+                Text(
+                    text = item.url,
+                    style = FolkType.Caption,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             },
         )
     }

@@ -3,9 +3,7 @@ package me.weishu.kernelsu.ui.component
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,6 +19,7 @@ import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 
 /**
  * The single image-upload flow every caller shares: pick a picture, then crop it to [aspect] or use
@@ -104,19 +103,13 @@ fun ImageCropPickerHost(
         )
         return
     }
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.wallpaper_crop_title),
         onDismissRequest = onDismissRequest,
-        title = { Text(stringResource(R.string.wallpaper_crop_title)) },
-        text = { Text(stringResource(R.string.wallpaper_crop_message)) },
-        dismissButton = {
-            TextButton(onClick = { onPicked(target) }) {
-                Text(stringResource(R.string.wallpaper_crop_direct))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { cropping = true }) {
-                Text(stringResource(R.string.wallpaper_crop_confirm))
-            }
-        },
+        message = stringResource(R.string.wallpaper_crop_message),
+        confirmText = stringResource(R.string.wallpaper_crop_confirm),
+        onConfirm = { cropping = true },
+        dismissText = stringResource(R.string.wallpaper_crop_direct),
+        onDismiss = { onPicked(target) },
     )
 }

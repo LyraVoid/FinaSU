@@ -22,14 +22,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuGroup
@@ -66,9 +63,9 @@ import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 import me.weishu.kernelsu.ui.component.material.FolkButton
 import me.weishu.kernelsu.ui.component.material.FolkIconButton
-import me.weishu.kernelsu.ui.component.material.FolkTextButton
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedDropdownItem
@@ -439,24 +436,17 @@ private fun SulogDetailDialog(
     entry: SulogEntry,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    FolkAlertDialog(
+        title = sulogEntryTitle(entry),
         onDismissRequest = onDismiss,
-        title = { Text(sulogEntryTitle(entry)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState())
-            ) {
-                SelectionContainer {
-                    Text(
-                        text = sulogEntryDetailText(entry),
-                        fontFamily = FontFamily.Monospace,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            FolkTextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.ok))
+        confirmText = stringResource(android.R.string.ok),
+        onConfirm = onDismiss,
+        content = {
+            SelectionContainer {
+                Text(
+                    text = sulogEntryDetailText(entry),
+                    fontFamily = FontFamily.Monospace,
+                )
             }
         },
     )

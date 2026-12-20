@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +25,7 @@ import me.weishu.kernelsu.profile.Capabilities
 import me.weishu.kernelsu.profile.Groups
 import me.weishu.kernelsu.toRawFlags
 import me.weishu.kernelsu.toRootProfileFlags
-import me.weishu.kernelsu.ui.component.material.FolkTextButton
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.SegmentedTextField
@@ -414,50 +413,38 @@ private fun SELinuxDialog(
     }
     val isRulesValid = rememberSepolicyValidation(currentRules)
 
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.profile_selinux_context),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.profile_selinux_context)) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = currentDomain,
-                    onValueChange = { currentDomain = it },
-                    label = { Text(stringResource(R.string.profile_selinux_domain)) },
-                    isError = !isDomainValid,
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Ascii,
-                        imeAction = ImeAction.Next
-                    ),
-                    singleLine = true
-                )
-                Spacer(Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = currentRules,
-                    onValueChange = { currentRules = it },
-                    label = { Text(stringResource(R.string.profile_selinux_rules)) },
-                    isError = isRulesValid == false,
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Ascii
-                    ),
-                    minLines = 3,
-                    maxLines = 10
-                )
-            }
+        confirmText = stringResource(R.string.confirm),
+        onConfirm = { onConfirm(currentDomain, currentRules) },
+        confirmEnabled = isDomainValid && isRulesValid == true,
+        dismissText = stringResource(android.R.string.cancel),
+        content = {
+            OutlinedTextField(
+                value = currentDomain,
+                onValueChange = { currentDomain = it },
+                label = { Text(stringResource(R.string.profile_selinux_domain)) },
+                isError = !isDomainValid,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Ascii,
+                    imeAction = ImeAction.Next
+                ),
+                singleLine = true
+            )
+            OutlinedTextField(
+                value = currentRules,
+                onValueChange = { currentRules = it },
+                label = { Text(stringResource(R.string.profile_selinux_rules)) },
+                isError = isRulesValid == false,
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Ascii
+                ),
+                minLines = 3,
+                maxLines = 10
+            )
         },
-        confirmButton = {
-            FolkTextButton(
-                onClick = { onConfirm(currentDomain, currentRules) },
-                enabled = isDomainValid && isRulesValid == true
-            ) {
-                Text(stringResource(R.string.confirm))
-            }
-        },
-        dismissButton = {
-            FolkTextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        }
     )
 }

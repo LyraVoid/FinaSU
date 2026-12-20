@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.LayersClear
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeFlexibleTopAppBar
@@ -41,6 +40,7 @@ import me.weishu.kernelsu.data.umount.UmountPathError
 import me.weishu.kernelsu.data.umount.UmountPathsData
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
 import me.weishu.kernelsu.ui.component.material.SegmentedListItem
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
@@ -126,47 +126,31 @@ fun UmountPathsScreen() {
         )
     }
     pendingDelete?.let { entry ->
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.umount_paths_delete_title),
             onDismissRequest = { pendingDelete = null },
-            title = { Text(stringResource(R.string.umount_paths_delete_title)) },
-            text = { Text(stringResource(R.string.umount_paths_delete_body, entry.path)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingDelete = null
-                        viewModel.delete(entry.path)
-                    }
-                ) {
-                    Text(stringResource(R.string.umount_paths_delete))
-                }
+            message = stringResource(R.string.umount_paths_delete_body, entry.path),
+            confirmText = stringResource(R.string.umount_paths_delete),
+            onConfirm = {
+                pendingDelete = null
+                viewModel.delete(entry.path)
             },
-            dismissButton = {
-                TextButton(onClick = { pendingDelete = null }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
+            destructive = true,
+            dismissText = stringResource(android.R.string.cancel),
         )
     }
     if (pendingClear) {
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.umount_paths_clear_title),
             onDismissRequest = { pendingClear = false },
-            title = { Text(stringResource(R.string.umount_paths_clear_title)) },
-            text = { Text(stringResource(R.string.umount_paths_clear_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingClear = false
-                        viewModel.clear()
-                    }
-                ) {
-                    Text(stringResource(R.string.umount_paths_clear_confirm))
-                }
+            message = stringResource(R.string.umount_paths_clear_body),
+            confirmText = stringResource(R.string.umount_paths_clear_confirm),
+            onConfirm = {
+                pendingClear = false
+                viewModel.clear()
             },
-            dismissButton = {
-                TextButton(onClick = { pendingClear = false }) {
-                    Text(stringResource(android.R.string.cancel))
-                }
-            },
+            destructive = true,
+            dismissText = stringResource(android.R.string.cancel),
         )
     }
 }
@@ -281,43 +265,32 @@ private fun AddPathDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
     val validation = path.takeIf(String::isNotEmpty)?.let(UmountPathsData::validatePath)
     val errorRes = validation?.let(::validationResource)
 
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.umount_paths_add_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.umount_paths_add_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = path,
-                    onValueChange = { path = it },
-                    label = { Text(stringResource(R.string.umount_paths_path_label)) },
-                    singleLine = true,
-                    isError = errorRes != null,
-                    supportingText = errorRes?.let {
-                        { Text(stringResource(it)) }
-                    },
-                )
-                Text(
-                    text = stringResource(R.string.umount_paths_remove_mode),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    text = stringResource(R.string.umount_paths_flags_detach),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onAdd(path) },
-                enabled = path.isNotEmpty() && validation == null,
-            ) {
-                Text(stringResource(R.string.umount_paths_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
+        confirmText = stringResource(R.string.umount_paths_save),
+        onConfirm = { onAdd(path) },
+        confirmEnabled = path.isNotEmpty() && validation == null,
+        dismissText = stringResource(android.R.string.cancel),
+        content = {
+            OutlinedTextField(
+                value = path,
+                onValueChange = { path = it },
+                label = { Text(stringResource(R.string.umount_paths_path_label)) },
+                singleLine = true,
+                isError = errorRes != null,
+                supportingText = errorRes?.let {
+                    { Text(stringResource(it)) }
+                },
+            )
+            Text(
+                text = stringResource(R.string.umount_paths_remove_mode),
+                style = MaterialTheme.typography.labelLarge,
+            )
+            Text(
+                text = stringResource(R.string.umount_paths_flags_detach),
+                style = MaterialTheme.typography.bodyLarge,
+            )
         },
     )
 }

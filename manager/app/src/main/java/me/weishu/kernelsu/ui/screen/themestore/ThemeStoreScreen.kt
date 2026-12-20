@@ -21,12 +21,9 @@ import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -38,7 +35,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -78,6 +74,7 @@ import me.weishu.kernelsu.data.themestore.ThemeStoreMode
 import me.weishu.kernelsu.ui.LocalLayoutVariant
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
+import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
 import me.weishu.kernelsu.ui.component.material.SearchAppBar
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
@@ -320,29 +317,23 @@ fun ThemeStoreScreen() {
 
     val completed = completedTheme
     if (completed != null) {
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.theme_store_download_complete),
             onDismissRequest = { completedTheme = null },
-            title = { Text(stringResource(R.string.theme_store_download_complete)) },
-            text = { Text(stringResource(R.string.theme_store_download_complete_message, completed.name)) },
-            confirmButton = {
-                Button(onClick = {
-                    scope.launch {
-                        val local = viewModel.localThemes.firstOrNull { it.id == completed.id }
-                        if (local != null) requestImport(Uri.fromFile(File(local.localPath)))
-                        else snackbarHostState.showSnackbar(applyFailedMessage)
-                    }
-                    completedTheme = null
-                }) {
-                    Text(stringResource(R.string.theme_store_apply))
+            message = stringResource(R.string.theme_store_download_complete_message, completed.name),
+            confirmText = stringResource(R.string.theme_store_apply),
+            onConfirm = {
+                scope.launch {
+                    val local = viewModel.localThemes.firstOrNull { it.id == completed.id }
+                    if (local != null) requestImport(Uri.fromFile(File(local.localPath)))
+                    else snackbarHostState.showSnackbar(applyFailedMessage)
                 }
+                completedTheme = null
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    completedTheme = null
-                    navigator.push(Route.MyThemes)
-                }) {
-                    Text(stringResource(R.string.theme_store_go_my_themes))
-                }
+            dismissText = stringResource(R.string.theme_store_go_my_themes),
+            onDismiss = {
+                completedTheme = null
+                navigator.push(Route.MyThemes)
             },
         )
     }
@@ -378,31 +369,22 @@ private fun ThemeStoreModeOnboardingDialog(
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.theme_store_mode_onboarding_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.theme_store_mode_onboarding_title)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.theme_store_mode_onboarding_msg), style = FolkType.Summary)
-                Spacer(Modifier.height(16.dp))
-                ThemeStoreModeOption(
-                    title = stringResource(R.string.theme_store_mode_builtin),
-                    description = stringResource(R.string.theme_store_mode_builtin_desc),
-                    onClick = { onPick(ThemeStoreMode.BUILTIN) },
-                )
-                Spacer(Modifier.height(8.dp))
-                ThemeStoreModeOption(
-                    title = stringResource(R.string.theme_store_mode_compat),
-                    description = stringResource(R.string.theme_store_mode_compat_desc),
-                    onClick = { onPick(ThemeStoreMode.COMPAT) },
-                )
-            }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.theme_store_cancel))
-            }
+        dismissText = stringResource(R.string.theme_store_cancel),
+        content = {
+            Text(stringResource(R.string.theme_store_mode_onboarding_msg), style = FolkType.Summary)
+            ThemeStoreModeOption(
+                title = stringResource(R.string.theme_store_mode_builtin),
+                description = stringResource(R.string.theme_store_mode_builtin_desc),
+                onClick = { onPick(ThemeStoreMode.BUILTIN) },
+            )
+            ThemeStoreModeOption(
+                title = stringResource(R.string.theme_store_mode_compat),
+                description = stringResource(R.string.theme_store_mode_compat_desc),
+                onClick = { onPick(ThemeStoreMode.COMPAT) },
+            )
         },
     )
 }
@@ -477,46 +459,34 @@ private fun ThemeDetailDialog(
     onDownload: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    FolkAlertDialog(
+        title = theme.name,
         onDismissRequest = onDismiss,
-        title = { Text(theme.name) },
-        text = {
-            Column {
-                Text(stringResource(R.string.theme_store_author, theme.author), style = FolkType.Summary)
-                if (theme.version.isNotBlank()) {
-                    Text(stringResource(R.string.theme_store_version, theme.version), style = FolkType.Caption)
-                }
-                Text(stringResource(R.string.theme_store_source_value, theme.source), style = FolkType.Caption)
-                if (theme.description.isNotBlank()) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(theme.description, style = FolkType.Summary)
-                }
-                if (compatMode && !isDownloaded) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.theme_store_mode_compat_hint),
-                        style = FolkType.Caption,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
+        confirmText = when {
+            isDownloaded -> stringResource(R.string.theme_store_apply)
+            isDownloading -> null
+            else -> stringResource(R.string.theme_store_download)
         },
-        confirmButton = {
-            when {
-                isDownloaded -> Button(onClick = onApply) {
-                    Text(stringResource(R.string.theme_store_apply))
-                }
-
-                isDownloading -> LoadingIndicator(modifier = Modifier.width(24.dp))
-
-                else -> Button(onClick = onDownload) {
-                    Text(stringResource(R.string.theme_store_download))
-                }
+        onConfirm = { if (isDownloaded) onApply() else onDownload() },
+        dismissText = stringResource(R.string.theme_store_cancel),
+        content = {
+            Text(stringResource(R.string.theme_store_author, theme.author), style = FolkType.Summary)
+            if (theme.version.isNotBlank()) {
+                Text(stringResource(R.string.theme_store_version, theme.version), style = FolkType.Caption)
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.theme_store_cancel))
+            Text(stringResource(R.string.theme_store_source_value, theme.source), style = FolkType.Caption)
+            if (theme.description.isNotBlank()) {
+                Text(theme.description, style = FolkType.Summary)
+            }
+            if (compatMode && !isDownloaded) {
+                Text(
+                    stringResource(R.string.theme_store_mode_compat_hint),
+                    style = FolkType.Caption,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (isDownloading) {
+                LoadingIndicator(modifier = Modifier.width(24.dp))
             }
         },
     )
@@ -540,90 +510,73 @@ private fun DownloadProgressDialog(
     )
     val context = LocalContext.current
 
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.theme_download_title),
         onDismissRequest = {},
-        title = { Text(stringResource(R.string.theme_download_title)) },
-        text = {
-            Column {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(theme.previewUrl)
-                            .crossfade(true)
-                            .diskCachePolicy(CachePolicy.ENABLED)
-                            .memoryCachePolicy(CachePolicy.ENABLED)
-                            .build(),
-                        contentDescription = theme.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(FolkShape.Corner12),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(theme.name, style = FolkType.Title)
-                        Text(theme.author, style = FolkType.Caption)
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(R.string.theme_download_progress, (fraction * 100).toInt()),
-                    style = FolkType.Caption,
+        confirmText = stringResource(R.string.theme_store_cancel),
+        onConfirm = onCancel,
+        dismissText = stringResource(
+            if (paused) R.string.theme_download_resume else R.string.theme_download_pause,
+        ),
+        onDismiss = onPause,
+        dismissEnabled = paused || progress?.status == DownloadStatus.DOWNLOADING,
+        content = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AsyncImage(
+                    model = ImageRequest.Builder(context)
+                        .data(theme.previewUrl)
+                        .crossfade(true)
+                        .diskCachePolicy(CachePolicy.ENABLED)
+                        .memoryCachePolicy(CachePolicy.ENABLED)
+                        .build(),
+                    contentDescription = theme.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(FolkShape.Corner12),
                 )
-                Spacer(Modifier.height(8.dp))
-                LinearWavyProgressIndicator(
-                    progress = { animatedFraction },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        stringResource(R.string.theme_download_file, (fileFraction * 100).toInt()),
-                        style = FolkType.Caption,
-                    )
-                    Text(
-                        stringResource(R.string.theme_download_image, (imageFraction * 100).toInt()),
-                        style = FolkType.Caption,
-                    )
-                }
-                if (paused) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        stringResource(R.string.theme_download_paused),
-                        style = FolkType.Caption,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                if (progress?.errorMessage != null) {
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        progress.errorMessage,
-                        style = FolkType.Caption,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(theme.name, style = FolkType.Title)
+                    Text(theme.author, style = FolkType.Caption)
                 }
             }
-        },
-        confirmButton = {
-            Button(onClick = onCancel) {
-                Text(stringResource(R.string.theme_store_cancel))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = onPause,
-                enabled = paused || progress?.status == DownloadStatus.DOWNLOADING,
+            Text(
+                stringResource(R.string.theme_download_progress, (fraction * 100).toInt()),
+                style = FolkType.Caption,
+            )
+            LinearWavyProgressIndicator(
+                progress = { animatedFraction },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    stringResource(
-                        if (paused) R.string.theme_download_resume else R.string.theme_download_pause,
-                    ),
+                    stringResource(R.string.theme_download_file, (fileFraction * 100).toInt()),
+                    style = FolkType.Caption,
+                )
+                Text(
+                    stringResource(R.string.theme_download_image, (imageFraction * 100).toInt()),
+                    style = FolkType.Caption,
+                )
+            }
+            if (paused) {
+                Text(
+                    stringResource(R.string.theme_download_paused),
+                    style = FolkType.Caption,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (progress?.errorMessage != null) {
+                Text(
+                    progress.errorMessage,
+                    style = FolkType.Caption,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         },
@@ -645,64 +598,52 @@ private fun ThemeFilterDialog(
     var phone by remember { mutableStateOf(currentTypePhone) }
     var tablet by remember { mutableStateOf(currentTypeTablet) }
 
-    AlertDialog(
+    FolkAlertDialog(
+        title = stringResource(R.string.theme_store_filter_title),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.theme_store_filter_title)) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                OutlinedTextField(
-                    value = author,
-                    onValueChange = { author = it },
-                    label = { Text(stringResource(R.string.theme_store_filter_author)) },
-                    singleLine = true,
-                    shape = FolkShape.Corner16,
-                    modifier = Modifier.fillMaxWidth(),
+        confirmText = stringResource(R.string.theme_store_filter_apply),
+        onConfirm = { onApply(author, source, phone, tablet) },
+        dismissText = stringResource(R.string.theme_store_filter_reset),
+        onDismiss = onReset,
+        content = {
+            OutlinedTextField(
+                value = author,
+                onValueChange = { author = it },
+                label = { Text(stringResource(R.string.theme_store_filter_author)) },
+                singleLine = true,
+                shape = FolkShape.Corner16,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(stringResource(R.string.theme_store_filter_source), style = FolkType.Title)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = source == ThemeStoreViewModel.SOURCE_ALL,
+                    onClick = { source = ThemeStoreViewModel.SOURCE_ALL },
+                    label = { Text(stringResource(R.string.theme_store_filter_all)) },
                 )
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.theme_store_filter_source), style = FolkType.Title)
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = source == ThemeStoreViewModel.SOURCE_ALL,
-                        onClick = { source = ThemeStoreViewModel.SOURCE_ALL },
-                        label = { Text(stringResource(R.string.theme_store_filter_all)) },
-                    )
-                    FilterChip(
-                        selected = source == ThemeStoreViewModel.SOURCE_OFFICIAL,
-                        onClick = { source = ThemeStoreViewModel.SOURCE_OFFICIAL },
-                        label = { Text(stringResource(R.string.theme_source_official)) },
-                    )
-                    FilterChip(
-                        selected = source == ThemeStoreViewModel.SOURCE_THIRD_PARTY,
-                        onClick = { source = ThemeStoreViewModel.SOURCE_THIRD_PARTY },
-                        label = { Text(stringResource(R.string.theme_source_third_party)) },
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.theme_store_filter_type), style = FolkType.Title)
-                Spacer(Modifier.height(4.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = phone,
-                        onClick = { phone = !phone },
-                        label = { Text(stringResource(R.string.theme_type_phone)) },
-                    )
-                    FilterChip(
-                        selected = tablet,
-                        onClick = { tablet = !tablet },
-                        label = { Text(stringResource(R.string.theme_type_tablet)) },
-                    )
-                }
+                FilterChip(
+                    selected = source == ThemeStoreViewModel.SOURCE_OFFICIAL,
+                    onClick = { source = ThemeStoreViewModel.SOURCE_OFFICIAL },
+                    label = { Text(stringResource(R.string.theme_source_official)) },
+                )
+                FilterChip(
+                    selected = source == ThemeStoreViewModel.SOURCE_THIRD_PARTY,
+                    onClick = { source = ThemeStoreViewModel.SOURCE_THIRD_PARTY },
+                    label = { Text(stringResource(R.string.theme_source_third_party)) },
+                )
             }
-        },
-        confirmButton = {
-            Button(onClick = { onApply(author, source, phone, tablet) }) {
-                Text(stringResource(R.string.theme_store_filter_apply))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onReset) {
-                Text(stringResource(R.string.theme_store_filter_reset))
+            Text(stringResource(R.string.theme_store_filter_type), style = FolkType.Title)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(
+                    selected = phone,
+                    onClick = { phone = !phone },
+                    label = { Text(stringResource(R.string.theme_type_phone)) },
+                )
+                FilterChip(
+                    selected = tablet,
+                    onClick = { tablet = !tablet },
+                    label = { Text(stringResource(R.string.theme_type_tablet)) },
+                )
             }
         },
     )
