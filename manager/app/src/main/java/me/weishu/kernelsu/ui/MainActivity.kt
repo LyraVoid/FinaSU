@@ -220,7 +220,6 @@ open class MainActivity : FragmentActivity() {
     }
 
 
-    @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         splashStartedAt = SystemClock.uptimeMillis()
@@ -525,9 +524,7 @@ open class MainActivity : FragmentActivity() {
                             .fillMaxSize()
                             .trackNavPointer(navOriginState)
                     ) {
-                        WithWallpaperBackground {
-                            FolkScaffold(containerColor = folkContainerColor()) { navDisplay() }
-                        }
+                        MainBackground(navDisplay)
                     }
                     guidePage?.let { page ->
                         FirstRunGuide(
@@ -567,6 +564,14 @@ open class MainActivity : FragmentActivity() {
     /** Queue an external intent once, with its file payload flattened for [IntentDispatcher]. */
     private fun queueIntent(intent: Intent) {
         intentChannel.trySend(intent.normalizedForDispatch())
+    }
+}
+
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@Composable
+internal fun MainBackground(content: @Composable () -> Unit) {
+    WithWallpaperBackground {
+        FolkScaffold(containerColor = folkContainerColor()) { content() }
     }
 }
 
@@ -624,14 +629,12 @@ private fun Intent.normalizedForDispatch(): Intent = apply {
 
 val LocalMainPagerState = staticCompositionLocalOf<MainPagerState> { error("LocalMainPagerState not provided") }
 
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-fun MainScreen(
+internal fun rememberConfiguredMainPagerState(
+    useNavigationRail: Boolean,
     initialPage: Int = 0,
     onPageChanged: (Int) -> Unit = {},
-) {
-    val navController = LocalNavigator.current
-    val useNavigationRail = useNavigationRail()
+): MainPagerState {
     val navVisibilityRevision = NavBarVisibilityConfig.revision.collectAsStateWithLifecycle().value
     val destinations = remember(navVisibilityRevision) { NavBarVisibilityConfig.visibleDestinations() }
     // The persisted page is a destination, not a pager slot: hiding a destination moves the slot of
@@ -646,10 +649,19 @@ fun MainScreen(
         destinations = destinations,
         animatePageChanges = !useNavigationRail,
     )
+    PagerSyncEffects(mainPagerState, destinations, onPageChanged)
+    return mainPagerState
+}
+
+@Composable
+fun MainScreen(
+    initialPage: Int = 0,
+    onPageChanged: (Int) -> Unit = {},
+) {
+    val navController = LocalNavigator.current
+    val useNavigationRail = useNavigationRail()
+    val mainPagerState = rememberConfiguredMainPagerState(useNavigationRail, initialPage, onPageChanged)
     val isFullFeatured = useFullFeaturedLayout()
-    val navModeRevision = NavModeConfig.revision.collectAsStateWithLifecycle().value
-    val pageSwipe = remember(navModeRevision) { NavModeConfig.pageSwipe }
-    val userScrollEnabled = isFullFeatured && pageSwipe
 
     // Re-probe identity and the root shell whenever the app returns to the foreground, so a
     // grant/revocation done while we were backgrounded is reflected without a restart.
@@ -752,24 +764,56 @@ fun MainScreen(
     } else {
         NavigationBadgeState()
     }
-    PagerSyncEffects(mainPagerState, destinations, onPageChanged)
-
     MainScreenBackHandler(mainPagerState, navController)
 
-    CompositionLocalProvider(
-        LocalMainPagerState provides mainPagerState
-    ) {
-        val contentReady = rememberContentReady()
-        val renderPagerPages = contentReady || mainPagerState.isNavigating
-        var pagerWarmed by remember { mutableStateOf(false) }
-        LaunchedEffect(contentReady, isFullFeatured, mainPagerState) {
-            if (contentReady && isFullFeatured) {
-                delay(250)
-                pagerWarmed = true
-            } else {
-                pagerWarmed = false
+    val contentReady = rememberContentReady()
+    val renderPagerPages = contentReady || mainPagerState.isNavigating
+    var pagerWarmed by remember { mutableStateOf(false) }
+    LaunchedEffect(contentReady, isFullFeatured, mainPagerState) {
+        if (contentReady && isFullFeatured) {
+            delay(250)
+            pagerWarmed = true
+        } else {
+            pagerWarmed = false
+        }
+    }
+    MainNavigationPager(
+        mainPagerState = mainPagerState,
+        useNavigationRail = useNavigationRail,
+        navigationBadge = navigationBadge,
+        beyondViewportPageCount = when {
+            !isFullFeatured -> 0
+            pagerWarmed -> mainPagerState.destinations.lastIndex
+            renderPagerPages -> 1
+            else -> 0
+        },
+    ) { destination, bottomInnerPadding, isCurrentPage ->
+        if (renderPagerPages || isCurrentPage) {
+            when (destination) {
+                BottomBarDestination.Home -> HomePager(navController, bottomInnerPadding, isCurrentPage, superuserCount, moduleEnabledCount, pluginEnabledCount, homeMetamodule)
+                BottomBarDestination.Plugin -> PluginPager(bottomInnerPadding, isCurrentPage)
+                BottomBarDestination.SuperUser -> SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
+                BottomBarDestination.Module -> ModulePager(bottomInnerPadding, isCurrentPage)
+                BottomBarDestination.Setting -> SettingPager(navController, bottomInnerPadding, isCurrentPage)
             }
         }
+    }
+}
+
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
+@Composable
+internal fun MainNavigationPager(
+    mainPagerState: MainPagerState,
+    useNavigationRail: Boolean,
+    navigationBadge: NavigationBadgeState,
+    beyondViewportPageCount: Int,
+    content: @Composable (BottomBarDestination, Dp, Boolean) -> Unit,
+) {
+    CompositionLocalProvider(LocalMainPagerState provides mainPagerState) {
+        val isFullFeatured = useFullFeaturedLayout()
+        val navModeRevision = NavModeConfig.revision.collectAsStateWithLifecycle().value
+        val pageSwipe = remember(navModeRevision) { NavModeConfig.pageSwipe }
+        val userScrollEnabled = isFullFeatured && pageSwipe
         val floatingBarRevision = FloatingBarConfig.revision.collectAsStateWithLifecycle().value
         val navMode = remember(navModeRevision) { NavModeConfig.mode }
         val floatingBarEnabled = isFullFeatured &&
@@ -791,12 +835,7 @@ fun MainScreen(
             Box(modifier = Modifier.navBarLiquefiable(floatingLiquidState)) {
                 HorizontalPager(
                     state = mainPagerState.pagerState,
-                    beyondViewportPageCount = when {
-                        !isFullFeatured -> 0
-                        pagerWarmed -> destinations.lastIndex
-                        renderPagerPages -> 1
-                        else -> 0
-                    },
+                    beyondViewportPageCount = beyondViewportPageCount,
                     overscrollEffect = null,
                     userScrollEnabled = userScrollEnabled,
                     pageNestedScrollConnection = pageNestedScrollConnection(
@@ -809,13 +848,8 @@ fun MainScreen(
                     ),
                 ) { page ->
                     val isCurrentPage = page == mainPagerState.pagerState.settledPage
-                    when (destinations.getOrNull(page)) {
-                        BottomBarDestination.Home -> if (renderPagerPages || isCurrentPage) HomePager(navController, bottomInnerPadding, isCurrentPage, superuserCount, moduleEnabledCount, pluginEnabledCount, homeMetamodule)
-                        BottomBarDestination.Plugin -> if (renderPagerPages || isCurrentPage) PluginPager(bottomInnerPadding, isCurrentPage)
-                        BottomBarDestination.SuperUser -> if (renderPagerPages || isCurrentPage) SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
-                        BottomBarDestination.Module -> if (renderPagerPages || isCurrentPage) ModulePager(bottomInnerPadding, isCurrentPage)
-                        BottomBarDestination.Setting -> if (renderPagerPages || isCurrentPage) SettingPager(navController, bottomInnerPadding, isCurrentPage)
-                        null -> Unit
+                    mainPagerState.destinations.getOrNull(page)?.let { destination ->
+                        content(destination, bottomInnerPadding, isCurrentPage)
                     }
                 }
             }
