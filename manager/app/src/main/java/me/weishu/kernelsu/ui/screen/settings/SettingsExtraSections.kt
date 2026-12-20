@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.LabelOff
 import androidx.compose.material.icons.automirrored.rounded.MenuOpen
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Apps
@@ -223,6 +224,7 @@ private fun NavModeSection() {
     val navModeRevision by NavModeConfig.revision.collectAsState()
     val navMode = remember(navModeRevision) { NavModeConfig.mode }
     val pageSwipe = remember(navModeRevision) { NavModeConfig.pageSwipe }
+    val hideLabels = remember(navModeRevision) { NavModeConfig.hideLabels }
     val coui = LocalUiSkin.current == UiSkin.COUI
     val floatingRevision by FloatingBarConfig.revision.collectAsState()
     val floatingStyle = remember(floatingRevision) { FloatingBarConfig.style }
@@ -278,6 +280,17 @@ private fun NavModeSection() {
                         items = navModeLabels,
                         selectedIndex = navModes.indexOf(navMode).coerceAtLeast(0),
                         onItemSelected = { NavModeConfig.mode = navModes[it] },
+                    )
+                }
+            }
+            if (coui || navMode == NavMode.Auto || navMode == NavMode.Bottom) {
+                add {
+                    SettingsSwitch(
+                        icon = Icons.AutoMirrored.Rounded.LabelOff,
+                        title = stringResource(R.string.settings_nav_hide_labels),
+                        summary = stringResource(R.string.settings_nav_hide_labels_summary),
+                        checked = hideLabels,
+                        onCheckedChange = { NavModeConfig.hideLabels = it },
                     )
                 }
             }

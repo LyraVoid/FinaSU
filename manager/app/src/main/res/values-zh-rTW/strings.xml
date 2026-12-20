@@ -651,6 +651,8 @@
     <string name="settings_nav_custom_icons_summary">使用你自己的圖片作為底部導覽圖示</string>
     <string name="settings_swipe_switch_pages">滑動切換頁面</string>
     <string name="settings_swipe_switch_pages_summary">關閉後只能透過導覽列按鈕切換頁面</string>
+    <string name="settings_nav_hide_labels">隱藏底部導覽標題</string>
+    <string name="settings_nav_hide_labels_summary">底部導覽列僅顯示圖示</string>
     <string name="settings_nav_layout_title">導覽列版面設定</string>
     <string name="settings_show_plugin">顯示外掛</string>
     <string name="settings_show_superuser">顯示授權</string>

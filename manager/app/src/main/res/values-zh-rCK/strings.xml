@@ -649,6 +649,8 @@
     <string name="settings_nav_custom_icons_summary">拿自个儿的图换底部导航标</string>
     <string name="settings_swipe_switch_pages">划拉换页</string>
     <string name="settings_swipe_switch_pages_summary">关了就得点导航栏换页</string>
+    <string name="settings_nav_hide_labels">底栏不显示字儿</string>
+    <string name="settings_nav_hide_labels_summary">底栏只留图标，不写字儿</string>
     <string name="settings_nav_layout_title">导航栏布局设置</string>
     <string name="settings_show_plugin">显示配菜</string>
     <string name="settings_show_superuser">显示首席大厨</string>

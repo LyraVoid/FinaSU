@@ -640,6 +640,8 @@
     <string name="settings_nav_custom_icons_summary">Gunakan gambar Anda sendiri untuk ikon navigasi bawah</string>
     <string name="settings_swipe_switch_pages">Geser untuk berpindah halaman</string>
     <string name="settings_swipe_switch_pages_summary">Jika dimatikan, halaman hanya bisa diganti lewat bilah navigasi</string>
+    <string name="settings_nav_hide_labels">Sembunyikan label navigasi</string>
+    <string name="settings_nav_hide_labels_summary">Hanya tampilkan ikon di bilah navigasi bawah</string>
     <string name="settings_nav_layout_title">Tata letak navigasi</string>
     <string name="settings_show_plugin">Tampilkan plugin</string>
     <string name="settings_show_superuser">Tampilkan superuser</string>

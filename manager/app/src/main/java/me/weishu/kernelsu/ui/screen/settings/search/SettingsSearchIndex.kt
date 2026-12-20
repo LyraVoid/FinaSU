@@ -92,6 +92,8 @@ import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.security.SecurityTarget
 import me.weishu.kernelsu.media.VisualMediaConfig
 import me.weishu.kernelsu.modulebanner.ModuleBannerConfig
+import me.weishu.kernelsu.ui.component.bottombar.NavMode
+import me.weishu.kernelsu.ui.component.bottombar.NavModeConfig
 import me.weishu.kernelsu.ui.component.settings.SettingsCategory
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.settings.SettingsUiState
@@ -562,6 +564,20 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             summaryRes = R.string.settings_swipe_switch_pages_summary,
             icon = Icons.Rounded.SwipeLeft,
             aliases = listOf("navigation", "swipe", "page", "gesture", "horizontal"),
+        )
+    )
+    add(
+        SettingsCategory.BEHAVIOR.row(
+            id = "behavior.nav_hide_labels",
+            titleRes = R.string.settings_nav_hide_labels,
+            summaryRes = R.string.settings_nav_hide_labels_summary,
+            icon = Icons.AutoMirrored.Rounded.LabelOff,
+            aliases = listOf("navigation", "label", "title", "hide", "icon"),
+            available = {
+                it.uiSkin == UiSkin.COUI ||
+                    NavModeConfig.mode == NavMode.Auto ||
+                    NavModeConfig.mode == NavMode.Bottom
+            },
         )
     )
     add(

@@ -674,6 +674,8 @@
     <string name="settings_nav_custom_icons_summary">用你自己的图片替换底部导航图标</string>
     <string name="settings_swipe_switch_pages">滑动切换页面</string>
     <string name="settings_swipe_switch_pages_summary">关闭后只能通过导航栏按钮切换页面</string>
+    <string name="settings_nav_hide_labels">隐藏底部导航标题</string>
+    <string name="settings_nav_hide_labels_summary">底部导航栏仅显示图标</string>
     <string name="settings_nav_layout_title">导航布局设置</string>
     <string name="settings_show_plugin">显示插件</string>
     <string name="settings_show_superuser">显示超级用户</string>
