@@ -222,6 +222,32 @@ jobs:
           workspaces: . -> target
           cache-targets: false
 
+      - name: Choose the spoofed manager identity
+        run: |
+          set -euo pipefail
+          words=(alder amber aspen cedar clover coral delta ember fable fern flint
+            harbor hazel indigo jasper juniper kestrel linden maple meadow nectar
+            oasis onyx opal pebble quartz raven sable thyme umber velvet willow
+            yarrow zephyr)
+          pick() {
+            local n
+            n=$(od -An -N2 -tu2 /dev/urandom | tr -d ' ')
+            echo "${words[$((n % ${#words[@]}))]}"
+          }
+          a=$(pick)
+          b=$(pick)
+          while [ "$b" = "$a" ]; do b=$(pick); done
+          c=$(pick)
+          while [ "$c" = "$a" ] || [ "$c" = "$b" ]; do c=$(pick); done
+          pkg="com.$a.$b.$c"
+          name="${a^} ${b^}"
+          {
+            echo "SPOOF_PACKAGE=$pkg"
+            echo "SPOOF_NAME=$name"
+            echo "KSU_SPOOF_PACKAGE_NAME=$pkg"
+          } >> "$GITHUB_ENV"
+          echo "Spoofed manager: $name ($pkg)"
+
       - name: Build ksuinit (static, guard-aware)
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
@@ -314,13 +340,43 @@ jobs:
             --strip
           ls -la dist
 
+      - name: Build the spoofed manager APK
+        env:
+          ORG_GRADLE_PROJECT_KEYSTORE_FILE: ${{ github.workspace }}/key.jks
+          ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "${SPOOF_PACKAGE:-}" && test -n "${SPOOF_NAME:-}"
+          cd manager
+          ./gradlew --no-daemon clean assembleRelease \
+            -PKSU_PACKAGE_NAME="$SPOOF_PACKAGE" \
+            -PKSU_NAME="$SPOOF_NAME"
+          cd ..
+          version=$(git describe --tags)
+          code=$((30000 + $(git rev-list --count HEAD)))
+          python3 repack_apk.py repack \
+            -b release -t release -a arm64-v8a \
+            -K key.jks -A "$KEY_ALIAS" \
+            -P "$KEYSTORE_PASSWORD" -S "$KEY_PASSWORD" \
+            --strip -n "FinaSU-spoofed_${version}_${code}-release"
+          ls -la dist
+
       - name: Verify the APK is the one these modules trust
         env:
           EXPECTED_HASH: ${{ needs.cert.outputs.hash }}
           EXPECTED_SIZE: ${{ needs.cert.outputs.size }}
         run: |
           set -euo pipefail
-          apk=$(ls dist/*.apk | head -1)
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          test "${#apks[@]}" -ge 2
+          for apk in "${apks[@]}"; do
+          echo "Checking $apk"
           python3 - "$apk" "$EXPECTED_HASH" "$EXPECTED_SIZE" <<'PY'
           import hashlib, struct, sys
           path, want_hash, want_size = sys.argv[1], sys.argv[2], int(sys.argv[3], 16)
@@ -352,19 +408,23 @@ jobs:
               sys.exit('APK signing certificate does not match the module trusted key')
           PY
           unzip -l "$apk" | grep -q 'lib/arm64-v8a/libksud.so'
-          echo "APK and modules agree"
+          done
+          echo "APKs and modules agree"
 
       - name: Check the modules really sit inside libksud.so
         run: |
           set -euo pipefail
-          apk=$(ls dist/*.apk | head -1)
           if ! dpkg -s zlib1g-dev >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y zlib1g-dev
           fi
-          python3 panxcz/verify-embedded-assets.py "$apk" userspace/ksud/bin/aarch64 \
-            --require _kernelsu.ko --require _susfs_guard.ko \
-            --require kpatch --require kptools --require kpimg
+          shopt -s nullglob
+          for apk in dist/*.apk; do
+            echo "Checking $apk"
+            python3 panxcz/verify-embedded-assets.py "$apk" userspace/ksud/bin/aarch64 \
+              --require _kernelsu.ko --require _susfs_guard.ko \
+              --require kpatch --require kptools --require kpimg
+          done
 
       - name: Bundle the modules with the APK
         run: |
@@ -400,6 +460,9 @@ jobs:
           make_latest: true
           body: |
             FinaSU manager for GKI arm64 devices, signed with this fork's key.
+            Besides the standard APK, this release ships a spoofed manager
+            with a random package name and label, so package-name checks do
+            not see `me.yuki.fina`.
 
             One APK carries `kernelsu.ko` and the SUSFS 2.4.0 guard for every
             supported KMI (android12-5.10 … android17-6.18). `boot-patch` writes

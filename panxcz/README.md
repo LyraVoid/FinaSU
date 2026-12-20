@@ -2,7 +2,7 @@
 
 Every change here is about installing root as a loadable module on a GKI device
 with SUSFS in the same ramdisk, and about making BRENE's hardening work without
-installing BRENE. The tree is rebased on `LyraVoid/FinaSU@v2.0.4` (the upstream
+installing BRENE. The tree is rebased on `LyraVoid/FinaSU@v2.1.0` (the upstream
 release this fork tracks), and the diff is deliberately small:
 
 1. **`boot_patch` writes the SUSFS guard into the ramdisk.** The stock
@@ -56,6 +56,14 @@ release this fork tracks), and the diff is deliberately small:
    Install screen's advanced options carry a **KernelPatch (KPM)** switch that
    adds `--kpm` to `boot-patch`. The tools are pinned by sha256 in CI because
    these bytes end up inside a kernel image.
+
+7. **A spoofed manager APK ships next to the standard one.** CI picks three
+   random words per run and builds a second manager with `com.<word>.<word>.<word>`
+   as its package name and a neutral two-word label (`KSU_PACKAGE_NAME` and
+   `KSU_NAME` in Gradle). It uses the same signing key, so the kernel trusts it,
+   and `ksud` learns that package at build time (`KSU_SPOOF_PACKAGE_NAME`) so
+   Sui registers it and BRENE cleans the right app folders. Package-name checks
+   no longer see `me.yuki.fina` when only this APK is installed.
 
 The result is that a manager built from this fork patches a boot image with
 root **and** SUSFS 2.4.0 in one step: no separate ReSuSFS module, no BRENE

@@ -43,6 +43,8 @@ const WATCH_LOCK: &str = const_format::concatcp!(store::DIR, "/brene-watch.lock"
 const FAKE_DIR: &str = const_format::concatcp!(store::DIR, "/fake");
 
 const KSU_PACKAGES: [&str; 3] = ["me.weishu.kernelsu", "com.rifsxd.ksunext", "me.yuki.fina"];
+/// Random package name of the spoofed manager APK (empty on a standard build).
+const SPOOF_MANAGER_PACKAGE: &str = env!("KSU_SPOOF_PACKAGE_NAME");
 
 const CUSTOM_ROM_NAMES: [&str; 23] = [
     "lineage",
@@ -1457,7 +1459,11 @@ fn remove_device_artifacts(brene: &Brene) {
         let _ = fs::remove_file(&target);
     }
     if brene.hide_ksu_dirs {
-        for package in KSU_PACKAGES {
+        let packages = KSU_PACKAGES
+            .into_iter()
+            .chain(std::iter::once(SPOOF_MANAGER_PACKAGE))
+            .filter(|package| !package.is_empty());
+        for package in packages {
             for base in [
                 "/storage/emulated/0/Android/data",
                 "/storage/emulated/0/Android/media",
