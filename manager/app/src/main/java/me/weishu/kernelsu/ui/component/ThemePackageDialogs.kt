@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
-import me.weishu.kernelsu.ui.component.material.FolkFilledTonalButton
 import me.weishu.kernelsu.ui.theme.ContinuousCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -188,6 +187,8 @@ private fun ThemeImportDialog(
         confirmEnabled = selected.isNotEmpty(),
         busy = busy,
         dismissText = stringResource(R.string.theme_store_cancel),
+        extraActionText = stringResource(R.string.theme_preview_action),
+        onExtraAction = { onPreview(ThemeSelection(selected)) },
         content = {
             theme.previewFile?.let {
                 AsyncImage(model = it, contentDescription = null,
@@ -216,13 +217,6 @@ private fun ThemeImportDialog(
                         }
                     }
                 }
-            }
-            FolkFilledTonalButton(
-                onClick = { onPreview(ThemeSelection(selected)) },
-                enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.theme_preview_action))
             }
         },
     )
