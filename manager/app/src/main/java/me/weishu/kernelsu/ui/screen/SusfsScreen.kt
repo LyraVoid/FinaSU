@@ -316,83 +316,74 @@ private fun SusfsScreenMaterial(
         }
     }
     shell.ownershipAction?.let { action ->
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.susfs_owner_confirm_title),
             onDismissRequest = actions.dismissOwnership,
-            title = { Text(stringResource(R.string.susfs_owner_confirm_title)) },
-            text = { Text(stringResource(susfsOwnershipMessageResource(action))) },
-            confirmButton = { TextButton(enabled = !state.busy, onClick = {
-                actions.confirmOwnership(action)
-            }) { Text(stringResource(R.string.susfs_owner_confirm)) } },
-            dismissButton = { TextButton(onClick = actions.dismissOwnership) { Text(stringResource(R.string.susfs_cancel)) } },
+            message = stringResource(susfsOwnershipMessageResource(action)),
+            confirmText = stringResource(R.string.susfs_owner_confirm),
+            onConfirm = { actions.confirmOwnership(action) },
+            confirmEnabled = !state.busy,
+            busy = state.busy,
+            dismissText = stringResource(R.string.susfs_cancel),
         )
     }
     shell.draft?.let { text ->
         val preview = remember(shell.draftPreview) { JSONObject(checkNotNull(shell.draftPreview)) }
-        AlertDialog(onDismissRequest = actions.dismissDraft, title = { Text(stringResource(R.string.susfs_import_preview)) },
-            text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FolkAlertDialog(
+            title = stringResource(R.string.susfs_import_preview),
+            onDismissRequest = actions.dismissDraft,
+            confirmText = stringResource(R.string.susfs_save),
+            onConfirm = { actions.saveDraft(text) },
+            confirmEnabled = state.status.canImport,
+            busy = state.busy,
+            dismissText = stringResource(R.string.susfs_cancel),
+            content = {
                 Text(stringResource(R.string.susfs_import_counts, preview.getJSONArray("rules").length(),
                     preview.getJSONObject("lkm").getJSONArray("hidden_modules").length(),
                     preview.getJSONObject("lkm").getJSONArray("mount_prefixes").length()))
                 Text(stringResource(if (preview.getBoolean("automatic")) R.string.susfs_import_auto_on else R.string.susfs_import_auto_off))
                 shell.draftWarnings?.let {
                     Text(stringResource(R.string.susfs_import_converted))
-                    Text(it, style = MaterialTheme.typography.bodySmall)
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(stringResource(R.string.susfs_import_warning))
-            } }, confirmButton = { TextButton(enabled = state.status.canImport && !state.busy,
-                onClick = { actions.saveDraft(text) }) { Text(stringResource(R.string.susfs_save)) } },
-            dismissButton = { TextButton(onClick = actions.dismissDraft) { Text(stringResource(R.string.susfs_cancel)) } })
+            },
+        )
     }
     if (state.pendingUnameApply) {
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.susfs_uts_apply_confirm_title),
             onDismissRequest = viewModel::dismissPendingUnameApply,
-            title = { Text(stringResource(R.string.susfs_uts_apply_confirm_title)) },
-            text = { Text(stringResource(R.string.susfs_uts_apply_confirm_message)) },
-            confirmButton = {
-                TextButton(enabled = !state.busy, onClick = viewModel::confirmPendingUnameApply) {
-                    Text(stringResource(R.string.susfs_uts_apply_confirm_action))
-                }
-            },
-            dismissButton = {
-                TextButton(enabled = !state.busy, onClick = viewModel::dismissPendingUnameApply) {
-                    Text(stringResource(R.string.susfs_cancel))
-                }
-            },
+            message = stringResource(R.string.susfs_uts_apply_confirm_message),
+            confirmText = stringResource(R.string.susfs_uts_apply_confirm_action),
+            onConfirm = viewModel::confirmPendingUnameApply,
+            busy = state.busy,
+            dismissText = stringResource(R.string.susfs_cancel),
         )
     }
     if (shell.confirmApplyAfterSave) {
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.susfs_apply_saved_title),
             onDismissRequest = actions.dismissApplyAfterSave,
-            title = { Text(stringResource(R.string.susfs_apply_saved_title)) },
-            text = { Text(stringResource(R.string.susfs_apply_saved_message)) },
-            confirmButton = {
-                TextButton(
-                    enabled = state.status.writable && !state.busy,
-                    onClick = actions.applySaved,
-                ) { Text(stringResource(R.string.susfs_apply_saved_action)) }
-            },
-            dismissButton = {
-                TextButton(onClick = actions.dismissApplyAfterSave) {
-                    Text(stringResource(R.string.susfs_cancel))
-                }
-            },
+            message = stringResource(R.string.susfs_apply_saved_message),
+            confirmText = stringResource(R.string.susfs_apply_saved_action),
+            onConfirm = actions.applySaved,
+            confirmEnabled = state.status.writable,
+            busy = state.busy,
+            dismissText = stringResource(R.string.susfs_cancel),
         )
     }
     if (shell.restoreSchema1) {
-        AlertDialog(
+        FolkAlertDialog(
+            title = stringResource(R.string.susfs_restore_schema1_title),
             onDismissRequest = actions.dismissRestoreSchema1,
-            title = { Text(stringResource(R.string.susfs_restore_schema1_title)) },
-            text = { Text(stringResource(R.string.susfs_restore_schema1_message)) },
-            confirmButton = {
-                TextButton(enabled = state.status.canImport && !state.busy, onClick = actions.restoreSchema1) {
-                    Text(stringResource(R.string.susfs_restore_schema1_action))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = actions.dismissRestoreSchema1) {
-                    Text(stringResource(R.string.susfs_cancel))
-                }
-            },
+            message = stringResource(R.string.susfs_restore_schema1_message),
+            confirmText = stringResource(R.string.susfs_restore_schema1_action),
+            onConfirm = actions.restoreSchema1,
+            confirmEnabled = state.status.canImport,
+            busy = state.busy,
+            destructive = true,
+            dismissText = stringResource(R.string.susfs_cancel),
         )
     }
 }
