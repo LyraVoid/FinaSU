@@ -82,6 +82,7 @@ private val ZygiskProviderIds = setOf(
     "onyxzygisk",
     "yukizygisk",
     "brezygisk",
+    "nekozygisk",
     "zloader_core",
 )
 

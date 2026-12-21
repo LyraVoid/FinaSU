@@ -942,6 +942,7 @@ fn is_provider(id: &str) -> bool {
             | "onyxzygisk"
             | "yukizygisk"
             | "brezygisk"
+            | "nekozygisk"
             | "zloader_core"
     )
 }
@@ -1571,6 +1572,7 @@ mod tests {
             "onyxzygisk",
             "yukizygisk",
             "brezygisk",
+            "nekozygisk",
             "zloader_core",
         ] {
             assert!(is_provider(id));
