@@ -56,6 +56,9 @@ import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import me.weishu.kernelsu.ui.coui.CouiIconMapping
 import me.weishu.kernelsu.wallpaper.WallpaperMaterial
 
+// The search field still uses the String-based TextField API; keep the
+// deprecation contained here until the screen moves to TextFieldState.
+@Suppress("DEPRECATION")
 @Composable
 internal fun WallpaperSearchField(
     modifier: Modifier,

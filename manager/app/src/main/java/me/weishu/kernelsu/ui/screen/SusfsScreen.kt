@@ -87,7 +87,8 @@ internal fun susfsOwnershipMessageResource(action: String): Int = when (action) 
 }
 
 internal val susfsPages = listOf(R.string.susfs_overview, R.string.susfs_settings,
-    R.string.susfs_tab_paths, R.string.susfs_tab_spoof, R.string.susfs_tab_redirect, R.string.susfs_tab_extensions)
+    R.string.susfs_tab_paths, R.string.susfs_tab_spoof, R.string.susfs_tab_redirect, R.string.susfs_tab_extensions,
+    R.string.susfs_brene)
 
 internal data class SusfsShellState(
     val draft: String? = null,
@@ -123,7 +124,7 @@ fun SusfsScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState { susfsPages.size }
-    // Keep all six positions outside pager composition: distant pages may be disposed.
+    // Keep every page's scroll state outside pager composition: distant pages may be disposed.
     val scrolls = susfsPages.map { rememberScrollState() }
     var draft by rememberSaveable { mutableStateOf<String?>(null) }
     var draftPreview by rememberSaveable { mutableStateOf<String?>(null) }
@@ -310,6 +311,7 @@ private fun SusfsScreenMaterial(
                         }
                         4 -> SusfsRuleSection("redirect", config, state.status, writable, viewModel)
                         5 -> SusfsExtensionsPage(config, state.status, writable, viewModel)
+                        6 -> SusfsBrenePage(config, writable, viewModel)
                     }
                 }
             }

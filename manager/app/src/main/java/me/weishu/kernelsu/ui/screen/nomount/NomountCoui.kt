@@ -28,6 +28,8 @@ import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.FolkMountMode
@@ -343,11 +345,15 @@ private fun NomountModulesSectionCoui(state: NomountUiState, viewModel: NomountV
                     leadingContent = { Icon(Icons.Filled.PlayArrow, null) },
                     trailingContent = {
                         CouiButton(
-                            text = stringResource(R.string.nomount_hot_unload),
                             onClick = { viewModel.hotUnload(module.id) },
                             enabled = ready,
                             style = CouiButtonStyle.Secondary,
-                        )
+                        ) {
+                            CouiText(text = 
+                                stringResource(R.string.nomount_hot_unload),
+                                kind = CouiTextKind.Button,
+                            )
+                        }
                     },
                 )
             }

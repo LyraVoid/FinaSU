@@ -56,6 +56,7 @@ import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.segmentbutton.SegmentedControl
@@ -588,12 +589,13 @@ private fun ThemeImportSheetCoui(
                 }
             }
             CouiButton(
-                text = stringResource(R.string.theme_preview_action),
                 onClick = { onPreview(item, ThemeSelection(selected)) },
                 enabled = !busy,
                 style = CouiButtonStyle.Secondary,
                 modifier = Modifier.fillMaxWidth(),
-            )
+            ) {
+                CouiText(text = stringResource(R.string.theme_preview_action), kind = CouiTextKind.Button)
+            }
         }
     }
 }

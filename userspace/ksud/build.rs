@@ -313,6 +313,11 @@ fn main() {
     if env::var("KSU_PACKAGE_NAME").is_err() {
         println!("cargo:rustc-env=KSU_PACKAGE_NAME=me.yuki.fina");
     }
+    // The randomized package name of the spoofed manager build, when this
+    // build ships one. Empty for a standard build.
+    println!("cargo:rerun-if-env-changed=KSU_SPOOF_PACKAGE_NAME");
+    let spoof_package = env::var("KSU_SPOOF_PACKAGE_NAME").unwrap_or_default();
+    println!("cargo:rustc-env=KSU_SPOOF_PACKAGE_NAME={spoof_package}");
     println!("cargo:rustc-env=VERSION_CODE={code}");
     println!("cargo:rustc-env=VERSION_NAME={name}");
 

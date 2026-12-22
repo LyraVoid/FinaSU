@@ -164,6 +164,7 @@ data class SettingsScreenActions(
     val onSetBootHideEnabled: (Boolean) -> Unit,
     val onSetShellSuAdbOnlyEnabled: (Boolean) -> Unit,
     val onOpenUtsView: () -> Unit,
+    val onOpenKpm: () -> Unit,
     val onOpenNetIsolate: () -> Unit,
     val onSetDefaultUmountModules: (Boolean) -> Unit,
     val onSetEnableWebDebugging: (Boolean) -> Unit,

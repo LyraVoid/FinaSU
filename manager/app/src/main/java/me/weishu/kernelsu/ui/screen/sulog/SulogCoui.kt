@@ -60,6 +60,8 @@ import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.ScrollToTopOnChange
@@ -348,11 +350,12 @@ private fun SulogStatusSection(
                 action = {
                     Button(
                         modifier = Modifier.widthIn(min = ManagerTextButtonMinWidth),
-                        text = stringResource(R.string.sulog_enable_action),
                         onClick = actions.onEnableSulog,
                         style = CouiButtonStyle.Primary,
                         colors = CouiButtonDefaults.primaryColors(colorScheme.error),
-                    )
+                    ) {
+                        CouiText(text = stringResource(R.string.sulog_enable_action), kind = CouiTextKind.Button)
+                    }
                 },
             )
         }

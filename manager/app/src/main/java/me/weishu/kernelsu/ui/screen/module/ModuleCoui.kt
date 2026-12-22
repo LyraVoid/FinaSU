@@ -113,6 +113,7 @@ import com.itos.coui.menu.Menu
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.Job
@@ -1185,10 +1186,12 @@ private fun ModuleShortcutSheetCoui(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CouiButton(
-                    text = stringResource(R.string.module_shortcut_icon_pick),
-                    onClick = onPickShortcutIcon,
-                )
+                CouiButton(onClick = onPickShortcutIcon) {
+                    CouiText(text = 
+                        stringResource(R.string.module_shortcut_icon_pick),
+                        kind = CouiTextKind.Button,
+                    )
+                }
                 AnimatedVisibility(
                     visible = shortcutState.iconUri != shortcutState.defaultShortcutIconUri,
                     enter = expandHorizontally() + slideInHorizontally(initialOffsetX = { it }),
@@ -1217,35 +1220,45 @@ private fun ModuleShortcutSheetCoui(
             )
             if (shortcutState.hasExistingShortcut) {
                 CouiButton(
-                    text = stringResource(R.string.module_shortcut_delete),
                     onClick = onDeleteShortcut,
                     modifier = Modifier.fillMaxWidth(),
                     colors = CouiButtonDefaults.secondaryColors()
                         .copy(content = MaterialTheme.colorScheme.error),
-                )
+                ) {
+                    CouiText(text = stringResource(R.string.module_shortcut_delete), kind = CouiTextKind.Button)
+                }
             }
             CouiButton(
-                text = stringResource(R.string.module_shortcut_copy_scheme),
                 onClick = ::copyShortcutUrl,
                 modifier = Modifier.fillMaxWidth(),
-            )
+            ) {
+                CouiText(text = 
+                    stringResource(R.string.module_shortcut_copy_scheme),
+                    kind = CouiTextKind.Button,
+                )
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(13.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 CouiButton(
-                    text = stringResource(android.R.string.cancel),
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
-                )
+                ) {
+                    CouiText(text = stringResource(android.R.string.cancel), kind = CouiTextKind.Button)
+                }
                 CouiButton(
-                    text = stringResource(
-                        if (shortcutState.hasExistingShortcut) R.string.module_update else android.R.string.ok
-                    ),
                     onClick = onConfirmShortcut,
                     modifier = Modifier.weight(1f),
                     style = CouiButtonStyle.Primary,
-                )
+                ) {
+                    CouiText(text = 
+                        stringResource(
+                            if (shortcutState.hasExistingShortcut) R.string.module_update else android.R.string.ok
+                        ),
+                        kind = CouiTextKind.Button,
+                    )
+                }
             }
         }
     }

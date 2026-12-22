@@ -26,6 +26,8 @@ const WATCHDOG_LOCK: &str = "/data/adb/ksu/sui/watchdog.lock";
 const MANAGER_IDENTITY: &str = "/data/adb/ksu/sui/manager.json";
 /// Only the FinaSU manager may manage Sui; the signed package is the one the kernel trusts.
 const MANAGER_PACKAGES: [&str; 2] = ["me.yuki.fina", "me.yuki.fina.pr"];
+/// Random package name of the spoofed manager APK (empty on a standard build).
+const SPOOF_MANAGER_PACKAGE: &str = env!("KSU_SPOOF_PACKAGE_NAME");
 const DAEMON_READY_TIMEOUT: Duration = Duration::from_secs(120);
 /// The zygote may only map and execute libraries labelled this way, and the injected processes
 /// have to read the dex and metadata below the module directory.
@@ -780,7 +782,10 @@ fn pm(args: &[&str]) -> Result<String> {
 }
 
 fn manager_package() -> Result<&'static str> {
-    for package in MANAGER_PACKAGES {
+    let candidates = MANAGER_PACKAGES
+        .into_iter()
+        .chain(std::iter::once(SPOOF_MANAGER_PACKAGE));
+    for package in candidates.filter(|package| !package.is_empty()) {
         if pm(&["path", package]).is_ok_and(|out| out.contains("package:")) {
             return Ok(package);
         }
