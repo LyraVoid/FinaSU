@@ -457,7 +457,10 @@ fn apply_with_state(
             state.uncertain.remove(key);
             return Err(error).context("Persist SUSFS write-ahead state");
         }
-        let result = execute(key, value, &mut state, &mut report);
+        let mut result = execute(key, value, &mut state, &mut report);
+        if result.is_err() && phase == Stage::PostMount && state.kstat_pending.contains(key) {
+            result = execute(key, value, &mut state, &mut report);
+        }
         match result {
             Ok(Outcome::Applied) => {
                 state.uncertain.remove(key);
@@ -710,6 +713,59 @@ mod tests {
                 .uncertain
                 .contains_key("static_kstat:/data/test")
         );
+    }
+
+    #[test]
+    fn post_mount_retries_a_failed_kstat_update_once() {
+        let key = "kstat:/data/test";
+        let mut config = Config::default();
+        config.rules.push(Rule::Kstat {
+            path: "/data/test".into(),
+            full_clone: false,
+        });
+        for (phase, captured, failures, expected_attempts) in [
+            (Stage::PostMount, true, 0, 1),
+            (Stage::PostMount, true, 1, 2),
+            (Stage::PostMount, true, 2, 2),
+            (Stage::PostMount, false, 1, 1),
+            (Stage::PreMount, true, 1, 1),
+        ] {
+            let mut state = State::default();
+            if captured {
+                state.kstat_pending.push(key.into());
+            }
+            let mut attempts = 0;
+            let persisted = RefCell::new(State::default());
+            let report = apply_with_state(
+                &config,
+                phase,
+                state,
+                |state| {
+                    *persisted.borrow_mut() = state.clone();
+                    Ok(())
+                },
+                |key, value, state, _| {
+                    assert_eq!(
+                        persisted.borrow().uncertain.get(key),
+                        Some(&value.to_owned())
+                    );
+                    attempts += 1;
+                    if attempts <= failures {
+                        bail!("update failed");
+                    }
+                    state.kstat_pending.retain(|pending| pending != key);
+                    Ok(Outcome::Applied)
+                },
+            )
+            .unwrap();
+            assert_eq!(attempts, expected_attempts);
+            assert_eq!(report.failures.contains_key(key), attempts <= failures);
+            assert_eq!(
+                persisted.borrow().applied.contains_key(key),
+                attempts > failures
+            );
+            assert!(!persisted.borrow().uncertain.contains_key(key));
+        }
     }
 
     #[test]
