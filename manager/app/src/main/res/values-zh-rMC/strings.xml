@@ -384,6 +384,7 @@
     <string name="settings_folk_mount_nomount_ui_fallback">上次启动没确认 NoMount 界面就绪；本次启动先由 Built-in 引擎接管。这不代表 NoMount 发生故障。</string>
     <string name="settings_folk_mount_nomount_ui_unconfirmed">未确认 NoMount 界面就绪；下次启动将使用 Built-in 引擎。</string>
     <string name="settings_folk_mount_step_interrupted">上次挂载步骤没走完；本次启动已跳过，以免同一故障再次出现。</string>
+    <string name="settings_folk_mount_full_reboot_required">旧挂载或规则可能仍在生效。软重启无法安全替换，请完整重启设备。</string>
     <string name="settings_folk_mount_write_failed">修改 Folk Mount 模式失败。</string>
     <string name="settings_nomount">NoMount</string>
     <string name="nomount_section_driver">驱动</string>

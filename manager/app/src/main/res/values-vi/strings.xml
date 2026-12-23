@@ -384,6 +384,7 @@
     <string name="settings_folk_mount_nomount_ui_fallback">Lần khởi động trước không xác nhận được giao diện NoMount đã sẵn sàng; lần khởi động này dùng engine Built-in. Điều này không chứng minh NoMount bị lỗi.</string>
     <string name="settings_folk_mount_nomount_ui_unconfirmed">Chưa xác nhận được giao diện NoMount đã sẵn sàng; lần khởi động tiếp theo sẽ dùng engine Built-in.</string>
     <string name="settings_folk_mount_step_interrupted">Một bước gắn kết trước đó chưa hoàn tất; lần khởi động này đã bỏ qua để tránh lặp lại cùng lỗi.</string>
+    <string name="settings_folk_mount_full_reboot_required">Các điểm gắn kết hoặc quy tắc trước đó có thể vẫn còn hiệu lực. Khởi động lại mềm không thể thay thế chúng một cách an toàn; cần khởi động lại thiết bị hoàn toàn.</string>
     <string name="settings_folk_mount_write_failed">Thay đổi chế độ Folk Mount thất bại.</string>
     <string name="settings_nomount">NoMount</string>
     <string name="nomount_section_driver">Trình điều khiển</string>

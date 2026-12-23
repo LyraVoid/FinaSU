@@ -13,5 +13,6 @@ internal fun folkMountWarningText(status: FolkMountStatus): String? =
         "nomount_driver_unavailable" ->
             stringResource(R.string.settings_folk_mount_nomount_unavailable_hint)
         "mount_step_interrupted" -> stringResource(R.string.settings_folk_mount_step_interrupted)
+        "mount_full_reboot_required" -> stringResource(R.string.settings_folk_mount_full_reboot_required)
         else -> status.bootWarning
     }

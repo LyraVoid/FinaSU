@@ -115,6 +115,65 @@ fn a_stale_record_survives_boot_completed_and_our_own_does_not() {
 }
 
 #[test]
+fn boot_completed_does_not_erase_an_explicit_mount_failure() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mount_inflight");
+    let epoch = crate::startup_epoch::StartupEpoch {
+        boot_id: current_boot_id(),
+        generation: 3,
+    };
+    begin(&path, Stage::Inject, "nomount", "", &epoch.boot_id, 3).unwrap();
+    begin(
+        &path,
+        Stage::Failed,
+        "builtin",
+        "configured=nomount",
+        &epoch.boot_id,
+        3,
+    )
+    .unwrap();
+    clear_if_ours_at(&path, &epoch).unwrap();
+    let record = read(&path).unwrap();
+    assert_eq!(record.stage, Stage::Failed);
+    assert_eq!(record.provider, "builtin");
+    let next = crate::startup_epoch::StartupEpoch {
+        boot_id: "next".into(),
+        generation: 1,
+    };
+    assert!(record.blocks_provider(&next, "nomount", "nomount"));
+    assert!(!record.blocks_provider(&next, "metamodule", "metamodule"));
+    assert!(!record.blocks_provider(&epoch, "nomount", "nomount"));
+}
+
+#[test]
+fn explicit_retry_allows_a_new_kernel_boot_but_blocks_soft_reboot() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("mount_inflight");
+    begin(
+        &path,
+        Stage::RetryOnReboot,
+        "metamodule",
+        "configured=metamodule",
+        "current",
+        3,
+    )
+    .unwrap();
+    let soft = crate::startup_epoch::StartupEpoch {
+        boot_id: "current".into(),
+        generation: 4,
+    };
+    let cold = crate::startup_epoch::StartupEpoch {
+        boot_id: "next".into(),
+        generation: 1,
+    };
+    clear_if_ours_at(&path, &soft).unwrap();
+    let record = read(&path).unwrap();
+    assert!(record.blocks_provider(&soft, "metamodule", "metamodule"));
+    assert!(record.blocks_provider(&soft, "builtin", "builtin"));
+    assert!(!record.blocks_provider(&cold, "metamodule", "metamodule"));
+}
+
+#[test]
 fn the_mount_log_rotates_instead_of_growing() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("mount.log");

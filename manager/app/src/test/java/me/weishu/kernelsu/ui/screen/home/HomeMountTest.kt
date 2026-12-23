@@ -63,6 +63,27 @@ class HomeMountTest {
     }
 
     @Test
+    fun `reselecting metamodule retries a partial boot or guarded fallback`() {
+        val healthy = status(
+            configuredMode = FolkMountMode.METAMODULE,
+            nextProvider = FolkMountProvider.METAMODULE,
+            bootProvider = FolkMountProvider.METAMODULE,
+        )
+        assertEquals(false, healthy.shouldWrite(FolkMountMode.METAMODULE))
+        assertEquals(true, healthy.copy(bootResult = "partial").shouldWrite(FolkMountMode.METAMODULE))
+        val fallback = healthy.copy(
+            bootProvider = FolkMountProvider.BUILTIN,
+            bootWarningCode = "mount_step_interrupted",
+        )
+        assertEquals(true, fallback.shouldWrite(FolkMountMode.METAMODULE))
+        val retained = healthy.copy(
+            bootResult = "retained",
+            bootWarningCode = "mount_full_reboot_required",
+        )
+        assertEquals(true, retained.shouldWrite(FolkMountMode.METAMODULE))
+    }
+
+    @Test
     fun `changing the configured mode still writes`() {
         val status = status(
             configuredMode = FolkMountMode.BUILTIN,

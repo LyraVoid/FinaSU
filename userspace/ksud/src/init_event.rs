@@ -31,6 +31,7 @@ fn request_fastbootd_reboot() -> bool {
 }
 
 pub fn on_post_fs_data() -> Result<()> {
+    let started = Instant::now();
     if let Err(e) = ksucalls::ensure_uapi_version_matched() {
         error!("{e:#}, skip on_post_fs_data");
         return Ok(());
@@ -69,7 +70,8 @@ pub fn on_post_fs_data() -> Result<()> {
     }
 
     let safe_mode = boot_safe_mode;
-    let wait = ScriptWait::Until(Instant::now() + defs::BOOT_STAGE_TIMEOUT);
+    let deadline = Instant::now() + defs::BOOT_STAGE_TIMEOUT;
+    let wait = ScriptWait::Until(deadline);
 
     if safe_mode {
         // we should still ensure module directory exists in safe mode
@@ -102,7 +104,7 @@ pub fn on_post_fs_data() -> Result<()> {
         warn!("handle updated modules failed: {e}");
     }
 
-    if let Err(e) = prune_modules() {
+    if let Err(e) = prune_modules(Some(Instant::now() + defs::BOOT_STAGE_TIMEOUT)) {
         warn!("prune modules failed: {e}");
     }
 
@@ -205,7 +207,6 @@ pub fn on_post_fs_data() -> Result<()> {
         Err(e) => warn!("umount config could not be read or applied: {e:#}"),
     }
 
-    crate::susfs::boot("post-mount");
     run_stage("post-mount", wait);
 
     if let Err(e) = crate::zygisk::post_fs_data(safe_mode) {
@@ -218,6 +219,10 @@ pub fn on_post_fs_data() -> Result<()> {
 
     std::env::set_current_dir("/").with_context(|| "failed to chdir to /")?;
 
+    info!(
+        "post-fs-data finished in {} ms",
+        started.elapsed().as_millis()
+    );
     Ok(())
 }
 

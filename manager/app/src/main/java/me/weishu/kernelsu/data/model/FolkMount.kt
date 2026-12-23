@@ -64,9 +64,12 @@ data class FolkMountStatus(
     val bootWarningCode: String? = null,
     val error: String?,
 ) {
-    // Re-selecting NoMount is the explicit guard retry after a fallback.
     fun shouldWrite(mode: FolkMountMode): Boolean =
         configuredMode != mode ||
+            (mode != FolkMountMode.OFF &&
+                (bootResult == "partial" ||
+                    bootWarningCode == "mount_step_interrupted" ||
+                    bootWarningCode == "mount_full_reboot_required")) ||
             (mode == FolkMountMode.NOMOUNT &&
                 bootProvider != null &&
                 bootProvider != FolkMountProvider.NOMOUNT)

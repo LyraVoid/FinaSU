@@ -4,7 +4,7 @@
 //! Metamodules are special modules that manage how regular modules are mounted
 //! and provide hooks for module installation/uninstallation.
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use log::{info, warn};
 use std::{
     collections::HashMap,
@@ -13,7 +13,7 @@ use std::{
     time::Instant,
 };
 
-use crate::module::{ModuleType::All, ScriptWait, SigchldBlock};
+use crate::module::{ModuleType::All, ScriptWait, exec_boot_script};
 use crate::{assets, defs};
 
 /// Determine whether the provided module properties mark it as a metamodule
@@ -225,7 +225,7 @@ fn check_metamodule_script(script_name: &str) -> Option<PathBuf> {
 }
 
 /// Execute metamodule's metauninstall.sh for a specific module
-pub fn exec_metauninstall_script(module_id: &str) -> Result<()> {
+pub fn exec_metauninstall_script(module_id: &str, deadline: Option<Instant>) -> Result<()> {
     let Some(metauninstall_path) = check_metamodule_script(defs::METAMODULE_METAUNINSTALL_SCRIPT)
     else {
         return Ok(());
@@ -233,14 +233,18 @@ pub fn exec_metauninstall_script(module_id: &str) -> Result<()> {
 
     info!("Executing metamodule metauninstall.sh for module: {module_id}");
 
-    let result = Command::new(assets::BUSYBOX_PATH)
+    let mut command = Command::new(assets::BUSYBOX_PATH);
+    command
         .args(["sh", metauninstall_path.to_str().unwrap()])
         .current_dir(metauninstall_path.parent().unwrap())
         .envs(crate::module::get_common_script_envs(
             get_metamodule_id().as_deref(),
         ))
-        .env("MODULE_ID", module_id)
-        .status()?;
+        .env("MODULE_ID", module_id);
+    if let Some(deadline) = deadline {
+        return exec_boot_script(&mut command, deadline);
+    }
+    let result = command.status()?;
 
     ensure!(
         result.success(),
@@ -252,45 +256,30 @@ pub fn exec_metauninstall_script(module_id: &str) -> Result<()> {
 }
 
 /// Execute metamodule mount script
-pub fn exec_mount_script(module_dir: &str) -> Result<()> {
+pub fn exec_mount_script(module_dir: &str) -> Result<bool> {
     let Some(mount_script) = check_metamodule_script(defs::METAMODULE_MOUNT_SCRIPT) else {
-        return Ok(());
+        return Ok(false);
     };
+    if mount_script.with_file_name(defs::REMOVE_FILE_NAME).exists() {
+        return Ok(false);
+    }
 
     info!("Executing mount script for metamodule");
 
-    // The mount script runs inside post-fs-data, so it gets the same stage
-    // deadline as every module script: a metamodule that blocks must not hold
-    // the boot stage open forever waiting for it. The exit status is still
-    // checked, because a mount script that failed quietly would look exactly
-    // like a successful injection.
-    let deadline = Instant::now() + defs::BOOT_STAGE_TIMEOUT;
-    let sigchld = SigchldBlock::block().context("Failed to block SIGCHLD")?;
-    let child = Command::new(assets::BUSYBOX_PATH)
-        .args(["sh", mount_script.to_str().unwrap()])
-        .envs(crate::module::get_common_script_envs(
-            get_metamodule_id().as_deref(),
-        ))
-        .env("MODULE_DIR", module_dir)
-        .spawn()?;
-    match sigchld.wait_status_until(child.id() as libc::pid_t, deadline)? {
-        Some(status) if libc::WIFEXITED(status) && libc::WEXITSTATUS(status) == 0 => {}
-        Some(status) if libc::WIFSIGNALED(status) => bail!(
-            "Metamodule mount script was killed by signal {}",
-            libc::WTERMSIG(status)
-        ),
-        Some(status) => bail!(
-            "Metamodule mount script failed with status {}",
-            libc::WEXITSTATUS(status)
-        ),
-        None => bail!(
-            "Metamodule mount script did not finish within {}s, so the boot stage stops waiting for it",
-            defs::BOOT_STAGE_TIMEOUT.as_secs()
-        ),
-    }
+    exec_boot_script(
+        Command::new(assets::BUSYBOX_PATH)
+            .arg("sh")
+            .arg(mount_script)
+            .envs(crate::module::get_common_script_envs(
+                get_metamodule_id().as_deref(),
+            ))
+            .env("MODULE_DIR", module_dir),
+        Instant::now() + defs::BOOT_STAGE_TIMEOUT,
+    )
+    .context("Metamodule mount script failed")?;
 
     info!("Metamodule mount script executed successfully");
-    Ok(())
+    Ok(true)
 }
 
 /// Execute metamodule script for a specific stage
@@ -298,6 +287,9 @@ pub fn exec_stage_script(stage: &str, wait: ScriptWait) -> Result<()> {
     let Some(script_path) = check_metamodule_script(&format!("{stage}.sh")) else {
         return Ok(());
     };
+    if script_path.with_file_name(defs::REMOVE_FILE_NAME).exists() {
+        return Ok(());
+    }
 
     info!("Executing metamodule {stage}.sh");
     crate::module::exec_script(&script_path, wait)?;

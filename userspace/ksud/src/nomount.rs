@@ -380,10 +380,14 @@ impl<T: Transport> Driver<T> {
     /// Returns an error when a rule cannot be encoded, the kernel refuses a
     /// batch, or the read-back does not contain every virtual path.
     pub fn apply_rules(&self, rules: &[Rule]) -> Result<usize> {
+        self.apply_rule_batches(rules, encode_batches(rules)?)
+    }
+
+    fn apply_rule_batches(&self, rules: &[Rule], batches: Vec<Vec<u8>>) -> Result<usize> {
         if rules.is_empty() {
             return Ok(0);
         }
-        for batch in encode_batches(rules)? {
+        for batch in batches {
             self.command(Command::AddRule, &batch)?;
         }
         let applied: std::collections::HashSet<String> = self
@@ -559,13 +563,26 @@ impl<T: Transport> Driver<T> {
     /// # Errors
     /// Returns an error when the kernel refuses a change or the read-back does
     /// not contain every wanted path.
-    pub fn reconcile_rules(&self, rules: &[Rule]) -> Result<(usize, usize)> {
+    fn reconcile_rules(
+        &self,
+        rules: &[Rule],
+        before_write: impl FnOnce(),
+    ) -> Result<(usize, usize)> {
+        let existing = self
+            .list_rules()
+            .map_err(|error| error.context(RulesUnconfirmed))?;
+        let batches = encode_batches(rules).map_err(|error| {
+            if existing.is_empty() {
+                error
+            } else {
+                error.context(RulesUnconfirmed)
+            }
+        })?;
         let wanted: std::collections::HashSet<&str> = rules
             .iter()
             .map(|rule| rule.virtual_path.as_str())
             .collect();
-        let stale: Vec<String> = self
-            .list_rules()?
+        let stale: Vec<String> = existing
             .into_iter()
             // Directories the kernel created to host deeper rules are not ours
             // to drop: they disappear on their own when their children go.
@@ -574,10 +591,13 @@ impl<T: Transport> Driver<T> {
             .filter(|path| !wanted.contains(path.as_str()))
             .collect();
         let removed = stale.len();
+        if !stale.is_empty() || !batches.is_empty() {
+            before_write();
+        }
         if !stale.is_empty() {
             self.delete_rules(&stale)?;
         }
-        let applied = self.apply_rules(rules)?;
+        let applied = self.apply_rule_batches(rules, batches)?;
         Ok((applied, removed))
     }
 
@@ -1220,8 +1240,20 @@ pub fn apply_current_plan() -> Result<InjectionResult> {
         bail!("nomount: module {owner} owns NoMount injection; not writing rules as well");
     }
     let driver = Driver::kernel();
-    let probe = ensure_driver()?;
-    let plan = collect_plan()?;
+    let probe = ensure_driver().map_err(|error| {
+        if driver.version().is_ok() {
+            error.context(RulesUnconfirmed)
+        } else {
+            error
+        }
+    })?;
+    let plan = collect_plan().map_err(|error| {
+        if driver.list_rules().is_ok_and(|rules| rules.is_empty()) {
+            error
+        } else {
+            error.context(RulesUnconfirmed)
+        }
+    })?;
     let (applied, removed, verified_path) = reconcile_and_verify(&driver, &plan.rules)?;
 
     let mut warnings = Vec::new();
@@ -1276,22 +1308,54 @@ fn reconcile_and_verify<T: Transport>(
     driver: &Driver<T>,
     rules: &[Rule],
 ) -> Result<(usize, usize, Option<String>)> {
-    let (applied, removed) = driver.reconcile_rules(rules)?;
-    let verified_path = match verify_data_path(rules) {
-        Ok(path) => path,
-        Err(error) => {
-            if let Err(clear_error) = driver.clear_rules() {
-                return Err(error.context(format!(
-                    "NoMount data-plane verification failed and its rules could not be cleared: \
-                     {clear_error:#}"
-                )));
-            }
-            return Err(error.context(
-                "NoMount data-plane verification failed; the accepted rules were cleared",
-            ));
+    let mut attempted_write = false;
+    let result = driver
+        .reconcile_rules(rules, || attempted_write = true)
+        .and_then(|(applied, removed)| Ok((applied, removed, verify_data_path(rules)?)));
+    if !attempted_write {
+        return result;
+    }
+    result.map_err(|error| {
+        match driver.clear_rules().and_then(|()| {
+            ensure!(
+                driver.list_rules()?.is_empty(),
+                "NoMount still reports active rules"
+            );
+            Ok(())
+        }) {
+            Ok(()) => error.context(RulesCleared),
+            Err(cleanup) => error.context(UnconfirmedCleanup(cleanup)),
         }
-    };
-    Ok((applied, removed, verified_path))
+    })
+}
+
+#[derive(Debug)]
+pub struct RulesCleared;
+
+impl std::fmt::Display for RulesCleared {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("NoMount injection failed; rules were cleared")
+    }
+}
+
+#[derive(Debug)]
+pub struct RulesUnconfirmed;
+
+impl std::fmt::Display for RulesUnconfirmed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("NoMount could not confirm there are no existing rules; no rules were changed")
+    }
+}
+
+#[cfg(any(target_os = "android", test))]
+#[derive(Debug)]
+pub struct UnconfirmedCleanup(anyhow::Error);
+
+#[cfg(any(target_os = "android", test))]
+impl std::fmt::Display for UnconfirmedCleanup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "NoMount cleanup could not be confirmed: {:#}", self.0)
+    }
 }
 
 /// Probe the runtime driver and load the embedded KMI module when needed.
@@ -1850,7 +1914,9 @@ pub fn installed_driver_module() -> Option<String> {
 
 #[cfg(any(target_os = "android", test))]
 fn installed_driver_module_at(path: &Path) -> Option<String> {
-    if path.join(crate::mount_plan::DISABLE_FILE_NAME).exists() {
+    if path.join(crate::mount_plan::DISABLE_FILE_NAME).exists()
+        || path.join(crate::mount_plan::REMOVE_FILE_NAME).exists()
+    {
         return None;
     }
     let id = path
@@ -2060,7 +2126,10 @@ pub fn forget_inflight() -> Result<()> {
 fn forget_inflight_at(attempt: &Path, legacy: &Path, lock_path: &Path) -> Result<()> {
     let _lock = load_lock_at(lock_path)?;
     mount_guard::try_clear(attempt).context("nomount: cannot clear the load guard")?;
-    if mount_guard::read(legacy).is_some_and(|record| record.provider == "nomount") {
+    if mount_guard::read(legacy).is_some_and(|record| {
+        record.provider == "nomount"
+            && (record.stage == mount_guard::Stage::Load || record.boot_id != current_boot_id())
+    }) {
         mount_guard::try_clear(legacy).context("nomount: cannot clear the injection guard")?;
     }
     Ok(())

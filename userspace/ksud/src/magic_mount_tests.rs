@@ -1130,3 +1130,369 @@ fn tmpfs_mount_failure_reports_no_residue() {
         "a tmpfs that never mounted must not be detached"
     );
 }
+
+#[test]
+fn builtin_failure_skips_the_next_kernel_boot_without_explicit_retry() {
+    assert_builtin_residue_is_guarded(true);
+}
+
+#[test]
+fn builtin_staging_residue_is_guarded_after_publishing_targets() {
+    assert_builtin_residue_is_guarded(false);
+}
+
+fn assert_builtin_residue_is_guarded(fail_publish: bool) {
+    use crate::mount_flow::{self, MountMode, MountOutcome, MountPaths, Provider, ProviderRun};
+    use crate::mount_guard::{self, Stage};
+    use crate::startup_epoch::StartupEpoch;
+
+    let state = tempdir().unwrap();
+    let config = state.path().join("mount_mode");
+    let runtime = state.path().join("mount_runtime");
+    let inflight = state.path().join("mount_inflight");
+    let log = state.path().join("mount.log");
+    mount_flow::write_mount_mode_at(&config, MountMode::Builtin).unwrap();
+    let configured = mount_flow::resolve_provider_at(&config, false).unwrap();
+    assert_eq!(configured, Provider::Builtin);
+    let paths = MountPaths {
+        runtime: &runtime,
+        inflight: &inflight,
+        log: &log,
+        log_max_bytes: 64 * 1024,
+    };
+
+    let target = tempdir().unwrap();
+    let work = tempdir().unwrap();
+    let etc_real = target.path().join("system/etc");
+    fs::create_dir_all(&etc_real).unwrap();
+    fs::write(etc_real.join("a"), "real-a").unwrap();
+    let module = tempdir().unwrap();
+    let module_etc = module.path().join("etc");
+    fs::create_dir_all(&module_etc).unwrap();
+    let mod_a = module_etc.join("a");
+    fs::write(&mod_a, "mod-a").unwrap();
+    let mut etc = node("etc", NodeFileType::Directory, Some(&module_etc));
+    insert(&mut etc, node("a", NodeFileType::RegularFile, Some(&mod_a)));
+    let plan = root_with(vec![etc]);
+
+    let ops = FakeOps::new();
+    ops.fail_private_at.set(fail_publish.then_some(2));
+    ops.fail_unmount_at.set(Some(1));
+    let executor_calls = Cell::new(0);
+    let first = StartupEpoch {
+        boot_id: "boot-a".into(),
+        generation: 1,
+    };
+
+    let first_result = mount_flow::run_mount_flow(
+        paths,
+        &first,
+        configured,
+        configured,
+        None,
+        None,
+        false,
+        |_| {},
+        || {},
+        |provider| {
+            assert_eq!(provider, Provider::Builtin);
+            executor_calls.set(executor_calls.get() + 1);
+            let report = run_mount(
+                Some(plan.clone()),
+                target.path(),
+                work.path(),
+                "FolkMount",
+                &ops,
+            );
+            let outcome = MountOutcome {
+                provider: Provider::Builtin,
+                target_count: report.outcome.target_count,
+                skipped_count: report.outcome.skipped_count,
+                partial: report.outcome.partial,
+                residue: report.outcome.residue,
+                noop: report.error.is_none() && report.outcome.target_count == 0,
+                warnings: Vec::new(),
+            };
+            match report.error {
+                Some(error) => ProviderRun::Failed { outcome, error },
+                None => ProviderRun::Ok(outcome),
+            }
+        },
+    );
+
+    if fail_publish {
+        let error = first_result.unwrap_err();
+        assert!(format!("{error:#}").contains("injected private failure"));
+    } else {
+        assert!(first_result.unwrap().partial);
+    }
+    assert_eq!(executor_calls.get(), 1);
+    assert!(!ops.bound.borrow().is_empty());
+    let guard = mount_guard::read(&inflight).unwrap();
+    assert_eq!(guard.stage, Stage::Failed);
+    assert_eq!(guard.provider, "builtin");
+    assert_eq!(guard.detail, "configured=builtin");
+    assert_eq!(guard.boot_id, "boot-a");
+    assert_eq!(guard.generation, 1);
+    let first_runtime = mount_flow::read_runtime_at(&runtime).unwrap();
+    assert_eq!(first_runtime.provider.as_deref(), Some("builtin"));
+    assert_eq!(first_runtime.result, "partial");
+    mount_guard::clear_if_ours_at(&inflight, &first).unwrap();
+
+    let soft = StartupEpoch {
+        boot_id: first.boot_id.clone(),
+        generation: 2,
+    };
+    let outcome = mount_flow::run_mount_flow(
+        paths,
+        &soft,
+        configured,
+        configured,
+        None,
+        None,
+        false,
+        |_| panic!("a provider with residual mounts must not start"),
+        || {},
+        |_| panic!("a provider with residual mounts must not run"),
+    )
+    .unwrap();
+    assert_eq!(outcome.provider, Provider::Builtin);
+    assert_eq!(
+        mount_flow::read_runtime_at(&runtime).unwrap().result,
+        "retained"
+    );
+
+    let second = StartupEpoch {
+        boot_id: "boot-b".into(),
+        generation: 3,
+    };
+    let configured_second = mount_flow::resolve_provider_at(&config, false).unwrap();
+    assert_eq!(configured_second, Provider::Builtin);
+    let outcome = mount_flow::run_mount_flow(
+        paths,
+        &second,
+        configured_second,
+        configured_second,
+        None,
+        None,
+        false,
+        |_| panic!("a guarded built-in provider must not start"),
+        || {},
+        |_| -> ProviderRun { panic!("a guarded built-in executor must not run") },
+    )
+    .unwrap();
+
+    assert_eq!(outcome.provider, Provider::None);
+    assert_eq!(executor_calls.get(), 1);
+    let second_runtime = mount_flow::read_runtime_at(&runtime).unwrap();
+    assert_eq!(second_runtime.boot_id, "boot-b");
+    assert_eq!(second_runtime.provider.as_deref(), Some("none"));
+    assert_eq!(second_runtime.result, "skipped");
+    assert_eq!(
+        second_runtime.warning_code.as_deref(),
+        Some("mount_step_interrupted")
+    );
+    let warning = second_runtime.warning.unwrap();
+    assert!(
+        warning.contains("failed builtin (configured=builtin) in boot boot-a generation 1"),
+        "{warning}"
+    );
+    assert!(warning.contains("does not repeat it"), "{warning}");
+    let still = mount_guard::read(&inflight).unwrap();
+    assert_eq!(still.stage, Stage::Failed);
+    assert_eq!(still.boot_id, "boot-a");
+}
+
+#[test]
+fn nomount_soft_reboot_only_falls_back_after_confirmed_cleanup() {
+    use crate::mount_flow::{self, MountOutcome, MountPaths, Provider, ProviderRun, RuntimeRecord};
+    use crate::startup_epoch::StartupEpoch;
+
+    let state = tempdir().unwrap();
+    let runtime = state.path().join("mount_runtime");
+    let inflight = state.path().join("mount_inflight");
+    let paths = MountPaths {
+        runtime: &runtime,
+        inflight: &inflight,
+        log: &state.path().join("mount.log"),
+        log_max_bytes: 64 * 1024,
+    };
+    let epoch = StartupEpoch {
+        boot_id: "boot-a".into(),
+        generation: 2,
+    };
+    for confirmed in [false, true] {
+        crate::mount_guard::try_clear(&inflight).unwrap();
+        mount_flow::write_runtime_at(
+            &runtime,
+            &RuntimeRecord {
+                boot_id: epoch.boot_id.clone(),
+                generation: 1,
+                provider: Some("nomount".into()),
+                result: "mounted".into(),
+                ..RuntimeRecord::default()
+            },
+        )
+        .unwrap();
+        let result = mount_flow::run_mount_flow(
+            paths,
+            &epoch,
+            Provider::Nomount,
+            Provider::Nomount,
+            None,
+            None,
+            false,
+            |_| {},
+            || {},
+            |provider| match provider {
+                Provider::Nomount => {
+                    let error = anyhow::anyhow!("rule update failed");
+                    ProviderRun::Failed {
+                        outcome: MountOutcome::failed(provider),
+                        error: if confirmed {
+                            error.context(crate::nomount::RulesCleared)
+                        } else {
+                            error
+                        },
+                    }
+                }
+                Provider::Builtin if confirmed => ProviderRun::Ok(MountOutcome::empty(provider)),
+                _ => panic!("unexpected provider {provider:?}"),
+            },
+        );
+        if confirmed {
+            assert_eq!(result.unwrap().provider, Provider::Builtin);
+        } else {
+            assert!(result.is_err());
+            let record = mount_flow::read_runtime_at(&runtime).unwrap();
+            assert_eq!(record.provider.as_deref(), Some("nomount"));
+            assert_eq!(record.result, "partial");
+        }
+    }
+}
+
+#[test]
+fn soft_reboot_only_retains_the_old_provider_after_an_incomplete_mount() {
+    use crate::mount_flow::{self, MountPaths, Provider, ProviderRun, RuntimeRecord};
+    use crate::startup_epoch::StartupEpoch;
+
+    let state = tempdir().unwrap();
+    let runtime = state.path().join("mount_runtime");
+    let paths = MountPaths {
+        runtime: &runtime,
+        inflight: &state.path().join("mount_inflight"),
+        log: &state.path().join("mount.log"),
+        log_max_bytes: 64 * 1024,
+    };
+    for original in [Provider::Builtin, Provider::Metamodule, Provider::Nomount] {
+        mount_flow::write_runtime_at(
+            &runtime,
+            &RuntimeRecord {
+                boot_id: "boot-a".into(),
+                generation: 1,
+                provider: Some(original.as_str().into()),
+                result: "partial".into(),
+                target_count: Some(1),
+                ..RuntimeRecord::default()
+            },
+        )
+        .unwrap();
+        for (boot_id, generation, requested, expected, result) in [
+            ("boot-a", 2, Provider::None, original, "retained"),
+            (
+                "boot-a",
+                3,
+                if original == Provider::Builtin {
+                    Provider::Nomount
+                } else {
+                    Provider::Builtin
+                },
+                original,
+                "retained",
+            ),
+            ("boot-b", 4, Provider::None, Provider::None, "disabled"),
+        ] {
+            let epoch = StartupEpoch {
+                boot_id: boot_id.into(),
+                generation,
+            };
+            let outcome = mount_flow::run_mount_flow(
+                paths,
+                &epoch,
+                requested,
+                requested,
+                None,
+                None,
+                false,
+                |_| panic!("no provider should start"),
+                || {},
+                |_| -> ProviderRun { panic!("no provider should run") },
+            )
+            .unwrap();
+            assert_eq!(outcome.provider, expected);
+            let record = mount_flow::read_runtime_at(&runtime).unwrap();
+            assert_eq!(record.provider.as_deref(), Some(expected.as_str()));
+            assert_eq!(record.result, result);
+            assert_eq!(
+                record.warning_code.as_deref(),
+                (result == "retained").then_some(mount_flow::FULL_REBOOT_REQUIRED)
+            );
+        }
+    }
+}
+
+#[test]
+fn healthy_builtin_can_switch_to_nomount_on_soft_reboot() {
+    use crate::mount_flow::{self, MountOutcome, MountPaths, Provider, ProviderRun, RuntimeRecord};
+    use crate::startup_epoch::StartupEpoch;
+
+    let state = tempdir().unwrap();
+    let paths = MountPaths {
+        runtime: &state.path().join("mount_runtime"),
+        inflight: &state.path().join("mount_inflight"),
+        log: &state.path().join("mount.log"),
+        log_max_bytes: 64 * 1024,
+    };
+    let epoch = StartupEpoch {
+        boot_id: "boot-a".into(),
+        generation: 2,
+    };
+    mount_flow::write_runtime_at(
+        paths.runtime,
+        &RuntimeRecord {
+            boot_id: epoch.boot_id.clone(),
+            generation: 1,
+            provider: Some("builtin".into()),
+            result: "mounted".into(),
+            target_count: Some(1),
+            ..RuntimeRecord::default()
+        },
+    )
+    .unwrap();
+
+    let outcome = mount_flow::run_mount_flow(
+        paths,
+        &epoch,
+        Provider::Nomount,
+        Provider::Nomount,
+        None,
+        None,
+        false,
+        |provider| assert_eq!(provider, Provider::Nomount),
+        || {},
+        |provider| {
+            assert_eq!(provider, Provider::Nomount);
+            ProviderRun::Ok(MountOutcome {
+                target_count: 1,
+                noop: false,
+                ..MountOutcome::empty(provider)
+            })
+        },
+    )
+    .unwrap();
+    assert_eq!(outcome.provider, Provider::Nomount);
+    let record = mount_flow::read_runtime_at(paths.runtime).unwrap();
+    assert_eq!(record.provider.as_deref(), Some("nomount"));
+    assert_eq!(record.result, "mounted");
+    assert!(record.warning_code.is_none());
+}

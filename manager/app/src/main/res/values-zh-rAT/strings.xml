@@ -384,6 +384,7 @@
     <string name="settings_folk_mount_nomount_ui_fallback">前番圣启未确认 NoMount 圣面已备；此番圣启暂归 Built-in 圣光引擎。此非 NoMount 故障之证焉。</string>
     <string name="settings_folk_mount_nomount_ui_unconfirmed">未确认 NoMount 圣面已备；下次圣启当归 Built-in 圣光引擎焉。</string>
     <string name="settings_folk_mount_step_interrupted">前番挂载圣仪未竟；此番圣启暂越之，以免旧患复临焉。</string>
+    <string name="settings_folk_mount_full_reboot_required">前番挂载或律令或仍生效；软重启不足以安然更替，须完整重启设备。</string>
     <string name="settings_folk_mount_write_failed">更改 Folk Mount 模式神恩未至。</string>
     <string name="settings_nomount">NoMount</string>
     <string name="nomount_section_driver">驱动</string>

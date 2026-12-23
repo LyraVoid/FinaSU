@@ -16,6 +16,8 @@ enum Mode {
     ForgetsRules,
     /// Answers the version but refuses the listing.
     ListingRefused,
+    SecondBatchRefused,
+    CleanupRefused,
 }
 
 struct FakeState {
@@ -168,6 +170,11 @@ impl FakeKernel {
                 };
             }
             Command::AddRule => {
+                if matches!(self.mode, Mode::SecondBatchRefused | Mode::CleanupRefused)
+                    && !self.state.borrow().rules.is_empty()
+                {
+                    bail!("second batch refused");
+                }
                 let len = usize::try_from(payload.data_size)?;
                 let decoded = parse_list_records(&payload.buffer[..len])?;
                 let mut state = self.state.borrow_mut();
@@ -211,7 +218,10 @@ impl FakeKernel {
                 .borrow_mut()
                 .uids
                 .retain(|uid| *uid != payload.target_uid),
-            Command::ClearRules => self.state.borrow_mut().rules.clear(),
+            Command::ClearRules => {
+                ensure!(self.mode != Mode::CleanupRefused, "cleanup refused");
+                self.state.borrow_mut().rules.clear();
+            }
             Command::GetUids => {
                 let start = usize::try_from(payload.arg1)?;
                 let mut cursor = 0_usize;
@@ -564,6 +574,37 @@ fn failed_data_verification_clears_the_rule_set_before_fallback() {
 }
 
 #[test]
+fn second_batch_failure_requires_confirmed_cleanup() {
+    let suffix = "x".repeat(1800);
+    let rules = [
+        Rule::redirect(format!("/system/a/{suffix}"), format!("/data/a/{suffix}")),
+        Rule::redirect(format!("/system/b/{suffix}"), format!("/data/b/{suffix}")),
+    ];
+    assert_eq!(encode_batches(&rules).unwrap().len(), 2);
+    for mode in [Mode::SecondBatchRefused, Mode::CleanupRefused] {
+        let (driver, kernel) = driver(mode);
+        let error = reconcile_and_verify(&driver, &rules).unwrap_err();
+        let unclean = mode == Mode::CleanupRefused;
+        assert_eq!(error.is::<UnconfirmedCleanup>(), unclean);
+        assert_eq!(kernel.written_rules().len(), usize::from(unclean));
+    }
+}
+
+#[test]
+fn unreadable_existing_rules_are_never_cleared() {
+    let (driver, kernel) = driver(Mode::ListingRefused);
+    kernel
+        .state
+        .borrow_mut()
+        .rules
+        .push(Rule::redirect("/system/old", "/data/old"));
+    let error = reconcile_and_verify(&driver, &[]).unwrap_err();
+    assert!(error.is::<RulesUnconfirmed>());
+    assert_eq!(kernel.commands(), vec![Command::GetList]);
+    assert_eq!(kernel.written_rules().len(), 1);
+}
+
+#[test]
 fn an_installed_nomount_provider_owns_injection() {
     let dir = tempfile::tempdir().unwrap();
     let metamodule = dir.path().join("vendor-nomount");
@@ -848,10 +889,13 @@ fn reconcile_rules_drops_stale_paths() {
         .unwrap();
 
     let (applied, removed) = driver
-        .reconcile_rules(&[Rule::redirect(
-            "/system/etc/keep",
-            "/data/adb/modules/m/system/etc/keep",
-        )])
+        .reconcile_rules(
+            &[Rule::redirect(
+                "/system/etc/keep",
+                "/data/adb/modules/m/system/etc/keep",
+            )],
+            || {},
+        )
         .unwrap();
     assert_eq!((applied, removed), (1, 1));
     let paths: Vec<String> = kernel
@@ -916,10 +960,13 @@ fn reconcile_keeps_kernel_created_virtual_directories() {
     });
 
     let (applied, removed) = driver
-        .reconcile_rules(&[Rule::redirect(
-            "/system/etc/hosts",
-            "/data/adb/modules/m/system/etc/hosts",
-        )])
+        .reconcile_rules(
+            &[Rule::redirect(
+                "/system/etc/hosts",
+                "/data/adb/modules/m/system/etc/hosts",
+            )],
+            || {},
+        )
         .unwrap();
     assert_eq!(
         (applied, removed),

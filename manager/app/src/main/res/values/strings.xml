@@ -396,6 +396,7 @@
     <string name="settings_folk_mount_boot_provider">This boot: %1$s</string>
     <string name="settings_folk_mount_boot_provider_unknown">Not mounted yet this boot</string>
     <string name="settings_folk_mount_reboot_hint">Takes effect after reboot.</string>
+    <string name="settings_folk_mount_full_reboot_required">Previous mounts or rules may still be active. A soft reboot cannot safely replace them; a full reboot is required.</string>
     <string name="settings_folk_mount_metamodule_compat_hint">An enabled metamodule is present; its scripts may not work with the built-in engine.</string>
     <string name="settings_folk_mount_nomount_unavailable_hint">The NoMount driver is not answering; this boot falls back to the built-in engine.</string>
     <string name="settings_folk_mount_nomount_ui_fallback">The previous boot did not confirm NoMount UI readiness; this boot uses the Built-in engine. This does not prove a NoMount fault.</string>

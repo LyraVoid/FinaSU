@@ -299,6 +299,63 @@ pub fn exec_script<T: AsRef<Path>>(path: T, wait: ScriptWait) -> Result<()> {
     exec_script_with(path, wait, |_| {})
 }
 
+#[derive(Debug)]
+pub struct BootScriptDeadlineElapsed;
+
+#[derive(Debug)]
+struct BootScriptTimedOut;
+
+impl std::fmt::Display for BootScriptTimedOut {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Boot script timed out")
+    }
+}
+
+impl std::fmt::Display for BootScriptDeadlineElapsed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Boot script deadline already elapsed")
+    }
+}
+
+pub fn exec_boot_script(command: &mut Command, deadline: Instant) -> Result<()> {
+    if Instant::now() >= deadline {
+        return Err(anyhow!(BootScriptDeadlineElapsed));
+    }
+    let sigchld = SigchldBlock::block()?;
+    let original_sigmask = sigchld.previous;
+    command.process_group(0);
+    unsafe {
+        command.pre_exec(move || {
+            if libc::sigprocmask(
+                libc::SIG_SETMASK,
+                &raw const original_sigmask,
+                std::ptr::null_mut(),
+            ) != 0
+            {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let child = command.spawn()?;
+    let pid = child.id() as libc::pid_t;
+    match sigchld.wait_status_until(pid, deadline) {
+        Ok(Some(status)) if libc::WIFEXITED(status) && libc::WEXITSTATUS(status) == 0 => Ok(()),
+        Ok(Some(status)) => bail!("Boot script exited unsuccessfully (wait status {status})"),
+        result => {
+            if unsafe { libc::kill(-pid, libc::SIGKILL) } != 0 {
+                let error = std::io::Error::last_os_error();
+                if error.raw_os_error() != Some(libc::ESRCH) {
+                    warn!("Failed to stop boot script process group {pid}: {error}");
+                }
+            }
+            let _ = sigchld.wait_status_until(pid, Instant::now());
+            result?;
+            Err(anyhow!(BootScriptTimedOut))
+        }
+    }
+}
+
 pub fn exec_script_with<T: AsRef<Path>>(
     path: T,
     wait: ScriptWait,
@@ -444,7 +501,7 @@ pub fn load_system_prop() -> Result<()> {
     Ok(())
 }
 
-pub fn prune_modules() -> Result<()> {
+pub fn prune_modules(deadline: Option<Instant>) -> Result<()> {
     foreach_module(All, |module| {
         if !module.join(defs::REMOVE_FILE_NAME).exists() {
             return Ok(());
@@ -459,21 +516,55 @@ pub fn prune_modules() -> Result<()> {
         let is_metamodule =
             read_module_prop(module).is_ok_and(|props| metamodule::is_metamodule(&props));
 
-        if is_metamodule {
+        if !is_metamodule && let Err(e) = metamodule::exec_metauninstall_script(module_id, deadline)
+        {
+            warn!("Failed to exec metamodule uninstall for {module_id}: {e}");
+            if e.is::<BootScriptDeadlineElapsed>() || e.is::<BootScriptTimedOut>() {
+                return Ok(());
+            }
+        }
+
+        if is_metamodule && deadline.is_none() {
             info!("Removing metamodule symlink");
             if let Err(e) = metamodule::remove_symlink() {
                 warn!("Failed to remove metamodule symlink: {e}");
             }
-        } else if let Err(e) = metamodule::exec_metauninstall_script(module_id) {
-            warn!("Failed to exec metamodule uninstall for {module_id}: {e}");
         }
 
         // Then execute module's own uninstall.sh
         let uninstaller = module.join("uninstall.sh");
-        if uninstaller.exists()
-            && let Err(e) = exec_script(uninstaller, ScriptWait::Forever)
+        if uninstaller.exists() {
+            if let Some(deadline) = deadline {
+                let mut command = Command::new(assets::BUSYBOX_PATH);
+                command
+                    .current_dir(module)
+                    .arg("sh")
+                    .arg(&uninstaller)
+                    .envs(get_common_script_envs(Some(module_id)));
+                unsafe {
+                    command.pre_exec(|| {
+                        switch_cgroups();
+                        Ok(())
+                    });
+                }
+                let result = exec_boot_script(&mut command, deadline);
+                if let Err(e) = result {
+                    if e.is::<BootScriptDeadlineElapsed>() || e.is::<BootScriptTimedOut>() {
+                        warn!("Deferring removal of {module_id}: {e:#}");
+                        return Ok(());
+                    }
+                    warn!("Failed to exec uninstaller: {e:#}");
+                }
+            } else if let Err(e) = exec_script(uninstaller, ScriptWait::Forever) {
+                warn!("Failed to exec uninstaller: {e}");
+            }
+        }
+
+        if is_metamodule
+            && deadline.is_some()
+            && let Err(e) = metamodule::remove_symlink()
         {
-            warn!("Failed to exec uninstaller: {e}");
+            warn!("Failed to remove metamodule symlink: {e}");
         }
 
         // Clear module configs before removing module directory

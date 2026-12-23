@@ -384,6 +384,7 @@
     <string name="settings_folk_mount_nomount_ui_fallback">前回の起動では NoMount の UI 準備完了を確認できませんでした。今回の起動では Built-in エンジンを使用します。これは NoMount の不具合を証明するものではありません。</string>
     <string name="settings_folk_mount_nomount_ui_unconfirmed">NoMount の UI 準備完了を確認できませんでした。次回の起動では Built-in エンジンを使用します。</string>
     <string name="settings_folk_mount_step_interrupted">前回のマウント手順が完了しませんでした。同じ障害を繰り返さないため、今回の起動ではこの手順を省略しました。</string>
+    <string name="settings_folk_mount_full_reboot_required">以前のマウントやルールがまだ有効な可能性があります。ソフト再起動では安全に置き換えられないため、デバイスを完全に再起動してください。</string>
     <string name="settings_folk_mount_write_failed">Folk Mount モードの変更に失敗しました。</string>
     <string name="settings_nomount">NoMount</string>
     <string name="nomount_section_driver">ドライバー</string>

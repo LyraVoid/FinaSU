@@ -384,6 +384,7 @@
     <string name="settings_folk_mount_nomount_ui_fallback">上次觉醒没确认 NoMount 魔法界面已就绪；本次觉醒先交给 Built-in 法阵。这可不代表 NoMount 出故障。</string>
     <string name="settings_folk_mount_nomount_ui_unconfirmed">没确认 NoMount 魔法界面已就绪；下次觉醒会先交给 Built-in 法阵。</string>
     <string name="settings_folk_mount_step_interrupted">上次挂载法阵没走完；本次觉醒跳过它，免得再撞上同一道故障。</string>
+    <string name="settings_folk_mount_full_reboot_required">旧挂载法阵或规则可能仍在运转。软重启无法安全替换，须让设备完整重启。</string>
     <string name="settings_folk_mount_write_failed">修改 Folk Mount 模式变身失败。</string>
     <string name="settings_nomount">NoMount</string>
     <string name="nomount_section_driver">驱动</string>

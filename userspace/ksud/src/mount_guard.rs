@@ -21,6 +21,8 @@ pub enum Stage {
     Load,
     /// A provider is injecting the module tree.
     Inject,
+    Failed,
+    RetryOnReboot,
 }
 
 /// How long a capture waits for the boot to finish before it dumps.
@@ -54,6 +56,8 @@ impl Stage {
         match self {
             Self::Load => "load",
             Self::Inject => "inject",
+            Self::Failed => "failed",
+            Self::RetryOnReboot => "retry-on-reboot",
         }
     }
 
@@ -62,6 +66,8 @@ impl Stage {
         match value.trim() {
             "load" => Some(Self::Load),
             "inject" => Some(Self::Inject),
+            "failed" => Some(Self::Failed),
+            "retry-on-reboot" => Some(Self::RetryOnReboot),
             _ => None,
         }
     }
@@ -81,6 +87,33 @@ pub struct Inflight {
 }
 
 impl Inflight {
+    #[cfg(any(target_os = "android", test))]
+    pub fn blocks_provider(
+        &self,
+        epoch: &crate::startup_epoch::StartupEpoch,
+        provider: &str,
+        configured: &str,
+    ) -> bool {
+        if self.stage == Stage::Load || !self.is_from_earlier_cycle(epoch) {
+            return false;
+        }
+        if self.boot_id == epoch.boot_id {
+            return true;
+        }
+        self.stage != Stage::RetryOnReboot
+            && (self.provider == provider
+                || self.provider == "builtin"
+                    && self
+                        .detail
+                        .split_whitespace()
+                        .any(|part| part.strip_prefix("configured=") == Some(configured)))
+    }
+
+    fn is_from_earlier_cycle(&self, epoch: &crate::startup_epoch::StartupEpoch) -> bool {
+        self.boot_id != epoch.boot_id
+            || (self.generation != 0 && self.generation != epoch.generation)
+    }
+
     /// One line for the boot log, so a skipped provider can say what it skipped.
     #[must_use]
     pub fn describe(&self) -> String {
@@ -122,14 +155,16 @@ pub fn begin(
     boot_id: &str,
     generation: u64,
 ) -> Result<()> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
-    }
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    std::fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs());
-    let mut file =
-        std::fs::File::create(path).with_context(|| format!("create {}", path.display()))?;
+    let mut file = tempfile::NamedTempFile::new_in(parent)
+        .with_context(|| format!("stage {}", path.display()))?;
     file.write_all(
         format!(
             "boot_id={boot_id}\ngeneration={generation}\nstage={}\nprovider={}\ndetail={}\ntime={stamp}\n",
@@ -140,8 +175,14 @@ pub fn begin(
         .as_bytes(),
     )
     .with_context(|| format!("write {}", path.display()))?;
-    file.sync_all()
-        .with_context(|| format!("sync {}", path.display()))
+    file.as_file()
+        .sync_all()
+        .with_context(|| format!("sync {}", path.display()))?;
+    file.persist(path)
+        .with_context(|| format!("publish {}", path.display()))?;
+    std::fs::File::open(parent)?
+        .sync_all()
+        .with_context(|| format!("sync {}", parent.display()))
 }
 
 /// The recorded step, when there is one.
@@ -180,19 +221,9 @@ pub fn read(path: &Path) -> Option<Inflight> {
 /// That step never finished: the kernel wedged inside it, or the device was
 /// reset before it completed. Repeating it has to be a deliberate choice rather
 /// than an automatic part of the next boot.
-#[must_use]
-pub fn died(path: &Path) -> bool {
-    let Ok(epoch) = crate::startup_epoch::current_or_create() else {
-        return false;
-    };
-    died_at(path, &epoch)
-}
-
+#[cfg(test)]
 fn died_at(path: &Path, epoch: &crate::startup_epoch::StartupEpoch) -> bool {
-    read(path).is_some_and(|record| {
-        record.boot_id != epoch.boot_id
-            || (record.generation != 0 && record.generation != epoch.generation)
-    })
+    read(path).is_some_and(|record| record.is_from_earlier_cycle(epoch))
 }
 
 /// Drop the record; failures only warn.
@@ -218,8 +249,9 @@ pub fn clear_if_ours(path: &Path) -> Result<()> {
 }
 
 pub fn clear_if_ours_at(path: &Path, epoch: &crate::startup_epoch::StartupEpoch) -> Result<()> {
-    let ours = read(path).is_none_or(|record| {
-        record.boot_id == epoch.boot_id
+    let ours = read(path).is_some_and(|record| {
+        record.stage == Stage::Inject
+            && record.boot_id == epoch.boot_id
             && (record.generation == 0 || record.generation == epoch.generation)
     });
     if ours {

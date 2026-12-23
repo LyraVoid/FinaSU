@@ -6,7 +6,6 @@
 //! `mount_plan`), metadata/SELinux cloning, transaction rollback, unmount
 //! registration and the per-boot runtime record.
 
-use std::fmt::Write as _;
 use std::fs;
 use std::io::Write;
 use std::os::fd::AsRawFd;
@@ -22,147 +21,10 @@ use rustix::mount::{
 use serde_json::json;
 
 use crate::defs;
+use crate::mount_flow::{MountFailure, MountPaths, ProviderRun, RuntimeRecord};
+pub use crate::mount_flow::{MountMode, MountOutcome, Provider};
 use crate::mount_guard;
 use crate::mount_plan::{self, FileMeta, MountOps, Node, NodeFileType, RealDirEntry};
-
-/// User-visible mount mode stored in [`defs::FOLK_MOUNT_CONFIG`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MountMode {
-    Auto,
-    Builtin,
-    Metamodule,
-    Nomount,
-    /// Inject nothing: modules stay inert until a provider is chosen.
-    Off,
-}
-
-impl MountMode {
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Auto => "auto",
-            Self::Builtin => "builtin",
-            Self::Metamodule => "metamodule",
-            Self::Nomount => "nomount",
-            Self::Off => "off",
-        }
-    }
-
-    /// Parse a config/CLI token; surrounding whitespace is ignored.
-    #[must_use]
-    pub fn parse(value: &str) -> Option<Self> {
-        match value.trim() {
-            "auto" => Some(Self::Auto),
-            "builtin" => Some(Self::Builtin),
-            "metamodule" => Some(Self::Metamodule),
-            "nomount" => Some(Self::Nomount),
-            "off" => Some(Self::Off),
-            _ => None,
-        }
-    }
-}
-
-/// The provider that performs the next boot's module mounting.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Provider {
-    Builtin,
-    Metamodule,
-    Nomount,
-    /// No provider runs this boot.
-    None,
-}
-
-impl Provider {
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Builtin => "builtin",
-            Self::Metamodule => "metamodule",
-            Self::Nomount => "nomount",
-            Self::None => "none",
-        }
-    }
-}
-
-/// Result of a mount attempt.
-#[must_use]
-#[derive(Debug, Clone)]
-pub struct MountOutcome {
-    pub provider: Provider,
-    /// Final, published targets (direct binds and moved tmpfs roots).
-    pub target_count: usize,
-    /// Nodes the planner marked unoverlayable and the executor skipped.
-    pub skipped_count: usize,
-    /// True when rollback or staging cleanup could not undo every mount.
-    pub partial: bool,
-    /// Mounts that remain because they could not be undone.
-    pub residue: Vec<PathBuf>,
-    /// True when the provider ran but published nothing (or had no script).
-    pub noop: bool,
-    /// Provider-specific degradations that did not stop the injection.
-    pub warnings: Vec<String>,
-}
-
-impl MountOutcome {
-    pub const fn empty(provider: Provider) -> Self {
-        Self {
-            provider,
-            target_count: 0,
-            skipped_count: 0,
-            partial: false,
-            residue: Vec::new(),
-            noop: true,
-            warnings: Vec::new(),
-        }
-    }
-
-    fn failed(provider: Provider) -> Self {
-        Self {
-            noop: false,
-            ..Self::empty(provider)
-        }
-    }
-}
-
-/// Error carrying the partial outcome of a built-in mount that failed.
-#[derive(Debug)]
-struct MountFailure {
-    outcome: MountOutcome,
-    source: anyhow::Error,
-}
-
-impl std::fmt::Display for MountFailure {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{:#}", self.source)
-    }
-}
-
-impl std::error::Error for MountFailure {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        Some(self.source.root_cause())
-    }
-}
-
-/// Per-boot runtime record used by `ksud mount status` and reentrancy checks.
-#[derive(Debug, Clone, Default)]
-struct RuntimeRecord {
-    boot_id: String,
-    generation: u64,
-    provider: Option<String>,
-    result: String,
-    target_count: Option<usize>,
-    error: Option<String>,
-    /// Provider-specific degradation that did not stop the injection.
-    warning: Option<String>,
-    /// Stable identifier for the manager to localize instead of showing the
-    /// diagnostic text above.
-    warning_code: Option<String>,
-}
-
-struct RuntimeWarning {
-    message: String,
-    code: Option<&'static str>,
-}
 
 /// Read the configured mount mode from [`defs::FOLK_MOUNT_CONFIG`].
 ///
@@ -178,56 +40,7 @@ struct RuntimeWarning {
 /// # Errors
 /// Returns an error when the configuration file exists but cannot be read.
 pub fn read_mount_mode() -> Result<MountMode> {
-    read_mount_mode_at(Path::new(defs::FOLK_MOUNT_CONFIG))
-}
-
-/// [`read_mount_mode`], against a path the caller owns.
-fn read_mount_mode_at(path: &Path) -> Result<MountMode> {
-    match fs::read_to_string(path) {
-        Ok(content) => Ok(MountMode::parse(&content).unwrap_or_else(|| {
-            warn!(
-                "invalid mount mode {:?} in {}, falling back to auto",
-                content.trim(),
-                path.display()
-            );
-            MountMode::Auto
-        })),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            let mode = MountMode::Auto;
-            // Record the decision so the default only applies once.
-            if let Err(e) = write_mount_mode_at(path, mode) {
-                warn!("folk mount: could not persist the default mode: {e:#}");
-            }
-            Ok(mode)
-        }
-        Err(e) => Err(e).with_context(|| format!("failed to read {}", path.display())),
-    }
-}
-
-/// Write `contents` to `path` atomically: temp file in the same directory,
-/// fsync, rename, then fsync the directory.
-fn write_atomic(path: &Path, contents: &[u8]) -> Result<()> {
-    let dir = path
-        .parent()
-        .context("atomic write target has no parent directory")?;
-    fs::create_dir_all(dir).with_context(|| format!("failed to create {}", dir.display()))?;
-
-    let mut tmp = tempfile::Builder::new()
-        .prefix(".folk_mount.")
-        .tempfile_in(dir)
-        .with_context(|| format!("failed to create temp file in {}", dir.display()))?;
-    tmp.write_all(contents)
-        .context("failed to write temporary file")?;
-    tmp.as_file()
-        .sync_all()
-        .context("failed to sync temporary file")?;
-    tmp.persist(path)
-        .with_context(|| format!("failed to persist {}", path.display()))?;
-
-    fs::File::open(dir)
-        .and_then(|handle| handle.sync_all())
-        .with_context(|| format!("failed to sync {}", dir.display()))?;
-    Ok(())
+    crate::mount_flow::read_mount_mode_at(Path::new(defs::FOLK_MOUNT_CONFIG))
 }
 
 /// Atomically persist `mode` to [`defs::FOLK_MOUNT_CONFIG`].
@@ -238,12 +51,7 @@ fn write_atomic(path: &Path, contents: &[u8]) -> Result<()> {
 /// Returns an error when the directory cannot be created or the file cannot be
 /// written, synced and renamed.
 pub fn write_mount_mode(mode: MountMode) -> Result<()> {
-    write_mount_mode_at(Path::new(defs::FOLK_MOUNT_CONFIG), mode)
-}
-
-/// [`write_mount_mode`], against a path the caller owns.
-fn write_mount_mode_at(path: &Path, mode: MountMode) -> Result<()> {
-    write_atomic(path, format!("{}\n", mode.as_str()).as_bytes())
+    crate::mount_flow::write_mount_mode_at(Path::new(defs::FOLK_MOUNT_CONFIG), mode)
 }
 
 /// Return `(id, enabled)` for the installed metamodule, if any.
@@ -263,16 +71,6 @@ fn metamodule_state() -> (Option<String>, bool) {
     (id, enabled)
 }
 
-const fn provider_for(mode: MountMode, metamodule_enabled: bool) -> Provider {
-    match mode {
-        MountMode::Off => Provider::None,
-        MountMode::Metamodule => Provider::Metamodule,
-        MountMode::Nomount => Provider::Nomount,
-        MountMode::Auto if metamodule_enabled => Provider::Metamodule,
-        MountMode::Builtin | MountMode::Auto => Provider::Builtin,
-    }
-}
-
 /// Resolve which provider the next boot should use.
 ///
 /// In `auto` mode an enabled metamodule wins; a disabled or removal-marked
@@ -284,9 +82,8 @@ const fn provider_for(mode: MountMode, metamodule_enabled: bool) -> Provider {
 /// # Errors
 /// Returns an error when the configuration file exists but cannot be read.
 pub fn resolve_provider() -> Result<Provider> {
-    let mode = read_mount_mode()?;
     let (_, metamodule_enabled) = metamodule_state();
-    Ok(provider_for(mode, metamodule_enabled))
+    crate::mount_flow::resolve_provider_at(Path::new(defs::FOLK_MOUNT_CONFIG), metamodule_enabled)
 }
 
 // ---------------------------------------------------------------------------
@@ -299,57 +96,20 @@ fn current_boot_id() -> Option<String> {
         .map(|value| value.trim().to_string())
 }
 
-fn sanitize(value: &str) -> String {
-    value.replace(['\n', '\r'], " ")
-}
-
 fn write_runtime(record: &RuntimeRecord) -> Result<()> {
-    let contents = format!(
-        "boot_id={}\ngeneration={}\nprovider={}\nresult={}\ntarget_count={}\nerror={}\nwarning={}\nwarning_code={}\n",
-        record.boot_id,
-        record.generation,
-        record.provider.as_deref().unwrap_or(""),
-        record.result,
-        record
-            .target_count
-            .map_or_else(String::new, |count| count.to_string()),
-        record.error.as_deref().map_or_else(String::new, sanitize),
-        record.warning.as_deref().map_or_else(String::new, sanitize),
-        record
-            .warning_code
-            .as_deref()
-            .map_or_else(String::new, sanitize),
-    );
-    write_atomic(Path::new(defs::FOLK_MOUNT_RUNTIME), contents.as_bytes())
+    crate::mount_flow::write_runtime_at(Path::new(defs::FOLK_MOUNT_RUNTIME), record)
 }
 
 fn read_runtime() -> Option<RuntimeRecord> {
-    let content = fs::read_to_string(defs::FOLK_MOUNT_RUNTIME).ok()?;
-    let mut record = RuntimeRecord::default();
-    for line in content.lines() {
-        let Some((key, value)) = line.split_once('=') else {
-            continue;
-        };
-        match key {
-            "boot_id" => record.boot_id = value.to_string(),
-            "generation" => record.generation = value.parse().unwrap_or(0),
-            "provider" => record.provider = (!value.is_empty()).then(|| value.to_string()),
-            "result" => record.result = value.to_string(),
-            "target_count" => record.target_count = value.parse().ok(),
-            "error" => record.error = (!value.is_empty()).then(|| value.to_string()),
-            "warning" => record.warning = (!value.is_empty()).then(|| value.to_string()),
-            "warning_code" => {
-                record.warning_code = (!value.is_empty()).then(|| value.to_string());
-            }
-            _ => {}
-        }
-    }
-    Some(record)
+    crate::mount_flow::read_runtime_at(Path::new(defs::FOLK_MOUNT_RUNTIME))
 }
 
 /// Best-effort record that this boot did not mount modules.
 fn record_skipped() {
     let epoch = crate::startup_epoch::current_or_create().unwrap_or_default();
+    if read_runtime().is_some_and(|record| crate::mount_flow::may_have_mounts(&record, &epoch)) {
+        return;
+    }
     let record = RuntimeRecord {
         boot_id: epoch.boot_id,
         generation: epoch.generation,
@@ -375,11 +135,6 @@ fn guard_reentrancy(boot_id: &str, generation: u64, provider: Provider) -> Resul
         return Ok(());
     }
     if record.generation != generation {
-        if record.result == "mounting" {
-            bail!(
-                "Folk Mount left a 'mounting' record for boot {boot_id}; refusing to repeat the incomplete step"
-            );
-        }
         return Ok(());
     }
     if record.result == "mounting" {
@@ -678,11 +433,8 @@ fn run_builtin() -> (MountOutcome, Option<anyhow::Error>) {
 /// Run the selected metamodule's mount script. A disabled metamodule or a
 /// missing script is a no-op; the provider is never switched to builtin.
 fn run_metamodule() -> Result<MountOutcome> {
-    let has_script = crate::metamodule::get_metamodule_path()
-        .is_some_and(|path| path.join(defs::METAMODULE_MOUNT_SCRIPT).exists());
-    crate::metamodule::exec_mount_script(defs::MODULE_DIR)?;
     let mut outcome = MountOutcome::empty(Provider::Metamodule);
-    outcome.noop = !has_script;
+    outcome.noop = !crate::metamodule::exec_mount_script(defs::MODULE_DIR)?;
     Ok(outcome)
 }
 
@@ -693,16 +445,6 @@ fn run_metamodule() -> Result<MountOutcome> {
 /// API has to answer afterwards, because the loader rewrites vermagic and
 /// relocates symbols and can therefore install a module that does not work.
 fn run_nomount() -> Result<MountOutcome> {
-    // An installed module that drives NoMount itself owns injection: running our
-    // own rules as well would make the two writers race on the same paths.
-    if let Some(owner) = crate::nomount::installed_driver_module() {
-        warn!("nomount: module {owner} owns NoMount injection; deferring to it");
-        let mut outcome = run_metamodule()?;
-        outcome.warnings.push(format!(
-            "Deferred to the installed NoMount module {owner} (it drives the same driver)"
-        ));
-        return Ok(outcome);
-    }
     let result = crate::nomount::apply_current_plan()?;
     for warning in &result.warnings {
         warn!("nomount: {warning}");
@@ -731,20 +473,15 @@ pub fn mount_modules() -> Result<MountOutcome> {
     }
 }
 
-enum ProviderRun {
-    Ok(MountOutcome),
-    Failed {
-        outcome: MountOutcome,
-        error: anyhow::Error,
-    },
-}
-
 fn run_provider(provider: Provider) -> ProviderRun {
     match provider {
         Provider::Metamodule => match run_metamodule() {
             Ok(outcome) => ProviderRun::Ok(outcome),
             Err(error) => ProviderRun::Failed {
-                outcome: MountOutcome::failed(Provider::Metamodule),
+                outcome: MountOutcome {
+                    partial: !error.is::<crate::module::BootScriptDeadlineElapsed>(),
+                    ..MountOutcome::failed(Provider::Metamodule)
+                },
                 error,
             },
         },
@@ -761,7 +498,11 @@ fn run_provider(provider: Provider) -> ProviderRun {
         Provider::Nomount => match run_nomount() {
             Ok(outcome) => ProviderRun::Ok(outcome),
             Err(error) => ProviderRun::Failed {
-                outcome: MountOutcome::failed(Provider::Nomount),
+                outcome: MountOutcome {
+                    partial: error.is::<crate::nomount::UnconfirmedCleanup>()
+                        || error.is::<crate::nomount::RulesUnconfirmed>(),
+                    ..MountOutcome::failed(Provider::Nomount)
+                },
                 error,
             },
         },
@@ -796,49 +537,34 @@ pub fn mount_selected_provider() -> Result<MountOutcome> {
         return Ok(MountOutcome::empty(Provider::Builtin));
     }
 
-    crate::nomount::preserve_legacy_load_guard()
-        .context("Folk Mount refused to overwrite an unfinished NoMount load record")?;
+    let lock = MountLock::acquire()?;
     let configured = resolve_provider()?;
     let mut provider = configured;
     let epoch = crate::startup_epoch::current_or_create()?;
-    if provider == Provider::None {
-        info!("folk mount: mounting is disabled (mode=off)");
-        finish_runtime(&epoch, provider, "disabled", None, None, None, None);
-        return Ok(MountOutcome::empty(Provider::None));
+    let paths = mount_paths();
+    if provider != Provider::None {
+        crate::nomount::preserve_legacy_load_guard()
+            .context("Folk Mount refused to overwrite an unfinished NoMount load record")?;
+        ensure_init_mnt_ns()?;
+        guard_reentrancy(&epoch.boot_id, epoch.generation, provider)?;
     }
-    ensure_init_mnt_ns()?;
 
     let boot_id = epoch.boot_id.clone();
 
     // A provider that stopped an earlier boot does not get to run again on its
     // own: the boot would stop the same way. NoMount and the metamodule step
     // aside for one boot and the built-in engine mounts in their place; a
-    // recorded failure of the built-in engine itself only gets reported, since
-    // there is nothing safer left to fall back to.
+    // recorded failure of the built-in engine boots without module mounts.
     let mut guard_note = None;
     let mut guard_code = None;
     let mut ui_fallback = false;
-    // Driver bootstrap is independent of rule injection. An earlier failed
-    // injection may make this cycle fall back to builtin, but it must not leave
-    // the configured NoMount provider without a driver to diagnose or retry.
-    if provider == Provider::Nomount && crate::nomount::installed_driver_module().is_none() {
-        match crate::nomount::ensure_driver() {
-            Ok(probe) => {
-                info!(
-                    "nomount: driver ready before injection (version {})",
-                    probe.version.as_deref().unwrap_or("unknown")
-                );
-            }
-            Err(error) => {
-                let note = format!("NoMount driver could not be prepared ({error:#})");
-                warn!("folk mount: {note}");
-                guard_note = Some(note);
-                guard_code = Some("nomount_driver_unavailable");
-                provider = Provider::Builtin;
-            }
-        }
+    if provider == Provider::Nomount
+        && let Some(owner) = crate::nomount::installed_driver_module()
+    {
+        provider = Provider::Metamodule;
+        guard_note = Some(format!("Deferred to the installed NoMount module {owner}"));
     }
-    if provider == Provider::Nomount && crate::nomount::installed_driver_module().is_none() {
+    if provider == Provider::Nomount {
         match crate::mount_ui::previous(&boot_id) {
             crate::mount_ui::Previous::Failed(note) => {
                 guard_note = Some(note);
@@ -855,165 +581,41 @@ pub fn mount_selected_provider() -> Result<MountOutcome> {
             crate::mount_ui::Previous::None => {}
         }
     }
-    if let Some(record) = mount_guard::read(inflight_path())
-        && mount_guard::died(inflight_path())
-        && record.provider == provider.as_str()
-    {
-        guard_note = Some(format!(
-            "the {} never finished, so this boot does not repeat it",
-            record.describe()
-        ));
-        guard_code = Some("mount_step_interrupted");
-        if let Some(note) = &guard_note {
-            warn!("folk mount: {note}");
-        }
-        if provider != Provider::Builtin {
-            provider = Provider::Builtin;
-        }
-    }
-
-    let lock = MountLock::acquire()?;
-    guard_reentrancy(&boot_id, epoch.generation, provider)?;
-
-    write_runtime(&RuntimeRecord {
-        boot_id: boot_id.clone(),
-        generation: epoch.generation,
-        provider: Some(provider.as_str().to_string()),
-        result: "mounting".to_string(),
-        target_count: None,
-        error: None,
-        warning: None,
-        warning_code: None,
-    })?;
-
-    // Written before the provider runs and cleared when the boot completes: a
-    // provider that breaks path resolution never gets to clear it, and the next
-    // boot reads it back (see `on_boot_completed` in `init_event`).
-    if let Err(e) = mount_guard::begin(
-        inflight_path(),
-        mount_guard::Stage::Inject,
-        provider.as_str(),
-        &format!(
-            "mode={} configured={}",
-            provider.as_str(),
-            configured.as_str()
-        ),
-        &boot_id,
-        epoch.generation,
-    ) {
-        warn!("folk mount: could not record the injection step: {e:#}");
-    }
-
-    // Armed by hand for a device that keeps failing to boot: a helper outlives
-    // this boot stage and dumps what the kernel was blocked on (see
-    // `mount_capture`).
-    if crate::mount_capture::enabled().is_some() {
-        crate::mount_capture::spawn(lock.file.as_raw_fd());
-    }
-    if provider == Provider::Nomount && crate::nomount::installed_driver_module().is_none() {
-        crate::mount_ui::arm(&boot_id, epoch.generation, lock.file.as_raw_fd());
-    }
-
-    // A driver that cannot be made usable must not leave the modules
-    // unmounted: fall back to the built-in engine and say why.
-    let (provider, run, fallback) = match run_provider(provider) {
-        ProviderRun::Failed { error, .. } if provider == Provider::Nomount => {
-            crate::mount_ui::clear();
-            warn!("nomount: {error:#}; falling back to the built-in engine");
-            let note = format!("NoMount unavailable ({error:#}); mounted with the built-in engine");
-            (
-                Provider::Builtin,
-                run_provider(Provider::Builtin),
-                Some(note),
-            )
-        }
-        run => (provider, run, None),
-    };
-
-    match run {
-        ProviderRun::Ok(outcome) => {
-            if ui_fallback {
-                crate::mount_ui::clear();
+    let lock_fd = lock.file.as_raw_fd();
+    let epoch_generation = epoch.generation;
+    crate::mount_flow::run_mount_flow(
+        paths,
+        &epoch,
+        configured,
+        provider,
+        guard_note,
+        guard_code,
+        ui_fallback,
+        |started_provider| {
+            if crate::mount_capture::enabled().is_some() {
+                crate::mount_capture::spawn(lock_fd);
             }
-            let result = if outcome.noop { "noop" } else { "mounted" };
-            log::debug!(
-                "folk mount: provider={} targets={} skipped={}",
-                outcome.provider.as_str(),
-                outcome.target_count,
-                outcome.skipped_count
-            );
-            let warning = guard_note
-                .map(|message| RuntimeWarning {
-                    message,
-                    code: guard_code,
-                })
-                .or_else(|| {
-                    fallback.map(|message| RuntimeWarning {
-                        message,
-                        code: Some("nomount_driver_unavailable"),
-                    })
-                })
-                .or_else(|| {
-                    outcome
-                        .warnings
-                        .first()
-                        .cloned()
-                        .map(|message| RuntimeWarning {
-                            message,
-                            code: None,
-                        })
-                });
-            finish_runtime(
-                &epoch,
-                provider,
-                result,
-                // The metamodule is a black box; the built-in engine and the
-                // NoMount backend both know how many targets they published.
-                (provider != Provider::Metamodule).then_some(outcome.target_count),
-                None,
-                warning,
-                Some(configured),
-            );
-            Ok(outcome)
-        }
-        ProviderRun::Failed { outcome, error } => {
-            let result = if outcome.partial { "partial" } else { "failed" };
-            warn!(
-                "folk mount: provider={} {} (targets={}, skipped={}, residue={:?}): {error:#}",
-                outcome.provider.as_str(),
-                result,
-                outcome.target_count,
-                outcome.skipped_count,
-                outcome.residue
-            );
-            let warning = guard_note
-                .map(|message| RuntimeWarning {
-                    message,
-                    code: guard_code,
-                })
-                .or_else(|| {
-                    fallback.map(|message| RuntimeWarning {
-                        message,
-                        code: Some("nomount_driver_unavailable"),
-                    })
-                });
-            finish_runtime(
-                &epoch,
-                provider,
-                result,
-                (provider != Provider::Metamodule).then_some(outcome.target_count),
-                Some(format!("{error:#}")),
-                warning,
-                Some(configured),
-            );
-            Err(error)
-        }
-    }
+            if started_provider == Provider::Nomount {
+                crate::mount_ui::arm(&boot_id, epoch_generation, lock_fd);
+            }
+        },
+        crate::mount_ui::clear,
+        run_provider,
+    )
 }
 
 /// Where the in-flight step record lives on a device.
 fn inflight_path() -> &'static Path {
     Path::new(defs::MOUNT_INFLIGHT)
+}
+
+fn mount_paths() -> MountPaths<'static> {
+    MountPaths {
+        runtime: Path::new(defs::FOLK_MOUNT_RUNTIME),
+        inflight: Path::new(defs::MOUNT_INFLIGHT),
+        log: Path::new(defs::MOUNT_LOG),
+        log_max_bytes: defs::MOUNT_LOG_MAX_BYTES,
+    }
 }
 
 pub fn record_ui_warning(boot_id: &str, generation: u64, message: &str) {
@@ -1025,61 +627,6 @@ pub fn record_ui_warning(boot_id: &str, generation: u64, message: &str) {
         record.warning = Some(message.to_string());
         record.warning_code = Some("nomount_ui_unconfirmed".to_string());
         let _ = write_runtime(&record);
-    }
-}
-
-fn finish_runtime(
-    epoch: &crate::startup_epoch::StartupEpoch,
-    provider: Provider,
-    result: &str,
-    target_count: Option<usize>,
-    error: Option<String>,
-    warning: Option<RuntimeWarning>,
-    configured: Option<Provider>,
-) {
-    let record = RuntimeRecord {
-        boot_id: epoch.boot_id.clone(),
-        generation: epoch.generation,
-        provider: Some(provider.as_str().to_string()),
-        result: result.to_string(),
-        target_count,
-        error,
-        warning: warning.as_ref().map(|warning| warning.message.clone()),
-        warning_code: warning.and_then(|warning| warning.code).map(str::to_string),
-    };
-    if let Err(e) = write_runtime(&record) {
-        warn!("folk mount: failed to record runtime state: {e:#}");
-    }
-    log_mount(&record, configured);
-}
-
-/// Append one block to the shared mount log, so a bug report shows which
-/// provider ran, what it published and why it degraded.
-fn log_mount(record: &RuntimeRecord, configured: Option<Provider>) {
-    let mut body = format!(
-        "--- folk mount boot={} generation={} stage=inject provider={} result={}",
-        record.boot_id,
-        record.generation,
-        record.provider.as_deref().unwrap_or("none"),
-        record.result
-    );
-    if let Some(configured) = configured {
-        let _ = write!(body, " configured={}", configured.as_str());
-    }
-    let _ = writeln!(body);
-    if let Some(count) = record.target_count {
-        let _ = writeln!(body, "target_count={count}");
-    }
-    if let Some(error) = &record.error {
-        let _ = writeln!(body, "error={error}");
-    }
-    if let Some(warning) = &record.warning {
-        let _ = writeln!(body, "warning={warning}");
-    }
-    if let Err(e) =
-        mount_guard::append_log(Path::new(defs::MOUNT_LOG), &body, defs::MOUNT_LOG_MAX_BYTES)
-    {
-        warn!("folk mount: could not write the mount log: {e:#}");
     }
 }
 
@@ -1101,7 +648,8 @@ pub fn print_status(json: bool) -> Result<()> {
         Ok(mode) => (Some(mode), None),
         Err(e) => (None, Some(format!("{e:#}"))),
     };
-    let next_provider = configured_mode.map(|mode| provider_for(mode, metamodule_enabled));
+    let next_provider =
+        configured_mode.map(|mode| crate::mount_flow::provider_for(mode, metamodule_enabled));
 
     let boot_id = current_boot_id();
     let runtime = read_runtime();
@@ -1225,9 +773,27 @@ pub fn set_mode(mode: &str) -> Result<()> {
     // Asking for NoMount by hand is also the retry that the guards are waiting
     // for, so a record of a step that stopped an earlier boot must not outlive
     // the request.
-    write_mount_mode(parsed)?;
+    let _lock = MountLock::acquire()?;
     if parsed == MountMode::Nomount {
         crate::nomount::forget_inflight()?;
+        crate::mount_ui::clear();
     }
-    Ok(())
+    if parsed != MountMode::Off
+        && let Some(record) = mount_guard::read(inflight_path())
+        && record.stage != mount_guard::Stage::Load
+    {
+        if record.boot_id != mount_guard::current_boot_id() {
+            mount_guard::try_clear(inflight_path())?;
+        } else if record.stage == mount_guard::Stage::Failed {
+            mount_guard::begin(
+                inflight_path(),
+                mount_guard::Stage::RetryOnReboot,
+                &record.provider,
+                &record.detail,
+                &record.boot_id,
+                record.generation,
+            )?;
+        }
+    }
+    write_mount_mode(parsed)
 }

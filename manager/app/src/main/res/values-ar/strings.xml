@@ -386,6 +386,7 @@
     <string name="settings_folk_mount_nomount_ui_fallback">لم يؤكد الإقلاع السابق جاهزية واجهة NoMount؛ يستخدم هذا الإقلاع محرك Built-in. هذا لا يثبت وجود عطل في NoMount.</string>
     <string name="settings_folk_mount_nomount_ui_unconfirmed">لم يتم تأكيد جاهزية واجهة NoMount؛ سيستخدم الإقلاع التالي محرك Built-in.</string>
     <string name="settings_folk_mount_step_interrupted">لم تكتمل خطوة تركيب سابقة؛ تخطاها هذا الإقلاع لتجنب تكرار الفشل نفسه.</string>
+    <string name="settings_folk_mount_full_reboot_required">قد تظل عمليات التركيب أو القواعد السابقة سارية. لا يمكن استبدالها بأمان بإعادة تشغيل برمجية؛ يلزم إعادة تشغيل الجهاز بالكامل.</string>
     <string name="settings_folk_mount_write_failed">فشل تغيير وضع Folk Mount.</string>
     <string name="settings_nomount">NoMount</string>
     <string name="nomount_section_driver">المشغّل</string>
