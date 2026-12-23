@@ -14,7 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,7 +29,7 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
-import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
+import me.weishu.kernelsu.ui.component.dialog.ManagerUpdateDialog
 import me.weishu.kernelsu.ui.theme.FolkType
 import me.weishu.kernelsu.ui.theme.LocalThemePreview
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
@@ -116,15 +119,15 @@ private fun UpdateCard(
     actions: HomeActions,
 ) {
     val newVersion = state.latestVersionInfo
-    val title = stringResource(id = R.string.module_changelog)
-    val updateText = stringResource(id = R.string.module_update)
+    val busy = state.managerUpdateProgress != null
+    var showUpdate by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(busy) { showUpdate = busy }
 
     AnimatedVisibility(
         visible = state.hasUpdate,
         enter = fadeIn() + expandVertically(),
         exit = shrinkVertically() + fadeOut()
     ) {
-        val updateDialog = rememberConfirmDialog(onConfirm = { actions.onOpenUrl(newVersion.downloadUrl) })
         WarningCard(
             message = stringResource(
                 id = R.string.new_version_available,
@@ -132,17 +135,22 @@ private fun UpdateCard(
             ),
             level = WarningLevel.Notice
         ) {
-            if (newVersion.changelog.isEmpty()) {
-                actions.onOpenUrl(newVersion.downloadUrl)
-            } else {
-                updateDialog.showConfirm(
-                    title = title,
-                    content = newVersion.changelog,
-                    markdown = true,
-                    confirm = updateText
-                )
-            }
+            showUpdate = true
         }
+    }
+    if (state.hasUpdate && showUpdate) {
+        ManagerUpdateDialog(
+            versionName = newVersion.versionName.ifEmpty { newVersion.versionCode.toString() },
+            changelog = newVersion.changelog,
+            busy = busy,
+            progress = state.managerUpdateProgress ?: 0,
+            onUpdate = actions.onInstallManagerUpdate,
+            onBrowser = {
+                showUpdate = false
+                actions.onOpenUrl(newVersion.downloadUrl)
+            },
+            onDismiss = { showUpdate = false },
+        )
     }
 }
 

@@ -1102,4 +1102,18 @@
     <string name="susfs_priority_missing">未安装或暂不可得</string>
     <string name="susfs_priority_load_error">应用名录读取不得。</string>
     <string name="susfs_priority_empty">未有相合之应用。</string>
+    <string name="manager_update_title">将管理器擢升至 %s</string>
+    <string name="manager_update_in_app">于应用内领受更新</string>
+    <string name="manager_update_browser">启浏览器</string>
+    <string name="manager_update_hide">隐去</string>
+    <string name="manager_update_downloading">正在领受神恩… %1$d%%</string>
+    <string name="manager_update_installing">正在铭刻…</string>
+    <string name="manager_update_installed">管理器已得新神恩</string>
+    <string name="manager_update_submitted">铭刻之请已呈上</string>
+    <string name="manager_update_failed">管理器未得晋升</string>
+    <string name="manager_update_download_failed">未能领受更新</string>
+    <string name="manager_update_bad_source">神恩下载之源无效</string>
+    <string name="manager_update_invalid_apk">所领 APK 未通过勘验</string>
+    <string name="manager_update_unsupported_arch">此神恩不合当前设备架构</string>
+    <string name="manager_update_install_failed">铭刻未成</string>
 </resources>

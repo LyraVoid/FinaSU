@@ -1104,4 +1104,18 @@
     <string name="susfs_priority_missing">Не установлено или временно недоступно</string>
     <string name="susfs_priority_load_error">Не удалось загрузить список приложений.</string>
     <string name="susfs_priority_empty">Подходящих приложений нет.</string>
+    <string name="manager_update_title">Обновить менеджер до версии %s</string>
+    <string name="manager_update_in_app">Обновить в приложении</string>
+    <string name="manager_update_browser">Открыть в браузере</string>
+    <string name="manager_update_hide">Скрыть</string>
+    <string name="manager_update_downloading">Скачивание… %1$d%%</string>
+    <string name="manager_update_installing">Установка…</string>
+    <string name="manager_update_installed">Менеджер обновлён</string>
+    <string name="manager_update_submitted">Запрос на установку отправлен</string>
+    <string name="manager_update_failed">Не удалось обновить менеджер</string>
+    <string name="manager_update_download_failed">Не удалось скачать обновление</string>
+    <string name="manager_update_bad_source">Недопустимый источник загрузки обновления</string>
+    <string name="manager_update_invalid_apk">Скачанный APK не прошёл проверку</string>
+    <string name="manager_update_unsupported_arch">Это обновление не поддерживает архитектуру устройства</string>
+    <string name="manager_update_install_failed">Не удалось установить обновление</string>
 </resources>

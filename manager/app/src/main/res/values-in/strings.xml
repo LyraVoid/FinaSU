@@ -1102,4 +1102,18 @@
     <string name="susfs_priority_missing">Tidak terpasang atau sementara tidak tersedia</string>
     <string name="susfs_priority_load_error">Tidak dapat memuat daftar aplikasi.</string>
     <string name="susfs_priority_empty">Tidak ada aplikasi yang cocok.</string>
+    <string name="manager_update_title">Perbarui pengelola ke %s</string>
+    <string name="manager_update_in_app">Perbarui di aplikasi</string>
+    <string name="manager_update_browser">Buka di browser</string>
+    <string name="manager_update_hide">Sembunyikan</string>
+    <string name="manager_update_downloading">Mengunduh… %1$d%%</string>
+    <string name="manager_update_installing">Menginstal…</string>
+    <string name="manager_update_installed">Pengelola telah diperbarui</string>
+    <string name="manager_update_submitted">Permintaan penginstalan dikirim</string>
+    <string name="manager_update_failed">Gagal memperbarui pengelola</string>
+    <string name="manager_update_download_failed">Gagal mengunduh pembaruan</string>
+    <string name="manager_update_bad_source">Sumber unduhan pembaruan tidak valid</string>
+    <string name="manager_update_invalid_apk">APK yang diunduh gagal diverifikasi</string>
+    <string name="manager_update_unsupported_arch">Pembaruan ini tidak mendukung arsitektur perangkat ini</string>
+    <string name="manager_update_install_failed">Penginstalan gagal</string>
 </resources>

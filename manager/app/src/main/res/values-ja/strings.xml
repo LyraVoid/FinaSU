@@ -1102,4 +1102,18 @@
     <string name="susfs_priority_missing">未インストール、または現在読み取れません</string>
     <string name="susfs_priority_load_error">アプリ一覧を読み込めませんでした。</string>
     <string name="susfs_priority_empty">一致するアプリはありません。</string>
+    <string name="manager_update_title">マネージャーを %s に更新</string>
+    <string name="manager_update_in_app">アプリ内で更新</string>
+    <string name="manager_update_browser">ブラウザーで開く</string>
+    <string name="manager_update_hide">非表示</string>
+    <string name="manager_update_downloading">ダウンロード中… %1$d%%</string>
+    <string name="manager_update_installing">インストール中…</string>
+    <string name="manager_update_installed">マネージャーを更新しました</string>
+    <string name="manager_update_submitted">インストールをリクエストしました</string>
+    <string name="manager_update_failed">マネージャーの更新に失敗しました</string>
+    <string name="manager_update_download_failed">更新のダウンロードに失敗しました</string>
+    <string name="manager_update_bad_source">更新のダウンロード元が無効です</string>
+    <string name="manager_update_invalid_apk">ダウンロードした APK の検証に失敗しました</string>
+    <string name="manager_update_unsupported_arch">この更新は端末のアーキテクチャに対応していません</string>
+    <string name="manager_update_install_failed">インストールに失敗しました</string>
 </resources>

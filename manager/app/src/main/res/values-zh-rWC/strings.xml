@@ -1102,4 +1102,18 @@
     <string name="susfs_priority_missing">尚未入册或一时无法读取</string>
     <string name="susfs_priority_load_error">应用名录读取失败。</string>
     <string name="susfs_priority_empty">未见契合之应用。</string>
+    <string name="manager_update_title">将管理器晋升至 %s</string>
+    <string name="manager_update_in_app">于应用内更新</string>
+    <string name="manager_update_browser">启浏览器</string>
+    <string name="manager_update_hide">暂且隐去</string>
+    <string name="manager_update_downloading">正在下载新篇… %1$d%%</string>
+    <string name="manager_update_installing">正在安置…</string>
+    <string name="manager_update_installed">管理器已晋升</string>
+    <string name="manager_update_submitted">已呈安装请求</string>
+    <string name="manager_update_failed">管理器晋升未成</string>
+    <string name="manager_update_download_failed">未能取得更新</string>
+    <string name="manager_update_bad_source">更新下载来路有误</string>
+    <string name="manager_update_invalid_apk">下载的 APK 未通过查验</string>
+    <string name="manager_update_unsupported_arch">此更新不合当前设备架构</string>
+    <string name="manager_update_install_failed">安装未成</string>
 </resources>

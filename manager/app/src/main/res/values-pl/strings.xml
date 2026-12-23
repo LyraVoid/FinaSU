@@ -1106,4 +1106,18 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="susfs_priority_missing">Nie zainstalowano lub chwilowo niedostępna</string>
     <string name="susfs_priority_load_error">Nie można wczytać listy aplikacji.</string>
     <string name="susfs_priority_empty">Brak pasujących aplikacji.</string>
+    <string name="manager_update_title">Zaktualizuj menedżera do wersji %s</string>
+    <string name="manager_update_in_app">Zaktualizuj w aplikacji</string>
+    <string name="manager_update_browser">Otwórz w przeglądarce</string>
+    <string name="manager_update_hide">Ukryj</string>
+    <string name="manager_update_downloading">Pobieranie… %1$d%%</string>
+    <string name="manager_update_installing">Instalowanie…</string>
+    <string name="manager_update_installed">Menedżer został zaktualizowany</string>
+    <string name="manager_update_submitted">Wysłano żądanie instalacji</string>
+    <string name="manager_update_failed">Nie udało się zaktualizować menedżera</string>
+    <string name="manager_update_download_failed">Nie udało się pobrać aktualizacji</string>
+    <string name="manager_update_bad_source">Nieprawidłowe źródło pobierania aktualizacji</string>
+    <string name="manager_update_invalid_apk">Nie udało się zweryfikować pobranego pliku APK</string>
+    <string name="manager_update_unsupported_arch">Ta aktualizacja nie obsługuje architektury urządzenia</string>
+    <string name="manager_update_install_failed">Instalacja nie powiodła się</string>
 </resources>

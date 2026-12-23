@@ -1102,4 +1102,18 @@
     <string name="susfs_priority_missing">설치되지 않았거나 현재 읽을 수 없음</string>
     <string name="susfs_priority_load_error">앱 목록을 불러오지 못했습니다.</string>
     <string name="susfs_priority_empty">일치하는 앱이 없습니다.</string>
+    <string name="manager_update_title">관리자를 %s 버전으로 업데이트</string>
+    <string name="manager_update_in_app">앱 내에서 업데이트</string>
+    <string name="manager_update_browser">브라우저에서 열기</string>
+    <string name="manager_update_hide">숨기기</string>
+    <string name="manager_update_downloading">다운로드 중… %1$d%%</string>
+    <string name="manager_update_installing">설치 중…</string>
+    <string name="manager_update_installed">관리자가 업데이트되었습니다</string>
+    <string name="manager_update_submitted">설치 요청을 보냈습니다</string>
+    <string name="manager_update_failed">관리자를 업데이트하지 못했습니다</string>
+    <string name="manager_update_download_failed">업데이트를 다운로드하지 못했습니다</string>
+    <string name="manager_update_bad_source">업데이트 다운로드 출처가 올바르지 않습니다</string>
+    <string name="manager_update_invalid_apk">다운로드한 APK를 검증하지 못했습니다</string>
+    <string name="manager_update_unsupported_arch">이 업데이트는 기기의 아키텍처를 지원하지 않습니다</string>
+    <string name="manager_update_install_failed">설치에 실패했습니다</string>
 </resources>

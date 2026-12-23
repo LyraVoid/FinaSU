@@ -1107,4 +1107,18 @@
     <string name="susfs_priority_missing">Not installed or currently unavailable</string>
     <string name="susfs_priority_load_error">Could not load the app list.</string>
     <string name="susfs_priority_empty">No matching apps.</string>
+    <string name="manager_update_title">Update manager to %s</string>
+    <string name="manager_update_in_app">Update in app</string>
+    <string name="manager_update_browser">Open in browser</string>
+    <string name="manager_update_hide">Hide</string>
+    <string name="manager_update_downloading">Downloading… %1$d%%</string>
+    <string name="manager_update_installing">Installing…</string>
+    <string name="manager_update_installed">Manager updated</string>
+    <string name="manager_update_submitted">Installation submitted</string>
+    <string name="manager_update_failed">Manager update failed</string>
+    <string name="manager_update_download_failed">Failed to download the update</string>
+    <string name="manager_update_bad_source">Invalid update download source</string>
+    <string name="manager_update_invalid_apk">Downloaded APK failed verification</string>
+    <string name="manager_update_unsupported_arch">This update does not support this device\'s architecture</string>
+    <string name="manager_update_install_failed">Installation failed</string>
 </resources>

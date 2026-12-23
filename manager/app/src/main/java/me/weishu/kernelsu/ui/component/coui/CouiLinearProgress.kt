@@ -9,7 +9,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.itos.coui.theme.CouiTheme
 
@@ -27,30 +27,42 @@ fun CouiLinearProgressIndicator(
     modifier: Modifier = Modifier,
     color: Color = CouiTheme.colorScheme.accent,
     trackColor: Color = CouiTheme.colorScheme.container,
+    progress: Float? = null,
 ) {
-    val transition = rememberInfiniteTransition(label = "couiLinearProgress")
-    val shift by transition.animateFloat(
-        initialValue = -0.4f,
-        targetValue = 1.4f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1400, easing = LinearEasing),
-        ),
-        label = "couiLinearProgressShift",
-    )
+    val fraction = progress?.coerceIn(0f, 1f)
+    val shift = if (fraction == null) {
+        rememberInfiniteTransition(label = "couiLinearProgress").animateFloat(
+            initialValue = -0.4f,
+            targetValue = 1.4f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 1400, easing = LinearEasing),
+            ),
+            label = "couiLinearProgressShift",
+        )
+    } else null
 
     Canvas(
         modifier = modifier
             .fillMaxWidth()
             .height(3.dp)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+            .semantics {
+                progressBarRangeInfo = fraction?.let { ProgressBarRangeInfo(it, 0f..1f) }
+                    ?: ProgressBarRangeInfo.Indeterminate
+            },
     ) {
         val radius = CornerRadius(size.height / 2f)
         drawRoundRect(color = trackColor, cornerRadius = radius)
-        val segment = size.width * 0.3f
+        val segment = size.width * (fraction ?: 0.3f)
+        if (segment <= 0f) return@Canvas
+        val start = when {
+            shift != null -> shift.value * size.width
+            layoutDirection == LayoutDirection.Rtl -> size.width - segment
+            else -> 0f
+        }
         clipRect {
             drawRoundRect(
                 color = color,
-                topLeft = Offset(x = shift * size.width, y = 0f),
+                topLeft = Offset(x = start, y = 0f),
                 size = Size(width = segment, height = size.height),
                 cornerRadius = radius,
             )

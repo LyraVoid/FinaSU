@@ -1102,4 +1102,18 @@
     <string name="susfs_priority_missing">Chưa cài đặt hoặc tạm thời không đọc được</string>
     <string name="susfs_priority_load_error">Không thể tải danh sách ứng dụng.</string>
     <string name="susfs_priority_empty">Không có ứng dụng phù hợp.</string>
+    <string name="manager_update_title">Cập nhật trình quản lý lên %s</string>
+    <string name="manager_update_in_app">Cập nhật trong ứng dụng</string>
+    <string name="manager_update_browser">Mở trong trình duyệt</string>
+    <string name="manager_update_hide">Ẩn</string>
+    <string name="manager_update_downloading">Đang tải xuống… %1$d%%</string>
+    <string name="manager_update_installing">Đang cài đặt…</string>
+    <string name="manager_update_installed">Đã cập nhật trình quản lý</string>
+    <string name="manager_update_submitted">Đã gửi yêu cầu cài đặt</string>
+    <string name="manager_update_failed">Không thể cập nhật trình quản lý</string>
+    <string name="manager_update_download_failed">Không thể tải bản cập nhật</string>
+    <string name="manager_update_bad_source">Nguồn tải bản cập nhật không hợp lệ</string>
+    <string name="manager_update_invalid_apk">Không thể xác minh APK đã tải xuống</string>
+    <string name="manager_update_unsupported_arch">Bản cập nhật này không hỗ trợ kiến trúc của thiết bị</string>
+    <string name="manager_update_install_failed">Cài đặt thất bại</string>
 </resources>

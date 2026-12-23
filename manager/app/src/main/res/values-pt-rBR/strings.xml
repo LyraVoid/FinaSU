@@ -1104,4 +1104,18 @@
     <string name="susfs_priority_missing">Não instalado ou temporariamente indisponível</string>
     <string name="susfs_priority_load_error">Não foi possível carregar a lista de aplicativos.</string>
     <string name="susfs_priority_empty">Nenhum aplicativo correspondente.</string>
+    <string name="manager_update_title">Atualizar o gerenciador para %s</string>
+    <string name="manager_update_in_app">Atualizar no app</string>
+    <string name="manager_update_browser">Abrir no navegador</string>
+    <string name="manager_update_hide">Ocultar</string>
+    <string name="manager_update_downloading">Baixando… %1$d%%</string>
+    <string name="manager_update_installing">Instalando…</string>
+    <string name="manager_update_installed">Gerenciador atualizado</string>
+    <string name="manager_update_submitted">Solicitação de instalação enviada</string>
+    <string name="manager_update_failed">Falha ao atualizar o gerenciador</string>
+    <string name="manager_update_download_failed">Falha ao baixar a atualização</string>
+    <string name="manager_update_bad_source">Origem do download da atualização inválida</string>
+    <string name="manager_update_invalid_apk">Falha na verificação do APK baixado</string>
+    <string name="manager_update_unsupported_arch">Esta atualização não é compatível com a arquitetura do dispositivo</string>
+    <string name="manager_update_install_failed">Falha na instalação</string>
 </resources>

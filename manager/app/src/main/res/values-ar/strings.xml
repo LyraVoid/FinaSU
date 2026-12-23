@@ -1104,4 +1104,18 @@
     <string name="susfs_priority_missing">غير مثبّت أو غير متاح مؤقتًا</string>
     <string name="susfs_priority_load_error">تعذّر تحميل قائمة التطبيقات.</string>
     <string name="susfs_priority_empty">لا توجد تطبيقات مطابقة.</string>
+    <string name="manager_update_title">تحديث المدير إلى %s</string>
+    <string name="manager_update_in_app">التحديث داخل التطبيق</string>
+    <string name="manager_update_browser">فتح في المتصفح</string>
+    <string name="manager_update_hide">إخفاء</string>
+    <string name="manager_update_downloading">جارٍ التنزيل… %1$d%%</string>
+    <string name="manager_update_installing">جارٍ التثبيت…</string>
+    <string name="manager_update_installed">تم تحديث المدير</string>
+    <string name="manager_update_submitted">تم إرسال طلب التثبيت</string>
+    <string name="manager_update_failed">تعذّر تحديث المدير</string>
+    <string name="manager_update_download_failed">تعذّر تنزيل التحديث</string>
+    <string name="manager_update_bad_source">مصدر تنزيل التحديث غير صالح</string>
+    <string name="manager_update_invalid_apk">فشل التحقق من ملف APK الذي تم تنزيله</string>
+    <string name="manager_update_unsupported_arch">هذا التحديث لا يدعم بنية هذا الجهاز</string>
+    <string name="manager_update_install_failed">تعذّر التثبيت</string>
 </resources>

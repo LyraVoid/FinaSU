@@ -1104,4 +1104,18 @@
     <string name="susfs_priority_missing">Yüklü değil veya geçici olarak kullanılamıyor</string>
     <string name="susfs_priority_load_error">Uygulama listesi yüklenemedi.</string>
     <string name="susfs_priority_empty">Eşleşen uygulama yok.</string>
+    <string name="manager_update_title">Yöneticiyi %s sürümüne güncelle</string>
+    <string name="manager_update_in_app">Uygulama içinden güncelle</string>
+    <string name="manager_update_browser">Tarayıcıda aç</string>
+    <string name="manager_update_hide">Gizle</string>
+    <string name="manager_update_downloading">İndiriliyor… %1$d%%</string>
+    <string name="manager_update_installing">Yükleniyor…</string>
+    <string name="manager_update_installed">Yönetici güncellendi</string>
+    <string name="manager_update_submitted">Yükleme isteği gönderildi</string>
+    <string name="manager_update_failed">Yönetici güncellenemedi</string>
+    <string name="manager_update_download_failed">Güncelleme indirilemedi</string>
+    <string name="manager_update_bad_source">Güncelleme indirme kaynağı geçersiz</string>
+    <string name="manager_update_invalid_apk">İndirilen APK doğrulanamadı</string>
+    <string name="manager_update_unsupported_arch">Bu güncelleme cihazın mimarisini desteklemiyor</string>
+    <string name="manager_update_install_failed">Yükleme başarısız oldu</string>
 </resources>

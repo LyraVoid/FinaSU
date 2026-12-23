@@ -81,6 +81,8 @@ data class HomeUiState(
     /** The provider that really mounted modules this boot; a null provider hides the row. */
     val mount: HomeMount = HomeMount(),
     val checkPatchUpdate: Boolean = true,
+    /** Non-null while an in-app manager update is downloading or installing (0..100). */
+    val managerUpdateProgress: Int? = null,
 ) {
     val isSELinuxPermissive: Boolean
         get() = systemInfo.selinuxStatus == "Permissive"
@@ -134,6 +136,7 @@ data class HomeActions(
     val onOpenModule: () -> Unit = {},
     val onRetryRoot: () -> Unit = {},
     val onSusfs: () -> Unit = {},
+    val onInstallManagerUpdate: () -> Unit = {},
 ) {
     fun openManagerReleases() = onOpenUrl("https://github.com/LyraVoid/FinaSU/releases")
 }

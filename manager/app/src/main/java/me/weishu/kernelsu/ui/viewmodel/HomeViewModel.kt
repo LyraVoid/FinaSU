@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.system.Os
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ import me.weishu.kernelsu.ui.screen.home.SystemInfo
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
 import me.weishu.kernelsu.ui.screen.home.resolveHomeMountProvider
 import me.weishu.kernelsu.ui.util.CapabilityRepository
+import me.weishu.kernelsu.ui.util.ManagerUpdater
 import me.weishu.kernelsu.ui.util.RootShellStatus
 import me.weishu.kernelsu.ui.util.checkNewVersion
 import me.weishu.kernelsu.ui.util.getModuleDisplayName
@@ -214,6 +216,38 @@ class HomeViewModel(
     }
 
     fun refreshZygisk() { viewModelScope.launch { FolkZygiskStore.refresh() } }
+
+    fun installManagerUpdate() {
+        val state = _uiState.value
+        val info = state.latestVersionInfo
+        if (state.managerUpdateProgress != null ||
+            info.versionCode <= state.currentManagerVersionCode ||
+            info.downloadUrl.isBlank()
+        ) return
+        _uiState.update { it.copy(managerUpdateProgress = 0) }
+        viewModelScope.launch {
+            val result = runCatching {
+                ManagerUpdater.downloadAndInstall(ksuApp, info) { progress ->
+                    _uiState.update { it.copy(managerUpdateProgress = progress) }
+                }
+            }
+            _uiState.update { it.copy(managerUpdateProgress = null) }
+            result.onSuccess { installed ->
+                Toast.makeText(
+                    ksuApp,
+                    if (installed) R.string.manager_update_installed else R.string.manager_update_submitted,
+                    Toast.LENGTH_LONG,
+                ).show()
+            }.onFailure { error ->
+                if (error is kotlinx.coroutines.CancellationException) throw error
+                Toast.makeText(
+                    ksuApp,
+                    error.message ?: ksuApp.getString(R.string.manager_update_failed),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
 
     /**
      * Resolves the provider that actually mounted modules this boot. A read failure, or a record

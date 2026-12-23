@@ -23,6 +23,7 @@ suspend fun download(
     onProgress: (Int) -> Unit = {},
     onFailed: (String) -> Unit = {},
     expected: ExpectedFile? = null,
+    completionAction: DownloadCompletionAction = DownloadCompletionAction.INSTALL_MODULE,
 ): Uri? {
     onDownloading()
 
@@ -30,6 +31,7 @@ suspend fun download(
         context = ksuApp,
         url = url,
         fileName = fileName,
+        completionAction = completionAction,
         expected = expected,
     )
 
@@ -62,6 +64,10 @@ internal suspend fun isDownloadAvailable(uri: Uri): Boolean = withContext(Dispat
  * would have offered the KernelSU APK as a FinaSU update.
  */
 private const val MANAGER_RELEASES_API = "https://api.github.com/repos/LyraVoid/FinaSU/releases/latest"
+private const val MANAGER_RELEASE_DOWNLOAD_PREFIX = "https://github.com/LyraVoid/FinaSU/releases/download/"
+
+/** Only FinaSU's own release assets are accepted for the in-app manager update. */
+internal fun isManagerReleaseUrl(url: String): Boolean = url.startsWith(MANAGER_RELEASE_DOWNLOAD_PREFIX)
 
 /** Release assets are named `<manager>_v<versionName>_<versionCode>-<buildType>.apk`. */
 private val RELEASE_ASSET_NAME = Regex("v(.+?)_(\\d+)")

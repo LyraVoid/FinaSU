@@ -116,6 +116,7 @@ fun HomePager(
             onOpenModule = { mainPagerState.animateToDestination(BottomBarDestination.Module) },
             onRetryRoot = { CapabilityRepository.refresh() },
             onSusfs = { navigator.push(Route.Susfs) },
+            onInstallManagerUpdate = viewModel::installManagerUpdate,
         )
     }
 
