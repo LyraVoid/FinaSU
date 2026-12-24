@@ -332,6 +332,59 @@ pub fn set_feature(feature_id: u32, value: u64) -> Result<()> {
     Ok(())
 }
 
+fn path_hide_request(
+    op: u32,
+    enabled: u32,
+    path: Option<&str>,
+) -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    let mut cmd = unsafe { std::mem::zeroed::<ksu_uapi::ksu_path_hide_cmd>() };
+    cmd.op = op;
+    cmd.enabled = enabled;
+    if let Some(path) = path {
+        let bytes = path.as_bytes();
+        if bytes.contains(&0) || bytes.len() >= cmd.path.len() {
+            bail!("Invalid path for kernel path hiding");
+        }
+        unsafe {
+            std::ptr::copy_nonoverlapping(
+                bytes.as_ptr(),
+                cmd.path.as_mut_ptr().cast::<u8>(),
+                bytes.len(),
+            );
+        }
+    }
+    ksuctl(ksu_uapi::KSU_IOCTL_PATH_HIDE, &raw mut cmd)?;
+    Ok(cmd)
+}
+
+pub fn path_hide_status() -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    path_hide_request(ksu_uapi::KSU_PATH_HIDE_OP_STATUS, 0, None)
+}
+
+pub fn path_hide_set_enabled(enabled: bool) -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    path_hide_request(
+        ksu_uapi::KSU_PATH_HIDE_OP_SET_ENABLED,
+        u32::from(enabled),
+        None,
+    )
+}
+
+pub fn path_hide_add(path: &str) -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    path_hide_request(ksu_uapi::KSU_PATH_HIDE_OP_ADD, 0, Some(path))
+}
+
+pub fn path_hide_begin() -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    path_hide_request(ksu_uapi::KSU_PATH_HIDE_OP_BEGIN, 0, None)
+}
+
+pub fn path_hide_commit() -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    path_hide_request(ksu_uapi::KSU_PATH_HIDE_OP_COMMIT, 0, None)
+}
+
+pub fn path_hide_abort() -> Result<ksu_uapi::ksu_path_hide_cmd> {
+    path_hide_request(ksu_uapi::KSU_PATH_HIDE_OP_ABORT, 0, None)
+}
+
 pub fn get_uts_view_config() -> Result<ksu_uapi::ksu_uts_view_config> {
     let mut cmd = unsafe { std::mem::zeroed::<ksu_uapi::ksu_uts_view_config>() };
     ksuctl(ksu_uapi::KSU_IOCTL_GET_UTS_VIEW_CONFIG, &raw mut cmd)?;

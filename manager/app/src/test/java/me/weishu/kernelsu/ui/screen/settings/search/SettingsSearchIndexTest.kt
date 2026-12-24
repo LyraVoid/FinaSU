@@ -70,6 +70,14 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun `path hiding is searchable from functions`() {
+        val entry = settingsSearchIndex.single {
+            it.target == SettingsSearchTarget.Page(Route.PathHide)
+        }
+        assertEquals(SettingsCategory.FUNCTION, entry.category)
+    }
+
+    @Test
     fun `kernel build hide row is searchable only when the kernel reports it`() {
         val entry = settingsSearchIndex.single { it.id == "appearance.hide_home_kernel_full_version" }
         assertFalse(entry.available(SettingsUiState(kernelFullVersionAvailable = false)))

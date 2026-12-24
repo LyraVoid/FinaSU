@@ -208,6 +208,7 @@ pub fn on_post_fs_data() -> Result<()> {
     }
 
     run_stage("post-mount", wait);
+    crate::path_hide::boot_apply(false);
 
     if let Err(e) = crate::zygisk::post_fs_data(safe_mode) {
         warn!("FolkZygisk startup skipped/failed: {e:#}");
@@ -318,6 +319,7 @@ pub fn on_boot_completed() {
     }
 
     run_stage("boot-completed", ScriptWait::NoWait);
+    crate::path_hide::boot_apply(true);
 }
 
 fn catch_bootlog(logname: &str, command: &[&str]) -> Result<()> {

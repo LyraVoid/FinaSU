@@ -125,4 +125,41 @@ mod tests {
         assert!(parse_feature_id("5").is_err());
         assert!(parse_feature_id("dynamic_manager").is_err());
     }
+
+    #[test]
+    fn legacy_feature_config_slots_keep_their_meanings() {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&0x7f4b_5355u32.to_le_bytes());
+        bytes.extend_from_slice(&1u32.to_le_bytes());
+        let entries = [
+            (0u32, 1u64),
+            (1, 2),
+            (2, 3),
+            (3, 4),
+            (4, 5),
+            (5, 6),
+            (6, 7),
+            (7, 8),
+            (8, 9),
+            (9, 10),
+            (10, 11),
+        ];
+        bytes.extend_from_slice(&(entries.len() as u32).to_le_bytes());
+        for (id, value) in entries {
+            bytes.extend_from_slice(&id.to_le_bytes());
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        let decoded = crate::feature_config::parse_binary_config(&bytes[..]).unwrap();
+        assert_eq!(decoded.len(), entries.len());
+        for (id, value) in entries {
+            assert_eq!(decoded.get(&id).copied(), Some(value));
+        }
+        assert_eq!(FeatureId::from_u32(5), None);
+        assert_eq!(FeatureId::from_u32(6), Some(FeatureId::AvcSpoof));
+        assert_eq!(FeatureId::from_u32(7), Some(FeatureId::ShellSuAdbOnly));
+        assert_eq!(FeatureId::from_u32(9), Some(FeatureId::UtsView));
+        assert_eq!(FeatureId::from_u32(10), Some(FeatureId::MountViewFilter));
+        assert_eq!(FeatureId::from_u32(11), None);
+        assert!(parse_feature_id("path_hide").is_err());
+    }
 }

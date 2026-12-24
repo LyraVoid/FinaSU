@@ -165,6 +165,7 @@ data class SettingsScreenActions(
     val onSetShellSuAdbOnlyEnabled: (Boolean) -> Unit,
     val onOpenUtsView: () -> Unit,
     val onOpenNetIsolate: () -> Unit,
+    val onOpenPathHide: () -> Unit,
     val onSetDefaultUmountModules: (Boolean) -> Unit,
     val onSetEnableWebDebugging: (Boolean) -> Unit,
     val onSetHomeLayoutStyle: (String) -> Unit,

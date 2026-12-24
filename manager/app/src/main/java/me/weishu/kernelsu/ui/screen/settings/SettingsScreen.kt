@@ -123,6 +123,7 @@ fun rememberSettingsActions(
         onSetShellSuAdbOnlyEnabled = viewModel::setShellSuAdbOnlyEnabled,
         onOpenUtsView = { navigator.push(Route.UtsView) },
         onOpenNetIsolate = { navigator.push(Route.NetIsolate) },
+        onOpenPathHide = { navigator.push(Route.PathHide) },
         onSetDefaultUmountModules = viewModel::setDefaultUmountModules,
         onSetEnableWebDebugging = viewModel::setEnableWebDebugging,
         onSetHomeLayoutStyle = viewModel::setHomeLayoutStyle,

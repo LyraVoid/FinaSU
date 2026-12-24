@@ -59,6 +59,11 @@ enum Commands {
         #[command(subcommand)]
         command: crate::netisolate::Command,
     },
+    /// Manage built-in specified-path hiding
+    PathHide {
+        #[command(subcommand)]
+        command: crate::path_hide::Command,
+    },
     /// Manage KernelSU modules
     Module {
         #[command(subcommand)]
@@ -826,6 +831,7 @@ pub fn run() -> Result<()> {
         Commands::Susfs { command } => crate::susfs::run(command),
         Commands::UtsView { command } => crate::uts_view::run(&command),
         Commands::Netisolate { command } => crate::netisolate::run(&command),
+        Commands::PathHide { command } => crate::path_hide::run(&command),
         Commands::Zygisk { command } => crate::zygisk::run(&command),
         Commands::Sui { command } => crate::sui::run(&command),
         Commands::BootHide { command } => crate::boot_hide::run(&command),

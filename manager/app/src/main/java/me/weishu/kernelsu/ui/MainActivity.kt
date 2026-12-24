@@ -416,6 +416,9 @@ open class MainActivity : FragmentActivity() {
                                 entry<Route.NetIsolate> {
                                     me.weishu.kernelsu.ui.screen.netisolate.NetIsolateScreen()
                                 }
+                                entry<Route.PathHide> {
+                                    me.weishu.kernelsu.ui.screen.pathhide.PathHideScreen()
+                                }
                                 entry<Route.Nomount> {
                                     me.weishu.kernelsu.ui.screen.nomount.NomountScreen()
                                 }

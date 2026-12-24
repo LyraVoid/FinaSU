@@ -31,6 +31,8 @@ mod defs;
 mod dynamic_manager;
 #[cfg(target_os = "android")]
 mod feature;
+#[cfg(any(target_os = "android", test))]
+mod feature_config;
 mod feature_id;
 #[cfg(target_os = "android")]
 mod hot_install;
@@ -79,6 +81,10 @@ mod nomount;
 #[cfg(any(target_os = "android", test))]
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod nomount_plan;
+#[cfg(target_os = "android")]
+mod path_hide;
+#[cfg(any(target_os = "android", test))]
+mod path_hide_state;
 #[cfg(any(target_os = "android", test))]
 mod plugin;
 #[cfg(any(target_os = "android", test))]

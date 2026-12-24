@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.GridView
@@ -1011,6 +1012,16 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             icon = Icons.Filled.WifiOff,
             route = Route.NetIsolate,
             aliases = listOf("network", "isolate", "offline", "uid", "网络隔离", "断网"),
+        )
+    )
+    add(
+        SettingsCategory.FUNCTION.page(
+            id = "function.path_hide",
+            titleRes = R.string.settings_path_hide,
+            summaryRes = R.string.settings_path_hide_summary,
+            icon = Icons.Filled.FolderOff,
+            route = Route.PathHide,
+            aliases = listOf("path", "hide", "file", "directory", "built-in", "路径隐藏", "文件隐藏", "目录隐藏"),
         )
     )
 

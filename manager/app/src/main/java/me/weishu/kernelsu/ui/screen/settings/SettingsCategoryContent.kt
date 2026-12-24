@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.FolderOff
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.GridView
@@ -1097,6 +1098,19 @@ fun FunctionCategoryContent(uiState: SettingsUiState, actions: SettingsScreenAct
                         },
                         leadingContent = { Icon(Icons.Filled.WifiOff, null) },
                         onClick = actions.onOpenNetIsolate,
+                        trailingContent = {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                        },
+                    )
+                },
+                {
+                    SettingsItem(
+                        headlineContent = { Text(stringResource(id = R.string.settings_path_hide)) },
+                        supportingContent = {
+                            Text(stringResource(id = R.string.settings_path_hide_summary))
+                        },
+                        leadingContent = { Icon(Icons.Filled.FolderOff, null) },
+                        onClick = actions.onOpenPathHide,
                         trailingContent = {
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                         },

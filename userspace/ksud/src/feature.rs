@@ -4,20 +4,18 @@ use const_format::concatcp;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::collections::{BTreeMap, HashMap};
 use std::fs::{self, File, OpenOptions};
-use std::io::{Read, Write};
+use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::defs;
+use crate::feature_config::{FEATURE_MAGIC, FEATURE_VERSION, parse_binary_config};
 use crate::feature_id::{FeatureId, parse_feature_id};
 
 const FEATURE_CONFIG_PATH: &str = concatcp!(defs::WORKING_DIR, ".feature_config");
 const FEATURE_BASELINE_PATH: &str = concatcp!(defs::WORKING_DIR, ".feature_baseline");
 const FEATURE_DRIFT_PATH: &str = concatcp!(defs::WORKING_DIR, ".feature_drift");
 const BOOT_ID_PATH: &str = "/proc/sys/kernel/random/boot_id";
-#[allow(clippy::unreadable_literal)]
-const FEATURE_MAGIC: u32 = 0x7f4b5355;
-const FEATURE_VERSION: u32 = 1;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 struct FeatureSnapshot {
@@ -70,54 +68,9 @@ pub fn load_binary_config() -> Result<HashMap<u32, u64>> {
         return Ok(HashMap::new());
     }
 
-    let mut file = File::open(path).with_context(|| "Failed to open feature config")?;
-
-    let mut magic_buf = [0u8; 4];
-    file.read_exact(&mut magic_buf)
-        .with_context(|| "Failed to read magic")?;
-    let magic = u32::from_le_bytes(magic_buf);
-
-    if magic != FEATURE_MAGIC {
-        bail!("Invalid feature config magic: expected 0x{FEATURE_MAGIC:08x}, got 0x{magic:08x}");
-    }
-
-    let mut version_buf = [0u8; 4];
-    file.read_exact(&mut version_buf)
-        .with_context(|| "Failed to read version")?;
-    let version = u32::from_le_bytes(version_buf);
-
-    if version != FEATURE_VERSION {
-        log::warn!(
-            "Feature config version mismatch: expected {FEATURE_VERSION}, got {version
-            }",
-        );
-    }
-
-    let mut count_buf = [0u8; 4];
-    file.read_exact(&mut count_buf)
-        .with_context(|| "Failed to read count")?;
-    let count = u32::from_le_bytes(count_buf);
-
-    let mut features = HashMap::new();
-    for _ in 0..count {
-        let mut id_buf = [0u8; 4];
-        let mut value_buf = [0u8; 8];
-
-        file.read_exact(&mut id_buf)
-            .with_context(|| "Failed to read feature id")?;
-        file.read_exact(&mut value_buf)
-            .with_context(|| "Failed to read feature value")?;
-
-        let id = u32::from_le_bytes(id_buf);
-        let value = u64::from_le_bytes(value_buf);
-
-        features.insert(id, value);
-    }
-
-    log::info!("Loaded {} features from config", features.len());
-    Ok(features)
+    let file = File::open(path).with_context(|| "Failed to open feature config")?;
+    parse_binary_config(file)
 }
-
 pub fn save_binary_config(features: &HashMap<u32, u64>) -> Result<()> {
     crate::utils::ensure_dir_exists(Path::new(defs::WORKING_DIR))?;
 

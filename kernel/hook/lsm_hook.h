@@ -18,6 +18,7 @@ struct ksu_lsm_hook {
     size_t hook_offset;
     void *replacement;
     void *original;
+    bool keep_original; // Built-in wrappers may still be in flight after restoration.
     struct security_hook_list *entry;
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
     struct lsm_static_call *scall;
@@ -32,7 +33,7 @@ struct ksu_lsm_hook {
 };
 
 // clang-format off
-#define KSU_LSM_HOOK_INIT(member, target_symbol, replacement_fn, off)                                                  \
+#define KSU_LSM_HOOK_INIT(member, target_symbol, replacement_fn, off, ...)                                             \
     {                                                                                                                  \
         .head_name = #member,                                                                                          \
         .target_name = target_symbol,                                                                                  \
@@ -40,6 +41,7 @@ struct ksu_lsm_hook {
         .hook_offset = offsetof(struct security_hook_list, hook.member),                                               \
         .replacement = (void *)(replacement_fn),                                                                       \
         .offset = off,                                                                                                 \
+        __VA_ARGS__                                                                                                    \
     }
 // clang-format on
 
@@ -59,7 +61,11 @@ int ksu_lsm_hook(struct ksu_lsm_hook *hook);
 
 // Restore the LSM hook entry previously patched by ksu_lsm_hook() back to the
 // original handler saved in hook->original, and remove it from global tracking.
-void ksu_lsm_unhook(struct ksu_lsm_hook *hook);
+// Returns 0 on success or when the hook was not installed.
+int ksu_lsm_unhook(struct ksu_lsm_hook *hook);
+
+// Check whether the target handler is currently registered in the LSM hook slot.
+bool ksu_lsm_hook_probe(struct ksu_lsm_hook *hook);
 
 // --- BPF LSM chaining API (register/unregister) ---
 // Register a handler by replacing the BPF LSM implementation for this hook.

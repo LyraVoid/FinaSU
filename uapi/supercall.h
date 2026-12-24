@@ -7,6 +7,7 @@
 
 #include "uapi/app_profile.h"
 #include "uapi/netisolate.h"
+#include "uapi/path_hide.h"
 #include "uapi/uts_view.h"
 
 // 2: allowlist v4 root profile flags
@@ -354,6 +355,8 @@ static const __u32 KSU_IOCTL_CLEAR_NETISOLATE_EVENTS =
     _IOW('K', 32, struct ksu_netisolate_events);
 static const __u32 KSU_IOCTL_GET_TRY_UMOUNT =
     _IOWR('K', 33, struct ksu_get_try_umount_cmd);
+static const __u32 KSU_IOCTL_PATH_HIDE =
+    _IOWR('K', 38, struct ksu_path_hide_cmd);
 static const __u32 KSU_IOCTL_GET_FULL_VERSION = _IOR('K', 29, struct ksu_get_full_version_cmd);
 
 #endif

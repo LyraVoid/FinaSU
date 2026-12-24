@@ -72,6 +72,7 @@ kernelsu-objs += feature/selinux_hide.o
 kernelsu-objs += feature/shell_su_adb_only.o
 kernelsu-objs += feature/avc_spoof.o
 kernelsu-objs += feature/mount_view_filter.o
+kernelsu-objs += feature/path_hide.o
 
 kernelsu-$(CONFIG_KSU_SUSFS) += extension/susfs.o
 

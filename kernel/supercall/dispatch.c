@@ -21,6 +21,7 @@
 #include "runtime/ksud_boot.h"
 #include "feature/kernel_umount.h"
 #include "feature/netisolate.h"
+#include "feature/path_hide.h"
 #include "feature/uts_view.h"
 #include "manager/dynamic_manager.h"
 #include "manager/manager_identity.h"
@@ -538,6 +539,21 @@ static int do_set_feature(void __user *arg)
         return ret;
     }
 
+    return 0;
+}
+
+static int do_path_hide(void __user *arg)
+{
+    struct ksu_path_hide_cmd cmd;
+    int ret;
+
+    if (copy_from_user(&cmd, arg, sizeof(cmd)))
+        return -EFAULT;
+    ret = ksu_path_hide_handle(&cmd);
+    if (ret)
+        return ret;
+    if (copy_to_user(arg, &cmd, sizeof(cmd)))
+        return -EFAULT;
     return 0;
 }
 
@@ -1371,6 +1387,12 @@ static const struct ksu_ioctl_cmd_map ksu_ioctl_handlers[] = {
         .perm_check = only_root
     },
 #endif
+    {
+        .cmd = KSU_IOCTL_PATH_HIDE,
+        .name = "PATH_HIDE",
+        .handler = do_path_hide,
+        .perm_check = manager_or_root
+    },
     {
         .cmd = KSU_IOCTL_GET_UTS_VIEW_CONFIG,
         .name = "GET_UTS_VIEW_CONFIG",
