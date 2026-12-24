@@ -78,6 +78,7 @@ private val ZygiskProviderIds = setOf(
     "zygisknext",
     "rezygisk",
     "neozygisk",
+    "nekozygisk",
     "shirokozygisk",
     "onyxzygisk",
     "yukizygisk",

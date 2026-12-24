@@ -102,6 +102,7 @@ class ModuleSortTest {
         assertTrue(isZygiskProvider("zygisksu"))
         assertTrue(isZygiskProvider("ZygiskNext"))
         assertTrue(isZygiskProvider("rezygisk"))
+        assertTrue(isZygiskProvider("nekozygisk"))
         assertTrue(isZygiskProvider("NeoZygisk"))
         assertTrue(isZygiskProvider("shirokozygisk"))
         assertTrue(isZygiskProvider("onyxzygisk"))

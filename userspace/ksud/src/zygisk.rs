@@ -938,6 +938,7 @@ fn is_provider(id: &str) -> bool {
             | "zygisknext"
             | "rezygisk"
             | "neozygisk"
+            | "nekozygisk"
             | "shirokozygisk"
             | "onyxzygisk"
             | "yukizygisk"
@@ -1567,6 +1568,7 @@ mod tests {
             "zygisknext",
             "rezygisk",
             "neozygisk",
+            "nekozygisk",
             "shirokozygisk",
             "onyxzygisk",
             "yukizygisk",
