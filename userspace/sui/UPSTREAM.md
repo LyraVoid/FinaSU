@@ -42,3 +42,11 @@ FinaSU is GPL-3.0, so the combined work is redistributable.
   Standalone startup retains the original daemon behavior.
 - The repository build driver accepts `SUI_BUILD_TYPE=debug` to retain Java and
   native diagnostics; release remains the default with log stripping unchanged.
+
+## Backported upstream fixes
+
+- `746c06c`: retry Binder bridge registration without restarting Zygote.
+- `953efa3`: preserve the database and its sidecars when recovery cannot back
+  them up.
+- `9e74267`: query users and installed packages across Android versions with the
+  existing HiddenApi dependency.
