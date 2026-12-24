@@ -117,6 +117,7 @@ internal fun SusfsCoui(
                         1 -> {
                             SusfsBasicPageCoui(config, state.status, writable, viewModel)
                             SusfsPriorityUidSectionCoui(config, state.status, writable, viewModel)
+                            SusfsPriorityUidSectionCoui(config, state.status, writable, viewModel, susPath = true)
                             SusfsUnameSectionCoui(
                                 config,
                                 state.status,
@@ -287,6 +288,7 @@ private fun SusfsOverviewCoui(
     actions: SusfsScreenActions,
 ) {
     val status = state.status
+    var reset by remember { mutableStateOf(false) }
     val provider = stringResource(susfsProviderLabelResource(status))
     SegmentedColumn(title = stringResource(R.string.susfs_overview)) {
         item {
@@ -389,6 +391,13 @@ private fun SusfsOverviewCoui(
             )
         }
         item {
+            SegmentedListItem(
+                enabled = writable && config != null,
+                onClick = { reset = true },
+                headlineContent = { Text(stringResource(R.string.susfs_reset_config)) },
+            )
+        }
+        item {
             SegmentedListItem(headlineContent = {
                 Text(when {
                     config == null -> stringResource(R.string.susfs_config_unavailable)
@@ -398,6 +407,15 @@ private fun SusfsOverviewCoui(
             })
         }
     }
+    SusfsConfirmDialogCoui(
+        visible = reset,
+        title = stringResource(R.string.susfs_reset_config),
+        message = stringResource(R.string.susfs_reset_config_hint),
+        confirmText = stringResource(R.string.susfs_reset_config),
+        onConfirm = { reset = false; vm.resetSavedConfiguration() },
+        onDismiss = { reset = false },
+        destructive = true,
+    )
     (state.report ?: status.receipt)?.let { report ->
         SegmentedColumn(title = stringResource(R.string.susfs_last_report)) {
             item {

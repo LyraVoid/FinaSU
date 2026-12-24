@@ -22,6 +22,7 @@ import me.weishu.kernelsu.data.uts.UtsTargetApp
 import me.weishu.kernelsu.data.uts.UtsViewMode
 import me.weishu.kernelsu.data.uts.UtsViewStatus
 import me.weishu.kernelsu.ui.util.RootShellStatus
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,6 +64,25 @@ class SusfsViewModelTest {
         assertEquals(0, uts.disableCalls)
         assertEquals(0, uts.enableCalls)
         assertEquals(0, uts.clearCalls)
+    }
+
+    @Test
+    fun `reset clears saved configuration without applying or changing schema`() = runTest(dispatcher) {
+        repository.exported = """{"schema":2,"automatic":true,"settings":{"sus_path_uid_filter":[]},"rules":[{}],"lkm":{"hidden_modules":["example"]}}"""
+        val model = model()
+        advanceUntilIdle()
+
+        model.resetSavedConfiguration()
+        advanceUntilIdle()
+
+        val saved = JSONObject(repository.saved.single())
+        assertEquals(2, saved.getInt("schema"))
+        assertFalse(saved.getBoolean("automatic"))
+        assertEquals(0, saved.getJSONObject("settings").length())
+        assertEquals(0, saved.getJSONArray("rules").length())
+        assertEquals(0, saved.getJSONObject("lkm").getJSONArray("hidden_modules").length())
+        assertEquals(0, saved.getJSONObject("lkm").getJSONArray("mount_prefixes").length())
+        assertEquals(0, repository.applyCalls)
     }
 
     @Test
@@ -145,6 +165,7 @@ class SusfsViewModelTest {
     private class FakeSusfs : SusfsDataSource {
         var statusValue = SusfsStatus(protocol = "compatible", ownership = "builtin")
         var blockNextStatus: CompletableDeferred<Unit>? = null
+        var exported = """{"automatic":false,"settings":{},"rules":[],"lkm":{}}"""
         val saved = mutableListOf<String>()
         var applyCalls = 0
         var restoreCalls = 0
@@ -158,7 +179,7 @@ class SusfsViewModelTest {
             return snapshot
         }
 
-        override suspend fun export() = """{"automatic":false,"settings":{},"rules":[],"lkm":{}}"""
+        override suspend fun export() = exported
         override suspend fun save(text: String) {
             saved += text
         }

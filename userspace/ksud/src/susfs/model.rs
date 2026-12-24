@@ -118,6 +118,8 @@ pub struct Settings {
     pub cmdline: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub priority_uid_filter: Option<Vec<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sus_path_uid_filter: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -297,7 +299,11 @@ impl Config {
         {
             text(cmdline, 8192)?;
         }
-        if let Some(packages) = &self.settings.priority_uid_filter {
+        for (packages, label) in [
+            (&self.settings.priority_uid_filter, "priority UID filter"),
+            (&self.settings.sus_path_uid_filter, "SUS path UID filter"),
+        ] {
+            let Some(packages) = packages else { continue };
             let mut seen = std::collections::HashSet::new();
             if packages.iter().any(|name| {
                 name.is_empty()
@@ -310,7 +316,7 @@ impl Config {
                     || !seen.insert(name)
             }) || packages.iter().map(|name| name.len() + 1).sum::<usize>() > 65535
             {
-                bail!("Invalid priority UID filter packages");
+                bail!("Invalid {label} packages");
             }
         }
         let mut identities = std::collections::HashSet::new();
@@ -367,6 +373,36 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sus_path_uid_filter_is_optional_in_schema_two_and_validates_packages() {
+        let old = r#"{"schema":2,"automatic":false,"settings":{},"rules":[],"lkm":{"hidden_modules":[],"mount_prefixes":[]}}"#;
+        let (mut config, migration) = Config::parse_with_migration(old).unwrap();
+        assert!(migration.is_none());
+        assert!(config.settings.sus_path_uid_filter.is_none());
+        assert!(
+            !serde_json::to_string(&config)
+                .unwrap()
+                .contains("sus_path_uid_filter")
+        );
+        for invalid in ["", ".", "..", "a/b", "a,b", "é", &"a".repeat(256)] {
+            config.settings.sus_path_uid_filter = Some(vec![invalid.into()]);
+            assert!(config.validate().is_err(), "{invalid:?}");
+        }
+        config.settings.sus_path_uid_filter = Some(vec!["same".into(), "same".into()]);
+        assert!(config.validate().is_err());
+        let mut packages: Vec<_> = (0..256)
+            .map(|i| format!("{i:03}{}", "a".repeat(252)))
+            .collect();
+        config.settings.sus_path_uid_filter = Some(packages.clone());
+        assert!(config.validate().is_err());
+        packages[0].pop();
+        config.settings.sus_path_uid_filter = Some(packages);
+        assert!(config.validate().is_ok());
+        config.settings.sus_path_uid_filter = Some(vec![]);
+        let saved = Config::parse(&serde_json::to_string(&config).unwrap()).unwrap();
+        assert_eq!(saved.settings.sus_path_uid_filter, Some(vec![]));
+    }
 
     #[test]
     fn priority_filter_preserves_legacy_defaults_and_validates_packages() {

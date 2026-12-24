@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">アプリのパスを追加</string>
     <string name="susfs_app_path_hint">外部データディレクトリを隠す</string>
     <string name="susfs_app_path_selected">%1$d 個のアプリを選択中</string>
-    <string name="susfs_app_path_scope">選択したアプリごとに、/sdcard と /data/media 配下の Android/data パスを追加します。</string>
+    <string name="susfs_app_path_scope">選択したアプリごとに、2 つの Android/data パスと、最初に見つかった UID の cgroup ディレクトリを追加します。</string>
+    <string name="susfs_path_uid_title">SUS パスの UID フィルター</string>
+    <string name="susfs_path_uid_hint">選択したアプリだけが SUS パスを参照できます。「適用」で再起動せずにカーネルの一覧を置き換えます。コマンドが受理されたかは結果を確認してください。</string>
+    <string name="susfs_path_uid_clear">フィルター一覧を空にする</string>
+    <string name="susfs_path_uid_clear_hint">空の一覧を保存します。適用すると、すべてのアプリから SUS パスが非表示になります。</string>
+    <string name="susfs_path_uid_clear_from_settings">空の一覧を保存するには、基本設定で「フィルター一覧を空にする」を選択してください。</string>
+    <string name="susfs_loop_storage_invalid">ループパスは /storage/ または /sdcard/ から始められません。一度だけ適用するルールを使用してください。</string>
+    <string name="susfs_reset_config">保存した設定をリセット</string>
+    <string name="susfs_reset_config_hint">FinaSU に保存された SUSFS 設定のみをリセットし、自動適用を無効にします。既存のカーネルルールとサードパーティの設定は保持されます。適用済みのルールを変更または削除するには再起動が必要です。</string>
     <string name="susfs_batch_add">複数のルールを追加する</string>
     <string name="susfs_batch_hint">1 行に 1 つの絶対パスを入力します。ファイルは、すべての行が検証に合格した後に一緒に保存されます。</string>
     <string name="susfs_batch_redirect_hint">1 行に送信元 -&gt; 宛先のペアを 1 つ入力します。すべてのペアは、選択されたリダイレクト スコープを使用します。</string>

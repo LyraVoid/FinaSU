@@ -40,6 +40,7 @@ data class SusfsCapabilities(
     val hiddenModules: Boolean = false,
     val mountPrefixes: Boolean = false,
     val priorityUidFilter: Boolean = false,
+    val susPathUidFilterUnconfirmed: Boolean = false,
 )
 
 data class SusfsStatus(
@@ -124,6 +125,9 @@ data class SusfsStatus(
                 staticKstatSupported = staticKstat,
                 capabilities = SusfsCapabilities(
                     priorityUidFilter = "priority_uid_filter" in advertised,
+                    susPathUidFilterUnconfirmed = protocol == "compatible" &&
+                        "CONFIG_KSU_SUSFS_SUS_PATH" in features &&
+                        capability?.optBoolean("sus_path_uid_filter_unconfirmed") == true,
                     hideMounts = enabled("hide_mounts",
                         protocol == "compatible" && "CONFIG_KSU_SUSFS_SUS_MOUNT" in features),
                     logging = enabled("logging",

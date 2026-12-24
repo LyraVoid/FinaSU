@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">Thêm đường dẫn ứng dụng</string>
     <string name="susfs_app_path_hint">Ẩn thư mục dữ liệu bên ngoài</string>
     <string name="susfs_app_path_selected">Đã chọn %1$d ứng dụng</string>
-    <string name="susfs_app_path_scope">Thêm đường dẫn /sdcard và /data/media trong Android/data cho mỗi ứng dụng được chọn.</string>
+    <string name="susfs_app_path_scope">Thêm cả hai đường dẫn Android/data và thư mục cgroup UID đầu tiên tìm thấy cho mỗi ứng dụng đã chọn.</string>
+    <string name="susfs_path_uid_title">Bộ lọc UID cho đường dẫn SUS</string>
+    <string name="susfs_path_uid_hint">Chỉ ứng dụng đã chọn mới thấy đường dẫn SUS. Chọn Áp dụng để thay danh sách trong nhân mà không cần khởi động lại. Báo cáo cho biết nhân có chấp nhận lệnh hay không.</string>
+    <string name="susfs_path_uid_clear">Xóa danh sách lọc</string>
+    <string name="susfs_path_uid_clear_hint">Lưu danh sách trống. Khi áp dụng, đường dẫn SUS sẽ bị ẩn khỏi mọi ứng dụng.</string>
+    <string name="susfs_path_uid_clear_from_settings">Để lưu danh sách trống, chọn Xóa danh sách lọc trong cài đặt cơ bản.</string>
+    <string name="susfs_loop_storage_invalid">Đường dẫn lặp không được bắt đầu bằng /storage/ hoặc /sdcard/. Hãy dùng quy tắc một lần.</string>
+    <string name="susfs_reset_config">Đặt lại cấu hình đã lưu</string>
+    <string name="susfs_reset_config_hint">Chỉ đặt lại cấu hình SUSFS do FinaSU lưu và tắt tự động áp dụng. Giữ nguyên quy tắc trong nhân và cấu hình bên thứ ba. Cần khởi động lại để sửa hoặc xóa quy tắc đã áp dụng.</string>
     <string name="susfs_batch_add">Thêm nhiều quy tắc</string>
     <string name="susfs_batch_hint">Nhập một đường dẫn tuyệt đối trên mỗi dòng. Các tập tin được lưu cùng nhau sau khi mỗi dòng vượt qua quá trình xác thực.</string>
     <string name="susfs_batch_redirect_hint">Nhập một nguồn -&gt; cặp đích trên mỗi dòng. Mỗi cặp đều sử dụng phạm vi chuyển hướng đã chọn.</string>

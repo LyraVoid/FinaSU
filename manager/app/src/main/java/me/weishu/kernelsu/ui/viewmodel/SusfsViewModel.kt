@@ -20,6 +20,7 @@ import me.weishu.kernelsu.data.uts.UtsDataSource
 import me.weishu.kernelsu.data.uts.UtsRepository
 import me.weishu.kernelsu.ui.util.RootShell
 import me.weishu.kernelsu.ui.util.RootShellStatus
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class SusfsUiState(
@@ -260,7 +261,7 @@ class SusfsViewModel(
                 if (request != token || generation != shellGeneration()) return@launch
                 repository.save(text)
                 if (request == token && generation == shellGeneration()) {
-                    mutable.update { it.copy(message = null, savedNotice = true) }
+                    mutable.update { it.copy(message = null, savedNotice = true, report = null) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -277,6 +278,13 @@ class SusfsViewModel(
                 }
             }
         }
+    }
+
+    fun resetSavedConfiguration() = change {
+        it.put("automatic", false)
+        it.put("settings", JSONObject())
+        it.put("rules", JSONArray())
+        it.put("lkm", JSONObject().put("hidden_modules", JSONArray()).put("mount_prefixes", JSONArray()))
     }
 
     private suspend fun requiresUtsConfirmation(text: String): Boolean {

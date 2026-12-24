@@ -66,35 +66,44 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 @Composable
-internal fun SusfsPriorityUidSection(config: JSONObject?, status: SusfsStatus, writable: Boolean, vm: SusfsViewModel) {
+internal fun SusfsPriorityUidSection(config: JSONObject?, status: SusfsStatus, writable: Boolean, vm: SusfsViewModel, susPath: Boolean = false) {
     var editing by remember { mutableStateOf(false) }
     var stop by remember { mutableStateOf(false) }
+    var clear by remember { mutableStateOf(false) }
+    val key = if (susPath) "sus_path_uid_filter" else "priority_uid_filter"
+    val title = if (susPath) R.string.susfs_path_uid_title else R.string.susfs_priority_title
+    val hint = if (susPath) R.string.susfs_path_uid_hint else R.string.susfs_priority_hint
     val settings = config?.optJSONObject("settings")
-    val values = settings?.optJSONArray("priority_uid_filter")
+    val values = settings?.optJSONArray(key)
     val names = remember(values?.toString()) {
         values?.let { array -> (0 until array.length()).map { array.getString(it) }.toSet() }
     }
-    if (!status.showPriorityUidFilter(names != null)) return
-    val supported = status.priorityUidState == SusfsCapabilityState.Available
+    val supported = if (susPath) status.capabilities.susPathUidFilterUnconfirmed
+        else status.priorityUidState == SusfsCapabilityState.Available
+    if (names == null && !supported) return
     val accepted = stringResource(R.string.susfs_priority_unverified)
-    SegmentedColumn(title = stringResource(R.string.susfs_priority_title)) {
+    SegmentedColumn(title = stringResource(title)) {
         item {
             SegmentedListItem(onClick = { editing = true }, enabled = config != null,
                 headlineContent = { Text(stringResource(R.string.susfs_priority_apps)) },
-                supportingContent = { Text(if (status.priorityUidState == SusfsCapabilityState.Unknown)
+                supportingContent = { Text(if (!susPath && status.priorityUidState == SusfsCapabilityState.Unknown)
                     stringResource(R.string.susfs_state_unknown) else susfsDisabledReason(status, supported, writable)
                     ?: if (names == null) stringResource(R.string.susfs_unmanaged)
                     else stringResource(R.string.susfs_priority_count, names.size)) })
         }
         if (names != null) item {
-            SegmentedListItem(onClick = { stop = true }, enabled = writable && supported,
+            SegmentedListItem(onClick = { stop = true }, enabled = writable && (susPath || supported),
                 headlineContent = { Text(stringResource(R.string.susfs_priority_stop)) },
                 supportingContent = { Text(stringResource(R.string.susfs_priority_stop_hint)) })
         }
-        item { SegmentedListItem(headlineContent = { Text(stringResource(R.string.susfs_priority_hint)) },
+        if (susPath) item {
+            SegmentedListItem(onClick = { clear = true }, enabled = writable && supported && names?.isEmpty() != true,
+                headlineContent = { Text(stringResource(R.string.susfs_path_uid_clear)) },
+                supportingContent = { Text(stringResource(R.string.susfs_path_uid_clear_hint)) })
+        }
+        item { SegmentedListItem(headlineContent = { Text(stringResource(hint)) },
             supportingContent = { Text(stringResource(R.string.susfs_priority_unverified)) }) }
         status.receipt?.let { receipt ->
-            val key = "priority_uid_filter"
             val result = when {
                 key in receipt.failures -> receipt.failures[key]
                 key in receipt.applied -> accepted
@@ -112,13 +121,24 @@ internal fun SusfsPriorityUidSection(config: JSONObject?, status: SusfsStatus, w
         message = stringResource(R.string.susfs_priority_stop_hint),
         confirmText = stringResource(R.string.susfs_priority_stop),
         onConfirm = {
-            vm.change { it.getJSONObject("settings").put("priority_uid_filter", JSONObject.NULL) }
+            vm.change { it.getJSONObject("settings").put(key, JSONObject.NULL) }
             stop = false
         },
         dismissText = stringResource(android.R.string.cancel),
     )
-    if (editing) SusfsPriorityPicker(names.orEmpty(), writable && supported, { editing = false }) { selected ->
-        vm.change { it.getJSONObject("settings").put("priority_uid_filter", JSONArray(selected.sorted())) }
+    if (clear) FolkAlertDialog(
+        title = stringResource(R.string.susfs_path_uid_clear),
+        onDismissRequest = { clear = false },
+        message = stringResource(R.string.susfs_path_uid_clear_hint),
+        confirmText = stringResource(R.string.susfs_path_uid_clear),
+        onConfirm = {
+            vm.change { it.getJSONObject("settings").put(key, JSONArray()) }
+            clear = false
+        },
+        dismissText = stringResource(android.R.string.cancel),
+    )
+    if (editing) SusfsPriorityPicker(names.orEmpty(), writable && supported, susPath, { editing = false }) { selected ->
+        vm.change { it.getJSONObject("settings").put(key, JSONArray(selected.sorted())) }
         editing = false
     }
 }
@@ -127,6 +147,7 @@ internal fun SusfsPriorityUidSection(config: JSONObject?, status: SusfsStatus, w
 private fun SusfsPriorityPicker(
     initial: Set<String>,
     editable: Boolean,
+    susPath: Boolean,
     dismiss: () -> Unit,
     save: (Set<String>) -> Unit,
 ) {
@@ -149,6 +170,7 @@ private fun SusfsPriorityPicker(
             loader.uiState.value.error?.let { throw it }
             apps = SuperUserViewModel.apps
                 .filter { !it.special && it.packageInfo.applicationInfo != null }
+                .filter { !susPath || it.uid in 10000..19999 }
                 .distinctBy { it.packageName }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -214,7 +236,7 @@ private fun SusfsPriorityPicker(
                 }
 
                 Text(
-                    text = stringResource(R.string.susfs_priority_shared),
+                    text = stringResource(if (susPath) R.string.susfs_path_uid_clear_from_settings else R.string.susfs_priority_shared),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
@@ -247,7 +269,7 @@ private fun SusfsPriorityPicker(
                     }
                     Spacer(Modifier.width(8.dp))
                     FolkFilledTonalButton(
-                        enabled = editable && apps != null && !error,
+                        enabled = editable && apps != null && !error && (!susPath || selected.isNotEmpty()),
                         onClick = { save(selected) },
                     ) {
                         Text(stringResource(R.string.susfs_save))

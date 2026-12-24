@@ -81,6 +81,7 @@ pub struct Detection {
 pub struct Capabilities {
     pub supported: Vec<&'static str>,
     pub avc_spoof_unconfirmed: bool,
+    pub sus_path_uid_filter_unconfirmed: bool,
     pub static_kstat_fields: Vec<&'static str>,
     pub redirect_uid_schemes: Vec<u32>,
 }
@@ -123,6 +124,7 @@ fn capabilities(detection: &Detection) -> Capabilities {
         supported,
         avc_spoof_unconfirmed: detection.status == "compatible"
             && !detection.proc("susfs_avc_spoof"),
+        sus_path_uid_filter_unconfirmed: detection.supports("CONFIG_KSU_SUSFS_SUS_PATH"),
         static_kstat_fields: abi::static_kstat_fields(static_supported),
         redirect_uid_schemes: detection.redirect_uid_schemes().to_vec(),
     }
@@ -422,9 +424,12 @@ fn uts_arbitration_active(config: &Config, query: impl FnOnce() -> Result<bool>)
     }
 }
 
-fn status_receipt(status: &str) -> Result<serde_json::Value> {
+fn status_receipt(status: &str, config: &Config) -> Result<serde_json::Value> {
     let state = store::read_state()?;
+    let desired = apply::operations(config)?;
+    let current_filter = |key: &str| !apply::is_uid_filter(key) || desired.contains_key(key);
     let mut failures = state.failures.clone();
+    failures.retain(|key, _| current_filter(key));
     for key in state.uncertain.keys() {
         failures.insert(
             key.clone(),
@@ -439,7 +444,9 @@ fn status_receipt(status: &str) -> Result<serde_json::Value> {
         .collect();
     Ok(serde_json::json!({
         "status": status,
-        "applied": state.applied.keys().collect::<Vec<_>>(),
+        "applied": state.applied.iter().filter(|(key, value)| {
+            !apply::is_uid_filter(key) || (desired.get(*key) == Some(*value) && !failures.contains_key(*key))
+        }).map(|(key, _)| key).collect::<Vec<_>>(),
         "failures": failures,
         "skipped": skipped,
         "deferred": Vec::<String>::new(),
@@ -494,7 +501,7 @@ pub fn run(command: Command) -> Result<()> {
                     }
                     Err(_) => "unknown",
                 };
-                let receipt = status_receipt(summary)?;
+                let receipt = status_receipt(summary, &config)?;
                 Ok((config, summary, ownership, switch_ready, receipt))
             });
             let status = match config {

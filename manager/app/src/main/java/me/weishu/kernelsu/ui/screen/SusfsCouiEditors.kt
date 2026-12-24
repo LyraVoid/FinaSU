@@ -41,6 +41,7 @@ import me.weishu.kernelsu.data.boot.KernelFacts
 import me.weishu.kernelsu.data.model.AppInfo
 import me.weishu.kernelsu.data.susfs.SusfsCapabilityState
 import me.weishu.kernelsu.data.susfs.SusfsInputs
+import me.weishu.kernelsu.data.susfs.SusfsLoopStoragePath
 import me.weishu.kernelsu.data.susfs.SusfsStatus
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.component.coui.LocalCouiListSurface
@@ -647,29 +648,33 @@ private fun SusfsExtensionSectionCoui(
 }
 
 @Composable
-internal fun SusfsPriorityUidSectionCoui(config: JSONObject?, status: SusfsStatus, writable: Boolean, vm: SusfsViewModel) {
+internal fun SusfsPriorityUidSectionCoui(config: JSONObject?, status: SusfsStatus, writable: Boolean, vm: SusfsViewModel, susPath: Boolean = false) {
     val editing = remember { mutableStateOf(false) }
     var stop by remember { mutableStateOf(false) }
+    var clear by remember { mutableStateOf(false) }
+    val key = if (susPath) "sus_path_uid_filter" else "priority_uid_filter"
+    val title = if (susPath) R.string.susfs_path_uid_title else R.string.susfs_priority_title
     val settings = config?.optJSONObject("settings")
-    val values = settings?.optJSONArray("priority_uid_filter")
+    val values = settings?.optJSONArray(key)
     val names = remember(values?.toString()) {
         values?.let { array -> (0 until array.length()).map { array.getString(it) }.toSet() }
     }
-    if (!status.showPriorityUidFilter(names != null)) return
-    val supported = status.priorityUidState == SusfsCapabilityState.Available
+    val supported = if (susPath) status.capabilities.susPathUidFilterUnconfirmed
+        else status.priorityUidState == SusfsCapabilityState.Available
+    if (names == null && !supported) return
     val accepted = stringResource(R.string.susfs_priority_unverified)
     val footer = listOf(
-        stringResource(R.string.susfs_priority_hint),
+        stringResource(if (susPath) R.string.susfs_path_uid_hint else R.string.susfs_priority_hint),
         stringResource(R.string.susfs_priority_unverified),
     ).joinToString("\n")
-    SegmentedColumn(title = stringResource(R.string.susfs_priority_title), footer = footer) {
+    SegmentedColumn(title = stringResource(title), footer = footer) {
         item {
             SegmentedListItem(
                 onClick = { editing.value = true },
                 enabled = config != null,
                 headlineContent = { Text(stringResource(R.string.susfs_priority_apps)) },
                 supportingContent = {
-                    Text(if (status.priorityUidState == SusfsCapabilityState.Unknown) {
+                    Text(if (!susPath && status.priorityUidState == SusfsCapabilityState.Unknown) {
                         stringResource(R.string.susfs_state_unknown)
                     } else {
                         susfsDisabledReason(status, supported, writable)
@@ -682,13 +687,20 @@ internal fun SusfsPriorityUidSectionCoui(config: JSONObject?, status: SusfsStatu
         item(visible = names != null) {
             SegmentedListItem(
                 onClick = { stop = true },
-                enabled = writable && supported,
+                enabled = writable && (susPath || supported),
                 headlineContent = { Text(stringResource(R.string.susfs_priority_stop)) },
                 supportingContent = { Text(stringResource(R.string.susfs_priority_stop_hint)) },
             )
         }
+        item(visible = susPath) {
+            SegmentedListItem(
+                onClick = { clear = true },
+                enabled = writable && supported && names?.isEmpty() != true,
+                headlineContent = { Text(stringResource(R.string.susfs_path_uid_clear)) },
+                supportingContent = { Text(stringResource(R.string.susfs_path_uid_clear_hint)) },
+            )
+        }
         status.receipt?.let { receipt ->
-            val key = "priority_uid_filter"
             val result = when {
                 key in receipt.failures -> receipt.failures[key]
                 key in receipt.applied -> accepted
@@ -709,18 +721,30 @@ internal fun SusfsPriorityUidSectionCoui(config: JSONObject?, status: SusfsStatu
         message = stringResource(R.string.susfs_priority_stop_hint),
         confirmText = stringResource(R.string.susfs_priority_stop),
         onConfirm = {
-            vm.change { it.getJSONObject("settings").put("priority_uid_filter", JSONObject.NULL) }
+            vm.change { it.getJSONObject("settings").put(key, JSONObject.NULL) }
             stop = false
         },
         onDismiss = { stop = false },
+    )
+    if (susPath) SusfsConfirmDialogCoui(
+        visible = clear,
+        title = stringResource(R.string.susfs_path_uid_clear),
+        message = stringResource(R.string.susfs_path_uid_clear_hint),
+        confirmText = stringResource(R.string.susfs_path_uid_clear),
+        onConfirm = {
+            vm.change { it.getJSONObject("settings").put(key, JSONArray()) }
+            clear = false
+        },
+        onDismiss = { clear = false },
     )
     SusfsPriorityPickerCoui(
         visible = editing,
         initial = names.orEmpty(),
         editable = writable && supported,
+        susPath = susPath,
         onDismiss = { editing.value = false },
         onSave = { selected ->
-            vm.change { it.getJSONObject("settings").put("priority_uid_filter", JSONArray(selected.sorted())) }
+            vm.change { it.getJSONObject("settings").put(key, JSONArray(selected.sorted())) }
             editing.value = false
         },
     )
@@ -731,6 +755,7 @@ private fun SusfsPriorityPickerCoui(
     visible: MutableState<Boolean>,
     initial: Set<String>,
     editable: Boolean,
+    susPath: Boolean,
     onDismiss: () -> Unit,
     onSave: (Set<String>) -> Unit,
 ) {
@@ -754,6 +779,7 @@ private fun SusfsPriorityPickerCoui(
             loader.uiState.value.error?.let { throw it }
             apps = SuperUserViewModel.apps
                 .filter { !it.special && it.packageInfo.applicationInfo != null }
+                .filter { !susPath || it.uid in 10000..19999 }
                 .distinctBy { it.packageName }
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -772,7 +798,7 @@ private fun SusfsPriorityPickerCoui(
         trailingButton = CouiSheetButton(
             onClick = { onSave(selected) },
             label = stringResource(R.string.susfs_save),
-            enabled = editable && apps != null && !error,
+            enabled = editable && apps != null && !error && (!susPath || selected.isNotEmpty()),
         ),
     ) {
         Column(
@@ -802,6 +828,11 @@ private fun SusfsPriorityPickerCoui(
                     )
                 }
             }
+            if (susPath) Text(
+                text = stringResource(R.string.susfs_path_uid_clear_from_settings),
+                color = CouiTheme.colorScheme.onSurfaceVariant,
+                style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+            )
             PriorityAppPickerContentCoui(
                 modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                 apps = apps,
@@ -1004,7 +1035,8 @@ private fun SusfsRuleDialogCoui(
             uid = rule?.optInt("uid_scheme") ?: 0
         }
     }
-    val valid = SusfsInputs.validPath(path) && (kind != "redirect" ||
+    val loopStorage = kind == "path" && looping && SusfsInputs.isLoopStoragePath(path)
+    val valid = !loopStorage && SusfsInputs.validPath(path) && (kind != "redirect" ||
         (SusfsInputs.validPath(destination) && destination != path &&
             uid in status.capabilities.redirectUidSchemes)) &&
         (kind != "kstat" || !clone || cloneSupported)
@@ -1033,9 +1065,9 @@ private fun SusfsRuleDialogCoui(
             minLines = 1,
             maxLines = 1,
         )
-        if (path.isNotEmpty() && !SusfsInputs.validPath(path)) {
+        if (loopStorage || (path.isNotEmpty() && !SusfsInputs.validPath(path))) {
             Text(
-                stringResource(R.string.susfs_path_invalid),
+                stringResource(if (loopStorage) R.string.susfs_loop_storage_invalid else R.string.susfs_path_invalid),
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
@@ -1129,7 +1161,8 @@ private fun SusfsBatchRuleDialogCoui(
             onFailure = {
                 if (text.isNotBlank()) {
                     Text(
-                        stringResource(R.string.susfs_batch_invalid, it.message.orEmpty()),
+                        if (it is SusfsLoopStoragePath) stringResource(R.string.susfs_loop_storage_invalid)
+                        else stringResource(R.string.susfs_batch_invalid, it.message.orEmpty()),
                         modifier = Modifier.padding(horizontal = 16.dp),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
@@ -1170,19 +1203,19 @@ private fun SusfsAppPathDialogCoui(
 ) {
     var selected by remember { mutableStateOf(emptySet<String>()) }
     var query by remember { mutableStateOf("") }
-    var apps by remember { mutableStateOf<List<AppInfo>?>(null) }
+    var appPaths by remember { mutableStateOf<SusfsAppPaths?>(null) }
     var error by remember { mutableStateOf(false) }
     val existing = remember(config?.toString()) { config?.let(SusfsInputs::appPathPackages).orEmpty() }
     val remaining = remember(config?.toString()) { config?.let(SusfsInputs::remainingRules) ?: 0 }
-    val additions = remember(selected) { selected.flatMap { SusfsInputs.appPathRules(it) } }
+    val additions = remember(selected, appPaths, config) { appPaths?.rules(selected, config).orEmpty() }
     LaunchedEffect(visible.value) {
         if (!visible.value) return@LaunchedEffect
         selected = emptySet()
         query = ""
-        apps = null
+        appPaths = null
         error = false
         try {
-            apps = susfsAppPathApps(existing)
+            appPaths = susfsAppPathApps(existing)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -1230,7 +1263,7 @@ private fun SusfsAppPathDialogCoui(
             )
             PriorityAppPickerContentCoui(
                 modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                apps = apps,
+                apps = appPaths?.apps,
                 error = error,
                 selected = selected,
                 saved = emptySet(),

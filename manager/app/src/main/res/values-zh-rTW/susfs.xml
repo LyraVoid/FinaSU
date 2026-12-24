@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">新增應用路徑</string>
     <string name="susfs_app_path_hint">隱藏應用的外部資料目錄</string>
     <string name="susfs_app_path_selected">已選擇 %1$d 個應用</string>
-    <string name="susfs_app_path_scope">為每個應用新增 /sdcard 與 /data/media 下的 Android/data 路徑。</string>
+    <string name="susfs_app_path_scope">為每個選取的應用程式新增兩條 Android/data 路徑，以及第一個存在的 UID cgroup 目錄。</string>
+    <string name="susfs_path_uid_title">SUS 路徑 UID 篩選</string>
+    <string name="susfs_path_uid_hint">只有選取的應用程式能看見 SUS 路徑。點選「套用」即可取代核心清單，無須重新啟動。核心是否接受指令以回執為準。</string>
+    <string name="susfs_path_uid_clear">清空篩選清單</string>
+    <string name="susfs_path_uid_clear_hint">儲存空清單。套用後會向所有應用程式隱藏 SUS 路徑。</string>
+    <string name="susfs_path_uid_clear_from_settings">若要儲存空清單，請在基本設定選擇「清空篩選清單」。</string>
+    <string name="susfs_loop_storage_invalid">循環路徑不得以 /storage/ 或 /sdcard/ 開頭。這類路徑可使用一次性規則。</string>
+    <string name="susfs_reset_config">重設已儲存的設定</string>
+    <string name="susfs_reset_config_hint">只重設 FinaSU 儲存的 SUSFS 設定並關閉自動套用。保留核心現有規則和第三方設定。若要變更或移除已套用的規則，仍須重新啟動。</string>
     <string name="susfs_batch_add">批次新增規則</string>
     <string name="susfs_batch_hint">每行輸入一個絕對路徑；所有行校驗通過後一次性儲存。</string>
     <string name="susfs_batch_redirect_hint">每行輸入一對“源路徑 -&gt; 目標路徑”，所有規則使用所選重定向範圍。</string>

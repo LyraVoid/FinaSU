@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">Uygulama yolları ekle</string>
     <string name="susfs_app_path_hint">Harici veri dizinlerini gizle</string>
     <string name="susfs_app_path_selected">%1$d uygulama seçildi</string>
-    <string name="susfs_app_path_scope">Seçilen her uygulama için Android/data altında /sdcard ve /data/media yollarını ekler.</string>
+    <string name="susfs_app_path_scope">Seçilen her uygulama için iki Android/data yolunu ve UID için bulunan ilk cgroup dizinini ekler.</string>
+    <string name="susfs_path_uid_title">SUS yolu UID filtresi</string>
+    <string name="susfs_path_uid_hint">SUS yollarını yalnızca seçilen uygulamalar görebilir. Çekirdek listesini yeniden başlatmadan değiştirmek için Uygula seçeneğini kullanın. Rapor, çekirdeğin komutu kabul edip etmediğini gösterir.</string>
+    <string name="susfs_path_uid_clear">Filtre listesini temizle</string>
+    <string name="susfs_path_uid_clear_hint">Boş liste kaydeder. Uygulandığında SUS yolları tüm uygulamalardan gizlenir.</string>
+    <string name="susfs_path_uid_clear_from_settings">Boş liste kaydetmek için Temel ayarlarda Filtre listesini temizle seçeneğini kullanın.</string>
+    <string name="susfs_loop_storage_invalid">Döngü yolları /storage/ veya /sdcard/ ile başlayamaz. Tek seferlik bir kural kullanın.</string>
+    <string name="susfs_reset_config">Kayıtlı yapılandırmayı sıfırla</string>
+    <string name="susfs_reset_config_hint">Yalnızca FinaSU tarafından kaydedilen SUSFS yapılandırmasını sıfırlar ve otomatik uygulamayı kapatır. Çekirdek kuralları ve üçüncü taraf yapılandırmaları korunur. Uygulanmış kuralları değiştirmek veya kaldırmak için yeniden başlatın.</string>
     <string name="susfs_batch_add">Birden çok kural ekleyin</string>
     <string name="susfs_batch_hint">Her satıra bir mutlak yol girin. Her satır doğrulamayı geçtikten sonra dosyalar birlikte kaydedilir.</string>
     <string name="susfs_batch_redirect_hint">Her satıra bir kaynak -&gt; hedef çifti girin. Her çift seçilen yönlendirme kapsamını kullanır.</string>

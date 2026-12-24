@@ -2,6 +2,8 @@ package me.weishu.kernelsu.data.susfs
 
 import org.json.JSONObject
 
+internal class SusfsLoopStoragePath : IllegalArgumentException("Loop paths cannot start with /storage/ or /sdcard/")
+
 enum class SusfsErrorKind {
     Capability,
     StaticKstat,
@@ -98,6 +100,8 @@ object SusfsInputs {
         }
     }
 
+    fun isLoopStoragePath(path: String): Boolean = path.startsWith("/storage/") || path.startsWith("/sdcard/")
+
     fun batchRules(
         kind: String,
         text: String,
@@ -124,6 +128,7 @@ object SusfsInputs {
                 destination = null
             }
             require(validPath(path)) { "Invalid path: $path" }
+            if (kind == "path" && looping && isLoopStoragePath(path)) throw SusfsLoopStoragePath()
             require(paths.add(path)) { "Duplicate path: $path" }
             if (destination == null) {
                 JSONObject().put("kind", kind).put("path", path)
@@ -136,9 +141,10 @@ object SusfsInputs {
         }
     }
 
-    fun appPathRules(packageName: String): List<JSONObject> = APP_PATH_ROOTS.map { root ->
-        JSONObject().put("kind", "path").put("path", "$root/$packageName").put("looping", false)
-    }
+    fun appPathRules(packageName: String, cgroupPath: String? = null): List<JSONObject> =
+        (APP_PATH_ROOTS.map { "$it/$packageName" } + listOfNotNull(cgroupPath)).map { path ->
+            JSONObject().put("kind", "path").put("path", path).put("looping", false)
+        }
 
     fun appPathPackages(config: JSONObject): Set<String> {
         val rules = config.optJSONArray("rules") ?: return emptySet()

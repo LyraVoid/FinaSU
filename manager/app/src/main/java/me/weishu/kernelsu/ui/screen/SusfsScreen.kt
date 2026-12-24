@@ -282,6 +282,7 @@ private fun SusfsScreenMaterial(
                         1 -> {
                             SusfsBasicPage(config, state.status, writable, viewModel)
                             SusfsPriorityUidSection(config, state.status, writable, viewModel)
+                            SusfsPriorityUidSection(config, state.status, writable, viewModel, susPath = true)
                             SusfsUnameSection(
                                 config,
                                 state.status,
@@ -480,6 +481,7 @@ private fun SusfsOverview(
     actions: SusfsScreenActions,
 ) {
     val status = state.status
+    var reset by rememberSaveable { mutableStateOf(false) }
     val provider = stringResource(susfsProviderLabelResource(status))
     SegmentedColumn(title = stringResource(R.string.susfs_overview)) {
         item { SegmentedListItem(headlineContent = { Text(stringResource(when (status.protocol) {
@@ -580,7 +582,19 @@ private fun SusfsOverview(
                 leadingContent = { Icon(Icons.Rounded.Restore, null) },
             )
         }
+        item { SegmentedListItem(enabled = writable && config != null, onClick = { reset = true },
+            headlineContent = { Text(stringResource(R.string.susfs_reset_config)) },
+            leadingContent = { Icon(Icons.Rounded.Restore, null) }) }
     }
+    if (reset) FolkAlertDialog(
+        title = stringResource(R.string.susfs_reset_config),
+        onDismissRequest = { reset = false },
+        message = stringResource(R.string.susfs_reset_config_hint),
+        confirmText = stringResource(R.string.susfs_reset_config),
+        onConfirm = { reset = false; vm.resetSavedConfiguration() },
+        destructive = true,
+        dismissText = stringResource(R.string.susfs_cancel),
+    )
     val staticFieldNames = susfsStaticFieldNames(status.capabilities.staticKstatFields)
     SegmentedColumn(title = stringResource(R.string.susfs_capabilities)) {
         item(key = "capability:priority_uid_filter") {
@@ -698,6 +712,8 @@ internal fun susfsOperationName(key: String): String {
         "hide_mounts" -> R.string.susfs_hide_mounts
         "logging" -> R.string.susfs_logging
         "avc_spoof" -> R.string.susfs_avc
+        "priority_uid_filter" -> R.string.susfs_priority_title
+        "sus_path_uid_filter" -> R.string.susfs_path_uid_title
         else -> R.string.susfs_rules
     })
     return if (':' in key) "$name · ${key.substringAfter(':')}" else name

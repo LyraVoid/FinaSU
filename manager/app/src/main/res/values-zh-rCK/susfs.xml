@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">加应用路子</string>
     <string name="susfs_app_path_hint">藏起应用的外部数据柜子</string>
     <string name="susfs_app_path_selected">已挑 %1$d 个应用</string>
-    <string name="susfs_app_path_scope">给每个应用添上 /sdcard 和 /data/media 底下的 Android/data 路子。</string>
+    <string name="susfs_app_path_scope">给选中的应用各添两条 Android/data 路子，再添首个找得到的 UID cgroup 目录。</string>
+    <string name="susfs_path_uid_title">SUS 路径 UID 过滤</string>
+    <string name="susfs_path_uid_hint">只有选中的应用能瞧见 SUS 路径。点应用就能换掉内核名单，不用重启；内核接没接这命令看回执。</string>
+    <string name="susfs_path_uid_clear">清空过滤名单</string>
+    <string name="susfs_path_uid_clear_hint">存一张空名单，应用以后谁也看不见 SUS 路径。</string>
+    <string name="susfs_path_uid_clear_from_settings">想存空名单，就去基本设置点「清空过滤名单」。</string>
+    <string name="susfs_loop_storage_invalid">循环路径不能打 /storage/ 或 /sdcard/ 开头；这些用一次性规则就行。</string>
+    <string name="susfs_reset_config">重置存下的配置</string>
+    <string name="susfs_reset_config_hint">只重置 FinaSU 存下的 SUSFS 配置，顺带关掉自动应用。内核已有规则和第三方配置照旧。想改掉或移除已应用的规则，还得重启。</string>
     <string name="susfs_batch_add">批量添加规矩嘞</string>
     <string name="susfs_batch_hint">每行输入一个绝对路子；所有行校验通过后一次性收好嘞。</string>
     <string name="susfs_batch_redirect_hint">每行输入一对“源路子 -&gt; 目标路子”，所有规矩使用所选重定向范围嘞。</string>

@@ -194,6 +194,7 @@ pub fn convert(value: serde_json::Value) -> Result<Migration> {
                 uname,
                 cmdline,
                 priority_uid_filter: None,
+                sus_path_uid_filter: None,
             },
             rules,
             lkm: Lkm::default(),

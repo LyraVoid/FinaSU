@@ -85,6 +85,15 @@ class SusfsPresentationTest {
         assertEquals(listOf("/a", "/b"), rules.map { it.getString("path") })
         assertTrue(rules.all { it.getBoolean("looping") })
     }
+    @Test fun `external storage paths are accepted only as one time path rules`() {
+        for (path in listOf("/storage/emulated/0/example", "/sdcard/example")) {
+            assertThrows(SusfsLoopStoragePath::class.java) {
+                SusfsInputs.batchRules("path", path, looping = true)
+            }
+            assertFalse(SusfsInputs.batchRules("path", path).single().getBoolean("looping"))
+        }
+        assertFalse(SusfsInputs.isLoopStoragePath("/storage_other/example"))
+    }
     @Test fun `batch redirect rules require source destination pairs`() {
         val rules = SusfsInputs.batchRules("redirect", "/a -> /b\n/c -> /d", uidScheme = 2)
         assertEquals(listOf("/a", "/c"), rules.map { it.getString("path") })
@@ -114,6 +123,10 @@ class SusfsPresentationTest {
             rules.map { it.getString("path") },
         )
         assertTrue(rules.all { it.getString("kind") == "path" && !it.getBoolean("looping") })
+        val cgroup = "/sys/fs/cgroup/apps/uid_10001"
+        val extended = SusfsInputs.appPathRules("com.example.app", cgroup)
+        assertEquals(rules.map { it.getString("path") } + cgroup, extended.map { it.getString("path") })
+        assertFalse(extended.last().getBoolean("looping"))
     }
     @Test fun `app path packages only read path rules`() {
         val config = JSONObject(

@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.boot.KernelFacts
-import me.weishu.kernelsu.data.model.AppInfo
 import me.weishu.kernelsu.data.susfs.SusfsInputs
+import me.weishu.kernelsu.data.susfs.SusfsLoopStoragePath
 import me.weishu.kernelsu.data.susfs.SusfsStatus
 import me.weishu.kernelsu.ui.component.material.*
 import me.weishu.kernelsu.ui.component.kernel.BootSlotSource
@@ -358,7 +358,8 @@ private fun SusfsBatchRuleDialog(kind: String, schemes: List<Int>, writable: Boo
             onSuccess = { SusfsHint(stringResource(R.string.susfs_batch_count, it.size)) },
             onFailure = {
                 val detail = it.message.orEmpty()
-                SusfsError(if (text.isBlank()) stringResource(R.string.susfs_batch_empty)
+                SusfsError(if (it is SusfsLoopStoragePath) stringResource(R.string.susfs_loop_storage_invalid)
+                    else if (text.isBlank()) stringResource(R.string.susfs_batch_empty)
                     else stringResource(R.string.susfs_batch_invalid, detail))
             },
         )
@@ -375,14 +376,14 @@ private fun SusfsAppPathDialog(
 ) {
     var query by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(emptySet<String>()) }
-    var apps by remember { mutableStateOf<List<AppInfo>?>(null) }
+    var appPaths by remember { mutableStateOf<SusfsAppPaths?>(null) }
     var error by remember { mutableStateOf(false) }
     val existing = remember(config?.toString()) { config?.let(SusfsInputs::appPathPackages).orEmpty() }
     val remaining = remember(config?.toString()) { config?.let(SusfsInputs::remainingRules) ?: 0 }
-    val additions = remember(selected) { selected.flatMap { SusfsInputs.appPathRules(it) } }
+    val additions = remember(selected, appPaths, config) { appPaths?.rules(selected, config).orEmpty() }
     LaunchedEffect(Unit) {
         try {
-            apps = susfsAppPathApps(existing)
+            appPaths = susfsAppPathApps(existing)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -437,7 +438,7 @@ private fun SusfsAppPathDialog(
                 )
                 PriorityAppPickerContent(
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
-                    apps = apps,
+                    apps = appPaths?.apps,
                     error = error,
                     selected = selected,
                     saved = emptySet(),
@@ -533,7 +534,8 @@ private fun SusfsRuleDialog(kind: String, original: String?, status: SusfsStatus
     var clone by remember { mutableStateOf(rule?.optBoolean("full_clone") ?: false) }
     var uid by remember { mutableIntStateOf(rule?.optInt("uid_scheme") ?: 0) }
     val cloneSupported = status.capabilities.fullClone
-    val valid = SusfsInputs.validPath(path) && (kind != "redirect" ||
+    val loopStorage = kind == "path" && looping && SusfsInputs.isLoopStoragePath(path)
+    val valid = !loopStorage && SusfsInputs.validPath(path) && (kind != "redirect" ||
         (SusfsInputs.validPath(destination) && destination != path &&
             uid in status.capabilities.redirectUidSchemes)) &&
         (kind != "kstat" || !clone || cloneSupported)
@@ -546,8 +548,9 @@ private fun SusfsRuleDialog(kind: String, original: String?, status: SusfsStatus
     }) {
         OutlinedTextField(path, { path = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(stringResource(R.string.susfs_path)) }, placeholder = { Text("/data/local/tmp/example") },
-            isError = path.isNotEmpty() && !SusfsInputs.validPath(path))
-        if (!SusfsInputs.validPath(path)) SusfsError(stringResource(R.string.susfs_path_invalid))
+            isError = loopStorage || (path.isNotEmpty() && !SusfsInputs.validPath(path)))
+        if (loopStorage) SusfsError(stringResource(R.string.susfs_loop_storage_invalid))
+        else if (!SusfsInputs.validPath(path)) SusfsError(stringResource(R.string.susfs_path_invalid))
         if (kind == "redirect") {
             OutlinedTextField(destination, { destination = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
                 label = { Text(stringResource(R.string.susfs_destination)) }, isError = destination.isNotEmpty() &&

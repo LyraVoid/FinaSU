@@ -37,6 +37,14 @@ class SusfsStatusTest {
         assertTrue(unknown.detected)
         assertFalse(unknown.supports("SUS_PATH"))
     }
+    @Test fun `SUS path UID candidate requires both path capability and daemon flag`() {
+        val base = """{"detection":{"status":"compatible","version":"v2.3.0","variant":"GKI","implementation":"builtin","features":["CONFIG_KSU_SUSFS_SUS_PATH"],"proc_nodes":[]},"management":"saved","automatic":false}"""
+        val advertised = base.dropLast(1) + """, "capabilities":{"sus_path_uid_filter_unconfirmed":true}}"""
+        assertFalse(SusfsStatus.parse(base).capabilities.susPathUidFilterUnconfirmed)
+        assertTrue(SusfsStatus.parse(advertised).capabilities.susPathUidFilterUnconfirmed)
+        assertFalse(SusfsStatus.parse(advertised.replace("compatible", "unknown_protocol")).capabilities.susPathUidFilterUnconfirmed)
+        assertFalse(SusfsStatus.parse(advertised.replace("SUSFS_SUS_PATH", "SUSFS_SUS_MAP")).capabilities.susPathUidFilterUnconfirmed)
+    }
     @Test fun `proc controls do not depend on the implementation label`() {
         val builtin = SusfsStatus(protocol = "compatible", implementation = "builtin", variant = "GKI", procNodes = listOf("susfs_kstat"))
         assertTrue(builtin.proc("susfs_kstat"))

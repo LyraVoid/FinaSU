@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">Añadir rutas de apps</string>
     <string name="susfs_app_path_hint">Ocultar los directorios de datos externos</string>
     <string name="susfs_app_path_selected">%1$d apps seleccionadas</string>
-    <string name="susfs_app_path_scope">Añade las rutas /sdcard y /data/media dentro de Android/data para cada app seleccionada.</string>
+    <string name="susfs_app_path_scope">Añade ambas rutas Android/data y el primer directorio cgroup del UID que exista para cada aplicación seleccionada.</string>
+    <string name="susfs_path_uid_title">Filtro UID de rutas SUS</string>
+    <string name="susfs_path_uid_hint">Solo las aplicaciones seleccionadas pueden ver las rutas SUS. Pulsa Aplicar para reemplazar la lista del kernel sin reiniciar. El informe indica si el kernel aceptó el comando.</string>
+    <string name="susfs_path_uid_clear">Vaciar la lista del filtro</string>
+    <string name="susfs_path_uid_clear_hint">Guarda una lista vacía. Al aplicarla, se ocultan las rutas SUS a todas las aplicaciones.</string>
+    <string name="susfs_path_uid_clear_from_settings">Para guardar una lista vacía, usa Vaciar la lista del filtro en los ajustes básicos.</string>
+    <string name="susfs_loop_storage_invalid">Las rutas en bucle no pueden empezar por /storage/ ni /sdcard/. Usa una regla de una sola vez.</string>
+    <string name="susfs_reset_config">Restablecer la configuración guardada</string>
+    <string name="susfs_reset_config_hint">Solo restablece la configuración SUSFS de FinaSU y desactiva la aplicación automática. Conserva las reglas del kernel y las configuraciones de terceros. Reinicia para cambiar o quitar reglas ya aplicadas.</string>
     <string name="susfs_batch_add">Agregar varias reglas</string>
     <string name="susfs_batch_hint">Introduzca una ruta absoluta por línea. Los archivos se guardan juntos después de que cada línea pasa la validación.</string>
     <string name="susfs_batch_redirect_hint">Ingrese un par de origen -&gt; destino por línea. Cada par utiliza el alcance de redireccionamiento seleccionado.</string>

@@ -4,6 +4,8 @@
 // Keep native C alignment, including the trailing error sentinel.
 use anyhow::{Result, bail};
 
+pub const CMD_SUSFS_SET_SUS_PATH_UID_FILTER: u32 = 0x0005_5554;
+
 #[repr(C)]
 pub struct Text<const N: usize> {
     pub text: [u8; N],

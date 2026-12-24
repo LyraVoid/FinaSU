@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">Dodaj ścieżki aplikacji</string>
     <string name="susfs_app_path_hint">Ukryj zewnętrzne katalogi danych</string>
     <string name="susfs_app_path_selected">Wybrano aplikacje: %1$d</string>
-    <string name="susfs_app_path_scope">Dodaje ścieżki /sdcard i /data/media w Android/data dla każdej wybranej aplikacji.</string>
+    <string name="susfs_app_path_scope">Dodaje obie ścieżki Android/data oraz pierwszy istniejący katalog cgroup UID każdej wybranej aplikacji.</string>
+    <string name="susfs_path_uid_title">Filtr UID ścieżek SUS</string>
+    <string name="susfs_path_uid_hint">Tylko wybrane aplikacje mogą widzieć ścieżki SUS. Użyj Zastosuj, by zastąpić listę jądra bez ponownego uruchamiania. Raport pokaże, czy jądro przyjęło polecenie.</string>
+    <string name="susfs_path_uid_clear">Wyczyść listę filtra</string>
+    <string name="susfs_path_uid_clear_hint">Zapisuje pustą listę. Po zastosowaniu ścieżki SUS będą ukryte przed wszystkimi aplikacjami.</string>
+    <string name="susfs_path_uid_clear_from_settings">Aby zapisać pustą listę, wybierz Wyczyść listę filtra w ustawieniach podstawowych.</string>
+    <string name="susfs_loop_storage_invalid">Ścieżki w pętli nie mogą zaczynać się od /storage/ ani /sdcard/. Użyj reguły jednorazowej.</string>
+    <string name="susfs_reset_config">Zresetuj zapisaną konfigurację</string>
+    <string name="susfs_reset_config_hint">Resetuje tylko konfigurację SUSFS zapisaną przez FinaSU i wyłącza automatyczne stosowanie. Reguły jądra i konfiguracje zewnętrzne pozostają. Uruchom ponownie, aby zmienić lub usunąć zastosowane reguły.</string>
     <string name="susfs_batch_add">Dodaj wiele reguł</string>
     <string name="susfs_batch_hint">Wprowadź jedną ścieżkę bezwzględną w każdym wierszu. Pliki są zapisywane razem po przejściu sprawdzania poprawności każdej linii.</string>
     <string name="susfs_batch_redirect_hint">Wprowadź jedną parę źródło -&gt; docelową w każdym wierszu. Każda para korzysta z wybranego zakresu przekierowań.</string>

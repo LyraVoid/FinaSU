@@ -50,11 +50,13 @@ pub fn operations(config: &Config) -> Result<BTreeMap<String, String>> {
     if let Some(value) = &config.settings.cmdline {
         ops.insert("cmdline".to_owned(), value.clone());
     }
-    if let Some(value) = &config.settings.priority_uid_filter {
-        ops.insert(
-            "priority_uid_filter".to_owned(),
-            serde_json::to_string(value)?,
-        );
+    for (key, value) in [
+        ("priority_uid_filter", &config.settings.priority_uid_filter),
+        ("sus_path_uid_filter", &config.settings.sus_path_uid_filter),
+    ] {
+        if let Some(value) = value {
+            ops.insert(key.to_owned(), serde_json::to_string(value)?);
+        }
     }
     for rule in &config.rules {
         let (kind, path) = match rule {
@@ -124,6 +126,30 @@ fn toggle(detection: &Detection, capability: &str, command: u32, enabled: bool) 
     )
 }
 
+pub(super) fn is_uid_filter(key: &str) -> bool {
+    matches!(key, "priority_uid_filter" | "sus_path_uid_filter")
+}
+
+fn uid_filter_payload(packages: &[String]) -> Box<abi::Text<65535>> {
+    let list = if packages.is_empty() {
+        ",".to_owned()
+    } else {
+        packages.join(",")
+    };
+    let mut payload = Box::<abi::Text<65535>>::new_uninit();
+    let mut payload = unsafe {
+        std::ptr::write_bytes(
+            payload.as_mut_ptr().cast::<u8>(),
+            0,
+            std::mem::size_of::<abi::Text<65535>>(),
+        );
+        payload.assume_init()
+    };
+    payload.err = 126;
+    payload.text[..list.len()].copy_from_slice(list.as_bytes());
+    payload
+}
+
 fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome> {
     match key {
         "hide_mounts" => toggle(
@@ -179,30 +205,26 @@ fn setting(config: &Config, detection: &Detection, key: &str) -> Result<Outcome>
             abi::call(0x0005_55b0, &mut payload);
             abi::checked(payload.err).map(|()| Outcome::Applied)
         }
-        "priority_uid_filter" => {
-            require(detection, "CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER")?;
-            let packages = config
-                .settings
-                .priority_uid_filter
-                .as_ref()
-                .ok_or_else(|| anyhow::anyhow!("Missing priority UID filter"))?;
-            let list = if packages.is_empty() {
-                ",".to_owned()
+        "priority_uid_filter" | "sus_path_uid_filter" => {
+            let (feature, command, packages) = if key == "priority_uid_filter" {
+                (
+                    "CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER",
+                    0x0006_0030,
+                    &config.settings.priority_uid_filter,
+                )
             } else {
-                packages.join(",")
+                (
+                    "CONFIG_KSU_SUSFS_SUS_PATH",
+                    abi::CMD_SUSFS_SET_SUS_PATH_UID_FILTER,
+                    &config.settings.sus_path_uid_filter,
+                )
             };
-            let mut payload = Box::<abi::Text<65535>>::new_uninit();
-            let mut payload = unsafe {
-                std::ptr::write_bytes(
-                    payload.as_mut_ptr().cast::<u8>(),
-                    0,
-                    std::mem::size_of::<abi::Text<65535>>(),
-                );
-                payload.assume_init()
-            };
-            payload.err = 126;
-            payload.text[..list.len()].copy_from_slice(list.as_bytes());
-            abi::call(0x0006_0030, payload.as_mut());
+            require(detection, feature)?;
+            let packages = packages
+                .as_ref()
+                .ok_or_else(|| anyhow::anyhow!("Missing {key}"))?;
+            let mut payload = uid_filter_payload(packages);
+            abi::call(command, payload.as_mut());
             abi::checked(payload.err).map(|()| Outcome::Applied)
         }
         _ if key.starts_with("module:") => proc_write(
@@ -394,7 +416,7 @@ fn apply_with_state(
         .retain(|key, skipped| desired.get(key) == Some(&skipped.value));
     state
         .applied
-        .retain(|key, _| key != "priority_uid_filter" || desired.contains_key(key));
+        .retain(|key, _| !is_uid_filter(key) || desired.contains_key(key));
     for key in state
         .applied
         .keys()
@@ -486,6 +508,9 @@ fn apply_with_state(
             Err(error) => {
                 state.uncertain.remove(key);
                 state.skipped.remove(key);
+                if key == "sus_path_uid_filter" {
+                    state.applied.remove(key);
+                }
                 state.failures.insert(key.clone(), error.to_string());
             }
         }
@@ -645,6 +670,80 @@ mod tests {
         );
         config.settings.priority_uid_filter = Some(Vec::new());
         assert_eq!(operations(&config).unwrap()["priority_uid_filter"], "[]");
+    }
+
+    #[test]
+    fn sus_path_filter_reports_unsupported_and_stops_without_writing() {
+        let key = "sus_path_uid_filter";
+        let mut config = Config::default();
+        assert!(!operations(&config).unwrap().contains_key(key));
+        config.settings.sus_path_uid_filter = Some(vec![]);
+        assert_eq!(operations(&config).unwrap()[key], "[]");
+        assert_eq!(
+            abi::string(&uid_filter_payload(&[]).text).as_deref(),
+            Some(",")
+        );
+        assert_eq!(
+            abi::string(&uid_filter_payload(&["a".into(), "b".into()]).text).as_deref(),
+            Some("a,b")
+        );
+        let reply = |text: &str| (0, Some(text.to_owned()));
+        let mut detection = super::super::classify(
+            &reply("v2.4.0"),
+            &reply("CONFIG_KSU_SUSFS_ENABLE_LOG"),
+            &reply("GKI"),
+        );
+        assert!(!super::super::capabilities(&detection).sus_path_uid_filter_unconfirmed);
+        assert!(
+            setting(&config, &detection, key)
+                .unwrap_err()
+                .to_string()
+                .contains("Capability unavailable")
+        );
+        detection.features.push("CONFIG_KSU_SUSFS_SUS_PATH".into());
+        assert!(super::super::capabilities(&detection).sus_path_uid_filter_unconfirmed);
+        let report = apply_with_state(
+            &config,
+            Stage::Live,
+            State::default(),
+            |_| Ok(()),
+            |_, _, _, _| abi::checked(uid_filter_payload(&[]).err).map(|()| Outcome::Applied),
+        )
+        .unwrap();
+        assert_eq!(report.status, "failed");
+        assert!(report.failures[key].contains("126"));
+        assert!(report.applied.is_empty());
+        let mut state = State::default();
+        state.applied.insert(key.into(), "[]".into());
+        config.settings.sus_path_uid_filter = Some(vec!["com.example.app".into()]);
+        let persisted = RefCell::new(State::default());
+        let report = apply_with_state(
+            &config,
+            Stage::Live,
+            state.clone(),
+            |state| {
+                *persisted.borrow_mut() = state.clone();
+                Ok(())
+            },
+            |_, _, _, _| bail!("kernel rejected the replacement"),
+        )
+        .unwrap();
+        assert_eq!(report.status, "failed");
+        assert!(!persisted.borrow().applied.contains_key(key));
+        config.settings.sus_path_uid_filter = None;
+        assert_eq!(
+            store::summarize(&state, &operations(&config).unwrap(), false),
+            "idle"
+        );
+        let report = apply_with_state(
+            &config,
+            Stage::Live,
+            state,
+            |_| Ok(()),
+            |_, _, _, _| panic!("unmanaged filter must not write to the kernel"),
+        )
+        .unwrap();
+        assert!(report.pending_reboot.is_empty());
     }
 
     #[test]

@@ -36,7 +36,15 @@
     <string name="susfs_app_path_add">添应用圣径</string>
     <string name="susfs_app_path_hint">隐匿应用之外部数据圣库</string>
     <string name="susfs_app_path_selected">已择 %1$d 个应用</string>
-    <string name="susfs_app_path_scope">为每个应用添 /sdcard 与 /data/media 下之 Android/data 路径。</string>
+    <string name="susfs_app_path_scope">为每个所选应用添两条 Android/data 径路与首个存在之 UID cgroup 目录。</string>
+    <string name="susfs_path_uid_title">SUS 径路 UID 结界</string>
+    <string name="susfs_path_uid_hint">唯所选应用可见 SUS 径路。蒙恩后即替换内核清单，无须重生；内核是否接受，见勘验回执。</string>
+    <string name="susfs_path_uid_clear">清空结界清单</string>
+    <string name="susfs_path_uid_clear_hint">保存空清单。蒙恩后，SUS 径路对所有应用隐匿。</string>
+    <string name="susfs_path_uid_clear_from_settings">欲保存空清单，请至基本设定选择「清空结界清单」。</string>
+    <string name="susfs_loop_storage_invalid">循环径路不得起于 /storage/ 或 /sdcard/，请用一次性规则。</string>
+    <string name="susfs_reset_config">重置已保存设定</string>
+    <string name="susfs_reset_config_hint">仅重置 FinaSU 所存之 SUSFS 设定，并解除自动蒙恩。内核既有规则及第三方设定照旧；更改或移除已施行之规则仍须重生。</string>
     <string name="susfs_batch_add">批量添加圣律焉</string>
     <string name="susfs_batch_hint">每行输入一个绝对圣径；所有行校验通过后一次性留存焉。</string>
     <string name="susfs_batch_redirect_hint">每行输入一对“源圣径 -&gt; 目标圣径”，所有圣律使用所选重定向范围焉。</string>
