@@ -25,6 +25,8 @@ You can hide the plugins, Superuser and modules entries, and you can show naviga
 ## Gestures and Icons
 
 - **Predictive back gesture**: asks the system for the predictive back animation.
+- **Swipe to switch pages**: when enabled, swipe left and right in the content area to switch top-level pages; off by default.
+- **Hide navigation labels**: when enabled, the bottom navigation shows icons only; on by default. Available in the COUI skin or automatic/bottom navigation modes.
 - **Custom bottom navigation icons**: choose a local image for each of the home, plugins, Superuser, modules and Settings entries.
 - **Layout variant**: choose a classic or M3E top bar for the plugins, Superuser and modules pages.
 

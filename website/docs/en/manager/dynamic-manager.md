@@ -109,6 +109,17 @@ Dynamic Manager configuration is written to `/data/adb/ksu/.dynamic_manager` and
 - re-signing produces a different certificate, and the old entry does not represent the new build;
 - the same package name or a higher version number does not replace checking the signature.
 
+## Version Compatibility Overrides
+
+For an authorized dynamic manager, App Profile shows a **Version compatibility** entry below the Dynamic Manager switch (the kernel must support the app ID authorization table, and the target must not be the primary Manager). It overrides the version information that app sees through `GET_INFO` and `GET_FULL_VERSION`:
+
+- **UAPI** and **Version code**: leave blank to use defaults; when set, valid values are `1–4294967295`.
+- **Full version**: a single-line string of up to 63 UTF-8 bytes; leave blank to follow the default.
+- Changing version information only affects the version fields that dynamic manager reads; it does not add capabilities the kernel actually supports.
+- Reinstalling the app, changing its signature or package name, or revoking that UID's authorization clears the override; other dynamic managers are unaffected.
+
+For scripted reads, `ksud dynamic compat <uid>` outputs JSON; to write, pass an object containing `revision` and `values` as the second argument.
+
 ## Inconsistent State
 
 ```mermaid

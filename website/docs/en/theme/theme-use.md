@@ -95,6 +95,15 @@ The downloader only checks the file size, the minimum length and the AES-CBC con
 
 ::::
 
+## Theme Preview
+
+The theme import confirmation dialog offers **Preview** so you can see the effect of the currently selected content before applying it.
+
+- The preview is an isolated page that renders the five top-level pages, home, plugins, Superuser, modules and Settings, using the current interface skin and navigation settings.
+- It only uses the theme content selected in the import dialog; wallpaper light/dark mode and day/night dim follow the theme settings as well.
+- The preview is a read-only render target: you cannot navigate or change settings inside it. Tap "Return to theme import" in the top-left corner to go back to the dialog.
+- Closing the preview does not import or apply the theme; applying still requires confirmation in the import dialog.
+
 ## Import a Theme
 
 :::: steps

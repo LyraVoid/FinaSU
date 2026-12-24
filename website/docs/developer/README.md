@@ -118,7 +118,7 @@ FinaSU
 ::::
 
 :::: field 内核接口
-@type `UAPI v6`
+@type `UAPI v7`
 修改 ioctl、结构体或 feature 时，必须同步内核、`ksud` 和 Manager JNI；旧长度与旧命令的兼容策略要单独设计。
 ::::
 

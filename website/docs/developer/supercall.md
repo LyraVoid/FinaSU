@@ -12,7 +12,7 @@ copyright:
 
 # SuperCall 与 UAPI
 
-<Badge text="UAPI v6" type="tip" /> <Badge text="权限先检查" type="warning" /> <Badge text="全链路同步" type="danger" />
+<Badge text="UAPI v7" type="tip" /> <Badge text="权限先检查" type="warning" /> <Badge text="全链路同步" type="danger" />
 
 SuperCall 是 FinaSU 内核驱动暴露给 `ksud` 与管理器 JNI 的 ioctl 接口。用户态不直接猜测内核地址：驱动安装一个匿名 inode 文件描述符，调用方对 FD 发 ioctl，==内核先检查调用者权限==，再解析固定布局的命令结构体。
 
@@ -119,10 +119,11 @@ flowchart TD
 | 诊断 | `GET_SULOG_FD`、`LOOKUP_SYMBOLS` | SU 日志流与内核符号解析 |
 | 动态管理器 | `SET_DYNAMIC_MANAGERS`、`GET_DYNAMIC_MANAGERS`、`SET_DYNAMIC_MANAGER_GRANTS` | 持久化候选与授权 UID |
 | 内核策略 | UTS View、NetIsolate 的 GET/SET/POLICY/EVENT | 内核态策略和事件流 |
+| 路径隐藏 | `PATH_HIDE` | 独立路径隐藏的规则更新、开关与状态查询 |
 
 ::::
 
-`GET_INFO` 返回的 capability flags 用于区分 LKM、受信管理器、late-load、PR 构建、Bundled、preinit 和 syscall Hook 类型。Hook 相关标志为 `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`、`KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` 与 `KSU_GET_INFO_FLAG_HOOK_READY`。两个类型位同时出现属于冲突；都缺失表示旧内核不支持该状态；类型已报告但 READY 未置位表示后端入口异常。客户端不得把缺失状态假定为 Inline，也不得自动回退。UAPI 版本是 `6`；feature ID 的当前最大值来自 `KSU_FEATURE_MAX`，不要在客户端硬编码旧的 5 或 6。
+`GET_INFO` 返回的 capability flags 用于区分 LKM、受信管理器、late-load、PR 构建、Bundled、preinit 和 syscall Hook 类型。Hook 相关标志为 `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`、`KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` 与 `KSU_GET_INFO_FLAG_HOOK_READY`。两个类型位同时出现属于冲突；都缺失表示旧内核不支持该状态；类型已报告但 READY 未置位表示后端入口异常。客户端不得把缺失状态假定为 Inline，也不得自动回退。UAPI 版本是 `7`；feature ID 的当前最大值来自 `KSU_FEATURE_MAX`，不要在客户端硬编码旧上限。
 
 ## 源码布局
 
@@ -191,6 +192,7 @@ FinaSU
 - 同一字段不能在多份头文件中手工维护出不同值；根 `uapi/` 是 Manager 镜像，不是第二套协议。
 - Feature 查询要区分“不支持”“支持但未启用”“已强制”和“当前值”，不要只返回一个布尔值。
 - 管理器身份检查依赖签名和包观察逻辑；不能把“安装了同名包”当作授权。
+- 与上游 KernelSU 共用的命令号（包括 23–25 号的 `CHECK_FASTBOOTD`、`GET_UID_POLICY_SNAPSHOT`、`GET_UID_POLICY_EVENT_FD`）保持上游方向与结构，供按上游接口编写的模块调用；FinaSU 扩展按不同方向或大小区分完整 ioctl 编码。
 
 ::: warning 不要绕过 `perm.c`
 

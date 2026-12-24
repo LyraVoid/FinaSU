@@ -34,6 +34,7 @@ copyright:
 | 不建立传统挂载记录就注入模块 | [NoMount](/builtin/nomount/) | VFS 驱动状态、当前 KMI、挂载模式 | 启动注入，规则可热操作 |
 | 给选定应用伪装 `uname` 信息 | [UTS View](/builtin/uts-view/) | 内核特性、SUSFS 是否接管 | 新启动的目标进程 |
 | 阻止选定应用建立新的网络连接 | [网络隔离](/builtin/net-isolate/) | 内核钩子、目标 UID、隔离模式 | 保存后立即更新规则 |
+| 让指定路径在目标应用中不可见 | [指定路径隐藏](/builtin/path-hide/) | 内核后端、SUSFS 优先级、App Profile | 应用后对目标进程访问生效 |
 | 使用已有 SUSFS 隐藏能力 | [SUSFS](/builtin/susfs/) | 内核源码集成或已加载的 SUSFS-LKM | 取决于当前实现 |
 
 :::
@@ -48,6 +49,7 @@ flowchart TD
     K --> Z["FolkZygisk"]
     K --> U["UTS View"]
     K --> N["网络隔离"]
+    K --> P["指定路径隐藏"]
 
     M --> B["内置 Magic Mount"]
     M --> MM["Metamodule"]
@@ -76,7 +78,7 @@ flowchart TD
 
 ### 内核功能
 
-**UTS View 与网络隔离** 通过内核钩子或内核特性工作。管理器能否编辑，取决于当前内核是否报告支持；保存成功也不等于目标进程已经采用新状态。
+**UTS View、网络隔离与指定路径隐藏** 通过内核钩子或内核特性工作。管理器能否编辑，取决于当前内核是否报告支持；保存成功也不等于目标进程已经采用新状态。
 
 ### 内核补丁与 LKM
 
@@ -167,6 +169,8 @@ UTS View 主要影响之后启动、且仍使用初始 UTS namespace 的进程�
 ├── sui/                        # Sui 状态与守护进程记录
 ├── uts_view.json               # UTS View 持久配置
 ├── netisolate.json             # 网络隔离持久配置
+├── path_hide.json              # 指定路径隐藏配置
+├── path_hide.runtime.json      # 指定路径隐藏应用结果
 ├── nomount_runtime             # NoMount 最近一次注入结果
 ├── nomount_uids                # NoMount 例外 UID
 └── finasu-susfs/               # SUSFS 对接配置与状态
@@ -202,7 +206,7 @@ UTS View 主要影响之后启动、且仍使用初始 UTS namespace 的进程�
 
 ## 能力边界
 
-- **内置能力不是隐身保证。** NoMount、SUSFS、UTS View 和网络隔离各自只处理一部分可观测面。
+- **内置能力不是隐身保证。** NoMount、SUSFS、UTS View、网络隔离和指定路径隐藏各自只处理一部分可观测面。
 - **Sui 不是无条件 Root。** 应用仍要连接 Sui 并取得逐应用权限。
 - **网络隔离不是系统级防火墙。** 它只约束选中的应用，且不保证切断已有连接。
 - **UTS View 不是完整设备指纹伪装。** 它处理 `uname` 字段，不改变系统属性、硬件证明或应用侧缓存。
@@ -220,6 +224,7 @@ UTS View 主要影响之后启动、且仍使用初始 UTS namespace 的进程�
 | [NoMount](/builtin/nomount/) | VFS 驱动、规则注入、例外 UID、热注入与回退边界 |
 | [UTS View](/builtin/uts-view/) | 六项 `uname` 字段、全局/选定范围、SUSFS 接管与观察日志 |
 | [网络隔离](/builtin/net-isolate/) | 三档模式、逐 UID 策略、私有网络/本地发现例外与拦截事件 |
+| [指定路径隐藏](/builtin/path-hide/) | 独立内核路径隐藏规则、生效前提、状态与 SUSFS 优先级 |
 | [SUSFS](/builtin/susfs/) | 内核源码集成、SUSFS-LKM、功能差距与使用边界 |
 
 :::

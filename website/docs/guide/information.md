@@ -240,6 +240,7 @@ FinaSU 保留 `su` 兼容层：符合条件的应用执行 `/system/bin/su` 时�
 | [FolkZygisk](/builtin/folkzygisk/) | 内置 Zygisk 引擎，在 Zygote 启动阶段注入 | 启用并重启 |
 | [Sui](/builtin/sui/) | Shizuku API 后端 | FinaSU 驱动与 Zygisk |
 | [SUSFS](/builtin/susfs/) | 隐藏与路径伪装能力接口 | 内核源码集成或已加载 SUSFS-LKM |
+| [指定路径隐藏](/builtin/path-hide/) | 让指定路径在目标应用中不可见的内核后端 | 内核支持路径隐藏 |
 
 :::
 

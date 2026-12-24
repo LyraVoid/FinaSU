@@ -21,6 +21,10 @@ On kernels with built-in SUSFS, availability depends on the patch shape: it work
 
 Removes Root and module-related records from the `/proc` mount view of ordinary apps and isolated processes. This capability is limited by the kernel build and runtime state; when it reports unavailable, do not keep toggling it.
 
+## Path Hiding
+
+Makes selected files, directories or subtrees appear not to exist to target apps, with up to 256 rules. It is not a replacement for SUSFS path rules: while SUSFS is running it takes priority and independent path hiding is blocked. See [Path Hiding](/en/builtin/path-hide/).
+
 ## AVC Log Spoofing
 
 Handles the target context in SELinux audit logs so the logs do not directly expose FinaSU-related objects. It does not hide every system difference, and it does not replace per-app module unmounting.

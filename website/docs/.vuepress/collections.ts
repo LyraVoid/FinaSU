@@ -378,6 +378,12 @@ export const docsSidebar: ThemeSidebarItem[] = [
         badge: { text: '谨慎', type: 'warning' },
       },
       {
+        text: '指定路径隐藏',
+        link: '/builtin/path-hide/',
+        icon: 'ri:folder-off-line',
+        badge: { text: '需内核', type: 'warning' },
+      },
+      {
         text: 'NoMount',
         link: '/builtin/nomount/',
         icon: 'ri:folder-forbid-line',
@@ -1145,6 +1151,12 @@ export const enDocsSidebar: ThemeSidebarItem[] = [
         link: '/en/builtin/net-isolate/',
         icon: 'ri:wifi-off-line',
         badge: { text: 'Caution', type: 'warning' },
+      },
+      {
+        text: 'Path Hiding',
+        link: '/en/builtin/path-hide/',
+        icon: 'ri:folder-off-line',
+        badge: { text: 'Kernel Required', type: 'warning' },
       },
       {
         text: 'NoMount',

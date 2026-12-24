@@ -145,6 +145,8 @@ flowchart TD
 
 When the page reports a fallback, read the warning and the [Folk Mount](/en/builtin/folk-mount/) description first. The configuration may still say NoMount while the built-in engine did the mounting this time; that does not mean the setting was not saved, but that this boot degraded.
 
+If a warning says old mounts or rules may still be active, reboot the device fully; a soft reboot cannot safely replace old mounts or rules already in the kernel. When this boot is recorded as `partial`, check the leftover paths and warning first, then reboot fully to verify.
+
 A successful NoMount driver load also requires API probing to pass. A load call returning, or a name appearing in `/proc/modules`, does not mean the driver can accept rules. Use this for the detailed state:
 
 ```sh

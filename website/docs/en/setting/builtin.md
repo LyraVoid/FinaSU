@@ -38,3 +38,7 @@ Lets selected apps see different kernel identity information, and it can also ap
 ## Network Isolation
 
 Prevents the selected apps from opening new internet connections. Established connections are not guaranteed to drop immediately, and system components and the process itself should not be added to the list by mistake. See [Network Isolation](/en/builtin/net-isolate/).
+
+## Path Hiding
+
+Hides selected files, directories or subtrees with an independent kernel backend. Non-root apps need "Unmount modules" in their App Profile, and SUSFS takes priority while running. See [Path Hiding](/en/builtin/path-hide/).

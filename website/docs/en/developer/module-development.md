@@ -301,6 +301,8 @@ Before developing a Metamodule, confirm:
 - It does not take over the same paths at the same time as an active NoMount injection backend.
 - There is a recovery path if uninstall or disable is interrupted halfway.
 - An update does not lose user configuration, other modules or the current mount state.
+- The Metamodule's `metamount.sh`, stage scripts and `metauninstall.sh` all return within the boot wait budget; on timeout `ksud` stops waiting and records a failure.
+- When the Metamodule directory carries a `remove` marker, its mount script and stage scripts are skipped.
 
 Regular feature modules do not need to become a Metamodule. Use one only when you really need to replace the shared install/mount flow.
 

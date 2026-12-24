@@ -203,7 +203,7 @@ Built-In 内核使用的 UAPI 必须同时提供给：
 - `userspace/ksud/src/ksu_uapi.rs` 与 `ksucalls.rs`。
 - Manager JNI 与 Kotlin 调用层。
 
-当前 `KERNEL_SU_UAPI_VERSION` 为 `6`。只改内核结构体而不更新用户态，可能导致请求长度、字段偏移或命令号不一致。`GET_INFO` 通过 `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`、`KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` 和 `KSU_GET_INFO_FLAG_HOOK_READY` 报告后端及注册状态。详细约束见 [SuperCall 与 UAPI](/developer/supercall/)。
+当前 `KERNEL_SU_UAPI_VERSION` 为 `7`。只改内核结构体而不更新用户态，可能导致请求长度、字段偏移或命令号不一致。`GET_INFO` 通过 `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`、`KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` 和 `KSU_GET_INFO_FLAG_HOOK_READY` 报告后端及注册状态。详细约束见 [SuperCall 与 UAPI](/developer/supercall/)。
 
 ## 版本字符串
 

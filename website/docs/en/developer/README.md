@@ -118,7 +118,7 @@ Plugin IDs are validated by the FinaSU plugin rules; the entry point defaults to
 ::::
 
 :::: field Kernel Interface
-@type `UAPI v6`
+@type `UAPI v7`
 When you change an ioctl, a struct or a feature, you must update the kernel, `ksud` and the Manager JNI together; compatibility for old lengths and old commands needs a separate design.
 ::::
 

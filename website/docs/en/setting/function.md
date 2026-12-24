@@ -35,6 +35,7 @@ flowchart TD
     G --> H["Zygisk modules"]
     G --> I["Sui<br/>Shizuku API backend"]
     A --> J["Kernel info spoofing / network isolation"]
+    A --> K["Path hiding"]
 ```
 
 ::: important A tappable switch does not mean the current kernel supports it
@@ -80,6 +81,17 @@ See [Custom Unmount Mountpoints](/en/setting/umount-paths/) for the full workflo
 Do not disable the whole module mount system first. Check whether that app's App Profile has "Unmount modules" enabled, then check the NoMount exception list to see whether the app needs to see injected content.
 
 :::
+
+### Path Hiding
+
+Uses the kernel backend to make selected files, directories or subtrees appear not to exist to target apps, with up to 256 absolute-path rules. It does not depend on SUSFS and does not change real mounts.
+
+- A non-root app needs "Unmount modules" enabled in its App Profile for the rules to apply.
+- While SUSFS is running it takes priority, and independent path hiding cannot be enabled or reapplied.
+- Kernel acceptance does not prove hiding is effective; verify access and directory listing from the target app.
+- When 32-bit compatibility hooks are unavailable, hiding applies to 64-bit processes only.
+
+See [Path Hiding](/en/builtin/path-hide/) for the rules, states and priority.
 
 ### Hide Mount Records
 

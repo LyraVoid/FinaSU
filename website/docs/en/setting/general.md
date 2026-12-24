@@ -27,6 +27,8 @@ Open the Manager → Settings → tap **General** in the first row.
 **Check for updates** controls whether the Manager checks for a new FinaSU version automatically after startup.
 
 - When on: the Manager requests release information while refreshing the home screen, and shows an available update entry when a newer version exists.
+- When an update exists, tapping the update card opens a dialog with the release notes and offers **Update in app** and **Open in browser**.
+- **Update in app** downloads the APK through the Manager, verifies the package name, version code, signature and device ABI, then installs it: directly when Root is available, otherwise through the system installer confirmation. The download uses GitHub download acceleration.
 - When off: this check is not started automatically, and the home screen does not show a version update card obtained from the automatic check.
 - A new version must still come from an official source with a consistent signature. Do not install an APK of unknown origin just because its version number is higher.
 
@@ -80,7 +82,7 @@ Updating the LKM needs a reboot before Root runs on the new driver.
 
 **GitHub download acceleration** sends the GitHub downloads the Manager starts through a public mirror, for networks where GitHub is slow or fails often. It is off by default.
 
-When it is on, four paths go through the mirror:
+When it is on, five paths go through the mirror:
 
 | Path | What is accelerated |
 | --- | --- |
@@ -88,10 +90,11 @@ When it is on, four paths go through the mirror:
 | Plugin store | Plugin packages |
 | Theme store | Theme packages and preview images |
 | Online module repository | Repository index and metadata |
+| In-app Manager update | The Manager APK |
 
-:::: warning Manager updates are not covered
+:::: warning "Open in browser" does not go through the Manager
 
-The "update available" card hands the APK URL to the system browser, so the download never goes through the Manager and this switch does not affect it. When updating the Manager is slow, handle it in the browser or at your system proxy.
+An in-app update downloads the APK through the Manager and uses this acceleration. Choosing "Open in browser" hands the download to the system browser, which does not go through the Manager, so this switch does not affect it; when the browser side is slow, handle it in the browser or at your system proxy.
 
 ::::
 

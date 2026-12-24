@@ -34,6 +34,14 @@ When enabled, the bottom or side navigation shows:
 
 A badge is only a status hint. Hiding the plugins, superuser or modules entry does not delete the matching data.
 
+### Swipe to Switch Pages
+
+When enabled, you can swipe left and right in the content area to switch top-level pages; it is off by default. When off, only the navigation bar switches pages.
+
+### Hide Navigation Labels
+
+When enabled, the bottom navigation bar shows icons only without entry titles; it is on by default. The switch appears in the COUI skin or the automatic/bottom navigation modes, and the entry name remains available as an accessibility description after labels are hidden.
+
 ### Predictive Back Gesture
 
 This option is only shown on Android 14 and above. When enabled, the Manager turns on the system predictive back animation, so the back gesture provides a preview before switching pages.
@@ -201,7 +209,7 @@ The switch stays on and is greyed out. A full reboot loses the current jailbreak
 
 ::: field Limits
 @type `Not a cure-all`
-A soft reboot does not replace the Linux kernel, the boot image or drivers that are already loaded. Updating drivers and security settings may still require a full reboot.
+A soft reboot does not replace the Linux kernel, the boot image or drivers that are already loaded. Updating drivers and security settings may still require a full reboot. If the Manager says old mounts or rules may still be active, a soft reboot cannot safely replace them and a full reboot is required.
 :::
 
 ::::

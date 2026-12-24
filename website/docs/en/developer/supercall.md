@@ -12,7 +12,7 @@ copyright:
 
 # SuperCall & UAPI
 
-<Badge text="UAPI v6" type="tip" /> <Badge text="Permissions first" type="warning" /> <Badge text="Sync the whole chain" type="danger" />
+<Badge text="UAPI v7" type="tip" /> <Badge text="Permissions first" type="warning" /> <Badge text="Sync the whole chain" type="danger" />
 
 SuperCall is the ioctl interface that the FinaSU kernel driver exposes to `ksud` and the Manager JNI. Userspace does not guess kernel addresses: the driver installs an anonymous inode file descriptor, the caller sends ioctls on that FD, and ==the kernel checks the caller's permissions first== before parsing the fixed-layout command struct.
 
@@ -119,10 +119,11 @@ The permission helpers are defined in `kernel/supercall/perm.c`:
 | Diagnostics | `GET_SULOG_FD`, `LOOKUP_SYMBOLS` | SU log stream and kernel symbol resolution |
 | Dynamic Manager | `SET_DYNAMIC_MANAGERS`, `GET_DYNAMIC_MANAGERS`, `SET_DYNAMIC_MANAGER_GRANTS` | persist candidates and authorized UIDs |
 | Kernel Policy | GET/SET/POLICY/EVENT for UTS View and NetIsolate | kernel-side policy and event streams |
+| Path Hiding | `PATH_HIDE` | rule updates, switch and status queries for independent path hiding |
 
 ::::
 
-The capability flags returned by `GET_INFO` distinguish LKM, trusted Manager, late-load, PR builds, Bundled, preinit and the syscall hook type. The hook flags are `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`, `KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` and `KSU_GET_INFO_FLAG_HOOK_READY`. Both type bits together are a conflict; neither bit means the old kernel cannot report the state; a reported type without READY means the backend entry point is abnormal. Clients must not assume that a missing state means Inline, and must not fall back automatically. The UAPI version is `6`; the current maximum feature ID comes from `KSU_FEATURE_MAX`, so do not hardcode an older 5 or 6 on the client side.
+The capability flags returned by `GET_INFO` distinguish LKM, trusted Manager, late-load, PR builds, Bundled, preinit and the syscall hook type. The hook flags are `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`, `KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` and `KSU_GET_INFO_FLAG_HOOK_READY`. Both type bits together are a conflict; neither bit means the old kernel cannot report the state; a reported type without READY means the backend entry point is abnormal. Clients must not assume that a missing state means Inline, and must not fall back automatically. The UAPI version is `7`; the current maximum feature ID comes from `KSU_FEATURE_MAX`, so do not hardcode an old limit on the client side.
 
 ## Source Layout
 
@@ -191,6 +192,7 @@ FinaSU
 - The same field must not be maintained by hand in multiple headers with different values; the root `uapi/` is the Manager mirror, not a second protocol.
 - A feature query must distinguish "not supported", "supported but disabled", "enforced" and "current value"; do not return a single boolean.
 - Manager identity checks rely on signature and package observation; never treat an installed package with the same name as authorization.
+- Command numbers shared with upstream KernelSU (including 23–25 for `CHECK_FASTBOOTD`, `GET_UID_POLICY_SNAPSHOT` and `GET_UID_POLICY_EVENT_FD`) keep upstream directions and structs so modules built against upstream interfaces keep working; FinaSU extensions are distinguished by full ioctl encoding through different directions or sizes.
 
 ::: warning Do Not Bypass `perm.c`
 

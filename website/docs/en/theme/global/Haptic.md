@@ -41,6 +41,8 @@ The Manager creates one single vibration of about 30 ms:
 
 So the same 50% strength may feel different on different phones. Hardware amplitude capability, system haptic policy and power saving settings all affect the result.
 
+Dragging horizontally across the COUI navigation bar to switch entries triggers the system `CLOCK_TICK` haptic when crossing into a new entry. It uses the system haptic channel and is not controlled by the touch vibration switch or strength slider here.
+
 ## Why It Is Not in the Theme Package
 
 The theme import interface states explicitly that the boot sound and vibration remain device settings. The FinaSU `.fpt` export mapping has no vibration fields and no vibration resource files, so:

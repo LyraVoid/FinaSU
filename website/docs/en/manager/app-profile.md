@@ -153,6 +153,8 @@ When you turn the switch on, the Manager extracts the signing certificate size a
 - new kernels that support an app ID authorization table revoke only that UID's management permission and keep the registered signature;
 - older kernels without separate revocation delete the whole signature registration.
 
+For an authorized dynamic manager, **Version compatibility** also appears below the switch. It overrides the UAPI, version code and full version that app reads through kernel interfaces; it does not add kernel capabilities and does not affect other managers. See [Dynamic Manager](/en/manager/dynamic-manager/#version-compatibility-overrides) for fields and boundaries.
+
 ::: danger Dynamic Manager is highly privileged
 
 A Dynamic Manager can manage kernel Root. Do not authorize it just because the package name looks the same. After an upgrade, a re-sign, or a switch to a different build, verify it again. See [Dynamic Manager](/en/manager/dynamic-manager/).

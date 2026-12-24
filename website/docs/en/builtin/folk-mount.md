@@ -148,8 +148,14 @@ The following cases make this boot switch to the built-in Magic Mount:
 
 - The current build has no NoMount driver matching the KMI, and the kernel has no built-in support either.
 - Driver loading fails, or the API still does not respond after loading.
-- The previous NoMount injection stage was abnormally interrupted, so the same path is conservatively not repeated.
-- Rule publishing fails.
+- The previous NoMount injection stage was abnormally interrupted, so the same path is conservatively not repeated; it falls back only after confirming NoMount was cleaned up or no old rules existed.
+- Rule publishing fails and the old NoMount rules are confirmed cleared.
+
+::: warning When Old Rules May Remain It Does Not Silently Stack
+
+If NoMount rules from the previous boot may still be active in the kernel, this boot does not stack the built-in mount on top. The Manager records `partial`, keeps a warning and says a full reboot is required; a soft reboot cannot safely replace those old mounts or rules.
+
+:::
 
 When NoMount has already taken over injection in another module, the built-in backend stands down and will not compete with another program writing rules.
 
@@ -168,7 +174,7 @@ The built-in Magic Mount and NoMount differ in their default logic for "which ap
 | `mounting` | The provider is executing | Wait for boot to finish, do not trigger it again |
 | `mounted` | At least one target has been published | Check the target modules and scope |
 | `noop` | The provider finished but had no targets or scripts | Check module markers, `system/` and metamodule scripts |
-| `partial` | Some targets were published, but a later step failed or rollback was incomplete | Look at errors and leftover paths first, then reboot to verify |
+| `partial` | Some targets were published, but a later step failed or rollback was incomplete | Look at errors and leftover paths first; reboot fully before verifying if old mounts or rules may remain |
 | `failed` | The provider failed | Check the error text and the corresponding backend state |
 | `disabled` | Configured as mounting off | This is the expected state |
 | `skipped` | Skipped because of Magisk, safe mode or a UAPI check | Do not disable modules to guess at the fault |
@@ -179,8 +185,10 @@ The page also shows:
 
 - **Provider for this boot**: `builtin`, `metamodule`, `nomount` or `none`.
 - **Target count**: built-in and NoMount can count published targets; when a metamodule is a black box, no count is fabricated.
-- **warning**: for example the built-in engine was used to complete mounting after NoMount failed.
+- **warning**: for example the built-in engine was used to complete mounting after NoMount failed, or old mounts may still be active and a full reboot is required.
 - **error**: the reason a configuration file, module traversal or provider execution failed.
+
+Partial mounts and interrupted steps are persisted. When a warning says old mounts or rules may still be active, reboot the device fully before verifying; a soft reboot does not replace old mounts or rules already in the kernel. To retry explicitly, select the current provider again in Folk Mount to write the configuration, then reboot fully.
 
 :::: collapse accordion
 

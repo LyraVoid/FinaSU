@@ -203,7 +203,7 @@ The UAPI used by a Built-In kernel must be provided to all of these at the same 
 - `userspace/ksud/src/ksu_uapi.rs` and `ksucalls.rs`.
 - The Manager JNI and the Kotlin call layer.
 
-The current `KERNEL_SU_UAPI_VERSION` is `6`. Changing only the kernel structs without updating userspace can desynchronize request lengths, field offsets or command numbers. `GET_INFO` reports the backend and its registration state through `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`, `KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` and `KSU_GET_INFO_FLAG_HOOK_READY`. See [SuperCall & UAPI](/en/developer/supercall/) for the detailed constraints.
+The current `KERNEL_SU_UAPI_VERSION` is `7`. Changing only the kernel structs without updating userspace can desynchronize request lengths, field offsets or command numbers. `GET_INFO` reports the backend and its registration state through `KSU_GET_INFO_FLAG_HOOK_TRACEPOINT`, `KSU_GET_INFO_FLAG_HOOK_SUSFS_INLINE` and `KSU_GET_INFO_FLAG_HOOK_READY`. See [SuperCall & UAPI](/en/developer/supercall/) for the detailed constraints.
 
 ## Version String
 

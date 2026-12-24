@@ -103,15 +103,18 @@ The Manager checks for updates after boot by default. With **Settings → Genera
 
    When the Manager finds a new version it shows the version number and the notes. Confirm that the release targets the current deployment and does not require switching the kernel first.
 
-3. **Download the official APK**
+3. **Choose how to update**
 
-   The update card opens the download address in a browser. Use only the APK from the official FinaSU release page; do not mix in Managers from unknown sources or so-called "enhanced" builds.
+   The update dialog shows the version and release notes and offers **Update in app** and **Open in browser**:
 
-   The system browser performs this step, so it does not go through the Manager and "Settings → General → GitHub download acceleration" does not apply to it; when GitHub is slow here, handle it in the browser or at your system proxy.
+   - **Update in app**: the Manager downloads the official APK, using GitHub download acceleration when enabled, and verifies the package name, version code, signature and device ABI before installing. When Root is available it installs directly; otherwise it submits to the system installer for your confirmation.
+   - **Open in browser**: hands the official release download URL to the system browser so you can install it manually. This path bypasses the Manager and is not affected by GitHub download acceleration.
 
-4. **Install over the existing app**
+   Use only the APK from the official FinaSU release page; do not mix in Managers from unknown sources or so-called "enhanced" builds.
 
-   Android only allows an APK with the same signature to install over the existing app. If the signature differs, the old Manager must be uninstalled first, and whether the kernel accepts the new Manager also depends on the certificates it trusts.
+4. **Finish installing**
+
+   Android only allows an APK with the same signature to install over the existing app. The in-app update checks the signature and version before installing and refuses on a failed check; if the signature differs, the old Manager must be uninstalled first, and whether the kernel accepts the new Manager also depends on the certificates it trusts.
 
 5. **Continue according to the deployment**
 

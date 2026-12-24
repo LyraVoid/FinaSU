@@ -34,6 +34,7 @@ The word "built-in" here describes that the feature ships with FinaSU. It is not
 | Inject modules without creating traditional mount records | [NoMount](/en/builtin/nomount/) | VFS driver state, current KMI, mount mode | Injected at boot, rules can be changed while running |
 | Spoof `uname` information for selected apps | [UTS View](/en/builtin/uts-view/) | Kernel features, whether SUSFS has taken over | Newly started target processes |
 | Block selected apps from opening new network connections | [Network Isolation](/en/builtin/net-isolate/) | Kernel hooks, target UID, isolation mode | Rules update immediately after saving |
+| Make selected paths invisible to target apps | [Path Hiding](/en/builtin/path-hide/) | Kernel backend, SUSFS priority, App Profile | Takes effect on target process access after applying |
 | Use existing SUSFS hiding capabilities | [SUSFS](/en/builtin/susfs/) | Kernel source integration or a loaded SUSFS-LKM | Depends on the current implementation |
 
 :::
@@ -48,6 +49,7 @@ flowchart TD
     K --> Z["FolkZygisk"]
     K --> U["UTS View"]
     K --> N["Network Isolation"]
+    K --> P["Path Hiding"]
 
     M --> B["Built-in Magic Mount"]
     M --> MM["Metamodule"]
@@ -76,7 +78,7 @@ Solid lines in the diagram mean FinaSU provides or drives the capability directl
 
 ### Kernel Features
 
-**UTS View and Network Isolation** work through kernel hooks or kernel features. Whether the Manager can edit them depends on whether the current kernel reports support; a successful save also does not mean the target process has already adopted the new state.
+**UTS View, Network Isolation and Path Hiding** work through kernel hooks or kernel features. Whether the Manager can edit them depends on whether the current kernel reports support; a successful save also does not mean the target process has already adopted the new state.
 
 ### Kernel Patches and LKMs
 
@@ -167,6 +169,8 @@ Different features use different verification standards. For example FolkZygisk 
 ├── sui/                        # Sui state and daemon records
 ├── uts_view.json               # UTS View persistent configuration
 ├── netisolate.json             # Network Isolation persistent configuration
+├── path_hide.json              # Path Hiding configuration
+├── path_hide.runtime.json      # Path Hiding apply result
 ├── nomount_runtime             # last NoMount injection result
 ├── nomount_uids                # NoMount exception UIDs
 └── finasu-susfs/               # SUSFS integration configuration and state
@@ -202,7 +206,7 @@ These files are for diagnostics, not manual configuration entry points. Editing 
 
 ## Capability Boundaries
 
-- **Built-in capabilities are not a hiding guarantee.** NoMount, SUSFS, UTS View and Network Isolation each cover only part of the observable surface.
+- **Built-in capabilities are not a hiding guarantee.** NoMount, SUSFS, UTS View, Network Isolation and Path Hiding each cover only part of the observable surface.
 - **Sui is not unconditional Root.** Apps still need to connect to Sui and obtain per-app permission.
 - **Network Isolation is not a system-level firewall.** It only constrains selected apps, and it does not guarantee that existing connections are cut.
 - **UTS View is not a complete device fingerprint spoof.** It handles `uname` fields and does not change system properties, hardware attestation or app-side caches.
@@ -220,6 +224,7 @@ These files are for diagnostics, not manual configuration entry points. Editing 
 | [NoMount](/en/builtin/nomount/) | VFS driver, rule injection, exception UIDs, hot injection and fallback boundaries |
 | [UTS View](/en/builtin/uts-view/) | Six `uname` fields, global/selected scope, SUSFS takeover and observation log |
 | [Network Isolation](/en/builtin/net-isolate/) | Three modes, per-UID policy, private network/local discovery exceptions and blocked events |
+| [Path Hiding](/en/builtin/path-hide/) | Independent kernel path hiding rules, requirements, states and SUSFS priority |
 | [SUSFS](/en/builtin/susfs/) | Kernel source integration, SUSFS-LKM, feature gaps and usage boundaries |
 
 :::

@@ -238,6 +238,7 @@ A Metamodule is a special module that declares `metamodule=1` in `module.prop`. 
 | [FolkZygisk](/en/builtin/folkzygisk/) | Built-in Zygisk engine that injects during the Zygote startup stage | Enabled and rebooted |
 | [Sui](/en/builtin/sui/) | Shizuku API backend | FinaSU driver and Zygisk |
 | [SUSFS](/en/builtin/susfs/) | Interface for hiding and path spoofing capabilities | Source integration or an already loaded SUSFS-LKM |
+| [Path Hiding](/en/builtin/path-hide/) | Kernel backend that makes selected paths invisible to target apps | Kernel path hiding support |
 
 :::
 
