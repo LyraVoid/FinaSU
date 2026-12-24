@@ -216,11 +216,8 @@ static struct ksu_lsm_hook ph_inode_readlink_hook =
     KSU_LSM_HOOK_INIT(inode_readlink, "selinux_inode_readlink", ph_inode_readlink, 0, .keep_original = true);
 
 static struct ksu_lsm_hook *const ph_lsm_hooks[] = {
-    &ph_inode_permission_hook,
-    &ph_inode_getattr_hook,
-    &ph_file_open_hook,
-    &ph_inode_follow_link_hook,
-    &ph_inode_readlink_hook,
+    &ph_inode_permission_hook,  &ph_inode_getattr_hook,  &ph_file_open_hook,
+    &ph_inode_follow_link_hook, &ph_inode_readlink_hook,
 };
 
 static int __nocfi ph_inode_permission(struct inode *inode, int mask)
@@ -334,8 +331,7 @@ static int ph_validate_path(const char *path, size_t len)
 
             if (!clen)
                 return -EINVAL;
-            if ((clen == 1 && path[start] == '.') ||
-                (clen == 2 && path[start] == '.' && path[start + 1] == '.'))
+            if ((clen == 1 && path[start] == '.') || (clen == 2 && path[start] == '.' && path[start + 1] == '.'))
                 return -EINVAL;
         }
         start = i + 1;
@@ -581,8 +577,7 @@ static int ph_clear_rules_locked(void)
     return 0;
 }
 
-static bool ph_rule_matches_set(struct ph_rule_set *set, struct file *dir, const char *name, int name_len,
-                                u64 ino)
+static bool ph_rule_matches_set(struct ph_rule_set *set, struct file *dir, const char *name, int name_len, u64 ino)
 {
     struct inode *parent;
     struct dentry *dentry;
@@ -696,8 +691,7 @@ static bool ph_path_is_marked(int dfd, const char __user *filename, const struct
     unsigned int lookup = 0;
     int ret;
 
-    if (!(how->flags & O_NOFOLLOW) &&
-        (how->flags & (O_CREAT | O_EXCL)) != (O_CREAT | O_EXCL))
+    if (!(how->flags & O_NOFOLLOW) && (how->flags & (O_CREAT | O_EXCL)) != (O_CREAT | O_EXCL))
         lookup |= LOOKUP_FOLLOW;
     if (how->flags & O_DIRECTORY)
         lookup |= LOOKUP_DIRECTORY;
@@ -739,8 +733,8 @@ static long __nocfi ph_open_common(const struct pt_regs *regs, syscall_fn_t orig
     int ret;
 
     if (!static_branch_unlikely(&ph_key) || !rcu_access_pointer(ph_active) || !ph_should_hide_current() ||
-        !ph_open_build_flags || !ph_open_do_filp || !ph_open_getname ||
-        !ph_open_get_unused_fd || !ph_open_put_unused_fd || !ph_open_fd_install)
+        !ph_open_build_flags || !ph_open_do_filp || !ph_open_getname || !ph_open_get_unused_fd ||
+        !ph_open_put_unused_fd || !ph_open_fd_install)
         return original(regs);
 
     if (variant == PH_OPEN_VARIANT_OPEN) {
@@ -847,12 +841,11 @@ static int ph_put_dirent_off(struct ph_dirent_ctx *dctx, unsigned int record_off
 
 static bool ph_dirent_valid(const char *name, int name_len)
 {
-    return name_len > 0 && name_len <= NAME_MAX &&
-           !memchr(name, '\0', name_len) && !memchr(name, '/', name_len);
+    return name_len > 0 && name_len <= NAME_MAX && !memchr(name, '\0', name_len) && !memchr(name, '/', name_len);
 }
 
-static bool ph_emit_dirent(struct ph_dirent_ctx *dctx, const char *name, int name_len, loff_t offset,
-                           u64 ino, unsigned int d_type)
+static bool ph_emit_dirent(struct ph_dirent_ctx *dctx, const char *name, int name_len, loff_t offset, u64 ino,
+                           unsigned int d_type)
 {
     unsigned int hdr_len;
     unsigned int reclen;
@@ -957,8 +950,8 @@ static bool ph_preserved_dirent_filter(struct file *dir, u64 ino)
 #endif
 }
 
-static bool ph_filldir_continue(struct ph_dirent_ctx *dctx, const char *name, int name_len, loff_t offset,
-                                u64 ino, unsigned int d_type)
+static bool ph_filldir_continue(struct ph_dirent_ctx *dctx, const char *name, int name_len, loff_t offset, u64 ino,
+                                unsigned int d_type)
 {
     if (!ph_dirent_valid(name, name_len)) {
         dctx->error = -EINVAL;
@@ -1048,8 +1041,7 @@ static long __nocfi ph_getdents_common(const struct pt_regs *regs, syscall_fn_t 
 static void ph_init_syscall_hooks(void)
 {
     static const char *const native_ni_names[] = { PH_NI_NATIVE };
-    syscall_fn_t ni_native =
-        (syscall_fn_t)ksu_resolve_symbol_for_functable_hook(native_ni_names[0]);
+    syscall_fn_t ni_native = (syscall_fn_t)ksu_resolve_symbol_for_functable_hook(native_ni_names[0]);
     syscall_fn_t *native = ksu_syscall_table;
 
     ph_sys_hooks[PH_SYS_OPENAT] = (struct ph_sys_hook){
@@ -1072,10 +1064,8 @@ static void ph_init_syscall_hooks(void)
     };
 #ifdef PH_COMPAT_TABLE_NAME
     {
-        syscall_fn_t *compat =
-            (syscall_fn_t *)ksu_resolve_symbol_for_functable_hook(PH_COMPAT_TABLE_NAME);
-        syscall_fn_t ni_compat =
-            (syscall_fn_t)ksu_resolve_symbol_for_functable_hook(PH_NI_COMPAT);
+        syscall_fn_t *compat = (syscall_fn_t *)ksu_resolve_symbol_for_functable_hook(PH_COMPAT_TABLE_NAME);
+        syscall_fn_t ni_compat = (syscall_fn_t)ksu_resolve_symbol_for_functable_hook(PH_NI_COMPAT);
 
         ph_sys_hooks[PH_SYS_COMPAT_OPEN] = (struct ph_sys_hook){
             .table = compat,
@@ -1196,6 +1186,7 @@ static const char *const ph_syscall_entry_names[PH_SYS_HOOK_COUNT] = {
 static int ph_install_syscalls_locked(void)
 {
     int error = 0;
+    int cleanup;
     unsigned int i;
 
     for (i = 0; i < PH_SYS_HOOK_COUNT; i++) {
@@ -1234,8 +1225,7 @@ static int ph_install_syscalls_locked(void)
         WRITE_ONCE(hook->original, original);
         smp_wmb();
         replacement = hook->replacement;
-        if (ksu_patch_text(&hook->table[hook->nr], &replacement, sizeof(replacement),
-                           KSU_PATCH_TEXT_FLUSH_DCACHE)) {
+        if (ksu_patch_text(&hook->table[hook->nr], &replacement, sizeof(replacement), KSU_PATCH_TEXT_FLUSH_DCACHE)) {
             pr_err("path_hide: failed to patch syscall slot %d\n", hook->nr);
             error = -EIO;
             goto fail;
@@ -1244,11 +1234,8 @@ static int ph_install_syscalls_locked(void)
     }
     return 0;
 fail:
-    {
-        int cleanup = ph_uninstall_syscalls_locked();
-
-        return error ?: cleanup;
-    }
+    cleanup = ph_uninstall_syscalls_locked();
+    return error ?: cleanup;
 }
 
 static int ph_enable_locked(void)
@@ -1301,11 +1288,8 @@ static int ph_disable_locked(void)
 static bool ph_resolve_lsm_targets(void)
 {
     static const char *const names[] = {
-        "selinux_inode_permission",
-        "selinux_inode_getattr",
-        "selinux_file_open",
-        "selinux_inode_follow_link",
-        "selinux_inode_readlink",
+        "selinux_inode_permission",  "selinux_inode_getattr",  "selinux_file_open",
+        "selinux_inode_follow_link", "selinux_inode_readlink",
     };
     unsigned int i;
 
