@@ -506,7 +506,11 @@ static sel_open_handle_status_fn orig_sel_open_handle_status, *sel_open_handle_s
 static bool status_hook_installed;
 static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
 {
-    if (current_uid().val >= 10000 && READ_ONCE(ksu_selinux_hide_running)) {
+    int ret = orig_sel_open_handle_status(inode, filp);
+    if (ret)
+        return ret;
+
+    if (likely(current_uid().val >= 10000 && READ_ONCE(ksu_selinux_hide_running))) {
         void *data = fake_status;
         if (data) {
             filp->private_data = data;
@@ -514,11 +518,10 @@ static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
         }
     }
 
-    int ret = orig_sel_open_handle_status(inode, filp);
-    if (static_branch_unlikely(&fake_status_initialize_key) && !ret && !fake_status) {
+    if (static_branch_unlikely(&fake_status_initialize_key) && !fake_status) {
         initialize_fake_status();
     }
-    return ret;
+    return 0;
 }
 
 static int __maybe_unused hook_selinux_status_open();
