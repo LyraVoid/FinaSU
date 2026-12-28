@@ -12,5 +12,7 @@ or directory is deleted and recreated at the same path, reapply the rule.
 
 ## SUSFS priority
 
-While SUSFS is running, independent path hiding cannot be enabled or reapplied,
+When a kernel is built with `CONFIG_KSU_SUSFS_SUS_PATH=y`, the independent path
+hiding backend is not compiled and SUSFS handles path hiding. On other kernels,
+while SUSFS is running, independent path hiding cannot be enabled or reapplied,
 and saved rules are not applied at boot. You can still edit or clear saved rules.

@@ -32,7 +32,7 @@ All of the following must hold:
 
 | Check | Where to verify it |
 | --- | --- |
-| The current kernel provides the path hiding backend | The page does not say path hiding is unsupported |
+| The current kernel provides the path hiding backend and is not built with `CONFIG_KSU_SUSFS_SUS_PATH` | The page does not say path hiding is unsupported; with that build option, [SUSFS](/en/builtin/susfs/) handles path hiding |
 | The target non-root app has "Unmount modules" enabled in its App Profile | [App Profile](/en/manager/app-profile/); "Unmount modules by default" decides when no override exists |
 | SUSFS is not running | A **Blocked** state means SUSFS takes priority |
 | The target process is 64-bit, or the kernel provides 32-bit compatibility hooks | A page note says 32-bit compatibility hooks are unavailable, hiding applies to 64-bit processes only |
@@ -68,7 +68,7 @@ Enabling, adding, editing or removing a path first saves the configuration and t
 | **Saved; waiting for reboot** | The kernel cannot replace or turn off the old rules right now | Reboot the device fully and check again |
 | **Blocked** | SUSFS is running and takes priority over independent path hiding | Stop SUSFS, or use SUSFS path rules |
 | **Failed** | A configuration or kernel operation returned an error | Read the per-path error; fix the path and retry |
-| **Unavailable** | The current kernel does not provide the path hiding interface | Upgrade to a kernel or package that includes it |
+| **Unavailable** | The current kernel does not provide the path hiding interface, or was built with `CONFIG_KSU_SUSFS_SUS_PATH` | Use SUSFS path rules, or a kernel or package that includes the independent backend |
 
 :::
 
@@ -84,9 +84,9 @@ At boot, `ksud` applies the saved configuration after the module mount stage; if
 
 ## SUSFS Priority
 
-While SUSFS is running, independent path hiding cannot be enabled or reapplied, and saved rules are not applied at boot. You can still edit or clear the saved paths.
+A kernel built with `CONFIG_KSU_SUSFS_SUS_PATH=y` does not compile the independent path hiding backend. The page reports it as blocked or unavailable, and independent path hiding stays unavailable even after stopping SUSFS; SUSFS handles path hiding. On other kernels, while SUSFS is running, independent path hiding cannot be enabled or reapplied, and saved rules are not applied at boot. You can still edit or clear the saved paths.
 
-When both provide path hiding, SUSFS handles it to keep two sets of kernel hooks from rewriting the same paths. To use independent path hiding, stop SUSFS and reboot first; see [SUSFS](/en/builtin/susfs/).
+When both provide path hiding, SUSFS handles it to keep two sets of kernel hooks from rewriting the same paths. On kernels that include the independent backend, stop SUSFS and reboot first to use independent path hiding; see [SUSFS](/en/builtin/susfs/).
 
 ## Boundaries
 

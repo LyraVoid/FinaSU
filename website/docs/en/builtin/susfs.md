@@ -122,7 +122,7 @@ The **SUS path UID filter** in Basic settings limits which apps can see paths ma
 - **Loop path limit**: a path rule with "repeat for new app processes" cannot start with `/storage/` or `/sdcard/`. Use a one-time rule for these paths instead; the page rejects saving and explains why.
 - **Reset saved configuration**: **Reset saved configuration** on the Overview page clears only the SUSFS configuration saved by FinaSU and turns off automatic application at boot. It does not clear existing kernel rules or third-party configuration. Modifying or removing already applied rules still requires a reboot.
 - **Post-mount kstat retry**: a failed kstat update in the post-mount stage is retried once automatically; if it still fails, the receipt records the failure instead of retrying indefinitely.
-- **Relation to independent path hiding**: while SUSFS is running it takes priority for path hiding. FinaSU's [Path Hiding](/en/builtin/path-hide/) cannot be enabled or reapplied, and saved rules are not applied at boot.
+- **Relation to independent path hiding**: a kernel built with `CONFIG_KSU_SUSFS_SUS_PATH=y` does not compile the independent path hiding backend, and SUSFS handles path hiding. On other kernels, while SUSFS is running it takes priority for path hiding: FinaSU's [Path Hiding](/en/builtin/path-hide/) cannot be enabled or reapplied, and saved rules are not applied at boot.
 
 ## Usage Boundaries
 
