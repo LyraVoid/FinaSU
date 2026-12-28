@@ -134,7 +134,7 @@ ssize_t my_write_context(struct file *file, char *buf, size_t size)
 {
 #ifdef KSU_SELINUX_HIDE_RUNTIME
     if (!READ_ONCE(ksu_selinux_hide_running) || current_uid().val < 10000) {
-        return orig_context_write(file, buf, size);
+        return READ_ONCE(orig_context_write)(file, buf, size);
     }
 #endif
     char *canon = NULL;
@@ -199,7 +199,7 @@ ssize_t my_write_access(struct file *file, char *buf, size_t size)
 {
 #ifdef KSU_SELINUX_HIDE_RUNTIME
     if (!READ_ONCE(ksu_selinux_hide_running) || current_uid().val < 10000) {
-        return orig_access_write(file, buf, size);
+        return READ_ONCE(orig_access_write)(file, buf, size);
     }
 #endif
     bool s_from_backup = false, t_from_backup = false;
@@ -718,10 +718,9 @@ out:
 
 typedef int (*sel_open_handle_status_fn)(struct inode *inode, struct file *filp);
 static sel_open_handle_status_fn orig_sel_open_handle_status, *sel_open_handle_status_slot;
-static bool status_hook_installed;
 static int my_sel_open_handle_status(struct inode *inode, struct file *filp)
 {
-    int ret = orig_sel_open_handle_status(inode, filp);
+    int ret = READ_ONCE(orig_sel_open_handle_status)(inode, filp);
     if (ret)
         return ret;
 
@@ -746,6 +745,20 @@ static bool selinux_hide_hooks_installed(void)
 {
     return context_hook_installed || access_hook_installed || selinux_setprocattr_hook.entry ||
            selinux_inode_setxattr_hook.entry;
+}
+
+static int hook_selinux_write(write_op_fn *slot, write_op_fn *orig, write_op_fn fn)
+{
+    if (*slot == fn)
+        return 0;
+
+    bool saved_orig = !READ_ONCE(*orig);
+    if (saved_orig)
+        WRITE_ONCE(*orig, *slot);
+    int ret = ksu_patch_text(slot, &fn, sizeof(fn), KSU_PATCH_TEXT_FLUSH_DCACHE);
+    if (ret && saved_orig)
+        WRITE_ONCE(*orig, NULL);
+    return ret;
 }
 #endif
 
@@ -810,11 +823,9 @@ static int ksu_selinux_hide_enable()
 
     context_write = &selinux_write_op[SEL_CONTEXT];
     pr_info("selinux_hide: context_write: 0x%lx [%pSb]\n", (unsigned long)*context_write, *context_write);
-    write_op_fn my = my_write_context;
-    orig_context_write = *context_write;
     // Keep backup once hooks may run, including failed enable attempts
     ksu_selinux_hide_keep_backup = true;
-    ret = ksu_patch_text(context_write, &my, sizeof(my), KSU_PATCH_TEXT_FLUSH_DCACHE);
+    ret = hook_selinux_write(context_write, &orig_context_write, my_write_context);
     if (ret) {
         pr_err("selinux_hide: init: patch_text context_write err: %d\n", ret);
         goto unhook;
@@ -823,9 +834,7 @@ static int ksu_selinux_hide_enable()
 
     access_write = &selinux_write_op[SEL_ACCESS];
     pr_info("selinux_hide: access_write: 0x%lx [%pSb]\n", (unsigned long)*access_write, *access_write);
-    my = my_write_access;
-    orig_access_write = *access_write;
-    ret = ksu_patch_text(access_write, &my, sizeof(my), KSU_PATCH_TEXT_FLUSH_DCACHE);
+    ret = hook_selinux_write(access_write, &orig_access_write, my_write_access);
     if (ret) {
         pr_err("selinux_hide: init: patch_text access_write err: %d\n", ret);
         goto unhook;
@@ -881,7 +890,8 @@ static void ksu_selinux_hide_unhook()
     int ret;
 #ifdef KSU_SELINUX_HIDE_RUNTIME
     ksu_lsm_unhook(&selinux_inode_setxattr_hook);
-    if (context_hook_installed) {
+    // Keep originals for callbacks already dispatched or left installed after a failed restore
+    if (context_write && context_hook_installed && *context_write == my_write_context) {
         ret =
             ksu_patch_text(context_write, &orig_context_write, sizeof(orig_context_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
         if (ret) {
@@ -890,7 +900,7 @@ static void ksu_selinux_hide_unhook()
             context_hook_installed = false;
         }
     }
-    if (access_hook_installed) {
+    if (access_write && access_hook_installed && *access_write == my_write_access) {
         ret = ksu_patch_text(access_write, &orig_access_write, sizeof(orig_access_write), KSU_PATCH_TEXT_FLUSH_DCACHE);
         if (ret) {
             pr_err("selinux_hide: exit: patch_text access_write err: %d\n", ret);
@@ -909,13 +919,11 @@ static void ksu_selinux_hide_unhook()
         }
     }
 #endif
-    if (status_hook_installed) {
+    if (sel_open_handle_status_slot && *sel_open_handle_status_slot == my_sel_open_handle_status) {
         ret = ksu_patch_text(sel_open_handle_status_slot, &orig_sel_open_handle_status,
                              sizeof(orig_sel_open_handle_status), KSU_PATCH_TEXT_FLUSH_DCACHE);
         if (ret) {
             pr_err("selinux_hide: exit: patch_text sel_open_handle_status err: %d\n", ret);
-        } else {
-            status_hook_installed = false;
         }
     }
 #ifdef KSU_SELINUX_HIDE_RUNTIME
@@ -987,7 +995,7 @@ void ksu_selinux_hide_handle_post_fs_data()
 
 static int __maybe_unused hook_selinux_status_open()
 {
-    if (status_hook_installed)
+    if (sel_open_handle_status_slot && *sel_open_handle_status_slot == my_sel_open_handle_status)
         return 0;
     if (!sel_open_handle_status_slot) {
         struct file_operations *ops = find_kernel_symbol_exact("sel_handle_status_ops");
@@ -998,12 +1006,15 @@ static int __maybe_unused hook_selinux_status_open()
         sel_open_handle_status_slot = &ops->open;
     }
     sel_open_handle_status_fn new_fn = my_sel_open_handle_status;
-    orig_sel_open_handle_status = *sel_open_handle_status_slot;
+    bool saved_orig = !READ_ONCE(orig_sel_open_handle_status);
+    if (saved_orig)
+        WRITE_ONCE(orig_sel_open_handle_status, *sel_open_handle_status_slot);
     int ret = ksu_patch_text(sel_open_handle_status_slot, &new_fn, sizeof(new_fn), KSU_PATCH_TEXT_FLUSH_DCACHE);
     if (ret) {
         pr_err("selinux_hide: init: patch_text sel_open_handle_status err: %d\n", ret);
-    } else {
-        status_hook_installed = true;
+        sel_open_handle_status_slot = NULL;
+        if (saved_orig)
+            WRITE_ONCE(orig_sel_open_handle_status, NULL);
     }
     return ret;
 }
