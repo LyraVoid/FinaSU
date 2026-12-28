@@ -581,15 +581,23 @@ private fun writeLkmFile(lkm: LkmSelection): File? {
     return file
 }
 
-private fun bootPatchFlags(
-    allowShell: Boolean,
-    enableAdb: Boolean,
-    forceBackup: Boolean,
-): String = buildString {
-    if (allowShell) append(" --allow-shell")
-    if (enableAdb) append(" --enable-adbd")
-    if (forceBackup) append(" --backup")
+private val knownBlockableModules = setOf("vr", "vklp", "oplus_secure_guard", "oplus_secure_guard_new", "mkp")
+
+internal suspend fun getLoadedBlockableModules(): String = withContext(Dispatchers.IO) {
+    try {
+        val result = awaitRootShell().newJob().add("cat /proc/modules").exec()
+        if (!result.isSuccess) return@withContext ""
+        val names = result.out.mapTo(hashSetOf()) { it.substringBefore(' ') }
+        knownBlockableModules.filter { it in names }.joinToString(",")
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Could not read loaded modules", e)
+        ""
+    }
 }
+
+private fun invalidBootPatchOptions() = FlashResult(-1, "Invalid boot patch options", false)
 
 fun installBoot(
     bootUri: Uri?,
@@ -601,7 +609,12 @@ fun installBoot(
     forceBackup: Boolean,
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit,
+    blockModules: String = "",
+    bootConfig: BootConfigOptions = BootConfigOptions(),
 ): FlashResult {
+    if (bootUri == null && bootConfig.noInstall) return invalidBootPatchOptions()
+    val flags = bootPatchFlags(allowShell, enableAdb, forceBackup, blockModules, bootConfig)
+        ?: return invalidBootPatchOptions()
     val resolver = ksuApp.contentResolver
 
     val bootFile = bootUri?.let { uri ->
@@ -623,16 +636,16 @@ fun installBoot(
     } else {
         " -b ${bootFile.absolutePath}"
     }
-    cmd += bootPatchFlags(allowShell, enableAdb, forceBackup)
+    cmd += flags
 
     if (ota) {
         cmd += " -u"
     }
 
-    val lkmFile = writeLkmFile(lkm)
+    val lkmFile = if (bootConfig.noInstall) null else writeLkmFile(lkm)
     if (lkmFile != null) {
         cmd += " -m ${lkmFile.absolutePath}"
-    } else if (lkm is LkmSelection.KmiString) {
+    } else if (!bootConfig.noInstall && lkm is LkmSelection.KmiString) {
         cmd += " --kmi ${lkm.value}"
     }
 
@@ -669,7 +682,12 @@ fun downloadBoot(
     forceBackup: Boolean,
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit,
+    blockModules: String = "",
+    bootConfig: BootConfigOptions = BootConfigOptions(),
 ): FlashResult {
+    if (bootConfig.noInstall) return invalidBootPatchOptions()
+    val flags = bootPatchFlags(allowShell, enableAdb, forceBackup, blockModules, bootConfig)
+        ?: return invalidBootPatchOptions()
     val bootFile = File(ksuApp.cacheDir, "download-boot.img")
     var probedKmi: String? = null
     try {
@@ -723,7 +741,7 @@ fun downloadBoot(
     }
 
     var cmd = "${getKsuDaemonPath()} boot-patch -b ${bootFile.absolutePath}"
-    cmd += bootPatchFlags(allowShell, enableAdb, forceBackup)
+    cmd += flags
 
     val lkmFile = writeLkmFile(lkm)
     if (lkmFile != null) {

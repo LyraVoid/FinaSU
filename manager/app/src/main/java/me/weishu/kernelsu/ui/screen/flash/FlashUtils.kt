@@ -4,6 +4,7 @@ import android.net.Uri
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.Parcel
 import android.os.Parcelable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Adb
@@ -19,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.core.os.ParcelCompat
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog as CouiDialog
@@ -31,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
+import kotlinx.parcelize.Parceler
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.backup.BackupKind
 import me.weishu.kernelsu.data.backup.PreFlashBackup
@@ -41,6 +44,7 @@ import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.component.material.FolkAlertDialog
+import me.weishu.kernelsu.ui.util.BootConfigOptions
 import me.weishu.kernelsu.ui.util.FlashResult
 import me.weishu.kernelsu.ui.util.LkmSelection
 import me.weishu.kernelsu.ui.util.downloadBoot
@@ -99,7 +103,39 @@ sealed class FlashIt : Parcelable {
         val allowShell: Boolean = false,
         val enableAdb: Boolean = false,
         val backup: Boolean = false,
-    ) : FlashIt()
+        val blockModules: String = "",
+        val bootConfig: BootConfigOptions = BootConfigOptions(),
+    ) : FlashIt() {
+        private companion object : Parceler<FlashBoot> {
+            override fun create(parcel: Parcel): FlashBoot = with(parcel) {
+                val boot = readFlashParcelable<Uri>()
+                val lkm = requireNotNull(readFlashParcelable<LkmSelection>())
+                val ota = readInt() != 0
+                val partition = readString()
+                val allowShell = readInt() != 0
+                val enableAdb = readInt() != 0
+                val flags = readInt()
+                FlashBoot(
+                    boot, lkm, ota, partition, allowShell, enableAdb,
+                    backup = flags and BACKUP_FLAG != 0,
+                    blockModules = if (flags and CONFIG_FLAG != 0) readString().orEmpty() else "",
+                    bootConfig = if (flags and CONFIG_FLAG != 0) {
+                        requireNotNull(readFlashParcelable<BootConfigOptions>())
+                    } else {
+                        BootConfigOptions()
+                    },
+                )
+            }
+
+            override fun FlashBoot.write(parcel: Parcel, flags: Int) = with(parcel) {
+                writeParcelable(boot, flags)
+                writeParcelable(lkm, flags)
+                writeInt(if (ota) 1 else 0)
+                writeString(partition)
+                writeBootOptions(allowShell, enableAdb, backup, blockModules, bootConfig, flags)
+            }
+        }
+    }
 
     @Parcelize
     data class DownloadBoot(
@@ -109,7 +145,37 @@ sealed class FlashIt : Parcelable {
         val allowShell: Boolean = false,
         val enableAdb: Boolean = false,
         val backup: Boolean = false,
-    ) : FlashIt()
+        val blockModules: String = "",
+        val bootConfig: BootConfigOptions = BootConfigOptions(),
+    ) : FlashIt() {
+        private companion object : Parceler<DownloadBoot> {
+            override fun create(parcel: Parcel): DownloadBoot = with(parcel) {
+                val url = requireNotNull(readString())
+                val partition = requireNotNull(readString())
+                val lkm = requireNotNull(readFlashParcelable<LkmSelection>())
+                val allowShell = readInt() != 0
+                val enableAdb = readInt() != 0
+                val flags = readInt()
+                DownloadBoot(
+                    url, partition, lkm, allowShell, enableAdb,
+                    backup = flags and BACKUP_FLAG != 0,
+                    blockModules = if (flags and CONFIG_FLAG != 0) readString().orEmpty() else "",
+                    bootConfig = if (flags and CONFIG_FLAG != 0) {
+                        requireNotNull(readFlashParcelable<BootConfigOptions>())
+                    } else {
+                        BootConfigOptions()
+                    },
+                )
+            }
+
+            override fun DownloadBoot.write(parcel: Parcel, flags: Int) = with(parcel) {
+                writeString(url)
+                writeString(partition)
+                writeParcelable(lkm, flags)
+                writeBootOptions(allowShell, enableAdb, backup, blockModules, bootConfig, flags)
+            }
+        }
+    }
 
     @Parcelize
     data class FlashModules(val uris: List<Uri>) : FlashIt()
@@ -119,6 +185,28 @@ sealed class FlashIt : Parcelable {
 
     @Parcelize
     data object FlashUninstall : FlashIt()
+}
+
+private const val BACKUP_FLAG = 1
+// Old parcels ended with the backup Boolean, encoded as 0 or 1.
+private const val CONFIG_FLAG = 2
+
+private inline fun <reified T : Parcelable> Parcel.readFlashParcelable(): T? =
+    ParcelCompat.readParcelable(this, T::class.java.classLoader, T::class.java)
+
+private fun Parcel.writeBootOptions(
+    allowShell: Boolean,
+    enableAdb: Boolean,
+    backup: Boolean,
+    blockModules: String,
+    bootConfig: BootConfigOptions,
+    flags: Int,
+) {
+    writeInt(if (allowShell) 1 else 0)
+    writeInt(if (enableAdb) 1 else 0)
+    writeInt(CONFIG_FLAG or if (backup) BACKUP_FLAG else 0)
+    writeString(blockModules)
+    writeParcelable(bootConfig, flags)
 }
 
 suspend fun flashModulesSequentially(
@@ -148,7 +236,9 @@ suspend fun flashIt(
             flashIt.enableAdb,
             flashIt.backup,
             onStdout,
-            onStderr
+            onStderr,
+            blockModules = flashIt.blockModules,
+            bootConfig = flashIt.bootConfig,
         )
 
         is FlashIt.DownloadBoot -> downloadBoot(
@@ -159,7 +249,9 @@ suspend fun flashIt(
             flashIt.enableAdb,
             flashIt.backup,
             onStdout,
-            onStderr
+            onStderr,
+            blockModules = flashIt.blockModules,
+            bootConfig = flashIt.bootConfig,
         )
 
         is FlashIt.FlashModules -> {

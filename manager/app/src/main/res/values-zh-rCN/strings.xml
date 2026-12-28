@@ -1117,4 +1117,25 @@
     <string name="manager_update_invalid_apk">下载的 APK 校验失败</string>
     <string name="manager_update_unsupported_arch">此更新不支持当前设备架构</string>
     <string name="manager_update_install_failed">安装失败</string>
+    <string name="install_block_modules">阻止内核模块加载（有风险）</string>
+    <string name="install_block_modules_warning">屏蔽系统依赖的模块（如部分联发科设备的 mkp）可能导致无法开机。仅在确认可以安全屏蔽时启用；若无法开机，请通过 fastboot 刷回原厂 boot / init_boot 镜像恢复。</string>
+    <string name="install_block_modules_list">要屏蔽的模块</string>
+    <string name="install_block_modules_summary">名称以逗号分隔；留空则不阻止任何模块</string>
+    <string name="install_block_modules_invalid">仅限字母、数字和下划线；每项最多 64 个字符，总计最多 255 个</string>
+    <string name="install_block_modules_confirm_title">开启「阻止内核模块加载」？</string>
+    <string name="install_block_modules_confirm_message">屏蔽系统依赖的模块（如部分联发科设备的 mkp）可能导致无法开机。\n\n若无法开机，请通过 fastboot 刷回原厂 boot / init_boot 镜像，或重新修补并移除列表。\n\n确认后仍需填写要屏蔽的模块名；留空则不阻止任何模块。</string>
+    <string name="install_block_modules_confirm_ok">确认开启</string>
+    <string name="install_config_only">仅更新 ramdisk 配置</string>
+    <string name="install_config_only_summary">保留镜像原有的内核、init 和内核模块，只更新 ramdisk 中的启动配置。以下选项会替换已有启动设置。</string>
+    <string name="install_disable_preinit">禁用模块 preinit</string>
+    <string name="install_disable_preinit_summary">刷入此镜像并重启后，跳过模块在 SELinux 加载前执行的操作。</string>
+    <string name="install_disable_custom_rc">禁用模块 init.rc</string>
+    <string name="install_disable_custom_rc_summary">刷入此镜像并重启后，不加载模块提供的自定义 init.rc。</string>
+    <string name="install_force_features">强制功能（%1$d 项）</string>
+    <string name="install_force_features_summary">刷入并重启后锁定功能值，功能设置页将无法更改。选择“不锁定”并重新修补可解除锁定。</string>
+    <string name="install_feature_unlocked">不锁定</string>
+    <string name="install_feature_force_on">强制开启</string>
+    <string name="install_feature_force_off">强制关闭</string>
+    <string name="install_force_features_entry_summary">为内核功能指定锁定值，重启后生效。</string>
+    <string name="install_features_sheet_title">强制功能</string>
 </resources>

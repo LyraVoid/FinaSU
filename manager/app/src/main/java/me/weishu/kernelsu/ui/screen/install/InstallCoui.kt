@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DriveFileMove
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -25,29 +28,39 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonStyle
-import com.itos.coui.theme.LocalCouiDarkTheme
 import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.sheet.BottomSheet
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.theme.LocalCouiDarkTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.coui.ManagerActionButton
 import me.weishu.kernelsu.ui.component.coui.ManagerPageScaffold
-import me.weishu.kernelsu.ui.component.coui.SegmentedCheckboxItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedColumn
 import me.weishu.kernelsu.ui.component.coui.SegmentedDropdownItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedRadioItem
 import me.weishu.kernelsu.ui.component.coui.SegmentedSwitchItem
 import me.weishu.kernelsu.ui.component.coui.TopBarBackButton
+import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.SnackBarHost
+import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialogCoui
+import me.weishu.kernelsu.ui.util.BootConfigFeature
 import me.weishu.kernelsu.ui.util.LkmSelection
+import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
 @Composable
 internal fun InstallScreenCoui(
@@ -137,14 +150,6 @@ private fun LkmInstallContentCoui(
                 onItemSelected = actions.onSelectPartition,
             )
         }
-        if (uiState.canForceBackup) item {
-            SegmentedCheckboxItem(
-                title = stringResource(R.string.install_force_backup),
-                summary = stringResource(R.string.install_force_backup_summary),
-                checked = uiState.forceBackup,
-                onCheckedChange = actions.onSelectForceBackup,
-            )
-        }
         item {
             val lkmName = (uiState.lkmSelection as? LkmSelection.LkmUri)?.uri?.lastPathSegment
             SegmentedListItem(
@@ -196,6 +201,70 @@ private fun LkmInstallContentCoui(
         }
         item(visible = uiState.advancedOptionsShown) {
             SegmentedSwitchItem(
+                title = stringResource(R.string.install_block_modules),
+                summary = stringResource(R.string.install_block_modules_warning),
+                checked = uiState.blockModulesEnabled,
+                onCheckedChange = actions.onSelectBlockModulesEnabled,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown && uiState.blockModulesEnabled) {
+            SegmentedListItem(
+                headlineContent = { Text(stringResource(R.string.install_block_modules_list)) },
+                supportingContent = {
+                    Text(
+                        uiState.blockModules.ifBlank {
+                            stringResource(R.string.install_block_modules_summary)
+                        },
+                    )
+                },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                onClick = actions.onEditBlockModules,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown && uiState.canSetNoInstall) {
+            SegmentedSwitchItem(
+                title = stringResource(R.string.install_config_only),
+                summary = stringResource(R.string.install_config_only_summary),
+                checked = uiState.bootConfig.noInstall,
+                onCheckedChange = actions.onSelectNoInstall,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown) {
+            SegmentedSwitchItem(
+                title = stringResource(R.string.install_disable_preinit),
+                summary = stringResource(R.string.install_disable_preinit_summary),
+                checked = uiState.bootConfig.noPreinit,
+                onCheckedChange = actions.onSelectNoPreinit,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown) {
+            SegmentedSwitchItem(
+                title = stringResource(R.string.install_disable_custom_rc),
+                summary = stringResource(R.string.install_disable_custom_rc_summary),
+                checked = uiState.bootConfig.noCustomRc,
+                onCheckedChange = actions.onSelectNoCustomRc,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown) {
+            SegmentedListItem(
+                headlineContent = {
+                    Text(stringResource(R.string.install_force_features, uiState.bootConfig.forcedFeatures.size))
+                },
+                supportingContent = { Text(stringResource(R.string.install_force_features_entry_summary)) },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                onClick = actions.onShowForceFeatures,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown && uiState.canForceBackup) {
+            SegmentedSwitchItem(
+                title = stringResource(R.string.install_force_backup),
+                summary = stringResource(R.string.install_force_backup_summary),
+                checked = uiState.forceBackup,
+                onCheckedChange = actions.onSelectForceBackup,
+            )
+        }
+        item(visible = uiState.advancedOptionsShown) {
+            SegmentedSwitchItem(
                 title = stringResource(R.string.allow_shell),
                 summary = stringResource(R.string.allow_shell_summary),
                 checked = uiState.allowShell,
@@ -217,6 +286,87 @@ private fun LkmInstallContentCoui(
                 checked = uiState.backupBeforeFlash,
                 onCheckedChange = actions.onSelectBackupBeforeFlash,
             )
+        }
+    }
+    BlockModulesDialog(
+        visible = uiState.blockModulesDialogShown,
+        editing = uiState.blockModulesEnabled,
+        value = uiState.blockModulesDraft,
+        onValueChange = actions.onChangeBlockModulesDraft,
+        invalid = uiState.blockModulesDialogInvalid,
+        onConfirm = actions.onConfirmBlockModules,
+        onDismiss = actions.onDismissBlockModulesDialog,
+    )
+    ForceFeaturesSheet(uiState, actions)
+}
+
+@Composable
+private fun ForceFeaturesSheet(uiState: InstallUiState, actions: InstallScreenActions) {
+    val visible = remember(uiState.forceFeaturesShown) { mutableStateOf(uiState.forceFeaturesShown) }
+
+    BottomSheet(
+        visible = visible,
+        onDismissRequest = actions.onDismissForceFeatures,
+        scrollableContent = false,
+        titleContent = {
+            Text(
+                text = stringResource(R.string.install_features_sheet_title),
+                style = rememberCouiTextStyle(CouiTextKind.SheetTitle),
+            )
+        },
+    ) {
+        CompositionLocalProvider(LocalFolkWallpaperTokens provides null) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.install_force_features_summary),
+                    style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+                    color = CouiTheme.colorScheme.onSurfaceVariant,
+                )
+                SegmentedColumn {
+                    BootConfigFeature.entries.forEach { feature ->
+                        item(key = feature) {
+                            SegmentedListItem(
+                                headlineContent = { Text(stringResource(feature.label)) },
+                                trailingContent = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(uiState.bootConfig.forceValue(feature).label),
+                                            style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+                                            color = CouiTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                                    }
+                                },
+                                onClick = { actions.onSelectForceFeature(feature) },
+                            )
+                        }
+                    }
+                }
+            }
+            uiState.selectedForceFeature?.let { feature ->
+                key(feature) {
+                    val choices = ForceFeatureValue.entries.map { stringResource(it.label) }
+                    SingleSelectDialogCoui(
+                        title = stringResource(feature.label),
+                        items = ForceFeatureValue.entries,
+                        selectedItem = uiState.bootConfig.forceValue(feature),
+                        itemTitle = { choices[it.ordinal] },
+                        onConfirm = { actions.onSetForceFeature(feature, it.configValue) },
+                        onDismiss = { actions.onSelectForceFeature(null) },
+                        visible = true,
+                    )
+                }
+            }
         }
     }
 }
