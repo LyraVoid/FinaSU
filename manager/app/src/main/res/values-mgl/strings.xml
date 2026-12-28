@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">iOS 风格</string>
     <string name="settings_module_check_update">检查魔法阵更新</string>
     <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="auto_safe_mode">自动安全变身</string>
+    <string name="auto_safe_mode_summary">连续两回觉醒未竟时，下次觉醒将封印所有魔法阵（含受管内核法器），须手动重新解除。</string>
+    <string name="auto_safe_mode_late_load">越狱模式下无法使用自动安全变身。</string>
+    <string name="auto_safe_mode_read_failed">无法读取自动安全变身设定。</string>
+    <string name="auto_safe_mode_save_failed">无法保存自动安全变身设定。</string>
     <string name="settings_github_mirror_summary">经由公共镜像取用 GitHub 之物；下载屡败或迟缓时启用。</string>
     <string name="grant_root_failed">获取 Root 变身失败！</string>
     <string name="root_recovering">正在寻回 Root 权限…</string>

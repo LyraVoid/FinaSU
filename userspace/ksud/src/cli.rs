@@ -23,6 +23,11 @@ struct Args {
 
 #[derive(clap::Subcommand, Debug)]
 enum Commands {
+    /// Manage automatic safe mode after consecutive incomplete boots
+    AutoSafeMode {
+        #[command(subcommand)]
+        command: crate::auto_safe_mode::Command,
+    },
     /// Manage the built-in FolkZygisk provider
     Zygisk {
         #[command(subcommand)]
@@ -835,6 +840,7 @@ pub fn run() -> Result<()> {
         Commands::Zygisk { command } => crate::zygisk::run(&command),
         Commands::Sui { command } => crate::sui::run(&command),
         Commands::BootHide { command } => crate::boot_hide::run(&command),
+        Commands::AutoSafeMode { command } => crate::auto_safe_mode::run(command),
         Commands::PostFsData => init_event::on_post_fs_data(),
         Commands::BootCompleted => {
             init_event::on_boot_completed();
@@ -964,7 +970,12 @@ pub fn run() -> Result<()> {
         Commands::Install {
             libadbroot,
             data_path,
-        } => utils::install(libadbroot, data_path),
+        } => {
+            if data_path.is_some() && crate::auto_safe_mode::active() {
+                println!("auto-safe-mode=active");
+            }
+            utils::install(libadbroot, data_path)
+        }
         Commands::Unload => crate::unload::unload(),
         Commands::Uninstall { package_name } => utils::uninstall(&package_name),
         Commands::Sepolicy { command } => match command {

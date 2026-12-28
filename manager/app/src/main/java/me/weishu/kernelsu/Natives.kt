@@ -41,8 +41,14 @@ object Natives {
     /** Build string of the kernel side driver, null when the kernel predates it. */
     external fun getFullVersion(): String?
 
-    val isSafeMode: Boolean
+    private val isKernelSafeMode: Boolean
         external get
+
+    @Volatile
+    internal var autoSafeModeActive = false
+
+    val isSafeMode: Boolean
+        get() = autoSafeModeActive || isKernelSafeMode
 
     val isLkmMode: Boolean
         external get

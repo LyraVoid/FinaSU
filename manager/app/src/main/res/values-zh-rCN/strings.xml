@@ -238,6 +238,11 @@
     <string name="settings_pager_gesture_ios_like">iOS 风格</string>
     <string name="settings_module_check_update">检查模块更新</string>
     <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="auto_safe_mode">自动安全模式</string>
+    <string name="auto_safe_mode_summary">连续两次未完成开机时，下次启动将禁用所有模块（含受管内核模块），需手动重新启用。</string>
+    <string name="auto_safe_mode_late_load">越狱模式下无法使用自动安全模式。</string>
+    <string name="auto_safe_mode_read_failed">无法读取自动安全模式设置。</string>
+    <string name="auto_safe_mode_save_failed">无法保存自动安全模式设置。</string>
     <string name="settings_github_mirror_summary">通过公共镜像下载 GitHub 文件。下载经常失败或特别慢时打开。</string>
     <string name="grant_root_failed">获取 Root 失败！</string>
     <string name="root_recovering">正在恢复 Root 权限…</string>

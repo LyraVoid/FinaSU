@@ -335,7 +335,12 @@ fun install() {
     val start = SystemClock.elapsedRealtime()
     val libadbroot = File(ksuApp.applicationInfo.nativeLibraryDir, "libadbroot.so").absolutePath
     val result = runCatching {
-        execKsud("install --libadbroot $libadbroot --data-path ${ksuApp.applicationInfo.deviceProtectedDataDir}", true)
+        withNewRootShell {
+            val cmd = "${getKsuDaemonPath()} install --libadbroot $libadbroot --data-path ${ksuApp.applicationInfo.deviceProtectedDataDir}"
+            val install = newJob().add(cmd).to(ArrayList(), null).exec()
+            if ("auto-safe-mode=active" in install.out) Natives.autoSafeModeActive = true
+            install.isSuccess
+        }
     }.getOrElse {
         Log.w(TAG, "install failed: ", it)
         false

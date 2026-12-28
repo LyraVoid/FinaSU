@@ -144,6 +144,9 @@ interface SettingsRepository {
     suspend fun getAdbRootPersistValue(): Long?
     suspend fun getAdbRootValue(): Long?
     fun setAdbRootEnabled(enabled: Boolean): Boolean
+    suspend fun getAutoSafeMode(): Boolean?
+    suspend fun setAutoSafeMode(enabled: Boolean): Boolean
+
     suspend fun getBootHideStatus(): String
     fun setBootHideEnabled(enabled: Boolean): Boolean
     suspend fun getShellSuAdbOnlyStatus(): String

@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">iOS 之仪</string>
     <string name="settings_module_check_update">检视圣光阵更新神恩</string>
     <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="auto_safe_mode">自动圣域守护模式</string>
+    <string name="auto_safe_mode_summary">若连续二次圣启未竟，下次启圣时将封印所有模块（含受管内核模块），须手动重开焉。</string>
+    <string name="auto_safe_mode_late_load">越狱模式下无法施自动圣域守护焉。</string>
+    <string name="auto_safe_mode_read_failed">无法读取自动圣域守护模式之设定。</string>
+    <string name="auto_safe_mode_save_failed">无法封存自动圣域守护模式之设定。</string>
     <string name="settings_github_mirror_summary">借公共镜像取 GitHub 之物。下载屡败或甚缓时开之。</string>
     <string name="grant_root_failed">求取 Root 神恩未至！</string>
     <string name="root_recovering">正在归元 Root 之权…</string>

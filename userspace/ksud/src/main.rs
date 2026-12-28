@@ -16,6 +16,8 @@ mod anykernel3;
 mod apk_sign;
 mod assets;
 #[cfg(any(target_os = "android", test))]
+mod auto_safe_mode;
+#[cfg(any(target_os = "android", test))]
 mod boot_facts;
 #[cfg(any(target_os = "android", test))]
 mod boot_hide;

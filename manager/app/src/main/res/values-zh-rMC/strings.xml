@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">iOS 风格</string>
     <string name="settings_module_check_update">检查模组更新</string>
     <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="auto_safe_mode">自动和平难度</string>
+    <string name="auto_safe_mode_summary">连续两次没进完世界的话，下次进世界时禁用所有模组（含受管内核模组），需要手动重新启用。</string>
+    <string name="auto_safe_mode_late_load">越狱模式下无法使用自动和平难度。</string>
+    <string name="auto_safe_mode_read_failed">无法读取自动和平难度设置。</string>
+    <string name="auto_safe_mode_save_failed">无法保存自动和平难度设置。</string>
     <string name="settings_github_mirror_summary">通过公共镜像下载 GitHub 文件。下载老是失败或者特别慢就打开。</string>
     <string name="grant_root_failed">获取 OP 失败！你死了！游戏结束！</string>
     <string name="root_recovering">正在恢复 OP 权限…</string>

@@ -50,6 +50,7 @@ class SettingsViewModel(
     }
     private var refreshGeneration = 0
     private var refreshJob: Job? = null
+    private var autoSafeModeJob: Job? = null
     private var initialized = false
 
     init {
@@ -120,6 +121,8 @@ class SettingsViewModel(
             val themeStoreMode = repo.themeStoreMode
             val layoutVariant = repo.layoutVariant
             val isLkmMode = repo.isLkmMode()
+            val isLateLoadMode = Natives.isLateLoadMode
+            if (!isLateLoadMode) updateAutoSafeMode()
 
             val folkMountJob = async { repo.getFolkMountStatus() }
             val nomountJob = async { repo.getNomountStatus() }
@@ -176,7 +179,6 @@ class SettingsViewModel(
             val useSoftReboot = repo.useSoftReboot
             val allowAnyDynamicManager = repo.allowAnyDynamicManager
             val isDynamicManagerAvailable = Natives.isDynamicManagerEnabled()
-            val isLateLoadMode = Natives.isLateLoadMode
             val kernelFullVersionAvailable = Natives.isManager && !Natives.getFullVersion().isNullOrBlank()
             val hookTypeAvailable = Natives.isManager
 
@@ -341,6 +343,23 @@ class SettingsViewModel(
     fun setCheckModuleUpdate(enabled: Boolean) {
         repo.checkModuleUpdate = enabled
         _uiState.update { it.copy(checkModuleUpdate = enabled) }
+    }
+
+    fun setAutoSafeMode(enabled: Boolean) {
+        if (_uiState.value.autoSafeMode != null) updateAutoSafeMode(enabled)
+    }
+
+    private fun updateAutoSafeMode(enabled: Boolean? = null) {
+        if (autoSafeModeJob?.isActive == true) return
+        autoSafeModeJob = viewModelScope.launch {
+            _uiState.update { it.copy(autoSafeModeBusy = true) }
+            val saved = enabled != null && repo.setAutoSafeMode(enabled)
+            val actual = if (saved) enabled else repo.getAutoSafeMode()
+            _uiState.update { it.copy(autoSafeMode = actual, autoSafeModeBusy = false) }
+            if (enabled != null && !saved) {
+                Toast.makeText(ksuApp, R.string.auto_safe_mode_save_failed, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     fun setGithubMirror(enabled: Boolean) {

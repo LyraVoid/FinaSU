@@ -160,7 +160,7 @@ pub fn is_safe_mode() -> bool {
     }
     let safemode = ksucalls::check_kernel_safemode();
     log::info!("kernel_safemode: {safemode}");
-    safemode
+    safemode || crate::auto_safe_mode::active()
 }
 
 pub fn get_zip_uncompressed_size(zip_path: &str) -> Result<u64> {

@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">iOS 风韵</string>
     <string name="settings_module_check_update">察仙符更新</string>
     <string name="settings_github_mirror">GitHub 下载加速</string>
+    <string name="auto_safe_mode">自动安境</string>
+    <string name="auto_safe_mode_summary">若连续二次启道未竟，下次启道时将禁绝诸仙符（含受管内核之器），须手动复启。</string>
+    <string name="auto_safe_mode_late_load">越狱模式下，自动安境不可用。</string>
+    <string name="auto_safe_mode_read_failed">无法读取自动安境之设。</string>
+    <string name="auto_safe_mode_save_failed">无法封存自动安境之设。</string>
     <string name="settings_github_mirror_summary">借公共镜像取 GitHub 之物。下载屡败或甚缓时启之。</string>
     <string name="grant_root_failed">授予 Root 败陨！</string>
     <string name="root_recovering">正在复还 Root 之权…</string>

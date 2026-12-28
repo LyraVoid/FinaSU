@@ -17,6 +17,13 @@ import org.junit.Test
 class SettingsSearchIndexTest {
 
     @Test
+    fun `automatic safe mode is searchable in general settings`() {
+        val entry = settingsSearchIndex.single { it.titleRes == R.string.auto_safe_mode }
+        assertEquals(SettingsCategory.GENERAL, entry.category)
+        assertTrue("救砖" in entry.aliases)
+    }
+
+    @Test
     fun `ids are unique`() {
         val ids = settingsSearchIndex.map { it.id }
         assertEquals(ids.size, ids.toSet().size)

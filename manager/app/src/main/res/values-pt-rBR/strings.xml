@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">Estilo iOS</string>
     <string name="settings_module_check_update">Verificar atualizações de módulos</string>
     <string name="settings_github_mirror">Acelerar downloads do GitHub</string>
+    <string name="auto_safe_mode">Modo de segurança automático</string>
+    <string name="auto_safe_mode_summary">Após duas inicializações incompletas seguidas, desative todos os módulos na próxima inicialização, incluindo os módulos do kernel gerenciados. Reative-os manualmente.</string>
+    <string name="auto_safe_mode_late_load">O modo de segurança automático não está disponível no modo jailbreak.</string>
+    <string name="auto_safe_mode_read_failed">Não foi possível ler a configuração do modo de segurança automático.</string>
+    <string name="auto_safe_mode_save_failed">Não foi possível salvar a configuração do modo de segurança automático.</string>
     <string name="settings_github_mirror_summary">Baixe arquivos do GitHub por um espelho público. Ative se os downloads falharem ou ficarem muito lentos.</string>
     <string name="grant_root_failed">Falha ao conceder acesso root!</string>
     <string name="root_recovering">Restaurando o acesso root...</string>

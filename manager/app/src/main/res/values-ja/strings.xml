@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">iOS 風</string>
     <string name="settings_module_check_update">モジュールの更新を確認する</string>
     <string name="settings_github_mirror">GitHub ダウンロードの高速化</string>
+    <string name="auto_safe_mode">自動セーフモード</string>
+    <string name="auto_safe_mode_summary">起動が2回連続で完了しなかった場合、次回の起動時に管理対象カーネルモジュールを含むすべてのモジュールを無効にします。手動で再度有効にしてください。</string>
+    <string name="auto_safe_mode_late_load">脱獄モードでは自動セーフモードを利用できません。</string>
+    <string name="auto_safe_mode_read_failed">自動セーフモードの設定を読み込めませんでした。</string>
+    <string name="auto_safe_mode_save_failed">自動セーフモードの設定を保存できませんでした。</string>
     <string name="settings_github_mirror_summary">GitHub のファイルを公共ミラー経由で取得します。ダウンロードが失敗する、または極端に遅いときにオンにしてください。</string>
     <string name="grant_root_failed">root の付与に失敗しました！</string>
     <string name="root_recovering">root アクセスを復元しています…</string>

@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">Как в iOS</string>
     <string name="settings_module_check_update">Проверять обновления модулей</string>
     <string name="settings_github_mirror">Ускорение загрузок с GitHub</string>
+    <string name="auto_safe_mode">Автоматический безопасный режим</string>
+    <string name="auto_safe_mode_summary">После двух незавершённых загрузок подряд отключить все модули при следующей загрузке, включая управляемые модули ядра. Включите их вручную.</string>
+    <string name="auto_safe_mode_late_load">Автоматический безопасный режим недоступен в режиме Jailbreak.</string>
+    <string name="auto_safe_mode_read_failed">Не удалось прочитать настройку автоматического безопасного режима.</string>
+    <string name="auto_safe_mode_save_failed">Не удалось сохранить настройку автоматического безопасного режима.</string>
     <string name="settings_github_mirror_summary">Загружать файлы GitHub через публичное зеркало. Включите, если загрузки срываются или идут очень медленно.</string>
     <string name="grant_root_failed">Не удалось выдать root!</string>
     <string name="root_recovering">Восстановление root-доступа...</string>

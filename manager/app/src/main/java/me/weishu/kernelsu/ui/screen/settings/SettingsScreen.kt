@@ -97,6 +97,7 @@ fun rememberSettingsActions(
         onSetCheckPatchUpdate = viewModel::setCheckPatchUpdate,
         onSetCheckModuleUpdate = viewModel::setCheckModuleUpdate,
         onSetGithubMirror = viewModel::setGithubMirror,
+        onSetAutoSafeMode = viewModel::setAutoSafeMode,
         onOpenTheme = { navigator.push(Route.ColorPalette) },
         onOpenLanguage = { navigator.push(Route.Language) },
         onOpenWallpaper = { navigator.push(Route.Wallpaper) },

@@ -248,6 +248,15 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
         )
     )
     add(
+        SettingsCategory.GENERAL.row(
+            id = "general.auto_safe_mode",
+            titleRes = R.string.auto_safe_mode,
+            summaryRes = R.string.auto_safe_mode_summary,
+            icon = Icons.Filled.Security,
+            aliases = listOf("bootloop", "safe mode", "救砖", "卡开机", "救磚", "卡開機"),
+        )
+    )
+    add(
         SettingsCategory.GENERAL.page(
             id = "general.profile_template",
             titleRes = R.string.settings_profile_template,

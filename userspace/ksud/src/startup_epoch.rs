@@ -42,17 +42,17 @@ fn read(path: &Path) -> Result<Option<StartupEpoch>> {
     }
 }
 
-fn write(path: &Path, epoch: &StartupEpoch) -> Result<()> {
-    let parent = path.parent().context("Startup epoch has no parent")?;
+pub fn write_state(path: &Path, state: &impl Serialize) -> Result<()> {
+    let parent = path.parent().context("Startup state has no parent")?;
     fs::create_dir_all(parent)?;
     let mut file = tempfile::NamedTempFile::new_in(parent)?;
     file.as_file()
         .set_permissions(std::os::unix::fs::PermissionsExt::from_mode(0o600))?;
-    serde_json::to_writer(&mut file, epoch)?;
+    serde_json::to_writer(&mut file, state)?;
     file.write_all(b"\n")?;
     file.as_file().sync_all()?;
     file.persist(path)
-        .context("Persist Android userspace startup epoch")?;
+        .with_context(|| format!("Persist {}", path.display()))?;
     File::open(parent)?.sync_all()?;
     Ok(())
 }
@@ -169,7 +169,7 @@ fn current_or_create_at(state: &Path, lock_path: &Path, boot_id: &str) -> Result
         },
     };
     if read(state)?.as_ref() != Some(&epoch) {
-        write(state, &epoch)?;
+        write_state(state, &epoch)?;
     }
     Ok(epoch)
 }
@@ -184,7 +184,7 @@ fn advance_at(state: &Path, lock_path: &Path, boot_id: &str) -> Result<StartupEp
         boot_id: boot_id.to_owned(),
         generation: next_generation(previous.generation)?,
     };
-    write(state, &epoch)?;
+    write_state(state, &epoch)?;
     Ok(epoch)
 }
 

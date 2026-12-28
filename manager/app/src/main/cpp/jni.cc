@@ -83,7 +83,7 @@ Java_me_weishu_kernelsu_Natives_getSuperuserCount(JNIEnv *env, jobject) {
 
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_me_weishu_kernelsu_Natives_isSafeMode(JNIEnv *env, jclass clazz) {
+Java_me_weishu_kernelsu_Natives_isKernelSafeMode(JNIEnv *env, jclass clazz) {
     return is_safe_mode();
 }
 

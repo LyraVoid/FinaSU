@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">Seperti iOS</string>
     <string name="settings_module_check_update">Periksa pembaruan modul</string>
     <string name="settings_github_mirror">Percepat unduhan GitHub</string>
+    <string name="auto_safe_mode">Mode aman otomatis</string>
+    <string name="auto_safe_mode_summary">Jika dua kali boot tidak selesai berturut-turut, nonaktifkan semua modul pada boot berikutnya, termasuk modul kernel yang dikelola. Aktifkan kembali secara manual.</string>
+    <string name="auto_safe_mode_late_load">Mode aman otomatis tidak tersedia dalam mode jailbreak.</string>
+    <string name="auto_safe_mode_read_failed">Tidak dapat membaca pengaturan mode aman otomatis.</string>
+    <string name="auto_safe_mode_save_failed">Tidak dapat menyimpan pengaturan mode aman otomatis.</string>
     <string name="settings_github_mirror_summary">Unduh berkas GitHub lewat mirror publik. Aktifkan jika unduhan sering gagal atau sangat lambat.</string>
     <string name="grant_root_failed">Gagal memberikan akses root!</string>
     <string name="root_recovering">Memulihkan akses Root...</string>

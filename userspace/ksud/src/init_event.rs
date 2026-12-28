@@ -59,12 +59,23 @@ pub fn on_post_fs_data() -> Result<()> {
     let _ = catch_bootlog("logcat", &["logcat", "-b", "all"]);
     let _ = catch_bootlog("dmesg", &["dmesg", "-w", "-r"]);
 
+    let has_magisk = utils::has_magisk();
+    if !has_magisk
+        && !ksucalls::is_late_load()
+        && utils::getprop("sys.boot_completed").as_deref() != Some("1")
+    {
+        match crate::auto_safe_mode::start() {
+            Ok(true) => warn!("Two incomplete boots, entering automatic safe mode"),
+            Ok(false) => {}
+            Err(e) => warn!("Cannot record boot attempt: {e:#}"),
+        }
+    }
     let boot_safe_mode = crate::utils::is_safe_mode();
     if boot_safe_mode && let Err(e) = crate::kernel_module::disable_all_for_safe_mode() {
         warn!("disable managed kernel modules failed: {e}");
     }
 
-    if utils::has_magisk() {
+    if has_magisk {
         warn!("Magisk detected, skip post-fs-data!");
         return Ok(());
     }
@@ -287,6 +298,9 @@ pub fn on_services() {
     }
 
     info!("on_services triggered!");
+    if crate::auto_safe_mode::active() {
+        return;
+    }
     if let Err(e) = crate::zygisk::services() {
         warn!("FolkZygisk health check failed: {e:#}");
     }
@@ -304,6 +318,9 @@ pub fn on_boot_completed() {
 
     ksucalls::report_boot_complete();
     info!("on_boot_completed triggered!");
+    if let Err(e) = crate::auto_safe_mode::complete() {
+        warn!("Cannot clear boot attempts: {e:#}");
+    }
     crate::preinit::on_boot_completed();
     // The boot reached a usable state, so the step recorded for it finished:
     // dropping that record is what tells the next boot which provider may run

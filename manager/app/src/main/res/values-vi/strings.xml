@@ -244,6 +244,11 @@
     <string name="settings_pager_gesture_ios_like">Kiểu iOS</string>
     <string name="settings_module_check_update">Kiểm tra cập nhật module</string>
     <string name="settings_github_mirror">Tăng tốc tải xuống GitHub</string>
+    <string name="auto_safe_mode">Chế độ An toàn tự động</string>
+    <string name="auto_safe_mode_summary">Sau hai lần khởi động không hoàn tất liên tiếp, hãy tắt tất cả module ở lần khởi động tiếp theo, bao gồm cả mô-đun nhân được quản lý. Bật lại thủ công.</string>
+    <string name="auto_safe_mode_late_load">Chế độ An toàn tự động không khả dụng trong chế độ Jailbreak.</string>
+    <string name="auto_safe_mode_read_failed">Không thể đọc cài đặt Chế độ An toàn tự động.</string>
+    <string name="auto_safe_mode_save_failed">Không thể lưu cài đặt Chế độ An toàn tự động.</string>
     <string name="settings_github_mirror_summary">Tải tệp GitHub qua máy chủ gương công khai. Bật khi tải xuống hay thất bại hoặc rất chậm.</string>
     <string name="grant_root_failed">Cấp quyền Root thất bại!</string>
     <string name="root_recovering">Đang khôi phục quyền Root…</string>

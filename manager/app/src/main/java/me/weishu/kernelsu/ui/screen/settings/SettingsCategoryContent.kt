@@ -145,6 +145,20 @@ fun GeneralCategoryContent(uiState: SettingsUiState, actions: SettingsScreenActi
                         checked = uiState.githubMirror,
                         onCheckedChange = actions.onSetGithubMirror
                     )
+                },
+                {
+                    SettingsSwitch(
+                        icon = Icons.Filled.Security,
+                        title = stringResource(R.string.auto_safe_mode),
+                        summary = stringResource(when {
+                            uiState.isLateLoadMode -> R.string.auto_safe_mode_late_load
+                            uiState.autoSafeMode == null && !uiState.autoSafeModeBusy -> R.string.auto_safe_mode_read_failed
+                            else -> R.string.auto_safe_mode_summary
+                        }),
+                        checked = uiState.autoSafeMode == true,
+                        enabled = !uiState.isLateLoadMode && uiState.autoSafeMode != null && !uiState.autoSafeModeBusy,
+                        onCheckedChange = actions.onSetAutoSafeMode,
+                    )
                 }
             )
         )
