@@ -903,6 +903,14 @@ fn read_runtime(path: &Path, proc: &Path) -> Result<Option<RuntimeStatus>> {
     Ok(Some(runtime))
 }
 
+pub fn builtin_is_injected() -> bool {
+    verified_injection(Path::new(RUNTIME), Path::new("/proc"))
+}
+
+fn verified_injection(path: &Path, proc: &Path) -> bool {
+    read_runtime(path, proc).is_ok_and(|runtime| injection_state(runtime.as_ref()) == "injected")
+}
+
 fn injection_state(runtime: Option<&RuntimeStatus>) -> &'static str {
     let Some(runtime) = runtime else {
         return "unverified";
@@ -1515,9 +1523,18 @@ mod tests {
                     "injected": false, "reason": ""}
             }
         });
+        assert!(!verified_injection(&path, &proc));
         fs::write(&path, serde_json::to_vec(&value)?)?;
-        let runtime = read_runtime(&path, &proc)?;
-        assert_eq!(injection_state(runtime.as_ref()), "injected");
+        assert!(verified_injection(&path, &proc));
+        value["abis"]["32"]["supported"] = serde_json::json!(true);
+        fs::write(&path, serde_json::to_vec(&value)?)?;
+        assert_eq!(
+            injection_state(read_runtime(&path, &proc)?.as_ref()),
+            "partial"
+        );
+        assert!(!verified_injection(&path, &proc));
+        value["abis"]["32"]["supported"] = serde_json::json!(false);
+        fs::write(&path, serde_json::to_vec(&value)?)?;
         fake_process(&proc, 30, 301)?;
         assert_eq!(
             injection_state(read_runtime(&path, &proc)?.as_ref()),
@@ -1531,12 +1548,14 @@ mod tests {
         value["boot_id"] = serde_json::json!("old");
         fs::write(&path, serde_json::to_vec(&value)?)?;
         assert!(read_runtime(&path, &proc)?.is_none());
+        assert!(!verified_injection(&path, &proc));
         value["boot_id"] = serde_json::json!("current");
         value["monitor_start_ticks"] = serde_json::json!(101);
         fs::write(&path, serde_json::to_vec(&value)?)?;
         assert!(read_runtime(&path, &proc)?.is_none());
         fs::write(&path, "broken")?;
         assert!(read_runtime(&path, &proc).is_err());
+        assert!(!verified_injection(&path, &proc));
         Ok(())
     }
 

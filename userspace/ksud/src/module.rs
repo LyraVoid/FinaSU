@@ -104,12 +104,17 @@ fn exec_install_script(module_file: &str, is_metamodule: bool, module_id: &str) 
     let install_script =
         metamodule::get_install_script(is_metamodule, INSTALLER_CONTENT, INSTALL_MODULE_SCRIPT)?;
 
-    let result = Command::new(assets::BUSYBOX_PATH)
+    let mut command = Command::new(assets::BUSYBOX_PATH);
+    command
         .args(["sh", "-c", &install_script])
         .envs(get_common_script_envs(Some(module_id)))
+        .env_remove("ZYGISK_ENABLED")
         .env("OUTFD", "1")
-        .env("ZIPFILE", realpath)
-        .status()?;
+        .env("ZIPFILE", realpath);
+    if crate::zygisk::builtin_is_injected() {
+        command.env("ZYGISK_ENABLED", "1");
+    }
+    let result = command.status()?;
     ensure!(result.success(), "Failed to install module script");
     Ok(())
 }
