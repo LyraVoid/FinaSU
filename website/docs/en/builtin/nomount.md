@@ -64,7 +64,11 @@ NoMount can come from built-in kernel support or from a `.ko` matching the curre
 
 :::
 
-The bundled NoMount driver is v2.4.1 and speaks protocol v24. FinaSU's control path keeps the single-page payload format and accepts v23 and v24 drivers; anything below v23 shows as outdated. The optional 16-byte multipage descriptor added in v24, along with upstream's multipage probing and batching, are not implemented in FinaSU.
+The bundled NoMount v2.4.1 driver uses protocol v24. FinaSU supports v23 and v24 and reports older drivers as outdated.
+
+Rule and UID lists start with a 4 KiB request. When a list needs another page or the first rule batch succeeds, FinaSU uses a read-only version query to test the 16-byte multipage descriptor. If supported, list requests grow to 64 KiB and then double up to 1 MiB. FinaSU keeps using 4 KiB requests with v23 drivers or if the probe fails.
+
+In multipage mode, FinaSU sends a batch of rule additions or deletions once it reaches 64 KiB of data. Each record stays intact, so the last record can take the batch slightly over 64 KiB.
 
 The page also distinguishes:
 

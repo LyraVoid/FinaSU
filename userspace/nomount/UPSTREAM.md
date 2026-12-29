@@ -37,12 +37,27 @@ delete header is 18 bytes (the same UID fields followed by `v_len`). List
 pagination still uses an opaque bucket/index cursor and an all-ones completion
 marker.
 
-v24 adds an optional 16-byte key descriptor for multipage payloads (up to 1 MiB
-for lists and 64 KiB batched add/delete) while still accepting the legacy
-8-byte pointer payload as a single 4 KiB page. FinaSU's Rust control path keeps
-using that single-page form, so its wire format is unchanged; it accepts v23
-and v24 drivers and rejects older ones. Upstream's multipage descriptor,
-probing and batching are not implemented here.
+FinaSU accepts v23 and v24 drivers. The legacy key contains an 8-byte
+pointer to a 4 KiB payload. The 16-byte v24 descriptor contains the same
+address, a 32-bit total byte count and 32 zero flag bits. A read-only 64 KiB
+version request tests the descriptor once per driver handle. The first
+successful rule flush or the first list continuation triggers this probe.
+A rejected descriptor leaves the driver in single-page mode.
+
+Rule and UID lists start at 4 KiB, grow to 64 KiB and then double up to
+1 MiB. An error reading a page fails the listing. UID changes still use one
+command per UID. For rule additions and deletions, the first 4068 data bytes
+fit in the legacy payload. After negotiation, ksud flushes **before the next
+record** once a batch reaches 64 KiB. The final whole record can therefore
+cross that threshold. Extended writes advertise exactly 4096 plus the data
+length, even when the allocation is rounded up to a whole page.
+
+As in the upstream queue, an oversized first record requires an already
+negotiated descriptor or fails with E2BIG. FinaSU validates the whole plan
+before writing. If a later record alone exceeds 4068 bytes, ksud checks
+descriptor support during validation so legacy drivers do not receive a
+partial plan. Failed writes are never replayed. FinaSU also retains its
+rule readback and boot-time cleanup checks.
 
 Existing rules keep the protocol's default scope (`uid = uid_end = 0`, no
 denied range), and a single explicit UID is encoded with `uid_end = uid`. The

@@ -2,15 +2,16 @@
 //!
 //! NoMount is a VFS path redirection module: instead of mounting anything it
 //! hijacks lookups and directory iteration, so ksud talks to it through a
-//! single custom key type. Every command is one `add_key()` call whose payload
-//! is a page-aligned 4096-byte structure the kernel reads and writes back in
-//! place; `add_key` itself always fails, so the answer is the `status` field.
+//! single custom key type. Each `add_key()` passes a pointer or a v24 size
+//! descriptor for a page-aligned buffer. The kernel writes its reply in place
+//! and returns an error from the syscall even on success.
 //!
 //! The protocol is pinned to the vendored module revision: see
 //! `userspace/nomount/UPSTREAM.md` for provenance and the payload layout this
 //! module encodes. Nothing here is derived from upstream userspace code, which
 //! is deliberately not vendored.
 
+use std::cell::OnceCell;
 use std::fmt::Write as _;
 use std::io::{Read, Write};
 #[cfg(any(target_os = "android", test))]
@@ -23,16 +24,19 @@ use crate::mount_guard;
 #[cfg(any(target_os = "android", test))]
 use std::{fs::OpenOptions, os::fd::AsRawFd, os::unix::fs::OpenOptionsExt, path::Path};
 
-/// Kernel/userspace payload size; the kernel maps exactly one page.
+/// Legacy wire size, independent of the Android kernel page size.
 pub const PAGE_SIZE: usize = 4096;
 
 /// Magic stamped into every payload (`"NOMOUNT"` as a big-endian word).
 pub const MAGIC: u64 = u64::from_be_bytes(*b"\0NOMOUNT");
 
-/// Bytes of the payload available to command data.
+/// Command data that fits in the legacy payload.
 pub const BUFFER_SIZE: usize = PAGE_SIZE - PAYLOAD_HEADER_SIZE;
 
 const PAYLOAD_HEADER_SIZE: usize = 28;
+const LIST_START: usize = 64 * 1024;
+const MAX_PAYLOAD: usize = 1024 * 1024;
+const FLUSH_THRESHOLD: usize = 64 * 1024;
 
 /// Oldest kernel API supported by the single-page listing protocol.
 /// v24 only adds an optional multipage envelope, so v23 drivers stay usable.
@@ -190,111 +194,129 @@ impl Rule {
     }
 }
 
-/// Wire layout shared with the kernel module. Packed and page-sized on purpose:
-/// the kernel rejects a payload that straddles two pages.
+/// The same 28-byte prefix precedes the data in both wire formats.
 #[repr(C, packed)]
-pub struct Payload {
-    pub magic: u64,
-    pub cmd: u32,
-    pub target_uid: u32,
-    pub status: i32,
-    pub arg1: u32,
-    pub data_size: u32,
-    pub buffer: [u8; BUFFER_SIZE],
+struct Header {
+    magic: u64,
+    cmd: u32,
+    target_uid: u32,
+    status: i32,
+    arg1: u32,
+    data_size: u32,
 }
 
-const _: () = assert!(size_of::<Payload>() == PAGE_SIZE);
+#[repr(C)]
+struct KeyPayload {
+    user_addr: u64,
+    total_size: u32,
+    flags: u32,
+}
 
-/// A zeroed, page-aligned payload.
-///
-/// The kernel maps exactly the page the payload starts on and writes results
-/// back through it, so the payload has to be aligned and writable. Keeping it
-/// on the stack also makes construction infallible.
+#[derive(Clone)]
 #[repr(C, align(4096))]
+struct Page([u8; PAGE_SIZE]);
+
+const _: () = assert!(size_of::<Header>() == PAYLOAD_HEADER_SIZE);
+const _: () = assert!(size_of::<KeyPayload>() == 16);
+const _: () = assert!(size_of::<Page>() == PAGE_SIZE);
+
+/// A contiguous, writable allocation. Never put a 1 MiB list on the stack.
 pub struct PageBuffer {
-    bytes: [u8; PAGE_SIZE],
+    pages: Vec<Page>,
+    // Only the allocation is rounded up. The descriptor carries the exact length.
+    size: usize,
 }
 
 impl PageBuffer {
-    #[must_use]
-    pub const fn zeroed() -> Self {
-        Self {
-            bytes: [0; PAGE_SIZE],
-        }
+    fn new(command: Command, size: usize) -> Self {
+        assert!((PAGE_SIZE..=MAX_PAYLOAD).contains(&size));
+        let mut page = Self {
+            pages: vec![Page([0; PAGE_SIZE]); size.div_ceil(PAGE_SIZE)],
+            size,
+        };
+        let (header, _) = page.parts();
+        header.magic = MAGIC;
+        header.cmd = command as u32;
+        page
     }
 
-    #[must_use]
-    pub const fn as_mut(&mut self) -> &mut Payload {
-        // SAFETY: `bytes` is page aligned and `PAGE_SIZE` bytes long, which is
-        // exactly the size of `Payload`, so the cast is layout-correct.
-        unsafe { &mut *self.bytes.as_mut_ptr().cast::<Payload>() }
+    fn parts(&mut self) -> (&mut Header, &mut [u8]) {
+        // SAFETY: Page has no padding. The allocation contains at least one
+        // initialized page, and the packed integer header accepts any bits.
+        let bytes = unsafe {
+            std::slice::from_raw_parts_mut(self.pages.as_mut_ptr().cast::<u8>(), self.size)
+        };
+        let (header, data) = bytes.split_at_mut(PAYLOAD_HEADER_SIZE);
+        (unsafe { &mut *header.as_mut_ptr().cast::<Header>() }, data)
     }
 
-    #[must_use]
-    pub fn data_size(&self) -> u32 {
-        // Volatile: the kernel produced this value through its own mapping.
-        // SAFETY: the payload pointer is valid and `data_size` is a plain field.
-        unsafe { std::ptr::read_volatile(std::ptr::addr_of!((*self.as_ptr()).data_size)) }
+    fn data(&mut self) -> Result<&[u8]> {
+        let (header, data) = self.parts();
+        let len = usize::try_from(header.data_size)?;
+        data.get(..len).with_context(|| {
+            format!(
+                "nomount: kernel reported {len} bytes, buffer holds {}",
+                data.len()
+            )
+        })
     }
 
-    pub fn cursor(&self) -> u32 {
-        unsafe { std::ptr::read_volatile(std::ptr::addr_of!((*self.as_ptr()).arg1)) }
-    }
-
-    const fn as_ptr(&self) -> *const Payload {
-        self.bytes.as_ptr().cast()
-    }
-
-    /// Copy `len` bytes of command data the kernel wrote into `buffer`.
-    ///
-    /// # Errors
-    /// Returns an error when `len` exceeds the payload buffer.
-    pub fn data(&self, len: usize) -> Result<Vec<u8>> {
-        ensure!(
-            len <= BUFFER_SIZE,
-            "nomount: kernel reported {len} bytes, buffer holds {BUFFER_SIZE}"
-        );
-        // SAFETY: `buffer` lives inside the payload and `len` was bounded above.
-        let src = unsafe { std::ptr::addr_of!((*self.as_ptr()).buffer).cast::<u8>() };
-        Ok(unsafe { std::slice::from_raw_parts(src, len) }.to_vec())
+    fn key(&mut self) -> (KeyPayload, usize) {
+        let size = self.size;
+        let key = KeyPayload {
+            user_addr: self.pages.as_mut_ptr() as u64,
+            total_size: size as u32,
+            flags: 0,
+        };
+        // The first eight bytes alone are the legacy pointer payload.
+        let len = if size == PAGE_SIZE {
+            size_of::<u64>()
+        } else {
+            size_of::<KeyPayload>()
+        };
+        (key, len)
     }
 }
 
 /// One command round trip. Split out so the encoding and the command semantics
 /// can be tested without a kernel.
 pub trait Transport {
-    /// Send `payload` and wait for the kernel's answer.
+    /// Send `page` and wait for the kernel's answer.
     ///
     /// # Errors
     /// Returns an error when the payload cannot be delivered or the kernel
     /// reports a non-zero status.
-    fn send(&self, payload: &mut Payload) -> Result<()>;
+    fn send(&self, page: &mut PageBuffer) -> Result<()>;
 }
 
 /// The real transport: one `add_key()` against the `nomount` key type.
 pub struct KernelTransport;
 
 impl Transport for KernelTransport {
-    fn send(&self, payload: &mut Payload) -> Result<()> {
-        payload.status = -1;
-        let address = std::ptr::from_mut::<Payload>(payload) as u64;
-        // `add_key` is the whole protocol: the key type's `preparse` reads the
-        // address, runs the command and returns `-ECANCELED`, so the syscall's
-        // own return value carries no information.
+    fn send(&self, page: &mut PageBuffer) -> Result<()> {
+        page.parts().0.status = i32::MIN;
+        let (key, len) = page.key();
+        // SAFETY: the descriptor points into the live, exclusively borrowed
+        // allocation for the synchronous call. The kernel returns -ECANCELED
+        // even when the command succeeded, so check the in-band status.
         unsafe {
             libc::syscall(
                 libc::SYS_add_key,
                 c"nomount".as_ptr(),
                 c"trigger".as_ptr(),
-                std::ptr::addr_of!(address),
-                8_usize,
+                std::ptr::addr_of!(key),
+                len,
                 -1_isize,
             );
         }
-        // Copy the fields out: `Payload` is packed, so only value reads are
-        // sound, never references to its fields.
-        let status = unsafe { std::ptr::read_volatile(std::ptr::addr_of!(payload.status)) };
-        let cmd = payload.cmd;
+        let header = page.parts().0;
+        let status = header.status;
+        let cmd = header.cmd;
+        ensure!(
+            status != i32::MIN,
+            "nomount: no reply to command {cmd}: {}",
+            std::io::Error::last_os_error()
+        );
         ensure!(status == 0, "nomount: command {cmd} failed with {status}");
         Ok(())
     }
@@ -303,22 +325,31 @@ impl Transport for KernelTransport {
 /// A driver handle bound to a transport.
 pub struct Driver<T: Transport> {
     transport: T,
+    multipage: OnceCell<bool>,
 }
 
 impl Driver<KernelTransport> {
     #[must_use]
     pub const fn kernel() -> Self {
-        Self {
-            transport: KernelTransport,
-        }
+        Self::new(KernelTransport)
     }
 }
 
 impl<T: Transport> Driver<T> {
-    #[cfg(test)]
-    #[must_use]
-    pub const fn new(transport: T) -> Self {
-        Self { transport }
+    const fn new(transport: T) -> Self {
+        Self {
+            transport,
+            multipage: OnceCell::new(),
+        }
+    }
+
+    // As in nm_enable_multipage, only an actual descriptor round trip
+    // establishes support. The legacy version string is not a capability bit.
+    fn supports_multipage(&self) -> bool {
+        *self.multipage.get_or_init(|| {
+            let mut probe = PageBuffer::new(Command::GetVersion, LIST_START);
+            self.transport.send(&mut probe).is_ok()
+        })
     }
 
     /// Ask the kernel for its API version.
@@ -327,13 +358,9 @@ impl<T: Transport> Driver<T> {
     /// Returns an error when the key type is not registered or the reply is
     /// not valid UTF-8.
     pub fn version(&self) -> Result<String> {
-        let mut page = PageBuffer::zeroed();
-        page.as_mut().magic = MAGIC;
-        page.as_mut().cmd = Command::GetVersion as u32;
-        self.transport.send(page.as_mut())?;
-        let len = usize::try_from(page.data_size()).context("nomount: bad version length")?;
-        let bytes = page.data(len)?;
-        String::from_utf8(bytes).context("nomount: version reply is not UTF-8")
+        let mut page = PageBuffer::new(Command::GetVersion, PAGE_SIZE);
+        self.transport.send(&mut page)?;
+        String::from_utf8(page.data()?.to_vec()).context("nomount: version reply is not UTF-8")
     }
 
     /// Probe the driver without changing any state.
@@ -380,16 +407,14 @@ impl<T: Transport> Driver<T> {
     /// Returns an error when a rule cannot be encoded, the kernel refuses a
     /// batch, or the read-back does not contain every virtual path.
     pub fn apply_rules(&self, rules: &[Rule]) -> Result<usize> {
-        self.apply_rule_batches(rules, encode_batches(rules)?)
+        self.apply_encoded_rules(rules, &self.encode_rules(rules)?)
     }
 
-    fn apply_rule_batches(&self, rules: &[Rule], batches: Vec<Vec<u8>>) -> Result<usize> {
+    fn apply_encoded_rules(&self, rules: &[Rule], records: &RuleRecords) -> Result<usize> {
         if rules.is_empty() {
             return Ok(0);
         }
-        for batch in batches {
-            self.command(Command::AddRule, &batch)?;
-        }
+        self.send_records(Command::AddRule, records)?;
         let applied: std::collections::HashSet<String> = self
             .list_rules()?
             .into_iter()
@@ -416,25 +441,35 @@ impl<T: Transport> Driver<T> {
     /// command.
     pub fn list_rules(&self) -> Result<Vec<Rule>> {
         let mut rules = Vec::new();
+        self.list(Command::GetList, |data| {
+            rules.extend(parse_list_records(data)?);
+            Ok(())
+        })?;
+        Ok(rules)
+    }
+
+    fn list(&self, command: Command, mut consume: impl FnMut(&[u8]) -> Result<()>) -> Result<()> {
         let mut cursor = 0;
+        let mut size = PAGE_SIZE;
         loop {
-            let mut page = PageBuffer::zeroed();
-            page.as_mut().magic = MAGIC;
-            page.as_mut().cmd = Command::GetList as u32;
-            page.as_mut().arg1 = cursor;
-            self.transport.send(page.as_mut())?;
-            let len = usize::try_from(page.data_size()).context("nomount: bad list length")?;
-            if len == 0 {
-                return Ok(rules);
+            let mut page = PageBuffer::new(command, size);
+            page.parts().0.arg1 = cursor;
+            self.transport.send(&mut page)?;
+            let next = page.parts().0.arg1;
+            let data = page.data()?;
+            if data.is_empty() {
+                ensure!(next == u32::MAX, "nomount: incomplete empty list page");
+                return Ok(());
             }
-            let batch = parse_list_records(&page.data(len)?)?;
-            rules.extend(batch);
-            let next = page.cursor();
+            consume(data)?;
             if next == u32::MAX {
-                return Ok(rules);
+                return Ok(());
             }
-            ensure!(next != cursor, "nomount: rule cursor did not advance");
+            ensure!(next != cursor, "nomount: list cursor did not advance");
             cursor = next;
+            if size < MAX_PAYLOAD && self.supports_multipage() {
+                size = (size * 2).clamp(LIST_START, MAX_PAYLOAD);
+            }
         }
     }
 
@@ -443,29 +478,22 @@ impl<T: Transport> Driver<T> {
     /// # Errors
     /// Returns an error when a path is too long or the kernel refuses a batch.
     pub fn delete_rules(&self, virtual_paths: &[String]) -> Result<()> {
-        if virtual_paths.is_empty() {
-            return Ok(());
-        }
-        let mut page = PageBuffer::zeroed();
-        let mut cursor = 0_usize;
+        self.send_records(Command::DelRule, &self.encode_deletions(virtual_paths)?)
+    }
+
+    fn encode_deletions(&self, virtual_paths: &[String]) -> Result<RuleRecords> {
+        let mut records = RuleRecords::default();
         for path in virtual_paths {
-            let len = u16::try_from(path.len()).context("nomount: path too long")?;
-            let record = DELETE_HEADER_SIZE + path.len();
-            ensure!(
-                record <= BUFFER_SIZE,
-                "nomount: {path} does not fit in one payload"
-            );
-            if cursor + record > BUFFER_SIZE {
-                self.flush(Command::DelRule, &mut page, cursor)?;
-                cursor = 0;
-            }
-            let buffer = &mut page.as_mut().buffer;
-            buffer[cursor..cursor + 16].fill(0);
-            buffer[cursor + 16..cursor + 18].copy_from_slice(&len.to_le_bytes());
-            buffer[cursor + 18..cursor + 18 + path.len()].copy_from_slice(path.as_bytes());
-            cursor += record;
+            let len = path_length(path)?;
+            // The four UID fields precede the 16-bit path length.
+            records
+                .data
+                .extend_from_slice(&[0; DELETE_HEADER_SIZE - size_of::<u16>()]);
+            records.data.extend_from_slice(&len.to_le_bytes());
+            records.data.extend_from_slice(path.as_bytes());
+            records.ends.push(records.data.len());
         }
-        self.flush(Command::DelRule, &mut page, cursor)
+        self.preflight(records)
     }
 
     /// Block or unblock isolated-process UIDs.
@@ -473,11 +501,9 @@ impl<T: Transport> Driver<T> {
     /// # Errors
     /// Returns an error when the kernel refuses the command.
     pub fn block_isolated(&self, on: bool) -> Result<()> {
-        let mut page = PageBuffer::zeroed();
-        page.as_mut().magic = MAGIC;
-        page.as_mut().cmd = Command::BlockIsolatedUids as u32;
-        page.as_mut().arg1 = u32::from(on);
-        self.transport.send(page.as_mut())
+        let mut page = PageBuffer::new(Command::BlockIsolatedUids, PAGE_SIZE);
+        page.parts().0.arg1 = u32::from(on);
+        self.transport.send(&mut page)
     }
 
     /// Isolated-process blocking state.
@@ -485,12 +511,9 @@ impl<T: Transport> Driver<T> {
     /// # Errors
     /// Returns an error when the kernel refuses the command.
     pub fn isolated_state(&self) -> Result<bool> {
-        let mut page = PageBuffer::zeroed();
-        page.as_mut().magic = MAGIC;
-        page.as_mut().cmd = Command::GetIsolatedState as u32;
-        self.transport.send(page.as_mut())?;
-        let len = usize::try_from(page.data_size()).context("nomount: bad state length")?;
-        Ok(page.data(len)?.first() == Some(&b'1'))
+        let mut page = PageBuffer::new(Command::GetIsolatedState, PAGE_SIZE);
+        self.transport.send(&mut page)?;
+        Ok(page.data()?.first() == Some(&b'1'))
     }
 
     /// Add UIDs to the exclusion list (they see the stock filesystem).
@@ -515,36 +538,18 @@ impl<T: Transport> Driver<T> {
     /// Returns an error when the reply is malformed.
     pub fn list_uids(&self) -> Result<Vec<u32>> {
         let mut uids = Vec::new();
-        let mut cursor = 0;
-        loop {
-            let mut page = PageBuffer::zeroed();
-            page.as_mut().magic = MAGIC;
-            page.as_mut().cmd = Command::GetUids as u32;
-            page.as_mut().arg1 = cursor;
-            self.transport.send(page.as_mut())?;
-            let len = usize::try_from(page.data_size()).context("nomount: bad uid length")?;
-            if len == 0 {
-                return Ok(uids);
-            }
-            let bytes = page.data(len)?;
-            ensure!(bytes.len() % 4 == 0, "nomount: malformed uid list");
-            let mut index = 0;
-            while index + 4 <= bytes.len() {
-                uids.push(u32::from_le_bytes([
-                    bytes[index],
-                    bytes[index + 1],
-                    bytes[index + 2],
-                    bytes[index + 3],
-                ]));
-                index += 4;
-            }
-            let next = page.cursor();
-            if next == u32::MAX {
-                return Ok(uids);
-            }
-            ensure!(next != cursor, "nomount: uid cursor did not advance");
-            cursor = next;
-        }
+        self.list(Command::GetUids, |data| {
+            ensure!(data.len().is_multiple_of(4), "nomount: malformed uid list");
+            uids.extend(
+                data.as_chunks::<4>()
+                    .0
+                    .iter()
+                    .copied()
+                    .map(u32::from_le_bytes),
+            );
+            Ok(())
+        })?;
+        Ok(uids)
     }
 
     /// Drop every redirection rule, keeping UID exclusions.
@@ -552,7 +557,8 @@ impl<T: Transport> Driver<T> {
     /// # Errors
     /// Returns an error when the kernel refuses the command.
     pub fn clear_rules(&self) -> Result<()> {
-        self.command(Command::ClearRules, &[])
+        self.transport
+            .send(&mut PageBuffer::new(Command::ClearRules, PAGE_SIZE))
     }
 
     /// Make the kernel's rules match `rules` exactly.
@@ -571,7 +577,7 @@ impl<T: Transport> Driver<T> {
         let existing = self
             .list_rules()
             .map_err(|error| error.context(RulesUnconfirmed))?;
-        let batches = encode_batches(rules).map_err(|error| {
+        let additions = self.encode_rules(rules).map_err(|error| {
             if existing.is_empty() {
                 error
             } else {
@@ -591,49 +597,69 @@ impl<T: Transport> Driver<T> {
             .filter(|path| !wanted.contains(path.as_str()))
             .collect();
         let removed = stale.len();
-        if !stale.is_empty() || !batches.is_empty() {
+        let deletions = self
+            .encode_deletions(&stale)
+            .map_err(|error| error.context(RulesUnconfirmed))?;
+        if removed != 0 || !rules.is_empty() {
             before_write();
         }
-        if !stale.is_empty() {
-            self.delete_rules(&stale)?;
-        }
-        let applied = self.apply_rule_batches(rules, batches)?;
+        self.send_records(Command::DelRule, &deletions)?;
+        let applied = self.apply_encoded_rules(rules, &additions)?;
         Ok((applied, removed))
     }
 
     fn each_uid(&self, command: Command, uids: &[u32]) -> Result<()> {
+        let mut page = PageBuffer::new(command, PAGE_SIZE);
         for uid in uids {
-            let mut page = PageBuffer::zeroed();
-            page.as_mut().magic = MAGIC;
-            page.as_mut().cmd = command as u32;
-            page.as_mut().target_uid = *uid;
-            self.transport.send(page.as_mut())?;
+            page.parts().0.target_uid = *uid;
+            self.transport.send(&mut page)?;
         }
         Ok(())
     }
 
-    fn command(&self, command: Command, data: &[u8]) -> Result<()> {
-        ensure!(data.len() <= BUFFER_SIZE, "nomount: command data too large");
-        let mut page = PageBuffer::zeroed();
-        page.as_mut().magic = MAGIC;
-        page.as_mut().cmd = command as u32;
-        page.as_mut().buffer[..data.len()].copy_from_slice(data);
-        page.as_mut().data_size = u32::try_from(data.len()).context("nomount: data too large")?;
-        self.transport.send(page.as_mut())
+    // Choose boundaries at send time. The first successful write can change
+    // the capacity for all remaining records, including a subsequent command.
+    fn send_records(&self, command: Command, records: &RuleRecords) -> Result<()> {
+        let mut start = 0;
+        let mut end = 0;
+        for &next in &records.ends {
+            let full = end - start >= FLUSH_THRESHOLD;
+            let legacy = self.multipage.get() != Some(&true);
+            if full || (legacy && next - start > BUFFER_SIZE) {
+                self.flush_records(command, &records.data[start..end])?;
+                start = end;
+            }
+            end = next;
+        }
+        if start < end {
+            self.flush_records(command, &records.data[start..end])?;
+        }
+        Ok(())
     }
 
-    fn flush(&self, command: Command, page: &mut PageBuffer, len: usize) -> Result<()> {
-        if len == 0 {
-            return Ok(());
-        }
-        // Stamp the magic here so no batching path can forget it: the kernel
-        // rejects a payload without it.
-        page.as_mut().magic = MAGIC;
-        page.as_mut().cmd = command as u32;
-        page.as_mut().data_size = u32::try_from(len).context("nomount: batch too large")?;
-        page.as_mut().arg1 = 0;
-        self.transport.send(page.as_mut())
+    fn flush_records(&self, command: Command, data: &[u8]) -> Result<()> {
+        // nm_flush_rules adds the entire base payload for extended writes.
+        // 64 KiB is checked before appending the next *whole* record.
+        let size = if data.len() > BUFFER_SIZE {
+            PAGE_SIZE + data.len()
+        } else {
+            PAGE_SIZE
+        };
+        let mut page = PageBuffer::new(command, size);
+        let (header, buffer) = page.parts();
+        buffer[..data.len()].copy_from_slice(data);
+        header.data_size = u32::try_from(data.len())?;
+        self.transport.send(&mut page)?;
+        self.supports_multipage();
+        Ok(())
     }
+}
+
+/// A validated stream of complete records, independent of transport capacity.
+#[derive(Default)]
+struct RuleRecords {
+    data: Vec<u8>,
+    ends: Vec<usize>,
 }
 
 /// A rule readback alone does not prove that lookup changed.
@@ -752,78 +778,90 @@ pub fn parse_api_version(version: &str) -> Option<u32> {
     digits.parse().ok()
 }
 
-/// Encode rules into wire batches, preserving input order.
-///
-/// # Errors
-/// Returns an error when a rule has no target, or a path does not fit the
-/// payload buffer.
-pub fn encode_batches(rules: &[Rule]) -> Result<Vec<Vec<u8>>> {
-    let mut batches = Vec::new();
-    let mut current = Vec::new();
-    for rule in rules {
-        let real = rule.real_path.as_deref().unwrap_or_default();
-        if rule.whiteout {
-            ensure!(
-                rule.real_path.is_none(),
-                "nomount: a whiteout rule must not carry a target"
-            );
-        } else {
-            ensure!(
-                !real.is_empty(),
-                "nomount: rule for {} has no target",
-                rule.virtual_path
-            );
+fn path_length(path: &str) -> Result<u16> {
+    ensure!(
+        !path.is_empty() && path.len() < libc::PATH_MAX as usize,
+        "nomount: invalid path length"
+    );
+    Ok(u16::try_from(path.len())?)
+}
+
+impl<T: Transport> Driver<T> {
+    // nm_queue_rule cannot flush an empty buffer to negotiate a larger one.
+    // Check this before deleting stale rules. If a later record needs extra
+    // space, preflight it so a legacy driver never receives a partial plan.
+    fn preflight(&self, records: RuleRecords) -> Result<RuleRecords> {
+        let mut start = 0;
+        for &end in &records.ends {
+            if end - start > BUFFER_SIZE
+                && self.multipage.get() != Some(&true)
+                && (start == 0 || !self.supports_multipage())
+            {
+                return Err(std::io::Error::from_raw_os_error(libc::E2BIG))
+                    .context("nomount: rule does not fit in one payload");
+            }
+            start = end;
         }
-        ensure!(
-            !(rule.whiteout && rule.opaque),
-            "nomount: a rule cannot be both whiteout and opaque"
-        );
-        let uid_end = if rule.uid_end == 0 {
-            rule.uid
-        } else {
-            rule.uid_end
-        };
-        ensure!(
-            rule.uid <= uid_end,
-            "nomount: UID range starts after it ends"
-        );
-        if rule.deny_start != 0 || rule.deny_end != 0 {
-            ensure!(
-                rule.deny_start != 0 && rule.deny_end != 0 && rule.deny_start <= rule.deny_end,
-                "nomount: invalid excluded UID range"
-            );
-            ensure!(
-                rule.deny_start >= rule.uid && rule.deny_end <= uid_end,
-                "nomount: excluded UID range is outside the rule scope"
-            );
-        }
-        let v_len = u16::try_from(rule.virtual_path.len()).context("nomount: path too long")?;
-        let r_len = u16::try_from(real.len()).context("nomount: target too long")?;
-        let record = RULE_HEADER_SIZE + rule.virtual_path.len() + real.len();
-        ensure!(
-            record <= BUFFER_SIZE,
-            "nomount: rule for {} does not fit in one payload",
-            rule.virtual_path
-        );
-        if current.len() + record > BUFFER_SIZE {
-            batches.push(std::mem::take(&mut current));
-        }
-        let flags = (if rule.whiteout { WHITEOUT_FLAG } else { 0 })
-            | (if rule.opaque { OPAQUE_FLAG } else { 0 });
-        current.extend_from_slice(&flags.to_le_bytes());
-        current.extend_from_slice(&rule.uid.to_le_bytes());
-        current.extend_from_slice(&uid_end.to_le_bytes());
-        current.extend_from_slice(&rule.deny_start.to_le_bytes());
-        current.extend_from_slice(&rule.deny_end.to_le_bytes());
-        current.extend_from_slice(&v_len.to_le_bytes());
-        current.extend_from_slice(&r_len.to_le_bytes());
-        current.extend_from_slice(rule.virtual_path.as_bytes());
-        current.extend_from_slice(real.as_bytes());
+        Ok(records)
     }
-    if !current.is_empty() {
-        batches.push(current);
+
+    fn encode_rules(&self, rules: &[Rule]) -> Result<RuleRecords> {
+        let mut records = RuleRecords::default();
+        let current = &mut records.data;
+        for rule in rules {
+            let real = rule.real_path.as_deref().unwrap_or_default();
+            if rule.whiteout {
+                ensure!(
+                    rule.real_path.is_none(),
+                    "nomount: a whiteout rule must not carry a target"
+                );
+            } else {
+                ensure!(
+                    !real.is_empty(),
+                    "nomount: rule for {} has no target",
+                    rule.virtual_path
+                );
+            }
+            ensure!(
+                !(rule.whiteout && rule.opaque),
+                "nomount: a rule cannot be both whiteout and opaque"
+            );
+            let uid_end = if rule.uid_end == 0 {
+                rule.uid
+            } else {
+                rule.uid_end
+            };
+            ensure!(
+                rule.uid <= uid_end,
+                "nomount: UID range starts after it ends"
+            );
+            if rule.deny_start != 0 || rule.deny_end != 0 {
+                ensure!(
+                    rule.deny_start != 0 && rule.deny_end != 0 && rule.deny_start <= rule.deny_end,
+                    "nomount: invalid excluded UID range"
+                );
+                ensure!(
+                    rule.deny_start >= rule.uid && rule.deny_end <= uid_end,
+                    "nomount: excluded UID range is outside the rule scope"
+                );
+            }
+            let v_len = path_length(&rule.virtual_path)?;
+            let r_len = if rule.whiteout { 0 } else { path_length(real)? };
+            let flags = (if rule.whiteout { WHITEOUT_FLAG } else { 0 })
+                | (if rule.opaque { OPAQUE_FLAG } else { 0 });
+            current.extend_from_slice(&flags.to_le_bytes());
+            current.extend_from_slice(&rule.uid.to_le_bytes());
+            current.extend_from_slice(&uid_end.to_le_bytes());
+            current.extend_from_slice(&rule.deny_start.to_le_bytes());
+            current.extend_from_slice(&rule.deny_end.to_le_bytes());
+            current.extend_from_slice(&v_len.to_le_bytes());
+            current.extend_from_slice(&r_len.to_le_bytes());
+            current.extend_from_slice(rule.virtual_path.as_bytes());
+            current.extend_from_slice(real.as_bytes());
+            records.ends.push(current.len());
+        }
+        self.preflight(records)
     }
-    Ok(batches)
 }
 
 /// Decode the kernel's rule list reply.
