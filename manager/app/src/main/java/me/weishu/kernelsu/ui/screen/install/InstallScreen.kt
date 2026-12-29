@@ -32,7 +32,6 @@ import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.data.model.UiSkin
-import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
 import me.weishu.kernelsu.ui.util.BootConfigFeature
@@ -81,8 +80,6 @@ fun InstallScreen() {
     var enableAdb by rememberSaveable { mutableStateOf(false) }
     var forceBackup by rememberSaveable { mutableStateOf(false) }
     var anyKernelSlotIndex by rememberSaveable { mutableIntStateOf(0) }
-    val settings = remember { SettingsRepositoryImpl() }
-    var backupBeforeFlash by rememberSaveable { mutableStateOf(settings.backupBeforeFlash) }
 
     val currentKmi by produceState(initialValue = "") { value = getCurrentKmi() }
     val partitions by produceState(initialValue = emptyList()) { value = getAvailablePartitions() }
@@ -326,7 +323,6 @@ fun InstallScreen() {
         enableAdb = enableAdb,
         forceBackup = forceBackup,
         canForceBackup = canForceBackup,
-        backupBeforeFlash = backupBeforeFlash,
         anyKernelFileName = anyKernelMethod?.displayName,
         anyKernelSizeLabel = anyKernelMethod?.sizeBytes?.let {
             Formatter.formatShortFileSize(context, it)
@@ -486,10 +482,6 @@ fun InstallScreen() {
         },
         onSelectForceBackup = {
             forceBackup = it
-        },
-        onSelectBackupBeforeFlash = {
-            backupBeforeFlash = it
-            settings.backupBeforeFlash = it
         },
     )
 

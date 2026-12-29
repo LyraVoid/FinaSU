@@ -861,8 +861,6 @@
     <string name="backup_preview_unavailable">Tidak ada pratinjau untuk berkas ini (%1$s)</string>
     <string name="backup_before_flash">Cadangkan sebelum flash</string>
     <string name="backup_before_flash_summary">Buat snapshot modul atau partisi yang akan ditimpa oleh flash</string>
-    <string name="install_backup_before_flash">Cadangkan sebelum flash</string>
-    <string name="install_backup_before_flash_summary">Simpan snapshot ke tujuan cadangan terlebih dahulu</string>
     <string name="backup_restore_title">Cadangan</string>
     <string name="backup_open_list">Kelola cadangan</string>
     <string name="backup_restore_action">Pulihkan</string>

@@ -909,8 +909,6 @@
     <string name="backup_preview_unavailable">No preview available for this file (%1$s)</string>
     <string name="backup_before_flash">Back up before flashing</string>
     <string name="backup_before_flash_summary">Snapshot the modules or partitions a flash is about to overwrite</string>
-    <string name="install_backup_before_flash">Back up before flashing</string>
-    <string name="install_backup_before_flash_summary">Save a snapshot to your backup destinations first</string>
     <string name="backup_restore_title">Backups</string>
     <string name="backup_open_list">Manage backups</string>
     <string name="backup_restore_action">Restore</string>

@@ -888,8 +888,6 @@
     <string name="backup_preview_unavailable">此文件无法预览（%1$s）</string>
     <string name="backup_before_flash">刷写前备份</string>
     <string name="backup_before_flash_summary">在刷写覆盖前对模块或分区创建快照</string>
-    <string name="install_backup_before_flash">刷写前备份</string>
-    <string name="install_backup_before_flash_summary">先向备份目标保存一份快照</string>
     <string name="backup_restore_title">备份</string>
     <string name="backup_open_list">管理备份</string>
     <string name="backup_restore_action">恢复</string>

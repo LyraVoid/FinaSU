@@ -40,7 +40,6 @@ internal data class InstallUiState(
     val enableAdb: Boolean,
     val forceBackup: Boolean,
     val canForceBackup: Boolean,
-    val backupBeforeFlash: Boolean,
     val anyKernelFileName: String?,
     val anyKernelSizeLabel: String?,
     val anyKernelSlotOptions: List<String>,
@@ -77,7 +76,6 @@ internal data class InstallScreenActions(
     val onSelectAllowShell: (Boolean) -> Unit,
     val onSelectEnableAdb: (Boolean) -> Unit,
     val onSelectForceBackup: (Boolean) -> Unit,
-    val onSelectBackupBeforeFlash: (Boolean) -> Unit,
 )
 
 internal enum class ForceFeatureValue(val configValue: Int?, @StringRes val label: Int) {

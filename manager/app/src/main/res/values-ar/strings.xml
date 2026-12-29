@@ -863,8 +863,6 @@
     <string name="backup_preview_unavailable">لا تتوفر معاينة لهذا الملف (%1$s)</string>
     <string name="backup_before_flash">النسخ الاحتياطي قبل الفلاش</string>
     <string name="backup_before_flash_summary">إنشاء لقطة للوحدات أو الأقسام التي سيستبدلها الفلاش</string>
-    <string name="install_backup_before_flash">النسخ الاحتياطي قبل الفلاش</string>
-    <string name="install_backup_before_flash_summary">احفظ لقطة في وجهات النسخ الاحتياطي أولًا</string>
     <string name="backup_restore_title">النسخ الاحتياطية</string>
     <string name="backup_open_list">إدارة النسخ الاحتياطية</string>
     <string name="backup_restore_action">استعادة</string>

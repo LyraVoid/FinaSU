@@ -872,8 +872,6 @@
     <string name="backup_preview_unavailable">此檔案無法預覽（%1$s）</string>
     <string name="backup_before_flash">刷寫前備份</string>
     <string name="backup_before_flash_summary">在刷寫覆寫前為模組或分割區建立快照</string>
-    <string name="install_backup_before_flash">刷寫前備份</string>
-    <string name="install_backup_before_flash_summary">先將快照儲存至備份目標</string>
     <string name="backup_restore_title">備份</string>
     <string name="backup_open_list">管理備份</string>
     <string name="backup_restore_action">還原</string>

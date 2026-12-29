@@ -870,8 +870,6 @@
     <string name="backup_preview_unavailable">这个文件没法预览（%1$s）</string>
     <string name="backup_before_flash">刷入前先备份</string>
     <string name="backup_before_flash_summary">在刷入覆盖之前，先给模组或分区留个存档</string>
-    <string name="install_backup_before_flash">刷入前先备份</string>
-    <string name="install_backup_before_flash_summary">先把存档存到备份地点</string>
     <string name="backup_restore_title">备份存档</string>
     <string name="backup_open_list">管理备份存档</string>
     <string name="backup_restore_action">恢复</string>

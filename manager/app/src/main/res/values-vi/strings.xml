@@ -861,8 +861,6 @@
     <string name="backup_preview_unavailable">Không có bản xem trước cho tệp này (%1$s)</string>
     <string name="backup_before_flash">Sao lưu trước khi flash</string>
     <string name="backup_before_flash_summary">Tạo ảnh chụp các mô-đun hoặc phân vùng mà thao tác flash sắp ghi đè</string>
-    <string name="install_backup_before_flash">Sao lưu trước khi flash</string>
-    <string name="install_backup_before_flash_summary">Lưu ảnh chụp vào các đích sao lưu trước</string>
     <string name="backup_restore_title">Bản sao lưu</string>
     <string name="backup_open_list">Quản lý sao lưu</string>
     <string name="backup_restore_action">Khôi phục</string>

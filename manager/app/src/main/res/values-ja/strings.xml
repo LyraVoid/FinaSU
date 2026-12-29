@@ -861,8 +861,6 @@
     <string name="backup_preview_unavailable">このファイルはプレビューできません（%1$s）</string>
     <string name="backup_before_flash">書き込み前にバックアップ</string>
     <string name="backup_before_flash_summary">書き込みで上書きされるモジュールまたはパーティションのスナップショットを作成します</string>
-    <string name="install_backup_before_flash">書き込み前にバックアップ</string>
-    <string name="install_backup_before_flash_summary">先にスナップショットをバックアップ先へ保存します</string>
     <string name="backup_restore_title">バックアップ</string>
     <string name="backup_open_list">バックアップを管理</string>
     <string name="backup_restore_action">復元</string>

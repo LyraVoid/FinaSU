@@ -863,8 +863,6 @@
     <string name="backup_preview_unavailable">Sem pré-visualização para este arquivo (%1$s)</string>
     <string name="backup_before_flash">Fazer backup antes de gravar</string>
     <string name="backup_before_flash_summary">Cria um snapshot dos módulos ou partições que a gravação vai substituir</string>
-    <string name="install_backup_before_flash">Fazer backup antes de gravar</string>
-    <string name="install_backup_before_flash_summary">Salve um snapshot nos destinos de backup primeiro</string>
     <string name="backup_restore_title">Backups</string>
     <string name="backup_open_list">Gerenciar backups</string>
     <string name="backup_restore_action">Restaurar</string>

@@ -861,8 +861,6 @@
     <string name="backup_preview_unavailable">No hay vista previa para este archivo (%1$s)</string>
     <string name="backup_before_flash">Copiar antes de flashear</string>
     <string name="backup_before_flash_summary">Crea una instantánea de los módulos o particiones que sobrescribirá el flasheo</string>
-    <string name="install_backup_before_flash">Copiar antes de flashear</string>
-    <string name="install_backup_before_flash_summary">Guarda primero una instantánea en tus destinos de copia</string>
     <string name="backup_restore_title">Copias de seguridad</string>
     <string name="backup_open_list">Gestionar copias</string>
     <string name="backup_restore_action">Restaurar</string>

@@ -279,14 +279,6 @@ private fun LkmInstallContentCoui(
                 onCheckedChange = actions.onSelectEnableAdb,
             )
         }
-        item(visible = uiState.advancedOptionsShown) {
-            SegmentedSwitchItem(
-                title = stringResource(R.string.install_backup_before_flash),
-                summary = stringResource(R.string.install_backup_before_flash_summary),
-                checked = uiState.backupBeforeFlash,
-                onCheckedChange = actions.onSelectBackupBeforeFlash,
-            )
-        }
     }
     BlockModulesDialog(
         visible = uiState.blockModulesDialogShown,

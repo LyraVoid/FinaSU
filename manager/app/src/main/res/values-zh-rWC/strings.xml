@@ -870,8 +870,6 @@
     <string name="backup_preview_unavailable">此物无从窥探（%1$s）</string>
     <string name="backup_before_flash">炼化前先封存</string>
     <string name="backup_before_flash_summary">于炼化覆盖之前，为仙符或洞天封存玉简</string>
-    <string name="install_backup_before_flash">炼化前先封存</string>
-    <string name="install_backup_before_flash_summary">先将玉简藏入洞府</string>
     <string name="backup_restore_title">封存玉简</string>
     <string name="backup_open_list">打理玉简</string>
     <string name="backup_restore_action">归元</string>

@@ -861,8 +861,6 @@
     <string name="backup_preview_unavailable">이 파일은 미리 볼 수 없습니다(%1$s)</string>
     <string name="backup_before_flash">플래시 전 백업</string>
     <string name="backup_before_flash_summary">플래시가 덮어쓸 모듈 또는 파티션의 스냅샷을 만듭니다</string>
-    <string name="install_backup_before_flash">플래시 전 백업</string>
-    <string name="install_backup_before_flash_summary">먼저 백업 대상에 스냅샷을 저장합니다</string>
     <string name="backup_restore_title">백업</string>
     <string name="backup_open_list">백업 관리</string>
     <string name="backup_restore_action">복원</string>

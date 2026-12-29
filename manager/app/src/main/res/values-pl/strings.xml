@@ -865,8 +865,6 @@ Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>
     <string name="backup_preview_unavailable">Brak podglądu dla tego pliku (%1$s)</string>
     <string name="backup_before_flash">Kopia przed flashowaniem</string>
     <string name="backup_before_flash_summary">Utwórz migawkę modułów lub partycji, które nadpisze flashowanie</string>
-    <string name="install_backup_before_flash">Kopia przed flashowaniem</string>
-    <string name="install_backup_before_flash_summary">Najpierw zapisz migawkę w miejscach kopii</string>
     <string name="backup_restore_title">Kopie zapasowe</string>
     <string name="backup_open_list">Zarządzaj kopiami</string>
     <string name="backup_restore_action">Przywróć</string>

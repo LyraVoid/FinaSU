@@ -863,8 +863,6 @@
     <string name="backup_preview_unavailable">Предпросмотр для этого файла недоступен (%1$s)</string>
     <string name="backup_before_flash">Копия перед прошивкой</string>
     <string name="backup_before_flash_summary">Создать снимок модулей или разделов, которые перезапишет прошивка</string>
-    <string name="install_backup_before_flash">Копия перед прошивкой</string>
-    <string name="install_backup_before_flash_summary">Сначала сохранить снимок в места резервного копирования</string>
     <string name="backup_restore_title">Резервные копии</string>
     <string name="backup_open_list">Управление копиями</string>
     <string name="backup_restore_action">Восстановить</string>

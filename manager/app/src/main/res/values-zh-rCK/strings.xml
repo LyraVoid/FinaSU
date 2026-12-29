@@ -870,8 +870,6 @@
     <string name="backup_preview_unavailable">这道看不了样（%1$s）</string>
     <string name="backup_before_flash">下锅前先存底</string>
     <string name="backup_before_flash_summary">下锅盖住之前，先给酱料模块或分区留个底</string>
-    <string name="install_backup_before_flash">下锅前先存底</string>
-    <string name="install_backup_before_flash_summary">先把底存在储藏柜里</string>
     <string name="backup_restore_title">存底</string>
     <string name="backup_open_list">打理存底</string>
     <string name="backup_restore_action">回锅</string>
