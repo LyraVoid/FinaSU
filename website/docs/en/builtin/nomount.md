@@ -64,7 +64,7 @@ NoMount can come from built-in kernel support or from a `.ko` matching the curre
 
 :::
 
-The bundled NoMount driver is v2.4.0 and speaks protocol v24. FinaSU's control path keeps the single-page payload format and accepts v23 and v24 drivers; anything below v23 shows as outdated. The optional 16-byte multipage descriptor added in v24, along with upstream's multipage probing and batching, are not implemented in FinaSU.
+The bundled NoMount driver is v2.4.1 and speaks protocol v24. FinaSU's control path keeps the single-page payload format and accepts v23 and v24 drivers; anything below v23 shows as outdated. The optional 16-byte multipage descriptor added in v24, along with upstream's multipage probing and batching, are not implemented in FinaSU.
 
 The page also distinguishes:
 
