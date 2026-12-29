@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -36,6 +37,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -64,6 +66,18 @@ internal val LargeTitleMinSize = 20.sp
 private val CompactTitleMinSize = 13.sp
 // Expanded title start plus the end inset without toolbar actions.
 private val LargeTitleEdgeInset = 40.dp
+
+// COUI uses its own system Typeface for titles. Keep that default unless the
+// active manager theme (including a theme preview) supplies a different font.
+@Composable
+internal fun TextStyle.withManagerTitleFont(): TextStyle {
+    val family = MaterialTheme.typography.titleLarge.fontFamily
+    return if (family == null || family == FontFamily.Default || family == FontFamily.SansSerif) {
+        this
+    } else {
+        copy(fontFamily = family)
+    }
+}
 
 internal fun TextStyle.withScaledFontSize(size: TextUnit): TextStyle {
     if (!fontSize.isSp || !lineHeight.isSp || fontSize.value <= 0f) return copy(fontSize = size)
@@ -149,7 +163,7 @@ internal fun ManagerCouiCompactHeader(
                             .semantics { heading() },
                     ) {
                         CompositionLocalProvider(LocalContentColor provides colors.titleColor) {
-                            ProvideTextStyle(CouiTopAppBarDefaults.titleTextStyle(), title)
+                            ProvideTextStyle(CouiTopAppBarDefaults.titleTextStyle().withManagerTitleFont(), title)
                         }
                     }
                     CompositionLocalProvider(LocalContentColor provides colors.actionIconColor) { actions() }
@@ -234,8 +248,9 @@ fun ManagerLargeTopAppBar(
             backdrop = backdrop,
             scrollBehavior = scrollBehavior?.coui,
             collapsedHeight = collapsedHeight,
-            collapsedTitleStyle = collapsedTitleStyle,
-            expandedTitleStyle = expandedTitleStyle,
+            collapsedTitleStyle = if (collapsedTitleStyle == TextStyle.Default) TextStyle.Default
+                else collapsedTitleStyle.withManagerTitleFont(),
+            expandedTitleStyle = expandedTitleStyle.withManagerTitleFont(),
             colors = managerTopAppBarColors(),
         )
     }
@@ -252,7 +267,7 @@ fun ManagerLargeTopAppBar(
     collapsedHeight: Dp = CouiTopAppBarDefaults.collapsedHeight,
     collapsedTitleStyle: TextStyle = TextStyle.Default,
 ) {
-    val baseStyle = rememberCouiTextStyle(CouiTextKind.HomeTitle)
+    val baseStyle = rememberCouiTextStyle(CouiTextKind.HomeTitle).withManagerTitleFont()
     val density = LocalDensity.current
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val state = scrollBehavior?.coui?.state
@@ -316,7 +331,7 @@ fun ManagerTopAppBar(
 @Composable
 internal fun ManagerCompactTitle(title: String) {
     BoxWithConstraints {
-        val style = LocalTextStyle.current
+        val style = LocalTextStyle.current.withManagerTitleFont()
         val fittedSize = rememberFittedTitleSize(
             text = title,
             base = style,
@@ -346,7 +361,13 @@ fun ManagerTopAppBar(
     CompositionLocalProvider(LocalManagerCouiToolbar provides true) {
         CouiTopAppBar(
             modifier = modifier,
-            title = title,
+            title = {
+                // Apply inside the slot, after COUI has provided its own title style.
+                CompositionLocalProvider(
+                    LocalTextStyle provides LocalTextStyle.current.withManagerTitleFont(),
+                    content = title,
+                )
+            },
             navigationIcon = navigationIcon,
             actions = actions,
             windowInsets = windowInsets,

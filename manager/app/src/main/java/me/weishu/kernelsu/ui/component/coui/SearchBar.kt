@@ -76,6 +76,7 @@ import com.itos.coui.search.SearchBar as CouiSearchBar
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.rememberCouiTextStyle as couiTextStyle
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.CouiCollapsingAppBarDefaults
 import com.itos.coui.topappbar.CouiCollapsingAppBarState
@@ -357,10 +358,10 @@ private fun CouiSearchHeaderTitle(
 ) {
     val colors = CouiTopAppBarDefaults.colors()
     val compactStyle = CouiTopAppBarDefaults.titleTextStyle()
-    val baseTitleStyle = rememberCouiTextStyle(CouiTextKind.HomeTitle).copy(
+    val baseTitleStyle = couiTextStyle(CouiTextKind.HomeTitle).copy(
         fontFamily = compactStyle.fontFamily,
         fontWeight = compactStyle.fontWeight,
-    )
+    ).withManagerTitleFont()
     val density = LocalDensity.current
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     var titleWidthPx by remember { mutableStateOf<Int?>(null) }
