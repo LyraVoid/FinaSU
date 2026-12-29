@@ -1,6 +1,6 @@
 ---
 title: General Settings
-description: Updates, App Profile templates and language in FinaSU Settings
+description: Updates, automatic safe mode, App Profile templates and language in FinaSU Settings
 createTime: 2026/10/24 00:00:00
 permalink: /en/setting/general/
 copyright:
@@ -14,7 +14,7 @@ copyright:
 
 <Badge text="Settings entry 1/8" type="info" /> <Badge text="Updating is not flashing the kernel" type="warning" />
 
-General holds the options used for day-to-day maintenance that do not belong to appearance or to the Root runtime policy. It currently contains check for updates, check for patch updates, check for module updates, GitHub download acceleration, App Profile templates and the app language.
+General holds the options used for day-to-day maintenance that do not belong to appearance or to the Root runtime policy. It currently contains check for updates, check for patch updates, check for module updates, GitHub download acceleration, automatic safe mode, App Profile templates and the app language.
 
 ::: tip How to get there
 
@@ -116,6 +116,26 @@ Acceleration relies on a third-party public mirror, which can slow down, break o
 - The switch only affects the downloads above that the Manager starts; it does not take over other apps' traffic and it is not a global VPN.
 - Module ZIPs and Manager APKs are still verified as before; acceleration does not change install or signature checks.
 - When the mirror is down the download simply fails; turn the switch off and retry to go straight to GitHub.
+
+## Automatic Safe Mode
+
+**Automatic safe mode** provides rescue when boots fail to complete repeatedly. It is off by default and is enabled under "Settings → General → Automatic safe mode"; you can also find it in Settings search with the aliases "救砖" and "卡开机". It is unavailable in Jailbreak mode (late load), where the switch is disabled and explains why.
+
+When enabled, `ksud` records a boot attempt at the `post-fs-data` stage of every boot and clears the record only after the system actually finishes booting:
+
+- One boot completes normally: the record is cleared and safe mode is not triggered.
+- Two consecutive boots end before the system finishes booting: the next boot enters safe mode automatically. It follows the same flow as manual safe mode, skipping module boot scripts, Folk Mount, FolkZygisk, Sui and the other startup flows, and writing persistent disable markers for every regular module and managed kernel module.
+- Once the rescue boot completes, the Manager home screen shows the safe mode state and the modules stay disabled; re-enable them manually one at a time after entering the system.
+
+::: important Only affects later boots
+
+Automatic safe mode must be turned on in advance. If the device cannot boot that far (the kernel, `ksud` or `post-fs-data` never runs), it cannot help; follow [Bootloop](/en/troubleshoot/bootloop/) and [Bootloop Rescue](/en/guide/rescue-bootloop/) instead.
+
+Turning Automatic safe mode off during a rescue boot only affects later boots: the current boot stays in safe mode, and no modules are re-enabled automatically.
+
+:::
+
+The switch state and current boot progress are stored in `/data/adb/ksu/auto_safe_mode.json`. Change them through Settings rather than editing the file by hand; see [`/data/adb` Storage Layout](/en/manager/storage/).
 
 ## App Profile Templates
 

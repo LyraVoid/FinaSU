@@ -57,6 +57,7 @@ Unless the relevant page explicitly says otherwise, do not modify these files di
     ├── mount_runtime            # mount result for this boot
     ├── nomount_runtime          # NoMount result for this boot
     ├── preinit_status           # pre-init status
+    ├── auto_safe_mode.json      # automatic safe mode switch and boot attempts
     └── zygisk.json              # built-in Zygisk config
 ```
 
@@ -73,6 +74,7 @@ The actual directories vary with the boot method, feature switches, and kernel s
 | `/data/adb/ksu/lib/libadbroot.so` | The library used by the ADB Root feature. | Deleting it breaks ADB Root; it does not remove ordinary Root. |
 | `/data/adb/ksu/.allowlist` | The authorization and profile data maintained by the kernel. | A malformed format can lose authorizations or invalidate policy. |
 | `/data/adb/ksu/.ksurc` | The `ksud` runtime configuration. | Do not rewrite it casually with a plain text editor. |
+| `/data/adb/ksu/auto_safe_mode.json` | The automatic safe mode switch and consecutive boot attempt count. | Change it through Settings; deleting the file does not re-enable disabled modules. |
 
 ::::
 

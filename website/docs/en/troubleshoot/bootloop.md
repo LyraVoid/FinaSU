@@ -110,6 +110,12 @@ If the problem sits in a logical partition rather than in modules, you can inste
 
 ::::
 
+### Automatic Safe Mode
+
+If Automatic safe mode was turned on beforehand under "Settings → General → Automatic safe mode", two consecutive boots that do not complete make the next boot enter safe mode automatically, with no volume-key presses needed. It skips the module boot scripts, Folk Mount, FolkZygisk, Sui and other boot flows in the same way, and disables regular modules and managed kernel modules.
+
+Automatic safe mode must be enabled beforehand, and the system has to reach `post-fs-data` for the boot attempt to be recorded; it is unavailable in Jailbreak mode (late load). Turning it off after entering the system only affects later boots: the current rescue boot stays in safe mode, and the modules still have to be re-enabled by hand. See [General Settings](/en/setting/general/#automatic-safe-mode).
+
 Safe mode is not "undo the bad code already written into the kernel". If the driver never loaded, the kernel crashes before the volume-key listener runs, or the boot image itself is wrong, the volume-key flow will not work.
 
 ::: important Delayed loading does not use volume-key safe mode

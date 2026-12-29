@@ -45,6 +45,8 @@ FinaSU includes an early-boot safe mode: once the trigger condition is detected,
 
 Early boot also accepts a pair of key gestures: volume down three times enters safe mode, volume up three times asks for a reboot into Fastbootd. Both share the same early listening window.
 
+You can also turn on Automatic safe mode beforehand: after two consecutive boots that do not complete, the next boot enters safe mode automatically.
+
 ### Volume Down: Enter Safe Mode
 
 When the device starts booting and the screen has just lit up, press and release the volume down key 3 times as quickly as you can. FinaSU counts key presses early in boot and enables safe mode once the count reaches 3.
@@ -62,6 +64,12 @@ Safe mode writes a disable marker for all regular modules and managed kernel mod
 If late load (jailbreak) mode did not collect the volume keys during boot, you cannot rely on this volume key flow to enter safe mode.
 
 :::
+
+### Automatic Safe Mode
+
+After turning on "Settings → General → Automatic safe mode", two consecutive boots that do not complete make the next boot enter safe mode automatically, with no key presses. It uses the same safe mode flow: module scripts and built-in engine startup are skipped, and persistent disable markers are written for every regular module and managed kernel module.
+
+Automatic safe mode must be enabled beforehand, and the system must reach `post-fs-data` for the boot attempt to be recorded; it is unavailable in Jailbreak mode (late load). Turning it off after recovering into the system only affects later boots: the current rescue boot stays in safe mode, and the modules still need to be re-enabled by hand. See [General Settings](/en/setting/general/#automatic-safe-mode).
 
 ### Volume Up: Request Fastbootd
 

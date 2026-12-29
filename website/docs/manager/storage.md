@@ -57,6 +57,7 @@ FinaSU 与其他 Root 组件共享 `/data/adb`。这里的目录包含授权、�
     ├── mount_runtime            # 本次启动挂载结果
     ├── nomount_runtime          # 本次启动 NoMount 结果
     ├── preinit_status           # 预初始化状态
+    ├── auto_safe_mode.json      # 自动安全模式开关与启动计数
     └── zygisk.json              # 内置 Zygisk 配置
 ```
 
@@ -73,6 +74,7 @@ FinaSU 与其他 Root 组件共享 `/data/adb`。这里的目录包含授权、�
 | `/data/adb/ksu/lib/libadbroot.so` | ADB Root 功能使用的库。 | 删除会影响 ADB Root，不会移除普通 Root。 |
 | `/data/adb/ksu/.allowlist` | 内核维护的授权与 Profile 数据。 | 格式错误可能丢失授权或使策略失效。 |
 | `/data/adb/ksu/.ksurc` | `ksud` 的运行配置。 | 不要用普通文本编辑器随意改写。 |
+| `/data/adb/ksu/auto_safe_mode.json` | 自动安全模式的开关与连续启动计数。 | 通过设置页修改；删除文件不会重新启用被禁用的模块。 |
 
 ::::
 
