@@ -109,6 +109,7 @@ class ModuleSortTest {
         assertTrue(isZygiskProvider("yukizygisk"))
         assertTrue(isZygiskProvider("brezygisk"))
         assertTrue(isZygiskProvider("zloader_core"))
+        assertTrue(isZygiskProvider("krizygisk"))
         assertFalse(isZygiskProvider("zygisk_xposed_fork"))
         assertFalse(isZygiskProvider("zygisk-module-a"))
     }

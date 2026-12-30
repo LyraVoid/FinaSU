@@ -84,6 +84,7 @@ private val ZygiskProviderIds = setOf(
     "yukizygisk",
     "brezygisk",
     "zloader_core",
+    "krizygisk",
 )
 
 /** Whether [id] provides the Zygisk runtime rather than using it. */
