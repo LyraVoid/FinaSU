@@ -2,6 +2,13 @@ ksu-task-header := $(srctree)/include/linux/task_work.h
 ksu-notify-header := $(srctree)/include/linux/fsnotify_backend.h
 ksu-uaccess-header := $(srctree)/include/linux/uaccess.h
 
+ifeq ($(shell grep -qw security_inode_init_security_anon $(srctree)/include/linux/security.h || \
+    grep -Eq 'anon_inode_(getfile_secure|create_getfile)' $(srctree)/include/linux/anon_inodes.h; echo $$?),1)
+kernelsu-objs := $(filter-out infra/file_wrapper.o,$(kernelsu-objs))
+ccflags-y += -DKSU_NO_FILE_WRAPPER
+$(info -- Secure anonymous inodes unavailable; file wrapper disabled)
+endif
+
 ifeq ($(VERSION),4)
 ccflags-y += -include $(KSU_KERNEL_DIR)/compat/compiler.h
 endif

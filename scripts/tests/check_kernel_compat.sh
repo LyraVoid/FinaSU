@@ -19,3 +19,11 @@ for obj in core/init feature/netisolate feature/uts_view infra/symbol_resolver \
     fi
     readelf -h "$file" | grep -q AArch64
 done
+
+if grep -q -- '-DKSU_NO_FILE_WRAPPER' "$tree/drivers/kernelsu/supercall/.dispatch.o.cmd"; then
+    symbols=$(readelf -Ws "$tree/drivers/kernelsu/supercall/dispatch.o")
+    if echo "$symbols" | grep -qw ksu_install_file_wrapper; then
+        echo 'Unsupported file wrapper still referenced' >&2
+        exit 1
+    fi
+fi
