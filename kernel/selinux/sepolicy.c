@@ -148,17 +148,6 @@ static struct avtab_node *get_avtab_node(struct policydb *db, struct avtab_key *
         }
         /* this is used to get the node - insertion is actually unique */
         node = avtab_insert_nonunique(&db->te_avtab, key, &avdatum);
-        if (!node)
-            return NULL;
-
-        // extra size: add_type() can grow policy without updating db->len
-        int grow_size = sizeof(struct avtab_key);
-        grow_size += sizeof(struct avtab_datum);
-        if (key->specified & AVTAB_XPERMS) {
-            grow_size += sizeof(avdatum.u.xperms->specified) + sizeof(avdatum.u.xperms->driver) +
-                         sizeof(avdatum.u.xperms->perms.p);
-        }
-        db->len += grow_size;
     }
 
     return node;
@@ -179,9 +168,6 @@ static bool remove_avtab_node(struct policydb *db, struct avtab_node *node)
 {
     int i;
     int ret;
-    // https://github.com/torvalds/linux/blob/v6.1/security/selinux/ss/avtab.c#L619
-    int shrink_size = sizeof(node->key.source_type) + sizeof(node->key.target_type) + sizeof(node->key.target_class) +
-                      sizeof(node->key.specified);
     struct avtab removed = {};
     struct avtab_node *n;
     struct avtab_node **removed_bucket;
@@ -209,19 +195,10 @@ static bool remove_avtab_node(struct policydb *db, struct avtab_node *node)
             if (db->te_avtab.nel > 0)
                 db->te_avtab.nel--;
 
-            if (n->key.specified & AVTAB_XPERMS)
-                // specified and driver are u8, perms.p holds 8 u32s
-                shrink_size += sizeof(n->datum.u.xperms->specified) + sizeof(n->datum.u.xperms->driver) +
-                               sizeof(n->datum.u.xperms->perms.p);
-            else
-                // data is u32
-                shrink_size += sizeof(n->datum.u.data);
             n->next = NULL;
             *removed_bucket = n;
             removed.nel = 1;
             avtab_destroy(&removed);
-            if (db->len >= shrink_size)
-                db->len -= shrink_size;
             return true;
         }
     }
@@ -629,10 +606,8 @@ static bool add_filename_trans(struct policydb *db, const char *s, const char *t
     trans = kmalloc(sizeof(*trans), GFP_KERNEL);
     if (new_key->name && trans) {
         trans->otype = def->value;
-        if (!hashtab_insert(db->filename_trans, new_key, trans)) {
-            db->len += sizeof(u32) * 5 + strlen(o);
+        if (!hashtab_insert(db->filename_trans, new_key, trans))
             return true;
-        }
     }
     kfree(trans);
     kfree(new_key->name);
@@ -1434,6 +1409,7 @@ static int ksu_write_policydb(struct policydb *db, void **buffer, size_t *size)
 {
     int ret;
     size_t len = db->len + (size_t)db->p_types.nprim * (sizeof(u32) + sizeof(u64));
+    size_t previous_written = 0;
     struct policy_file fp;
 
     for (;;) {
@@ -1450,17 +1426,15 @@ static int ksu_write_policydb(struct policydb *db, void **buffer, size_t *size)
             return 0;
         }
         vfree(data);
-#ifdef KSU_LEGACY_SELINUX
-        if (ret == -EINVAL && len && len < SZ_64M) {
+        if (ret == -EINVAL && len - fp.len > previous_written && len < SZ_64M) {
+            previous_written = len - fp.len;
             len = min_t(size_t, len * 2, SZ_64M);
             continue;
         }
-#endif
         return ret;
     }
 }
 
-#ifdef KSU_LEGACY_SELINUX
 int ksu_update_policydb_len(struct policydb *db)
 {
     void *data;
@@ -1473,7 +1447,6 @@ int ksu_update_policydb_len(struct policydb *db)
     }
     return ret;
 }
-#endif
 
 int ksu_copy_policydb(struct policydb *new_db, struct policydb *old_db)
 {

@@ -55,11 +55,11 @@ void apply_kernelsu_rules()
 {
 #ifdef KSU_LEGACY_SELINUX
     struct ksu_legacy_policy transaction;
-    int ret;
 #else
     struct selinux_policy *pol, *old_pol;
 #endif
     struct policydb *db;
+    int ret;
 
     if (!getenforce()) {
         pr_info("SELinux permissive or disabled, apply rules!\n");
@@ -106,11 +106,6 @@ void apply_kernelsu_rules()
 
     db = &pol->policydb;
 
-#if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
-    pol->latest_granting = old_pol->latest_granting + 1;
-    if (!ksu_set_original_types(db, backup_sepolicy ? &backup_sepolicy->policydb : NULL, pol->latest_granting))
-        pr_warn("failed to save original type metadata, use backup lookups\n");
-#endif
 #endif
 
     ksu_type(db, KERNEL_SU_DOMAIN, "domain");
@@ -193,14 +188,25 @@ void apply_kernelsu_rules()
     ksu_allow(db, "zygote", "labeledfs", "filesystem", "unmount");
 #endif
 
-#ifdef KSU_LEGACY_SELINUX
     ret = ksu_update_policydb_len(db);
     if (ret)
         pr_err("failed to serialize SELinux policy: %d\n", ret);
-    else
+#ifdef KSU_LEGACY_SELINUX
+    if (!ret)
         reset_avc_cache(ksu_legacy_policy_install(&transaction));
     ksu_legacy_policy_end(&transaction);
 #else
+    if (ret) {
+        ksu_destroy_sepolicy(pol);
+        goto out_unlock;
+    }
+
+#if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
+    pol->latest_granting = old_pol->latest_granting + 1;
+    if (!ksu_set_original_types(db, backup_sepolicy ? &backup_sepolicy->policydb : NULL, pol->latest_granting))
+        pr_warn("failed to save original type metadata, use backup lookups\n");
+#endif
+
     rcu_assign_pointer(selinux_state.policy, pol);
     synchronize_rcu();
     ksu_destroy_sepolicy(old_pol);
@@ -579,10 +585,10 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
         cmd_index++;
     }
 
-#ifdef KSU_LEGACY_SELINUX
     ret = ksu_update_policydb_len(db);
     if (ret)
         goto out_drop_new_policy;
+#ifdef KSU_LEGACY_SELINUX
     reset_avc_cache(ksu_legacy_policy_install(&transaction));
 #else
 #if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
