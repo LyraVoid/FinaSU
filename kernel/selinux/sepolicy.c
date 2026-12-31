@@ -793,8 +793,7 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
     attributes = &db->type_attr_map_array[value - 1];
 #endif
     ebitmap_init(attributes);
-    if (ebitmap_set_bit(attributes, value - 1, 1) ||
-        symtab_insert(&db->p_types, key, type)) {
+    if (ebitmap_set_bit(attributes, value - 1, 1) || symtab_insert(&db->p_types, key, type)) {
         ebitmap_destroy(attributes);
 #ifdef KSU_SELINUX_FLEX_TYPES
         goto out_free_arrays;
@@ -987,8 +986,7 @@ bool ksu_set_original_types(struct policydb *db, struct policydb *orig_db, u32 p
     return valid;
 }
 
-static bool sym_prefix_names_match(struct policydb *db, struct policydb *orig_db, unsigned int sym_num,
-                                   u32 count)
+static bool sym_prefix_names_match(struct policydb *db, struct policydb *orig_db, unsigned int sym_num, u32 count)
 {
     u32 i;
 
@@ -1458,7 +1456,7 @@ int ksu_copy_policydb(struct policydb *new_db, struct policydb *old_db)
     if (ret)
         return ret;
     // https://android.googlesource.com/kernel/common/+/35a7845718734ae638b85b420534cb859498dab6%5E%21
-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0) && \
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0) &&                                                                   \
     (defined(POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE) || defined(POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH))
     // https://android-review.googlesource.com/c/kernel/common/+/3009995/11/security/selinux/ss/policydb.c
     // fixup config

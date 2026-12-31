@@ -6,9 +6,16 @@
 #include <linux/rwsem.h>
 
 #ifdef KSU_NO_PATH_UMOUNT
-static inline void ksu_kernel_umount_init(void) {}
-static inline void ksu_kernel_umount_exit(void) {}
-static inline int ksu_handle_umount(uid_t old_uid, uid_t new_uid) { return 0; }
+static inline void ksu_kernel_umount_init(void)
+{
+}
+static inline void ksu_kernel_umount_exit(void)
+{
+}
+static inline int ksu_handle_umount(uid_t old_uid, uid_t new_uid)
+{
+    return 0;
+}
 #else
 void ksu_kernel_umount_init(void);
 void ksu_kernel_umount_exit(void);

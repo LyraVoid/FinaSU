@@ -6,11 +6,21 @@
 struct file;
 
 #ifdef KSU_LEGACY_SELINUX
-static inline void ksu_selinux_hide_init(void) {}
-static inline void ksu_selinux_hide_exit(void) {}
-static inline void ksu_selinux_hide_drop_backup_if_unused(void) {}
-static inline void ksu_selinux_hide_handle_second_stage(void) {}
-static inline void ksu_selinux_hide_handle_post_fs_data(void) {}
+static inline void ksu_selinux_hide_init(void)
+{
+}
+static inline void ksu_selinux_hide_exit(void)
+{
+}
+static inline void ksu_selinux_hide_drop_backup_if_unused(void)
+{
+}
+static inline void ksu_selinux_hide_handle_second_stage(void)
+{
+}
+static inline void ksu_selinux_hide_handle_post_fs_data(void)
+{
+}
 #else
 extern bool ksu_selinux_hide_enabled;
 extern bool ksu_selinux_hide_running;
