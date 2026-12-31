@@ -168,6 +168,7 @@ fun parseSulogLine(
         currentTimeMillis = currentTimeMillis,
         uptimeMillis = uptimeMillis,
         zoneId = zoneId,
+        realtime = fields["clock"] == "realtime",
     )
     return SulogEntry(
         key = key,
@@ -293,14 +294,18 @@ internal fun parseSulogTimestampText(
     currentTimeMillis: Long = System.currentTimeMillis(),
     uptimeMillis: Long = -1L,
     zoneId: ZoneId = ZoneId.systemDefault(),
+    realtime: Boolean = false,
 ): String? {
     val timestampNanos = timestampNs?.toLongOrNull() ?: return null
-    if (timestampNanos < 0 || uptimeMillis < 0) return null
+    if (timestampNanos < 0) return null
 
-    val bootTimeMillis = currentTimeMillis - uptimeMillis
-    if (bootTimeMillis < 0) return null
-
-    val eventTimeMillis = bootTimeMillis + (timestampNanos / NS_PER_MILLISECOND)
+    val timestampMillis = timestampNanos / NS_PER_MILLISECOND
+    val eventTimeMillis = if (realtime) {
+        timestampMillis
+    } else {
+        if (uptimeMillis < 0 || currentTimeMillis < uptimeMillis) return null
+        currentTimeMillis - uptimeMillis + timestampMillis
+    }
     if (eventTimeMillis < 0) return null
 
     return Instant.ofEpochMilli(eventTimeMillis)

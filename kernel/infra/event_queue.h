@@ -11,6 +11,7 @@
 #include <linux/wait.h>
 
 #define KSU_EVENT_RECORD_FLAG_INTERNAL (1U << 0)
+#define KSU_EVENT_RECORD_FLAG_REALTIME (1U << 1)
 #define KSU_EVENT_QUEUE_TYPE_DROPPED ((__u16)0xFFFF)
 
 struct ksu_event_record_hdr {
