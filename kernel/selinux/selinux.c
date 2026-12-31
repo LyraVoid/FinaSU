@@ -6,6 +6,13 @@
 #include "klog.h" // IWYU pragma: keep
 #include "ksu.h"
 
+#ifdef KSU_LEGACY_SELINUX_CRED
+static inline struct task_security_struct *selinux_cred(const struct cred *cred)
+{
+    return cred->security;
+}
+#endif
+
 /*
  * Cached SID values for frequently checked contexts.
  * These are resolved once at init and used for fast u32 comparison

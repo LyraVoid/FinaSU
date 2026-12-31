@@ -18,6 +18,10 @@
 #include "klog.h" // IWYU pragma: keep
 #include "ss/symtab.h"
 
+#if defined(KSU_SELINUX_FLEX_TYPES) || defined(KSU_SELINUX_FLEX_AVTAB)
+#include <linux/flex_array.h>
+#endif
+
 #ifdef KSU_SUSFS_HAS_TYPE_REGISTRATION
 extern int susfs_add_sus_avd_allowed_by_type(u32 s_type, u32 t_type, u32 type, u32 orig_avd_allowed);
 extern int susfs_add_sus_type(const char *secctx, u32 type_value);
@@ -99,7 +103,14 @@ static u32 ksu_original_types_watermark;
 #define symtab_insert(s, name, datum) hashtab_insert((s)->table, name, datum)
 #endif
 
-#define avtab_for_each(avtab, cur) ksu_hash_for_each(avtab.htable, avtab.nslot, cur)
+static struct avtab_node **ksu_avtab_bucket(struct avtab *tab, unsigned int index)
+{
+#ifdef KSU_SELINUX_FLEX_AVTAB
+    return flex_array_get(tab->htable, index);
+#else
+    return &tab->htable[index];
+#endif
+}
 
 static struct avtab_node *get_avtab_node(struct policydb *db, struct avtab_key *key,
                                          struct avtab_extended_perms *xperms)
@@ -173,22 +184,27 @@ static bool remove_avtab_node(struct policydb *db, struct avtab_node *node)
                       sizeof(node->key.specified);
     struct avtab removed = {};
     struct avtab_node *n;
-    struct avtab_node *prev;
+    struct avtab_node **removed_bucket;
 
     ret = avtab_alloc(&removed, 1);
     if (ret < 0)
         return false;
+    removed_bucket = ksu_avtab_bucket(&removed, 0);
+    if (!removed_bucket) {
+        avtab_destroy(&removed);
+        return false;
+    }
 
     for (i = 0; i < db->te_avtab.nslot; i++) {
-        prev = NULL;
-        for (n = db->te_avtab.htable[i]; n; prev = n, n = n->next) {
+        struct avtab_node **link = ksu_avtab_bucket(&db->te_avtab, i);
+
+        if (!link)
+            continue;
+        for (; (n = *link); link = &n->next) {
             if (n != node)
                 continue;
 
-            if (prev)
-                prev->next = n->next;
-            else
-                db->te_avtab.htable[i] = n->next;
+            *link = n->next;
 
             if (db->te_avtab.nel > 0)
                 db->te_avtab.nel--;
@@ -201,7 +217,7 @@ static bool remove_avtab_node(struct policydb *db, struct avtab_node *node)
                 // data is u32
                 shrink_size += sizeof(n->datum.u.data);
             n->next = NULL;
-            removed.htable[0] = n;
+            *removed_bucket = n;
             removed.nel = 1;
             avtab_destroy(&removed);
             if (db->len >= shrink_size)
@@ -715,6 +731,28 @@ void *ksu_kvrealloc_compat(const void *p, size_t oldsize, size_t newsize, gfp_t 
 #define ksu_kvrealloc(p, new_size, old_size) ksu_kvrealloc_compat(p, old_size, new_size, GFP_KERNEL)
 #endif
 
+#ifdef KSU_SELINUX_FLEX_TYPES
+static struct flex_array *grow_type_array(struct flex_array *old, u32 count, size_t element_size)
+{
+    struct flex_array *array = flex_array_alloc(element_size, count, GFP_KERNEL | __GFP_ZERO);
+    u32 i;
+
+    if (!array)
+        return NULL;
+    if (flex_array_prealloc(array, 0, count, GFP_KERNEL | __GFP_ZERO)) {
+        flex_array_free(array);
+        return NULL;
+    }
+    for (i = 0; i + 1 < count; i++) {
+        void *element = flex_array_get(old, i);
+
+        if (element)
+            flex_array_put(array, i, element, GFP_KERNEL);
+    }
+    return array;
+}
+#endif
+
 static bool add_type(struct policydb *db, const char *type_name, bool attr)
 {
     struct type_datum *type = symtab_search(&db->p_types, type_name);
@@ -741,6 +779,16 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
         return false;
     }
 
+    struct ebitmap *attributes;
+#ifdef KSU_SELINUX_FLEX_TYPES
+    struct flex_array *new_attr = grow_type_array(db->type_attr_map_array, value, sizeof(struct ebitmap));
+    struct flex_array *new_types = grow_type_array(db->type_val_to_struct_array, value, sizeof(type));
+    struct flex_array *new_names = grow_type_array(db->sym_val_to_name[SYM_TYPES], value, sizeof(key));
+
+    if (!new_attr || !new_types || !new_names)
+        goto out_free_arrays;
+    attributes = flex_array_get(new_attr, value - 1);
+#else
     struct ebitmap *new_type_attr_map_array =
         ksu_kvrealloc(db->type_attr_map_array, value * sizeof(struct ebitmap), (value - 1) * sizeof(struct ebitmap));
 
@@ -767,16 +815,33 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
     }
     db->sym_val_to_name[SYM_TYPES] = new_val_to_name_types;
 
-    ebitmap_init(&db->type_attr_map_array[value - 1]);
-    if (ebitmap_set_bit(&db->type_attr_map_array[value - 1], value - 1, 1) ||
+    attributes = &db->type_attr_map_array[value - 1];
+#endif
+    ebitmap_init(attributes);
+    if (ebitmap_set_bit(attributes, value - 1, 1) ||
         symtab_insert(&db->p_types, key, type)) {
-        ebitmap_destroy(&db->type_attr_map_array[value - 1]);
+        ebitmap_destroy(attributes);
+#ifdef KSU_SELINUX_FLEX_TYPES
+        goto out_free_arrays;
+#else
         goto out_free_type;
+#endif
     }
 
     db->p_types.nprim = value;
+#ifdef KSU_SELINUX_FLEX_TYPES
+    flex_array_put_ptr(new_types, value - 1, type, GFP_KERNEL);
+    flex_array_put_ptr(new_names, value - 1, key, GFP_KERNEL);
+    flex_array_free(db->type_attr_map_array);
+    flex_array_free(db->type_val_to_struct_array);
+    flex_array_free(db->sym_val_to_name[SYM_TYPES]);
+    db->type_attr_map_array = new_attr;
+    db->type_val_to_struct_array = new_types;
+    db->sym_val_to_name[SYM_TYPES] = new_names;
+#else
     db->type_val_to_struct[value - 1] = type;
     db->sym_val_to_name[SYM_TYPES][value - 1] = key;
+#endif
 
     int i;
     for (i = 0; i < db->p_roles.nprim; ++i) {
@@ -788,7 +853,17 @@ static bool add_type(struct policydb *db, const char *type_name, bool attr)
 #endif
     return true;
 
+#ifdef KSU_SELINUX_FLEX_TYPES
+out_free_arrays:
+    if (new_attr)
+        flex_array_free(new_attr);
+    if (new_types)
+        flex_array_free(new_types);
+    if (new_names)
+        flex_array_free(new_names);
+#else
 out_free_type:
+#endif
     kfree(key);
     kfree(type);
     return false;
@@ -821,7 +896,11 @@ static bool set_type_state(struct policydb *db, const char *type_name, bool perm
 
 static void add_typeattribute_raw(struct policydb *db, struct type_datum *type, struct type_datum *attr)
 {
+#ifdef KSU_SELINUX_FLEX_TYPES
+    struct ebitmap *sattr = flex_array_get(db->type_attr_map_array, type->value - 1);
+#else
     struct ebitmap *sattr = &db->type_attr_map_array[type->value - 1];
+#endif
     ebitmap_set_bit(sattr, attr->value - 1, 1);
 
     struct hashtab_node *node;
@@ -933,24 +1012,25 @@ bool ksu_set_original_types(struct policydb *db, struct policydb *orig_db, u32 p
     return valid;
 }
 
-static bool sym_prefix_names_match(const struct policydb *db, const struct policydb *orig_db, unsigned int sym_num,
+static bool sym_prefix_names_match(struct policydb *db, struct policydb *orig_db, unsigned int sym_num,
                                    u32 count)
 {
-    char *const *live_names = db->sym_val_to_name[sym_num];
-    char *const *orig_names = orig_db->sym_val_to_name[sym_num];
     u32 i;
 
     if (!count)
         return true;
-    if (!live_names || !orig_names)
+    if (!db->sym_val_to_name[sym_num] || !orig_db->sym_val_to_name[sym_num])
         return false;
     for (i = 0; i < count; i++) {
-        if (!live_names[i] || !orig_names[i]) {
-            if (live_names[i] != orig_names[i])
+        const char *live_name = sym_name(db, sym_num, i);
+        const char *orig_name = sym_name(orig_db, sym_num, i);
+
+        if (!live_name || !orig_name) {
+            if (live_name != orig_name)
                 return false;
             continue;
         }
-        if (strcmp(live_names[i], orig_names[i]) != 0)
+        if (strcmp(live_name, orig_name) != 0)
             return false;
     }
     return true;
@@ -1054,11 +1134,20 @@ static bool policydb_original_prefix_matches(struct policydb *db, struct policyd
         }
     }
 
+#ifdef KSU_SELINUX_FLEX_TYPES
+    if (!db->type_val_to_struct_array || !orig_db->type_val_to_struct_array)
+#else
     if (!db->type_val_to_struct || !orig_db->type_val_to_struct)
+#endif
         return false;
     for (i = 0; i < orig_types; i++) {
+#ifdef KSU_SELINUX_FLEX_TYPES
+        const struct type_datum *lt = flex_array_get_ptr(db->type_val_to_struct_array, i);
+        const struct type_datum *ot = flex_array_get_ptr(orig_db->type_val_to_struct_array, i);
+#else
         const struct type_datum *lt = db->type_val_to_struct[i];
         const struct type_datum *ot = orig_db->type_val_to_struct[i];
+#endif
 
         if (!lt || !ot) {
             if (lt != ot)
@@ -1396,7 +1485,8 @@ int ksu_copy_policydb(struct policydb *new_db, struct policydb *old_db)
     if (ret)
         return ret;
     // https://android.googlesource.com/kernel/common/+/35a7845718734ae638b85b420534cb859498dab6%5E%21
-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 18, 0) && \
+    (defined(POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE) || defined(POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH))
     // https://android-review.googlesource.com/c/kernel/common/+/3009995/11/security/selinux/ss/policydb.c
     // fixup config
     // 4*2+8+4
@@ -1404,14 +1494,18 @@ int ksu_copy_policydb(struct policydb *new_db, struct policydb *old_db)
     if (len >= kConfigOff + sizeof(u32)) {
         u32 *config_ptr = (u32 *)((unsigned long)data + kConfigOff);
         pr_info("old config: %u\n", *config_ptr);
+#ifdef POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE
         if (old_db->android_netlink_route) {
             pr_info("adding POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE\n");
             *config_ptr |= POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE;
         }
+#endif
+#ifdef POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH
         if (old_db->android_netlink_getneigh) {
             pr_info("adding POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH\n");
             *config_ptr |= POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH;
         }
+#endif
         pr_info("new config: %u\n", *config_ptr);
     }
 #endif

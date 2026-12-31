@@ -76,6 +76,8 @@ struct inode_security_struct *ksu_selinux_inode(const struct inode *inode)
         return ERR_PTR(-EINVAL);
     }
     return security;
+#elif defined(KSU_LEGACY_SELINUX_INODE)
+    return inode->i_security;
 #else
     return selinux_inode(inode);
 #endif

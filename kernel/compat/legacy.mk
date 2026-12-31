@@ -2,6 +2,20 @@ ksu-task-header := $(srctree)/include/linux/task_work.h
 ksu-notify-header := $(srctree)/include/linux/fsnotify_backend.h
 ksu-uaccess-header := $(srctree)/include/linux/uaccess.h
 ksu-selinux-dir := $(srctree)/security/selinux
+ksu-selinux-objsec := $(ksu-selinux-dir)/include/objsec.h
+
+ifeq ($(shell grep -qw selinux_cred $(ksu-selinux-objsec) && echo y),)
+ccflags-y += -DKSU_LEGACY_SELINUX_CRED
+endif
+ifeq ($(shell grep -qw selinux_inode $(ksu-selinux-objsec) && echo y),)
+ccflags-y += -DKSU_LEGACY_SELINUX_INODE
+endif
+ifneq ($(shell grep -Eq 'struct flex_array[[:space:]]*\*[[:space:]]*type_attr_map_array' $(ksu-selinux-dir)/ss/policydb.h && echo y),)
+ccflags-y += -DKSU_SELINUX_FLEX_TYPES
+endif
+ifneq ($(shell grep -Eq 'struct flex_array[[:space:]]*\*[[:space:]]*htable' $(ksu-selinux-dir)/ss/avtab.h && echo y),)
+ccflags-y += -DKSU_SELINUX_FLEX_AVTAB
+endif
 
 ifeq ($(shell grep -Eq '^(int|long)[[:space:]]+path_umount\b' $(srctree)/fs/namespace.c && echo y),)
 kernelsu-objs := $(filter-out feature/kernel_umount.o,$(kernelsu-objs))
