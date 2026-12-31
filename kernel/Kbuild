@@ -207,6 +207,10 @@ obj-$(CONFIG_KSU) += kernelsu.o
 
 MDIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
+ifeq ($(CONFIG_KSU),y)
+include $(KSU_KERNEL_DIR)/compat/legacy.mk
+endif
+
 # Workaround bazel
 # https://github.com/tiann/KernelSU/pull/316#issuecomment-1479043219
 GIT := $(shell PATH="$$PATH":/usr/bin:/usr/local/bin which git)

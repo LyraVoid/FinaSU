@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+tree=${1:?expected a clean ARM64 build directory after make -k drivers/kernelsu/}
+grep -qx 'CONFIG_KSU=y' "$tree/.config"
+if grep -qx 'CONFIG_KSU_DISABLE_MANAGER=y' "$tree/.config"; then
+    echo 'Manager support is required' >&2
+    exit 1
+fi
+
+for obj in manager/pkg_observer manager/dynamic_manager policy/allowlist supercall/supercall; do
+    file="$tree/drivers/kernelsu/$obj.o"
+    if ! test -s "$file"; then
+        echo "Missing $file" >&2
+        exit 1
+    fi
+    readelf -h "$file" | grep -q AArch64
+done

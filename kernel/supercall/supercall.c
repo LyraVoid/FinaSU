@@ -7,7 +7,7 @@
 #include <linux/pid.h>
 #include <linux/slab.h>
 #include <linux/syscalls.h>
-#include <linux/task_work.h>
+#include "compat/task_work.h"
 #include <linux/uaccess.h>
 #include <linux/version.h>
 
