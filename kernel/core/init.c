@@ -187,7 +187,9 @@ int __init kernelsu_init(void)
     ksu_module_blacklist_init();
     ksu_sulog_init();
     ksu_adb_root_init();
+#ifndef KSU_NO_LSM_HOOKS
     ksu_lsm_hook_init();
+#endif
     ksu_selinux_hide_init();
     ksu_shell_su_adb_only_init();
     ksu_avc_spoof_init();
@@ -322,7 +324,9 @@ void __exit kernelsu_exit(void)
     ksu_shell_su_adb_only_exit();
     ksu_selinux_hide_exit();
     ksu_mvf_exit();
+#ifndef KSU_NO_LSM_HOOKS
     ksu_lsm_hook_exit();
+#endif
     ksu_adb_root_exit();
     ksu_sulog_exit();
     ksu_uts_view_exit();

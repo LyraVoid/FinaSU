@@ -9,6 +9,7 @@
 #include <linux/slab.h>
 #include <linux/uaccess.h>
 
+#include "compat/poll.h"
 #include "policy/allowlist.h"
 #include "policy/uid_policy.h"
 #include "uapi/supercall.h"

@@ -15,6 +15,7 @@
 
 #include "objsec.h"
 
+#include "compat/poll.h"
 #include "ksu.h"
 #include "klog.h" // IWYU pragma: keep
 #include "selinux/selinux.h"

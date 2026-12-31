@@ -22,7 +22,11 @@
 #define __PT_IP_REG pc
 #define __PT_ORIG_SYSCALL_REG regs[8]
 
+#ifdef KSU_ARM64_RAW_SYSCALL
+#define REBOOT_SYMBOL "sys_reboot"
+#else
 #define REBOOT_SYMBOL "__arm64_sys_reboot"
+#endif
 #define SYS_READ_SYMBOL "__arm64_sys_read"
 #define SYS_EXECVE_SYMBOL "__arm64_sys_execve"
 // https://cs.android.com/android/kernel/superproject/+/common-android-mainline:common/scripts/syscalltbl.sh;l=57;drc=9142be9e6443fd641ca37f820efe00d9cd890eb1

@@ -6,9 +6,25 @@
 typedef sys_call_ptr_t syscall_fn_t;
 #elif defined(__riscv)
 typedef long (*syscall_fn_t)(const struct pt_regs *);
+#elif defined(KSU_ARM64_RAW_SYSCALL)
+typedef long (*syscall_fn_t)(unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long);
 #endif
 
 extern syscall_fn_t *ksu_syscall_table;
+
+static inline long ksu_invoke_syscall(syscall_fn_t fn, const struct pt_regs *regs)
+{
+#ifdef KSU_ARM64_RAW_SYSCALL
+    return fn(regs->regs[0], regs->regs[1], regs->regs[2], regs->regs[3], regs->regs[4], regs->regs[5]);
+#else
+    return fn(regs);
+#endif
+}
+
+static inline long ksu_call_original_syscall(int nr, const struct pt_regs *regs)
+{
+    return ksu_invoke_syscall(ksu_syscall_table[nr], regs);
+}
 
 // Dispatcher slot number in syscall table
 extern int ksu_dispatcher_nr;
@@ -16,7 +32,7 @@ extern int ksu_dispatcher_nr;
 // Syscall hook handler type.
 // orig_nr: the original syscall number before redirection
 // regs: the original pt_regs from userspace
-// Handler is responsible for calling ksu_syscall_table[orig_nr](regs) if needed.
+// Handler is responsible for calling ksu_call_original_syscall() if needed.
 typedef long (*ksu_syscall_hook_fn)(int orig_nr, const struct pt_regs *regs);
 
 // --- Dispatcher-based hook API (register/unregister) ---

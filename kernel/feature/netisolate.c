@@ -25,6 +25,7 @@
 #include "infra/symbol_resolver.h"
 #include "manager/manager_identity.h"
 
+#ifndef KSU_ARM64_RAW_SYSCALL
 static_assert(sizeof(struct ksu_netisolate_config) == 1040, "netisolate ABI drift");
 static_assert(sizeof(struct ksu_netisolate_policies) == 2064, "netisolate policies ABI drift");
 static_assert(sizeof(struct ksu_netisolate_event) == 40, "netisolate event ABI drift");
@@ -909,3 +910,43 @@ int ksu_netisolate_clear_events(void)
     mutex_unlock(&ni_lifecycle_lock);
     return ret;
 }
+#else
+int __init ksu_netisolate_init(void)
+{
+    return -EOPNOTSUPP;
+}
+
+void ksu_netisolate_exit(void)
+{
+}
+
+int ksu_netisolate_get_config(struct ksu_netisolate_config *config)
+{
+    return -EOPNOTSUPP;
+}
+
+int ksu_netisolate_set_config(const struct ksu_netisolate_config *config)
+{
+    return -EOPNOTSUPP;
+}
+
+int ksu_netisolate_get_policies(struct ksu_netisolate_policies *config)
+{
+    return -EOPNOTSUPP;
+}
+
+int ksu_netisolate_set_policies(const struct ksu_netisolate_policies *config)
+{
+    return -EOPNOTSUPP;
+}
+
+int ksu_netisolate_get_events(struct ksu_netisolate_events *events)
+{
+    return -EOPNOTSUPP;
+}
+
+int ksu_netisolate_clear_events(void)
+{
+    return -EOPNOTSUPP;
+}
+#endif

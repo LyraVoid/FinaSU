@@ -93,6 +93,7 @@ static const struct fsnotify_ops ksu_ops = {
 static int add_mark_on_inode(struct inode *inode, u32 mask, struct fsnotify_mark **out)
 {
     struct fsnotify_mark *m;
+    int ret;
 
     m = kzalloc(sizeof(*m), GFP_KERNEL);
     if (!m)
@@ -101,7 +102,12 @@ static int add_mark_on_inode(struct inode *inode, u32 mask, struct fsnotify_mark
     fsnotify_init_mark(m, g);
     m->mask = mask;
 
-    if (fsnotify_add_inode_mark(m, inode, 0)) {
+#ifdef KSU_FSNOTIFY_LEGACY_ADD_MARK
+    ret = fsnotify_add_mark(m, inode, NULL, 0);
+#else
+    ret = fsnotify_add_inode_mark(m, inode, 0);
+#endif
+    if (ret) {
         fsnotify_put_mark(m);
         return -EINVAL;
     }

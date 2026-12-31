@@ -14,6 +14,10 @@
 #include "arch.h"
 #include "avc.h"
 
+#if defined(KSU_ARM64_RAW_SYSCALL)
+#define ksyscall(name, ...) sys_##name(__VA_ARGS__)
+#else
+
 #if defined(__aarch64__)
 #define KSU_SYS_PREFIX(name) __arm64_sys_##name
 #elif defined(__x86_64__)
@@ -58,6 +62,7 @@ static_assert(1 == 0, "Unsupported architecture!");
 #define __ksyscall_concat(a, b) a##b
 #define __ksyscall_exp(func, arg) __ksyscall_concat(func, arg)
 #define ksyscall(...) __ksyscall_exp(ksyscall_, __ksyscall_count_args(__VA_ARGS__))(__VA_ARGS__)
+#endif
 
 static inline void __user *userspace_stack_buffer(const void *d, size_t len)
 {
@@ -88,7 +93,7 @@ static inline struct file *ksu_filp_open_nonotify(const char *path, int flags)
     return f;
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
+#if defined(KSU_SELINUX_GLOBAL_STATE) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
 #define ksu_avc_has_perm_compat(...) avc_has_perm(__VA_ARGS__)
 #else
 #define ksu_avc_has_perm_compat(...) avc_has_perm(&selinux_state, __VA_ARGS__)

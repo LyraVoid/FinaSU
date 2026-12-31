@@ -69,7 +69,7 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
     if (!pte_present(*pte))
         goto fail;
 
-    return __pte_to_phys(*pte) + ((addr & ~PAGE_MASK));
+    return PFN_PHYS(pte_pfn(*pte)) + (addr & ~PAGE_MASK);
 
 fail:
     *err = -ENOENT;
@@ -92,7 +92,11 @@ fail:
 #define ksu_flush_icache(start, end) caches_clean_inval_pou(start, end)
 #else
 #define ksu_flush_dcache(start, sz) __flush_dcache_area((void *)start, sz)
+#ifdef KSU_ARM64_LEGACY_ICACHE
+#define ksu_flush_icache(start, end) flush_icache_range(start, end)
+#else
 #define ksu_flush_icache(start, end) __flush_icache_range(start, end)
+#endif
 #endif
 
 struct patch_text_info {

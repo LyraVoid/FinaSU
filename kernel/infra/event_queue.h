@@ -6,6 +6,7 @@
 #include <linux/list.h>
 #include <linux/mutex.h>
 #include <linux/poll.h>
+#include "compat/poll.h"
 #include <linux/spinlock.h>
 #include <linux/types.h>
 #include <linux/wait.h>

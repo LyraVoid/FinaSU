@@ -33,7 +33,12 @@ fi
 
 if grep -q -- '-DKSU_LEGACY_SELINUX' "$tree/drivers/kernelsu/selinux/.rules.o.cmd"; then
     rules_symbols=$(readelf -Ws "$tree/drivers/kernelsu/selinux/rules.o")
-    echo "$rules_symbols" | awk '$7 == "UND" && $8 == "selinuxfs_mount" {ok=1} END {exit !ok}'
+    if grep -q -- '-DKSU_SELINUX_GLOBAL_STATE' "$tree/drivers/kernelsu/selinux/.rules.o.cmd"; then
+        policy_symbol=policydb
+    else
+        policy_symbol=selinuxfs_mount
+    fi
+    echo "$rules_symbols" | awk -v symbol="$policy_symbol" '$7 == "UND" && $8 == symbol {ok=1} END {exit !ok}'
     if echo "$rules_symbols" | grep -qw ksu_dup_sepolicy; then
         echo 'Modern policy copy referenced from legacy SELinux rules' >&2
         exit 1

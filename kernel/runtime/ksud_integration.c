@@ -620,20 +620,33 @@ void ksu_execveat_hook_ksud(const struct pt_regs *regs)
     ksu_execve_hook_ksud_common(filename_user, argv_user);
 }
 
-static long (*orig_sys_read)(const struct pt_regs *regs);
-static long ksu_sys_read(const struct pt_regs *regs)
+#ifdef KSU_ARM64_RAW_SYSCALL
+#define KSU_BOOT_SYSCALL_ARGS                                                                                          \
+    unsigned long a0, unsigned long a1, unsigned long a2, unsigned long a3, unsigned long a4, unsigned long a5
+#define KSU_BOOT_SYSCALL_REGS                                                                                          \
+    struct pt_regs args = { .regs = { a0, a1, a2, a3, a4, a5 } };                                                      \
+    const struct pt_regs *regs = &args
+#else
+#define KSU_BOOT_SYSCALL_ARGS const struct pt_regs *regs
+#define KSU_BOOT_SYSCALL_REGS
+#endif
+
+static syscall_fn_t orig_sys_read;
+static long ksu_sys_read(KSU_BOOT_SYSCALL_ARGS)
 {
+    KSU_BOOT_SYSCALL_REGS;
     unsigned int fd = PT_REGS_SYSCALL_PARM1(regs);
     char __user **buf_ptr = (char __user **)&PT_REGS_PARM2(regs);
     size_t *count_ptr = (size_t *)&PT_REGS_PARM3(regs);
 
     ksu_handle_sys_read(fd, buf_ptr, count_ptr);
-    return orig_sys_read(regs);
+    return ksu_invoke_syscall(orig_sys_read, regs);
 }
 
-static long (*orig_sys_fstat)(const struct pt_regs *regs);
-static long ksu_sys_fstat(const struct pt_regs *regs)
+static syscall_fn_t orig_sys_fstat;
+static long ksu_sys_fstat(KSU_BOOT_SYSCALL_ARGS)
 {
+    KSU_BOOT_SYSCALL_REGS;
     unsigned int fd = PT_REGS_SYSCALL_PARM1(regs);
     void __user *statbuf = (void __user *)PT_REGS_PARM2(regs);
     bool is_rc = false;
@@ -649,7 +662,7 @@ static long ksu_sys_fstat(const struct pt_regs *regs)
         fput(file);
     }
 
-    ret = orig_sys_fstat(regs);
+    ret = ksu_invoke_syscall(orig_sys_fstat, regs);
 
     if (is_rc) {
         void __user *st_size_ptr = statbuf + offsetof(struct stat, st_size);

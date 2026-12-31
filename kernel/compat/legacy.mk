@@ -22,7 +22,18 @@ kernelsu-objs := $(filter-out feature/kernel_umount.o,$(kernelsu-objs))
 ccflags-y += -DKSU_NO_PATH_UMOUNT
 endif
 
-ifeq ($(shell grep -qw policy_mutex $(ksu-selinux-dir)/include/security.h && echo y),)
+ifeq ($(shell grep -qw selinux_state $(ksu-selinux-dir)/include/security.h && echo y),)
+ksu-selinux-global-layout := $(shell \
+    grep -Eq '^struct[[:space:]]+policydb[[:space:]]+policydb[[:space:]]*;' $(ksu-selinux-dir)/ss/services.c && \
+    grep -Eq '^(static[[:space:]]+)?DEFINE_RWLOCK[[:space:]]*\([[:space:]]*policy_rwlock[[:space:]]*\)[[:space:]]*;' $(ksu-selinux-dir)/ss/services.c && \
+    grep -Eq '^(static[[:space:]]+)?u32[[:space:]]+latest_granting[[:space:]]*;' $(ksu-selinux-dir)/ss/services.c && \
+    grep -Eq '^(static[[:space:]]+)?DEFINE_MUTEX[[:space:]]*\([[:space:]]*sel_mutex[[:space:]]*\)[[:space:]]*;' $(ksu-selinux-dir)/selinuxfs.c && echo y)
+ifneq ($(ksu-selinux-global-layout),y)
+$(error Unsupported global SELinux policy layout)
+endif
+kernelsu-objs := $(filter-out feature/selinux_hide.o,$(kernelsu-objs))
+ccflags-y += -DKSU_LEGACY_SELINUX -DKSU_SELINUX_GLOBAL_STATE
+else ifeq ($(shell grep -qw policy_mutex $(ksu-selinux-dir)/include/security.h && echo y),)
 ifneq ($(shell grep -qw policy_rwlock $(ksu-selinux-dir)/ss/services.h && echo y),)
 ksu-selinux-fs-prefix = $(shell sed -n '/^struct $(1) {/,/struct mutex mutex;/p' $(2) | sed '1d; s/[[:space:]]//g')
 ifeq ($(call ksu-selinux-fs-prefix,selinux_fs_info,$(ksu-selinux-dir)/selinuxfs.c),)
@@ -75,6 +86,25 @@ ifeq ($(VERSION),4)
 ccflags-y += -include $(KSU_KERNEL_DIR)/compat/compiler.h
 endif
 
+ifeq ($(shell grep -qw __poll_t $(srctree)/include/uapi/linux/types.h $(srctree)/include/linux/types.h && echo y),)
+ccflags-y += -DKSU_LEGACY_POLL
+endif
+
+ifeq ($(CONFIG_ARM64),y)
+ifeq ($(CONFIG_ARCH_HAS_SYSCALL_WRAPPER),)
+ccflags-y += -DKSU_ARM64_RAW_SYSCALL
+kernelsu-objs := $(filter-out hook/init_module_filter.o,$(kernelsu-objs))
+endif
+ifeq ($(shell grep -qw __flush_icache_range $(srctree)/arch/arm64/include/asm/cacheflush.h && echo y),)
+ccflags-y += -DKSU_ARM64_LEGACY_ICACHE
+endif
+endif
+
+ifneq ($(shell grep -Eq 'struct list_head[[:space:]]+list;' $(srctree)/include/linux/lsm_hooks.h && echo y),)
+kernelsu-objs := $(filter-out hook/lsm_hook.o feature/selinux_hide.o,$(kernelsu-objs))
+ccflags-y += -DKSU_NO_LSM_HOOKS
+endif
+
 ifeq ($(shell grep -qw strncpy_from_user_nofault $(ksu-uaccess-header) && echo y),)
 ccflags-y += -DKSU_LEGACY_USER_STRING
 endif
@@ -91,7 +121,13 @@ endif
 
 ifeq ($(shell grep -qw handle_inode_event $(ksu-notify-header) && echo y),)
 ccflags-y += -DKSU_FSNOTIFY_GROUP_EVENT
+ifneq ($(shell sed -n '/[(][*]handle_event[)]/,/;/p' $(ksu-notify-header) | grep -qw vfsmount_mark && echo y),)
+ccflags-y += -DKSU_FSNOTIFY_EVENT_MARKS
+endif
 ifneq ($(shell grep -Eq 'unsigned char[[:space:]]*\*[[:space:]]*file_name' $(ksu-notify-header) && echo y),)
 ccflags-y += -DKSU_FSNOTIFY_RAW_NAME
 endif
+endif
+ifeq ($(shell grep -qw fsnotify_add_inode_mark $(ksu-notify-header) && echo y),)
+ccflags-y += -DKSU_FSNOTIFY_LEGACY_ADD_MARK
 endif
