@@ -2,6 +2,10 @@ ksu-task-header := $(srctree)/include/linux/task_work.h
 ksu-notify-header := $(srctree)/include/linux/fsnotify_backend.h
 ksu-uaccess-header := $(srctree)/include/linux/uaccess.h
 
+ifeq ($(VERSION),4)
+ccflags-y += -include $(KSU_KERNEL_DIR)/compat/compiler.h
+endif
+
 ifeq ($(shell grep -qw strncpy_from_user_nofault $(ksu-uaccess-header) && echo y),)
 ccflags-y += -DKSU_LEGACY_USER_STRING
 endif
