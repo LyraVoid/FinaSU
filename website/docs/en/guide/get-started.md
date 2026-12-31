@@ -57,7 +57,7 @@ The following conditions must also hold:
 
 ::: important Stop at the Manager When Unsure
 
-If the Manager cannot identify the current KMI, or the KMI is not in the prebuilt list, do not download a similarly named `.ko` and force an install. The device is outside official LKM coverage. For ARM64 5.4 and 4.19, see [Built-In source integration on legacy kernels](/en/developer/builtin-integration/#legacy-kernel-compatibility) and check the target device's kernel configuration.
+If the Manager cannot identify the current KMI, or the KMI is not in the prebuilt list, do not download a similarly named `.ko` and force an install. The device is outside official LKM coverage. For ARM64 5.4, 4.19 and 4.14, see [Built-In source integration on legacy kernels](/en/developer/builtin-integration/#legacy-kernel-compatibility) and check the target device's kernel configuration.
 
 :::
 

@@ -82,11 +82,12 @@ Tracepoint 是默认后端。SUSFS Inline 只支持 ARM64 Built-In：它不注�
 
 ## 旧内核兼容性
 
-ARM64 5.4 和 4.19 的 **Built-In + Tracepoint** 集成属于实验性支持。这两个版本没有预构建 LKM；管理器修补启动镜像不会把驱动编入内核。
+ARM64 5.4、4.19 和 4.14 的 **Built-In + Tracepoint** 集成属于实验性支持。这些版本没有预构建 LKM；管理器修补启动镜像不会把驱动编入内核。
 
 - 基于设备固件的内核源码和配置构建。除了 `CONFIG_KSU=y`、`CONFIG_KALLSYMS_ALL=y`，最终 `.config` 还要有 `CONFIG_KSU_HOOK_TRACEPOINT=y`、`CONFIG_HAVE_SYSCALL_TRACEPOINTS=y` 和 `CONFIG_TRACEPOINTS=y`。如果宿主通过 Ftrace 提供 syscall 跟踪，启用 `CONFIG_FTRACE=y` 和 `CONFIG_FTRACE_SYSCALLS=y`。
 - 构建 preinit 时使用目标内核的 UAPI 头，并启用 `CONFIG_TMPFS=y`，供 runner 在启动早期使用。启动后检查内核日志中的 `sys_enter tracepoint registered` 和 `preinit: runner staged`；还需看到 `preinit: exec runner` 才能确认 runner 已执行。
 - 功能取决于宿主接口。缺少 `path_umount` 时，内核卸载不可用，由用户态处理；缺少安全匿名 inode 支持时，TTY 保留原文件描述符。走旧版 SELinux 策略接口时仍可修改策略，但 SELinux 状态隐藏不可用。
+- 内核的 ARM64 系统调用接口如果没有 `pt_regs` 包装，网络隔离、路径隐藏和原厂模块加载过滤不可用。
 
 ## 把源码接进内核树
 

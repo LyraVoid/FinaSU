@@ -82,11 +82,12 @@ Never enable both choice options. The final `.config` must contain exactly one b
 
 ## Legacy Kernel Compatibility
 
-**Built-In + Tracepoint** integration on ARM64 5.4 and 4.19 is experimental. There are no prebuilt LKMs for these versions; patching a boot image in the Manager does not compile the driver into the kernel.
+**Built-In + Tracepoint** integration on ARM64 5.4, 4.19 and 4.14 is experimental. There are no prebuilt LKMs for these versions; patching a boot image in the Manager does not compile the driver into the kernel.
 
 - Build from the source and configuration for the device firmware. In addition to `CONFIG_KSU=y` and `CONFIG_KALLSYMS_ALL=y`, confirm `CONFIG_KSU_HOOK_TRACEPOINT=y`, `CONFIG_HAVE_SYSCALL_TRACEPOINTS=y` and `CONFIG_TRACEPOINTS=y` in the final `.config`. If the host provides syscall tracing through Ftrace, enable `CONFIG_FTRACE=y` and `CONFIG_FTRACE_SYSCALLS=y`.
 - Build preinit with the target kernel's UAPI headers and enable `CONFIG_TMPFS=y` for the early-boot runner. After boot, check the kernel log for `sys_enter tracepoint registered` and `preinit: runner staged`; `preinit: exec runner` confirms the runner was executed.
 - Features depend on the host interfaces. Without `path_umount`, module unmounting is handled in userspace. Without secure anonymous inode support, the TTY keeps its original file descriptor. The legacy SELinux policy interface still allows policy changes, but SELinux status hiding is unavailable.
+- Without the ARM64 `pt_regs` syscall wrapper, network isolation, path hiding and vendor module load filtering are unavailable.
 
 ## Integrate the Source into the Kernel Tree
 
