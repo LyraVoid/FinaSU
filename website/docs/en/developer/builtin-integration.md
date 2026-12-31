@@ -80,6 +80,14 @@ Tracepoint is the default. SUSFS Inline is ARM64 Built-In only: it does not regi
 
 Never enable both choice options. The final `.config` must contain exactly one backend.
 
+## Legacy Kernel Compatibility
+
+**Built-In + Tracepoint** integration on ARM64 5.4 and 4.19 is experimental. There are no prebuilt LKMs for these versions; patching a boot image in the Manager does not compile the driver into the kernel.
+
+- Build from the source and configuration for the device firmware. In addition to `CONFIG_KSU=y` and `CONFIG_KALLSYMS_ALL=y`, confirm `CONFIG_KSU_HOOK_TRACEPOINT=y`, `CONFIG_HAVE_SYSCALL_TRACEPOINTS=y` and `CONFIG_TRACEPOINTS=y` in the final `.config`. If the host provides syscall tracing through Ftrace, enable `CONFIG_FTRACE=y` and `CONFIG_FTRACE_SYSCALLS=y`.
+- Build preinit with the target kernel's UAPI headers and enable `CONFIG_TMPFS=y` for the early-boot runner. After boot, check the kernel log for `sys_enter tracepoint registered` and `preinit: runner staged`; `preinit: exec runner` confirms the runner was executed.
+- Features depend on the host interfaces. Without `path_umount`, module unmounting is handled in userspace. Without secure anonymous inode support, the TTY keeps its original file descriptor. The legacy SELinux policy interface still allows policy changes, but SELinux status hiding is unavailable.
+
 ## Integrate the Source into the Kernel Tree
 
 Run `kernel/setup.sh` from the repository, with the kernel source root as the working directory. The script detects `common/drivers` or `drivers`, creates the `kernelsu` symlink, and adds the driver entry to `Makefile` and `Kconfig`.
@@ -227,7 +235,7 @@ This configuration still uses the default Tracepoint backend. To select Inline a
 CONFIG_KSU_HOOK_SUSFS_INLINE=y
 ```
 
-The matching kernel patch must then call FinaSU directly. The build runs `kernel/tools/check_susfs_inline.sh` against the kernel source that is actually being compiled; missing `ksu_handle_*` calls, old hook names or a conflicting `CONFIG_KSU_MANUAL_HOOK` reference fail the build.
+The matching kernel patch must then call FinaSU directly. The build runs `kernel/tools/check_susfs_inline.sh` against the kernel source being compiled. Missing `ksu_handle_*` calls, old hook names or conflicting hook configuration fail the build.
 
 | Path | Direct entry |
 | --- | --- |
@@ -277,7 +285,7 @@ Confirm you are using the SUSFS patch for the matching kernel version and `CONFI
 ::::
 
 :::: collapse The build reports hook-site check failed after enabling SUSFS Inline
-Check that the patch adds every direct entry to the real `fs/`, `drivers/input/` and `kernel/` sources and leaves no old hook name or Manual Hook configuration. Inline cannot bypass the check through an LKM build.
+Check that the patch adds every direct entry to the `fs/`, `drivers/input/` and `kernel/` sources being built, with no old hook names or conflicting hook configuration. Inline cannot bypass the check through an LKM build.
 ::::
 
 :::: collapse Can I flash an image from another KMI to try it

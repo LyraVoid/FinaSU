@@ -33,8 +33,8 @@ FinaSU provides:
 ## Requirements
 
 - An ARM64 (arm64-v8a) Android device; `x86_64` and `riscv64` hooks are also present
-- A GKI kernel (5.10+) is recommended; 4.14+ is supported but requires building the kernel manually
-- Installation via LKM (a loadable `kernelsu.ko`), a patched boot image, or an AnyKernel3 package
+- Prebuilt LKMs cover only the GKI KMIs listed in the release. [Built-In source integration](website/docs/en/developer/builtin-integration.md#legacy-kernel-compatibility) on ARM64 5.4 and 4.19 is experimental
+- Install LKM by patching a boot image; Built-In requires a kernel image or AnyKernel3 package built for the device
 
 ## Manager
 

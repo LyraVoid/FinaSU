@@ -46,7 +46,7 @@ FinaSU 本身可以通过 LKM 方式安装，这不代表设备自动拥有 SUSF
 
 `CONFIG_KSU_SUSFS=y` 表示启用 SUSFS 功能层，不等于选择 Inline。合法的 **Tracepoint + SUSFS** 和 **SUSFS Inline** 是两个不同构建；后者还要求 `CONFIG_KSU=y`，不能做成 LKM。
 
-Inline 不注册被直接入口替代的通用 syscall tracepoint、dispatcher 和 kprobe；构建会检查实际内核源码中的 `ksu_handle_*` 调用。缺少入口、旧钩子名或 Manual Hook 冲突会直接失败，不会自动回退到 Tracepoint。
+Inline 不注册被直接入口替代的通用 syscall tracepoint、dispatcher 和 kprobe；构建会检查实际内核源码中的 `ksu_handle_*` 调用。缺少入口、出现旧钩子名或存在冲突的钩子配置时，构建直接失败，不会自动回退到 Tracepoint。
 
 ## SUSFS-LKM 替代方案
 

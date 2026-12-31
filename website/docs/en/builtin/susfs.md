@@ -46,7 +46,7 @@ A source-integrated build can use either compile-time syscall backend:
 
 `CONFIG_KSU_SUSFS=y` enables the SUSFS feature layer; it does not select Inline. **Tracepoint + SUSFS** and **SUSFS Inline** are separate builds. The latter also requires `CONFIG_KSU=y` and cannot be loaded as an LKM.
 
-Inline does not register the generic syscall tracepoint, dispatcher or kprobes replaced by direct entries. The build checks the kernel source that is actually being compiled for the required `ksu_handle_*` calls. Missing entries, old hook names or Manual Hook conflicts fail the build; there is no fallback to Tracepoint.
+Inline does not register the generic syscall tracepoint, dispatcher or kprobes replaced by direct entries. The build checks the kernel source being compiled for the required `ksu_handle_*` calls. Missing entries, old hook names or conflicting hook configuration fail the build; there is no fallback to Tracepoint.
 
 ## The SUSFS-LKM Alternative
 

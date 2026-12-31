@@ -33,8 +33,8 @@ FinaSU 提供：
 ## 前置要求
 
 - ARM64（arm64-v8a）Android 设备；同时保留 `x86_64` 与 `riscv64` 钩子
-- 推荐 GKI 内核（5.10+）；4.14+ 受支持，但需要自行编译内核
-- 通过 LKM（可加载的 `kernelsu.ko`）、修补 boot 镜像或 AnyKernel3 包进行安装
+- 预构建 LKM 仅覆盖发布包列出的 GKI KMI。ARM64 5.4 和 4.19 的 [Built-In 源码集成](website/docs/developer/builtin-integration.md#旧内核兼容性)属于实验性支持
+- LKM 通过修补启动镜像安装；Built-In 需要刷入为设备构建的内核镜像或对应的 AnyKernel3 包
 
 ## 管理器
 

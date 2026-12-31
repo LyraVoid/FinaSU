@@ -80,6 +80,14 @@ Tracepoint 是默认后端。SUSFS Inline 只支持 ARM64 Built-In：它不注�
 
 不要同时启用两个 choice 选项。最终 `.config` 必须只包含一种后端。
 
+## 旧内核兼容性
+
+ARM64 5.4 和 4.19 的 **Built-In + Tracepoint** 集成属于实验性支持。这两个版本没有预构建 LKM；管理器修补启动镜像不会把驱动编入内核。
+
+- 基于设备固件的内核源码和配置构建。除了 `CONFIG_KSU=y`、`CONFIG_KALLSYMS_ALL=y`，最终 `.config` 还要有 `CONFIG_KSU_HOOK_TRACEPOINT=y`、`CONFIG_HAVE_SYSCALL_TRACEPOINTS=y` 和 `CONFIG_TRACEPOINTS=y`。如果宿主通过 Ftrace 提供 syscall 跟踪，启用 `CONFIG_FTRACE=y` 和 `CONFIG_FTRACE_SYSCALLS=y`。
+- 构建 preinit 时使用目标内核的 UAPI 头，并启用 `CONFIG_TMPFS=y`，供 runner 在启动早期使用。启动后检查内核日志中的 `sys_enter tracepoint registered` 和 `preinit: runner staged`；还需看到 `preinit: exec runner` 才能确认 runner 已执行。
+- 功能取决于宿主接口。缺少 `path_umount` 时，内核卸载不可用，由用户态处理；缺少安全匿名 inode 支持时，TTY 保留原文件描述符。走旧版 SELinux 策略接口时仍可修改策略，但 SELinux 状态隐藏不可用。
+
 ## 把源码接进内核树
 
 从内核源码根目录运行仓库中的 `kernel/setup.sh`。脚本会识别 `common/drivers` 或 `drivers`，建立 `kernelsu` 符号链接，并在 `Makefile`、`Kconfig` 中加入驱动入口。
@@ -227,7 +235,7 @@ CONFIG_THREAD_INFO_IN_TASK=y
 CONFIG_KSU_HOOK_SUSFS_INLINE=y
 ```
 
-此时匹配的内核补丁必须直接调用 FinaSU 的入口。构建会运行 `kernel/tools/check_susfs_inline.sh` 检查实际参与构建的内核源码；缺少 `ksu_handle_*`、出现旧钩子名或 `CONFIG_KSU_MANUAL_HOOK` 冲突时构建直接失败。
+此时匹配的内核补丁必须直接调用 FinaSU 的入口。构建会运行 `kernel/tools/check_susfs_inline.sh` 检查实际参与构建的内核源码；缺少 `ksu_handle_*`、出现旧钩子名或存在冲突的钩子配置时，构建直接失败。
 
 | 路径 | 直接入口 |
 | --- | --- |
@@ -277,7 +285,7 @@ Inline 初始化失败时，内核仍报告选定的 Hook 类型，但不会设�
 ::::
 
 :::: collapse 启用 SUSFS Inline 后构建提示 hook-site check failed
-检查补丁是否在真实的 `fs/`、`drivers/input/` 与 `kernel/` 源码中加入全部直接入口，且没有残留旧钩子名或 Manual Hook 配置。Inline 不能通过 LKM 绕过该检查。
+检查补丁是否在实际参与构建的 `fs/`、`drivers/input/` 与 `kernel/` 源码中加入全部直接入口，且没有残留旧钩子名或冲突的钩子配置。Inline 不能通过 LKM 绕过该检查。
 ::::
 
 :::: collapse 可以拿另一个 KMI 的镜像试刷吗
