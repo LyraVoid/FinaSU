@@ -13,7 +13,9 @@
 #include <linux/syscalls.h>
 #include <linux/task_work.h>
 #include <linux/version.h>
+#ifndef MS_PRIVATE
 #include <uapi/linux/mount.h>
+#endif
 
 #include "arch.h"
 #include "klog.h" // IWYU pragma: keep
@@ -21,8 +23,7 @@
 #include "infra/su_mount_ns.h"
 #include "util.h"
 
-extern int path_mount(const char *dev_name, struct path *path, const char *type_page, unsigned long flags,
-                      void *data_page);
+#include "compat/root_mount.h"
 
 // global mode , need CAP_SYS_ADMIN and CAP_SYS_CHROOT to perform setns
 static void ksu_mnt_ns_global(void)
@@ -123,10 +124,7 @@ static void ksu_mnt_ns_individual(void)
     }
 
     // make root mount private
-    struct path root_path;
-    get_fs_root(current->fs, &root_path);
-    int pm_ret = path_mount(NULL, &root_path, NULL, MS_PRIVATE | MS_REC, NULL);
-    path_put(&root_path);
+    int pm_ret = ksu_make_root_private();
 
     if (pm_ret < 0) {
         pr_err("failed to make root private, err: %d\n", pm_ret);
