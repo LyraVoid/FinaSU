@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.screen.sui
 
 import android.graphics.drawable.Drawable
+import android.os.SystemClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,12 +59,23 @@ import me.weishu.kernelsu.ui.component.coui.SegmentedListItem
 import me.weishu.kernelsu.ui.component.coui.rememberCouiTextStyle
 import me.weishu.kernelsu.ui.theme.FolkShape
 
+/** Long enough to swallow a double tap meant for the previous prompt. */
+private const val TAP_GUARD_MS = 500L
+
 /** Hosts Sui's permission prompts wherever the user happens to be in the app. */
 @Composable
 fun SuiPermissionRequestDialog() {
     val pending by SuiPermissionHost.pending.collectAsStateWithLifecycle()
     val request = pending ?: return
-    SuiPermissionRequestDialog(request = request, onDecide = SuiPermissionHost::reply)
+    val shownAt = remember(request) { SystemClock.uptimeMillis() }
+    SuiPermissionRequestDialog(
+        request = request,
+        onDecide = { decision ->
+            if (SystemClock.uptimeMillis() - shownAt >= TAP_GUARD_MS) {
+                SuiPermissionHost.reply(request, decision)
+            }
+        },
+    )
 }
 
 /** Dismissing the prompt refuses this request only; no rule is written down. */
