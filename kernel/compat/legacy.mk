@@ -1,5 +1,16 @@
 ksu-task-header := $(srctree)/include/linux/task_work.h
 ksu-notify-header := $(srctree)/include/linux/fsnotify_backend.h
+ksu-uaccess-header := $(srctree)/include/linux/uaccess.h
+
+ifeq ($(shell grep -qw strncpy_from_user_nofault $(ksu-uaccess-header) && echo y),)
+ccflags-y += -DKSU_LEGACY_USER_STRING
+endif
+ifeq ($(shell grep -qw copy_from_user_nofault $(ksu-uaccess-header) && echo y),)
+ccflags-y += -DKSU_LEGACY_USER_READ
+endif
+ifeq ($(shell grep -qw copy_to_user_nofault $(ksu-uaccess-header) && echo y),)
+ccflags-y += -DKSU_LEGACY_USER_WRITE
+endif
 
 ifeq ($(shell grep -qw TWA_RESUME $(ksu-task-header) && echo y),)
 ccflags-y += -DKSU_TASK_WORK_BOOL

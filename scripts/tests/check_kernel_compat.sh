@@ -8,7 +8,8 @@ if grep -qx 'CONFIG_KSU_DISABLE_MANAGER=y' "$tree/.config"; then
     exit 1
 fi
 
-for obj in manager/pkg_observer manager/dynamic_manager policy/allowlist supercall/supercall; do
+for obj in manager/pkg_observer manager/dynamic_manager policy/allowlist supercall/supercall \
+    feature/sucompat runtime/ksud_integration sulog/event supercall/dispatch; do
     file="$tree/drivers/kernelsu/$obj.o"
     if ! test -s "$file"; then
         echo "Missing $file" >&2
