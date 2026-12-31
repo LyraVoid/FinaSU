@@ -7,6 +7,7 @@
 #include <linux/slab.h>
 #include <linux/rculist.h>
 #include "compat/task_work.h"
+#include "compat/fsnotify.h"
 #include <linux/version.h>
 #ifdef CONFIG_KSU_SUSFS
 #include <linux/susfs.h>
@@ -74,34 +75,6 @@ static int ksu_handle_package_event(u32 mask, const struct qstr *file_name)
     }
     return 0;
 }
-
-#ifdef KSU_FSNOTIFY_GROUP_EVENT
-#ifdef KSU_FSNOTIFY_RAW_NAME
-static int ksu_handle_event(struct fsnotify_group *group, struct inode *inode, u32 mask, const void *data,
-                            int data_type, const unsigned char *name, u32 cookie, struct fsnotify_iter_info *iter)
-{
-    struct qstr file_name;
-
-    if (!name)
-        return 0;
-    file_name.name = name;
-    file_name.len = strnlen(name, sizeof("packages.list"));
-    return ksu_handle_package_event(mask, &file_name);
-}
-#else
-static int ksu_handle_event(struct fsnotify_group *group, struct inode *inode, u32 mask, const void *data,
-                            int data_type, const struct qstr *name, u32 cookie, struct fsnotify_iter_info *iter)
-{
-    return ksu_handle_package_event(mask, name);
-}
-#endif
-#else
-static int ksu_handle_inode_event(struct fsnotify_mark *mark, u32 mask, struct inode *inode, struct inode *dir,
-                                  const struct qstr *file_name, u32 cookie)
-{
-    return ksu_handle_package_event(mask, file_name);
-}
-#endif
 
 static void ksu_free_mark(struct fsnotify_mark *mark)
 {
