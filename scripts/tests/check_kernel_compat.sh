@@ -10,8 +10,9 @@ fi
 
 for obj in core/init feature/netisolate feature/uts_view infra/symbol_resolver \
     hook/arm64/syscall_hook hook/syscall_event_bridge feature/mount_view_filter \
-    manager/pkg_observer manager/dynamic_manager policy/allowlist supercall/supercall \
-    feature/sucompat runtime/ksud_integration sulog/event supercall/dispatch infra/su_mount_ns; do
+    manager/pkg_observer manager/dynamic_manager policy/allowlist policy/app_profile supercall/supercall \
+    feature/sucompat runtime/ksud_integration sulog/event supercall/dispatch infra/su_mount_ns \
+    infra/seccomp_cache hook/arm64/patch_memory selinux/rules selinux/sepolicy feature/path_hide; do
     file="$tree/drivers/kernelsu/$obj.o"
     if ! test -s "$file"; then
         echo "Missing $file" >&2
@@ -26,6 +27,20 @@ if grep -q -- '-DKSU_NO_FILE_WRAPPER' "$tree/drivers/kernelsu/supercall/.dispatc
         echo 'Unsupported file wrapper still referenced' >&2
         exit 1
     fi
+fi
+
+if grep -q -- '-DKSU_LEGACY_SELINUX' "$tree/drivers/kernelsu/selinux/.rules.o.cmd"; then
+    rules_symbols=$(readelf -Ws "$tree/drivers/kernelsu/selinux/rules.o")
+    echo "$rules_symbols" | awk '$7 == "UND" && $8 == "selinuxfs_mount" {ok=1} END {exit !ok}'
+    if echo "$rules_symbols" | grep -qw ksu_dup_sepolicy; then
+        echo 'Modern policy copy referenced from legacy SELinux rules' >&2
+        exit 1
+    fi
+fi
+
+if test -e "$tree/usr/include/linux/unistd.h"; then
+    readelf -h "$tree/drivers/kernelsu/preinit/runner.elf" | grep -q AArch64
+    readelf -Ws "$tree/drivers/kernelsu/preinit/blob.o" | grep -qw ksu_preinit_runner_start
 fi
 
 mount_symbols=$(readelf -Ws "$tree/drivers/kernelsu/infra/su_mount_ns.o")

@@ -5,6 +5,11 @@
 
 #include "ss/policydb.h"
 
+int ksu_copy_policydb(struct policydb *new_db, struct policydb *old_db);
+#ifdef KSU_LEGACY_SELINUX
+int ksu_update_policydb_len(struct policydb *db);
+#endif
+
 struct selinux_policy *ksu_dup_sepolicy(struct selinux_policy *old_pol);
 
 void ksu_destroy_sepolicy(struct selinux_policy *orig);
