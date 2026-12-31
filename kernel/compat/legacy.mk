@@ -30,7 +30,7 @@ ifeq ($(shell grep -qw copy_to_kernel_nofault $(ksu-uaccess-header) && echo y),)
 ccflags-y += -DKSU_LEGACY_KERNEL_WRITE
 endif
 
-ifeq ($(shell grep -qw filter_count $(srctree)/include/linux/seccomp.h && echo y),)
+ifeq ($(shell grep -Eq 'atomic_t[[:space:]]+filter_count\b' $(srctree)/include/linux/seccomp.h $(srctree)/include/linux/seccomp_types.h 2>/dev/null && echo y),)
 ccflags-y += -DKSU_SECCOMP_NO_FILTER_COUNT
 endif
 ifeq ($(shell grep -Eq '^void seccomp_filter_release\b' $(srctree)/kernel/seccomp.c && echo y),)

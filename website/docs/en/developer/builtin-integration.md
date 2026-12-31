@@ -65,7 +65,7 @@ The kernel selects the syscall entry path at build time. The Manager can only re
 
 | Hook type | Configuration | Requirements | Entry path |
 | --- | --- | --- | --- |
-| Tracepoint | `CONFIG_KSU_HOOK_TRACEPOINT=y` | `HAVE_SYSCALL_TRACEPOINTS`; works with LKM and Built-In | `sys_enter` tracepoint, the shared dispatcher and the remaining kprobes |
+| Tracepoint | `CONFIG_KSU_HOOK_TRACEPOINT=y` | `CONFIG_HAVE_SYSCALL_TRACEPOINTS=y`, `CONFIG_TRACEPOINTS=y`; works with LKM and Built-In | `sys_enter` tracepoint, the shared dispatcher and the remaining kprobes |
 | SUSFS Inline | `CONFIG_KSU_HOOK_SUSFS_INLINE=y` | `ARM64=y`, `CONFIG_KSU=y`, `CONFIG_KSU_SUSFS=y` | Direct `ksu_handle_*` calls from the matching SUSFS kernel patch |
 
 ::::

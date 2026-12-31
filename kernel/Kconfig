@@ -21,7 +21,7 @@ choice
 
 config KSU_HOOK_TRACEPOINT
 	bool "Tracepoint"
-	depends on HAVE_SYSCALL_TRACEPOINTS
+	depends on HAVE_SYSCALL_TRACEPOINTS && TRACEPOINTS
 	help
 	  Redirect selected syscalls through the sys_enter tracepoint and a shared
 	  dispatcher entry in sys_call_table. This is the default backend.

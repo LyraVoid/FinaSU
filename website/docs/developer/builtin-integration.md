@@ -65,7 +65,7 @@ Kconfig 的硬依赖是：
 
 | Hook 类型 | 配置 | 依赖 | 入口 |
 | --- | --- | --- | --- |
-| Tracepoint | `CONFIG_KSU_HOOK_TRACEPOINT=y` | `HAVE_SYSCALL_TRACEPOINTS`；支持 LKM 与 Built-In | `sys_enter` tracepoint、共享 dispatcher 与其余 kprobe |
+| Tracepoint | `CONFIG_KSU_HOOK_TRACEPOINT=y` | `CONFIG_HAVE_SYSCALL_TRACEPOINTS=y`、`CONFIG_TRACEPOINTS=y`；支持 LKM 与 Built-In | `sys_enter` tracepoint、共享 dispatcher 与其余 kprobe |
 | SUSFS Inline | `CONFIG_KSU_HOOK_SUSFS_INLINE=y` | `ARM64=y`、`CONFIG_KSU=y`、`CONFIG_KSU_SUSFS=y` | 匹配 SUSFS 内核补丁中的直接 `ksu_handle_*` 调用 |
 
 ::::

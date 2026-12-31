@@ -3,6 +3,8 @@ set -eu
 
 tree=${1:?expected a clean ARM64 build directory after make -k fs/namespace.o drivers/kernelsu/}
 grep -qx 'CONFIG_KSU=y' "$tree/.config"
+grep -qx 'CONFIG_KSU_HOOK_TRACEPOINT=y' "$tree/.config"
+grep -qx 'CONFIG_TRACEPOINTS=y' "$tree/.config"
 if grep -qx 'CONFIG_KSU_DISABLE_MANAGER=y' "$tree/.config"; then
     echo 'Manager support is required' >&2
     exit 1
