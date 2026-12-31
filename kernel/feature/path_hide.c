@@ -44,7 +44,7 @@
 #include "ksu.h"
 #include "util.h"
 
-#if defined(__aarch64__) && !defined(CONFIG_KSU_SUSFS_SUS_PATH)
+#if defined(__aarch64__) && defined(__NR_openat2) && !defined(CONFIG_KSU_SUSFS_SUS_PATH)
 
 #ifndef fd_file
 #define fd_file(fd) ((fd).file)

@@ -2,6 +2,19 @@ ksu-task-header := $(srctree)/include/linux/task_work.h
 ksu-notify-header := $(srctree)/include/linux/fsnotify_backend.h
 ksu-uaccess-header := $(srctree)/include/linux/uaccess.h
 
+ifeq ($(shell grep -qw copy_to_kernel_nofault $(ksu-uaccess-header) && echo y),)
+ccflags-y += -DKSU_LEGACY_KERNEL_WRITE
+endif
+
+ifeq ($(shell grep -qw filter_count $(srctree)/include/linux/seccomp.h && echo y),)
+ccflags-y += -DKSU_SECCOMP_NO_FILTER_COUNT
+endif
+ifeq ($(shell grep -Eq '^void seccomp_filter_release\b' $(srctree)/kernel/seccomp.c && echo y),)
+ifneq ($(shell grep -Eq '^void put_seccomp_filter\b' $(srctree)/kernel/seccomp.c && echo y),)
+ccflags-y += -DKSU_LEGACY_SECCOMP_RELEASE
+endif
+endif
+
 ifeq ($(shell grep -Eq '^[[:space:]]*(int|long)[[:space:]]+path_mount\b' $(srctree)/fs/namespace.c; echo $$?),1)
 ifneq ($(shell grep -Eq '^long do_mount.*__user' $(srctree)/fs/namespace.c && echo y),)
 ccflags-y += -DKSU_LEGACY_ROOT_MOUNT

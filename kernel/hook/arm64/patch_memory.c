@@ -135,7 +135,11 @@ static int ksu_patch_text_nosync(void *dst, void *src, size_t len, int flags)
 
     void *map = set_fixmap_offset(FIX_TEXT_POKE0, phy);
 
+#ifdef KSU_LEGACY_KERNEL_WRITE
+    ret = (int)probe_kernel_write(map, src, len);
+#else
     ret = (int)copy_to_kernel_nofault(map, src, len);
+#endif
 
     clear_fixmap(FIX_TEXT_POKE0);
 
