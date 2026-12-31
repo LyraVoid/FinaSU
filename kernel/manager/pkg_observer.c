@@ -2,6 +2,7 @@
 #include <linux/module.h>
 #include <linux/fs.h>
 #include <linux/namei.h>
+#include <linux/ratelimit.h>
 #include <linux/fsnotify_backend.h>
 #include <linux/sched.h>
 #include <linux/slab.h>
@@ -59,8 +60,7 @@ static void ksu_defer_track_throne(void)
             kfree(cb);
         }
     }
-    pr_warn("defer track_throne failed, run it inline\n");
-    track_throne(false);
+    pr_warn_ratelimited("packages.list scan could not be queued\n");
 }
 
 static int ksu_handle_package_event(u32 mask, const struct qstr *file_name)
