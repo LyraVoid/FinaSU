@@ -660,6 +660,9 @@ static int do_clear_netisolate_events(void __user *arg)
 
 static int do_get_wrapper_fd(void __user *arg)
 {
+#ifdef KSU_NO_FILE_WRAPPER
+    return -EOPNOTSUPP;
+#else
     if (!ksu_file_sid) {
         return -EINVAL;
     }
@@ -671,6 +674,7 @@ static int do_get_wrapper_fd(void __user *arg)
     }
 
     return ksu_install_file_wrapper(cmd.fd);
+#endif
 }
 
 static int do_manage_mark(void __user *arg)
