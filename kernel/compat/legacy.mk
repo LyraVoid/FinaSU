@@ -59,11 +59,16 @@ ccflags-y += -DKSU_LEGACY_ROOT_MOUNT
 endif
 endif
 
-ifeq ($(shell grep -qw security_inode_init_security_anon $(srctree)/include/linux/security.h || \
-    grep -Eq 'anon_inode_(getfile_secure|create_getfile)' $(srctree)/include/linux/anon_inodes.h; echo $$?),1)
+ksu-fs-header := $(srctree)/include/linux/fs.h
+ksu-file-wrapper := $(shell (grep -qw security_inode_init_security_anon $(srctree)/include/linux/security.h || \
+    grep -Eq 'anon_inode_(getfile_secure|create_getfile)' $(srctree)/include/linux/anon_inodes.h) && \
+    grep -Eq '[(][*][[:space:]]*iopoll[[:space:]]*[)]' $(ksu-fs-header) && \
+    grep -Eq '[(][*][[:space:]]*remap_file_range[[:space:]]*[)]' $(ksu-fs-header) && \
+    grep -Eq '^#[[:space:]]*define[[:space:]]+REMAP_FILE_DEDUP\b' $(ksu-fs-header) && echo y)
+ifneq ($(ksu-file-wrapper),y)
 kernelsu-objs := $(filter-out infra/file_wrapper.o,$(kernelsu-objs))
 ccflags-y += -DKSU_NO_FILE_WRAPPER
-$(info -- Secure anonymous inodes unavailable; file wrapper disabled)
+$(info -- Required file wrapper interfaces unavailable; file wrapper disabled)
 endif
 
 ifeq ($(VERSION),4)

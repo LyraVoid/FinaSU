@@ -696,8 +696,10 @@ static bool ph_path_is_marked(int dfd, const char __user *filename, const struct
         lookup |= LOOKUP_BENEATH;
     if (how->resolve & RESOLVE_IN_ROOT)
         lookup |= LOOKUP_IN_ROOT;
+#if defined(RESOLVE_CACHED) && defined(LOOKUP_CACHED)
     if (how->resolve & RESOLVE_CACHED)
         lookup |= LOOKUP_CACHED;
+#endif
     ret = user_path_at(dfd, filename, lookup, &path);
     if (ret)
         return false;

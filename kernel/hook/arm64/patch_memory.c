@@ -38,7 +38,7 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
     p4d = p4d_offset(pgd, addr);
     if (p4d_none(*p4d) || p4d_bad(*p4d))
         goto fail;
-#if defined(p4d_leaf)
+#if defined(p4d_leaf) && !defined(__PAGETABLE_P4D_FOLDED)
     if (p4d_leaf(*p4d)) {
         return __p4d_to_phys(*p4d) + ((addr & ~P4D_MASK));
     }
