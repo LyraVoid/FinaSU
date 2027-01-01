@@ -46,6 +46,10 @@ or unrecognized integrations leave `selinux_hide` unregistered. Runtime setup
 errors are returned to the caller rather than reported as enabled. This does
 not add support for older SELinux interfaces.
 
+If the host layout excludes the full `selinux_hide` implementation, built-in
+SUSFS still gets the symbols above through a disabled implementation. The
+host stays on its native SELinux path and the feature remains unavailable.
+
 ## Call sites this tree must provide
 
 | Call site | 2.3.0 | 2.4.0 |

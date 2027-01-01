@@ -212,6 +212,11 @@ MDIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
 ifeq ($(CONFIG_KSU),y)
 include $(KSU_KERNEL_DIR)/compat/legacy.mk
+ifeq ($(CONFIG_KSU_SUSFS),y)
+ifeq ($(filter feature/selinux_hide.o,$(kernelsu-objs)),)
+kernelsu-objs += compat/selinux_hide_abi.o
+endif
+endif
 endif
 
 # Workaround bazel
