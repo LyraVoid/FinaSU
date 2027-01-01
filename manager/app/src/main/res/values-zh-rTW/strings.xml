@@ -270,6 +270,7 @@
     <string name="download_probe_failed">偵測映像失敗：%1$s</string>
     <string name="install_inactive_slot">安裝至非作用擴充槽（適用於 OTA 更新過後）</string>
     <string name="install_inactive_slot_warning">你的裝置將在重新啟動時**強制**開機至目前的非作用擴充槽！\n確保僅在 OTA 更新過後選擇此選項。\n是否繼續？</string>
+    <string name="install_direct_builtin_warning">目前正以 Built-In 模式執行。直接安裝只會更新 LKM 修補程式，內建驅動程式優先級較高，重新啟動後仍由內建驅動程式生效。\n\n是否繼續？</string>
     <string name="jailbreak_flash_warning">目前處於 **越獄模式**。在 **Bootloader 已上鎖** 的裝置上刷寫分割區會破壞 AVB（Android 驗證開機），並可能導致裝置 **無法開機**。\n\n請先確認 Bootloader 已解鎖再繼續操作！</string>
     <string name="jailbreak_flash_warning_countdown">繼續（%1$d）</string>
     <string name="install_next">繼續</string>

@@ -269,6 +269,7 @@
     <string name="download_probe_failed">イメージの検査に失敗しました: %1$s</string>
     <string name="install_inactive_slot">非アクティブなスロットにインストール (OTA 後)</string>
     <string name="install_inactive_slot_warning">再起動後、デバイスは**強制的に**、現在非アクティブなスロットから起動します。\nこのオプションは、OTA が完了した後にのみ使用してください。\n続行しますか？</string>
+    <string name="install_direct_builtin_warning">現在 Built-In モードで動作しています。直接インストールは LKM パッチのみを更新し、内蔵ドライバーの方が優先されるため、再起動後も内蔵ドライバーが有効のままです。\n\n続行しますか？</string>
     <string name="jailbreak_flash_warning">**脱獄モード**中です。**ブートローダーがロックされた**デバイスでパーティションを書き込むと AVB (Android Verified Boot) が壊れ、デバイスが**起動できなくなる**可能性があります。\n\n続行する前に、ブートローダーがロック解除されていることを確認してください！</string>
     <string name="jailbreak_flash_warning_countdown">続行 (%1$d)</string>
     <string name="install_next">次へ</string>

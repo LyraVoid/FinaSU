@@ -269,6 +269,7 @@
     <string name="download_probe_failed">探测镜像失败啦喵：%1$s</string>
     <string name="install_inactive_slot">装到没用的槽位（OTA 后）喵</string>
     <string name="install_inactive_slot_warning">重启后设备会被**强制**切到另一个槽位喵！\n只在 OTA 更新完、还没重启之前用它哦。\n要继续吗喵？</string>
+    <string name="install_direct_builtin_warning">现在跑在 Built-In 模式喵。直接安装只会更新 LKM 补丁，内建驱动的优先级更高，重启后还是内建驱动生效喵。\n\n要继续吗喵？</string>
     <string name="jailbreak_flash_warning">现在是**越狱模式**喵。在**没解锁 Bootloader** 的设备上刷分区会弄坏 AVB（Android 验证启动），可能让设备**开不了机**哦。\n\n动手前先确认 Bootloader 已经解锁喵！</string>
     <string name="jailbreak_flash_warning_countdown">继续喵 (%1$d)</string>
     <string name="install_next">下一步喵</string>

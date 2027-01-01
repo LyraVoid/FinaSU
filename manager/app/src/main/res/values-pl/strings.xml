@@ -271,6 +271,7 @@
     <string name="install_inactive_slot_warning">Po ponownym uruchomieniu Twoje urządzenie zostanie **ZMUSZONE** do uruchomia się z obecnie nieaktywnego slotu!
 \nUżyj tej opcji dopiero po zakończeniu aktualizacji OTA.
 \nCzy chcesz kontynuować?</string>
+    <string name="install_direct_builtin_warning">Urządzenie działa w trybie Built-In. Instalacja bezpośrednia aktualizuje tylko patch LKM; wbudowany sterownik ma priorytet i pozostaje aktywny po ponownym uruchomieniu.\n\nKontynuować?</string>
     <string name="jailbreak_flash_warning">Jesteś w **trybie jailbreak**. Wgranie partycji na urządzeniu z **zablokowanym bootloaderem** uszkodzi AVB (Android Verified Boot) i może spowodować, że urządzenie **nie uruchomi się**.
 
 Przed kontynuowaniem upewnij się, że bootloader jest odblokowany!</string>

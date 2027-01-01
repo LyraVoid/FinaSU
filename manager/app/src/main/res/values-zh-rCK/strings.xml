@@ -269,6 +269,7 @@
     <string name="download_probe_failed">探镜像翻车了：%1$s</string>
     <string name="install_inactive_slot">装到闲着的灶位（OTA 后）</string>
     <string name="install_inactive_slot_warning">重新开火后，灶具会**强行**进到眼下闲着的那个灶位！\n只在 OTA 弄完之后再用这招。\n接着来吗？</string>
+    <string name="install_direct_builtin_warning">眼下正用 Built-In 模式跑着。直接上灶只会换 LKM 补丁，内建的那套更优先，重新开火后还是内建说了算。\n\n接着来吗？</string>
     <string name="jailbreak_flash_warning">眼下是**越狱模式**。在**没解锁 Bootloader** 的灶具上刷分区，会砸了 AVB（Android 验证启动），没准儿直接**开不了机**。\n\n动手前先确认 Bootloader 解了锁！</string>
     <string name="jailbreak_flash_warning_countdown">接着来 (%1$d)</string>
     <string name="install_next">下一道</string>

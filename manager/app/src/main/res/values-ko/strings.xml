@@ -269,6 +269,7 @@
     <string name="download_probe_failed">이미지 검사 실패: %1$s</string>
     <string name="install_inactive_slot">비활성 슬롯에 설치 (OTA 이후)</string>
     <string name="install_inactive_slot_warning">재부팅 후 기기가 **강제로** 비활성 슬롯으로 부팅합니다!\nOTA가 완료된 후에만 이 옵션을 사용하세요.\n계속할까요?</string>
+    <string name="install_direct_builtin_warning">현재 Built-In 모드로 실행 중입니다. 직접 설치는 LKM 패치만 업데이트하며, 내장 드라이버가 우선하므로 재부팅 후에도 내장 드라이버가 유지됩니다.\n\n계속할까요?</string>
     <string name="jailbreak_flash_warning">현재 **탈옥 모드**입니다. **부트로더가 잠긴** 기기에 파티션을 플래싱하면 AVB(Android Verified Boot)가 손상되어 기기가 **부팅에 실패**할 수 있습니다.\n\n계속하기 전에 부트로더가 잠금 해제되었는지 확인하세요!</string>
     <string name="jailbreak_flash_warning_countdown">계속 (%1$d)</string>
     <string name="install_next">다음</string>

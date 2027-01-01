@@ -269,6 +269,7 @@
     <string name="download_probe_failed">探查镜像神恩未至：%1$s</string>
     <string name="install_inactive_slot">蒙恩至未用之星辰位格（OTA 圣典后）</string>
     <string name="install_inactive_slot_warning">神翼再生后，圣器将被**强制**启至当前未觉醒之星辰位格！\n仅于 OTA 圣典仪式完成后方可用此术。\n续行吗？</string>
+    <string name="install_direct_builtin_warning">当前正以 Built-In 圣式运行。直接蒙恩唯更新 LKM 补丁，内建圣器优先级更高，重生后仍由内建圣器生效。\n\n续行吗？</string>
     <string name="jailbreak_flash_warning">今处**圣辉解禁模式**。于**未解锁 Bootloader** 之圣器上铭刻分区，将损毁 AVB（Android 验证启动），或致圣器**无法启圣**。\n\n请确认 Bootloader 已解锁后再续行！</string>
     <string name="jailbreak_flash_warning_countdown">续行 (%1$d)</string>
     <string name="install_next">下一步</string>

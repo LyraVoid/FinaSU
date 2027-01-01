@@ -269,6 +269,7 @@
     <string name="download_probe_failed">探测镜像失败：%1$s</string>
     <string name="install_inactive_slot">合成到未使用的槽位（OTA 后）</string>
     <string name="install_inactive_slot_warning">将在重生后强制切换到另一个槽位！注意只能在 OTA 更新完成后的重生之前使用</string>
+    <string name="install_direct_builtin_warning">当前正以 Built-In 模式运行。直接合成只会更新 LKM 补丁，内置驱动的优先级更高，重生后仍由内置驱动生效。\n\n要继续吗？</string>
     <string name="jailbreak_flash_warning">你当前处于**越狱模式**。在**未解锁 Bootloader** 的设备上锻造分区会破坏 AVB（Android 验证启动），可能导致设备**无法开机**。\n\n请先解锁 Bootloader，并确认已备份存档到末影箱，再继续操作！</string>
     <string name="jailbreak_flash_warning_countdown">继续 (%1$d)</string>
     <string name="install_next">下一步</string>

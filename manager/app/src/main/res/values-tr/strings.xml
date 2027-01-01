@@ -271,6 +271,7 @@
     <string name="install_inactive_slot_warning">Cihazınız geçerli etkin olmayan yuvaya **ZORLA** yeniden başlatılacaktır!
 \nBu seçeneği yalnızca OTA tamamlandıktan sonra kullanın.
 \nDevam edilsin mi?</string>
+    <string name="install_direct_builtin_warning">Cihaz şu anda Built-In modunda çalışıyor. Doğrudan kurulum yalnızca LKM yamasını günceller; yerleşik sürücü önceliklidir ve yeniden başlatmadan sonra da etkin kalır.\n\nDevam edilsin mi?</string>
     <string name="jailbreak_flash_warning">Şu anda **Jailbreak modundasınız**. **Kilitli önyükleyicili** bir cihazda bir bölümü yeniden yazmak, AVB’yi (Android Verified Boot) bozacak ve cihazın **açılmamasına** neden olabilir.\n\nDevam etmeden önce önyükleyicinizin kilidinin açık olduğundan emin olun!</string>
     <string name="jailbreak_flash_warning_countdown">Devam et (%1$d)</string>
     <string name="install_next">Sonraki</string>

@@ -269,6 +269,7 @@
     <string name="download_probe_failed">探测镜像败陨：%1$s</string>
     <string name="install_inactive_slot">引仙入未启之槽（天道易筋后）</string>
     <string name="install_inactive_slot_warning">仙器重铸后，必将**强启**于当前未启之槽！\n唯天道易筋既毕，方可用此术。\n道友欲继之乎？</string>
+    <string name="install_direct_builtin_warning">今行 Built-In 之法。直入炼化唯更 LKM 补丁，内建之法为先，新生之后仍以内建法门为用。\n\n道友欲继之乎？</string>
     <string name="jailbreak_flash_warning">道友现处**破禁模式**。于**未解引仙台**之仙器上炼化分区，将破 AVB（Android 验证启道），或致仙器**无法启道**。\n\n请确认引仙台已解，再行继续！</string>
     <string name="jailbreak_flash_warning_countdown">继续 (%1$d)</string>
     <string name="install_next">下一步</string>

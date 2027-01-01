@@ -21,8 +21,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.getKernelVersion
 import me.weishu.kernelsu.ui.component.choosekmidialog.ChooseKmiDialog
@@ -87,6 +90,11 @@ fun InstallScreen() {
     val rootAvailable by produceState(initialValue = false) { value = rootAvailable() }
     val isAbDevice by produceState(initialValue = false) { value = isAbDevice() }
     val isGkiDevice by produceState(initialValue = false) { value = getKernelVersion().isGKI() }
+    val isBuiltInMode by produceState(initialValue = false, rootAvailable) {
+        value = rootAvailable && withContext(Dispatchers.IO) {
+            runCatching { !Natives.isLkmMode }.getOrDefault(false)
+        }
+    }
 
     val selectFileTip = stringResource(id = R.string.select_file_tip, defaultPartition)
     val selectFileTipNoGki = stringResource(id = R.string.select_file_tip_nogki)
@@ -207,6 +215,24 @@ fun InstallScreen() {
         }
     }
 
+    val continueLkmInstall: () -> Unit = {
+        val isLkmSelected = lkmSelection != LkmSelection.KmiNone
+        val isKmiUnknown = currentKmi.isBlank()
+        val isKmiUnresolved = when (installMethod) {
+            is InstallMethod.DownloadFile -> false
+            is InstallMethod.SelectFile -> true
+            else -> isKmiUnknown
+        }
+        if (!configOnly && !isLkmSelected && isKmiUnresolved) {
+            showChooseKmiDialog.value = true
+        } else {
+            onInstall()
+        }
+    }
+    val directInstallBuiltInConfirm = rememberConfirmDialog(
+        onConfirm = continueLkmInstall,
+        onDismiss = null,
+    )
     val anyKernelConfirm = rememberConfirmDialog(onConfirm = onInstall, onDismiss = null)
     val anyKernelTitle = stringResource(R.string.install_anykernel)
     val selectAnyKernelLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -410,19 +436,16 @@ fun InstallScreen() {
                     showMessage(resources.getString(R.string.install_block_modules_invalid))
                     return@next
                 }
-                val isLkmSelected = lkmSelection != LkmSelection.KmiNone
-                val isKmiUnknown = currentKmi.isBlank()
-                val isKmiUnresolved = when (installMethod) {
-                    // The download flow extracts the KMI itself; no manual
-                    // selection needed.
-                    is InstallMethod.DownloadFile -> false
-                    is InstallMethod.SelectFile -> true
-                    else -> isKmiUnknown
-                }
-                if (!configOnly && !isLkmSelected && isKmiUnresolved) {
-                    showChooseKmiDialog.value = true
+                if (isBuiltInMode &&
+                    (installMethod is InstallMethod.DirectInstall ||
+                        installMethod is InstallMethod.DirectInstallToInactiveSlot)
+                ) {
+                    directInstallBuiltInConfirm.showConfirm(
+                        resources.getString(android.R.string.dialog_alert_title),
+                        resources.getString(R.string.install_direct_builtin_warning),
+                    )
                 } else {
-                    onInstall()
+                    continueLkmInstall()
                 }
             }
         },

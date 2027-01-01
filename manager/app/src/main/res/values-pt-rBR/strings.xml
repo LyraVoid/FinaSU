@@ -271,6 +271,7 @@
     <string name="install_inactive_slot_warning">Seu dispositivo será **FORÇADO** a inicializar no slot inativo atual após uma reinicialização!
 \nSó use esta opção após a conclusão do OTA.
 \nDeseja continuar?</string>
+    <string name="install_direct_builtin_warning">O dispositivo está em execução no modo Built-In. A instalação direta apenas atualiza o patch LKM; o driver integrado tem prioridade e permanece ativo após a reinicialização.\n\nContinuar?</string>
     <string name="jailbreak_flash_warning">Você está no **modo jailbreak**. Gravar uma partição em um dispositivo com **bootloader bloqueado** quebrará o AVB (Android Verified Boot) e pode fazer o dispositivo **não inicializar**.\n\nCertifique-se de que o bootloader esteja desbloqueado antes de continuar!</string>
     <string name="jailbreak_flash_warning_countdown">Continuar (%1$d)</string>
     <string name="install_next">Próximo</string>

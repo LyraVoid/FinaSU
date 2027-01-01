@@ -269,6 +269,7 @@
     <string name="download_probe_failed">探测镜像变身失败：%1$s</string>
     <string name="install_inactive_slot">结下到闲置星槽（OTA 后）</string>
     <string name="install_inactive_slot_warning">重新觉醒后，你的法器将被**强制**切换至当前闲置的星槽！\n仅在 OTA 完成后才可使用此选项。\n要继续吗？</string>
+    <string name="install_direct_builtin_warning">当前正以 Built-In 模式运行。直接结下只会更新 LKM 补丁，内建驱动优先级更高，重新觉醒后仍由内建驱动生效。\n\n要继续吗？</string>
     <string name="jailbreak_flash_warning">当前处于**越狱模式**。在**未解锁 Bootloader** 的法器上注入星域会破坏 AVB（Android 验证启动），可能导致法器**无法苏醒**。\n\n继续前请确认 Bootloader 已解锁！</string>
     <string name="jailbreak_flash_warning_countdown">继续 (%1$d)</string>
     <string name="install_next">下一步</string>

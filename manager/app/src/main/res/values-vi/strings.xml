@@ -269,6 +269,7 @@
     <string name="download_probe_failed">Kiểm tra file .img thất bại!: %1$s</string>
     <string name="install_inactive_slot">Cài đặt vào phân vùng không hoạt động (Sau OTA)</string>
     <string name="install_inactive_slot_warning">Thiết bị của bạn sẽ **BUỘC** phải khởi động vào phân vùng không hoạt động hiện tại sau khi khởi động lại!\nChỉ dùng tùy chọn này khi cập nhật OTA đã hoàn tất!\nTiếp tục?</string>
+    <string name="install_direct_builtin_warning">Thiết bị đang chạy ở chế độ Built-In. Cài đặt trực tiếp chỉ cập nhật bản vá LKM; trình điều khiển tích hợp được ưu tiên và vẫn hoạt động sau khi khởi động lại.\n\nTiếp tục?</string>
     <string name="jailbreak_flash_warning">Bạn đang ở ** Chế độ Jailbreak**. Việc flash một phân vùng trên thiết bị có **bootloader bị khóa** sẽ làm hỏng AVB (Android Verified Boot) và có thể khiến thiết bị **không khởi động được**.\n\nHãy đảm bảo rằng bootloader của bạn đã được mở khoá trước khi tiếp tục!</string>
     <string name="jailbreak_flash_warning_countdown">Tiếp tục (%1$d)</string>
     <string name="install_next">Kế tiếp</string>

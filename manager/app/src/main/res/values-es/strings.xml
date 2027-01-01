@@ -269,6 +269,7 @@
     <string name="download_probe_failed">No se pudo analizar la imagen: %1$s</string>
     <string name="install_inactive_slot">Instalar en la ranura inactiva (Después de OTA)</string>
     <string name="install_inactive_slot_warning">¡Su dispositivo será **FORZADO** a arrancar en la ranura inactiva actual después de un reinicio!\nUtilice esta opción sólo después de que la OTA se haya realizado.\n¿Continuar?</string>
+    <string name="install_direct_builtin_warning">El dispositivo se está ejecutando en modo Built-In. La instalación directa solo actualiza el parche LKM; el controlador integrado tiene prioridad y sigue activo tras reiniciar.\n\n¿Continuar?</string>
     <string name="jailbreak_flash_warning">Estás en **modo Jailbreak**. Flashear una partición en un dispositivo con el **bootloader bloqueado** romperá AVB (Android Verified Boot) y puede hacer que el dispositivo **no arranque**.\n\n¡Asegúrate de que tu bootloader esté desbloqueado antes de continuar!</string>
     <string name="jailbreak_flash_warning_countdown">Continuar (%1$d)</string>
     <string name="install_next">Siguiente</string>
