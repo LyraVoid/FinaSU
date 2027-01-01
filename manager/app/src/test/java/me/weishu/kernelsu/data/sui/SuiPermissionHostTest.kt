@@ -34,11 +34,25 @@ class SuiPermissionHostTest {
         assertEquals("second.app", pending?.packageName)
     }
 
-    @Test fun oneAppHoldsASinglePlaceInTheQueue() {
-        SuiPermissionHost.fake("first.app")
-        repeat(3) { SuiPermissionHost.fake("second.app") }
+    @Test fun sameAppReplacementAnswersOnlyTheNewestRequest() {
+        SuiPermissionHost.fake("first.app", requestCode = 1)
+        val stale = checkNotNull(pending)
+        SuiPermissionHost.fake("first.app", requestCode = 2)
+        assertEquals(2, pending?.requestCode)
+
+        SuiPermissionHost.reply(stale, SuiPermissionDecision.ALLOW_ROOT)
+        assertEquals(2, pending?.requestCode)
 
         SuiPermissionHost.reply(checkNotNull(pending), SuiPermissionDecision.DISMISS)
+        assertNull(pending)
+    }
+
+    @Test fun oneAppHoldsASinglePlaceInTheQueue() {
+        SuiPermissionHost.fake("first.app")
+        repeat(3) { SuiPermissionHost.fake("second.app", requestCode = it + 1) }
+
+        SuiPermissionHost.reply(checkNotNull(pending), SuiPermissionDecision.DISMISS)
+        assertEquals(3, pending?.requestCode)
         SuiPermissionHost.reply(checkNotNull(pending), SuiPermissionDecision.DISMISS)
         assertNull(pending)
     }

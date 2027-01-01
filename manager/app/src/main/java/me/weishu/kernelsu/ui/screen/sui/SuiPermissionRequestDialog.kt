@@ -1,7 +1,6 @@
 package me.weishu.kernelsu.ui.screen.sui
 
 import android.graphics.drawable.Drawable
-import android.os.SystemClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,11 +24,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -47,6 +50,7 @@ import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.UiSkin
@@ -64,17 +68,18 @@ private const val TAP_GUARD_MS = 500L
 
 /** Hosts Sui's permission prompts wherever the user happens to be in the app. */
 @Composable
-fun SuiPermissionRequestDialog() {
+fun SuiPermissionRequestDialog(tapGuardMs: Long = TAP_GUARD_MS) {
     val pending by SuiPermissionHost.pending.collectAsStateWithLifecycle()
     val request = pending ?: return
-    val shownAt = remember(request) { SystemClock.uptimeMillis() }
+    var ready by remember(request) { mutableStateOf(false) }
+    LaunchedEffect(request) {
+        delay(tapGuardMs)
+        ready = true
+    }
     SuiPermissionRequestDialog(
         request = request,
-        onDecide = { decision ->
-            if (SystemClock.uptimeMillis() - shownAt >= TAP_GUARD_MS) {
-                SuiPermissionHost.reply(request, decision)
-            }
-        },
+        enabled = ready,
+        onDecide = { decision -> if (ready) SuiPermissionHost.reply(request, decision) },
     )
 }
 
@@ -83,11 +88,12 @@ fun SuiPermissionRequestDialog() {
 @Composable
 fun SuiPermissionRequestDialog(
     request: SuiPermissionRequest,
+    enabled: Boolean = true,
     onDecide: (SuiPermissionDecision) -> Unit,
 ) {
     val app = rememberRequestingApp(request.packageName)
     if (LocalUiSkin.current == UiSkin.COUI) {
-        SuiPermissionRequestDialogCoui(app = app, onDecide = onDecide)
+        SuiPermissionRequestDialogCoui(app = app, enabled = enabled, onDecide = onDecide)
         return
     }
     BasicAlertDialog(onDismissRequest = { onDecide(SuiPermissionDecision.DISMISS) }) {
@@ -147,6 +153,7 @@ fun SuiPermissionRequestDialog(
                     subtitle = stringResource(R.string.sui_request_root_summary),
                     container = MaterialTheme.colorScheme.primaryContainer,
                     content = MaterialTheme.colorScheme.onPrimaryContainer,
+                    enabled = enabled,
                     onClick = { onDecide(SuiPermissionDecision.ALLOW_ROOT) },
                 )
                 PermissionOption(
@@ -155,6 +162,7 @@ fun SuiPermissionRequestDialog(
                     subtitle = stringResource(R.string.sui_request_shell_summary),
                     container = MaterialTheme.colorScheme.surfaceContainer,
                     content = MaterialTheme.colorScheme.onSurfaceVariant,
+                    enabled = enabled,
                     onClick = { onDecide(SuiPermissionDecision.ALLOW_SHELL) },
                 )
                 PermissionOption(
@@ -163,6 +171,7 @@ fun SuiPermissionRequestDialog(
                     subtitle = stringResource(R.string.sui_request_once_summary),
                     container = MaterialTheme.colorScheme.surfaceContainer,
                     content = MaterialTheme.colorScheme.onSurfaceVariant,
+                    enabled = enabled,
                     onClick = { onDecide(SuiPermissionDecision.ALLOW_ONCE) },
                 )
                 PermissionOption(
@@ -171,6 +180,7 @@ fun SuiPermissionRequestDialog(
                     subtitle = stringResource(R.string.sui_request_deny_summary),
                     container = MaterialTheme.colorScheme.surfaceContainer,
                     content = MaterialTheme.colorScheme.onSurfaceVariant,
+                    enabled = enabled,
                     onClick = { onDecide(SuiPermissionDecision.DENY) },
                 )
             }
@@ -181,6 +191,7 @@ fun SuiPermissionRequestDialog(
 @Composable
 private fun SuiPermissionRequestDialogCoui(
     app: RequestingApp,
+    enabled: Boolean,
     onDecide: (SuiPermissionDecision) -> Unit,
 ) {
     val backdrop = rememberCouiWindowBackdrop()
@@ -192,6 +203,7 @@ private fun SuiPermissionRequestDialogCoui(
                 CouiDialogAction(
                     text = stringResource(android.R.string.cancel),
                     onClick = { onDecide(SuiPermissionDecision.DISMISS) },
+                    enabled = enabled,
                 ),
             ),
         ),
@@ -247,6 +259,7 @@ private fun SuiPermissionRequestDialogCoui(
                         title = stringResource(R.string.sui_request_root),
                         subtitle = stringResource(R.string.sui_request_root_summary),
                         emphasized = true,
+                        enabled = enabled,
                         onClick = { onDecide(SuiPermissionDecision.ALLOW_ROOT) },
                     )
                 }
@@ -255,6 +268,7 @@ private fun SuiPermissionRequestDialogCoui(
                         icon = Icons.Outlined.Terminal,
                         title = stringResource(R.string.sui_request_shell),
                         subtitle = stringResource(R.string.sui_request_shell_summary),
+                        enabled = enabled,
                         onClick = { onDecide(SuiPermissionDecision.ALLOW_SHELL) },
                     )
                 }
@@ -263,6 +277,7 @@ private fun SuiPermissionRequestDialogCoui(
                         icon = Icons.Outlined.Timelapse,
                         title = stringResource(R.string.sui_request_once),
                         subtitle = stringResource(R.string.sui_request_once_summary),
+                        enabled = enabled,
                         onClick = { onDecide(SuiPermissionDecision.ALLOW_ONCE) },
                     )
                 }
@@ -271,6 +286,7 @@ private fun SuiPermissionRequestDialogCoui(
                         icon = Icons.Filled.Block,
                         title = stringResource(R.string.sui_request_deny),
                         subtitle = stringResource(R.string.sui_request_deny_summary),
+                        enabled = enabled,
                         onClick = { onDecide(SuiPermissionDecision.DENY) },
                     )
                 }
@@ -285,12 +301,14 @@ private fun CouiPermissionOption(
     title: String,
     subtitle: String,
     emphasized: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val accent = CouiTheme.colorScheme.accent
     val secondary = CouiTheme.colorScheme.onSurfaceVariant
     SegmentedListItem(
         onClick = onClick,
+        enabled = enabled,
         leadingContent = {
             Icon(
                 imageVector = icon,
@@ -323,14 +341,18 @@ private fun PermissionOption(
     subtitle: String,
     container: Color,
     content: Color,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
+        enabled = enabled,
         shape = FolkShape.Corner16,
         color = container,
         contentColor = content,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.38f),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
