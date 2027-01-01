@@ -23,6 +23,10 @@ pub struct ConfigField {
     pub default: Option<serde_json::Value>,
     #[serde(default)]
     pub options: Vec<String>,
+    #[serde(default)]
+    pub function: String,
+    #[serde(default)]
+    pub scope: Option<Vec<String>>,
 }
 
 fn default_field_type() -> String {
@@ -135,22 +139,63 @@ pub fn parse_manifest(bytes: &[u8], expected_id: Option<&str>) -> Result<PluginM
 
     for field in &raw.config {
         validate_config_key(&field.key)?;
-        if !matches!(
-            field.field_type.as_str(),
-            "text" | "number" | "bool" | "select"
-        ) {
-            bail!(
-                "config field '{}' has unsupported type '{}'",
-                field.key,
-                field.field_type
-            );
-        }
-        if field.field_type == "select" && field.options.is_empty() {
-            bail!("select config field '{}' declares no options", field.key);
+        match field.field_type.as_str() {
+            "text" | "number" | "bool" => {}
+            "select" => {
+                if field.options.is_empty() {
+                    bail!("select config field '{}' declares no options", field.key);
+                }
+            }
+            "button" => {
+                if field.function.is_empty() {
+                    bail!("button config field '{}' declares no function", field.key);
+                }
+                validate_callback(&field.function)?;
+                if field.default.is_some() {
+                    bail!(
+                        "button config field '{}' cannot declare a default",
+                        field.key
+                    );
+                }
+                if !field.options.is_empty() {
+                    bail!("button config field '{}' cannot declare options", field.key);
+                }
+            }
+            other => {
+                bail!(
+                    "config field '{}' has unsupported type '{}'",
+                    field.key,
+                    other
+                );
+            }
         }
     }
     let keys: Vec<String> = raw.config.iter().map(|field| field.key.clone()).collect();
     ensure_distinct(&keys, "config field")?;
+
+    let value_keys: BTreeSet<&str> = raw
+        .config
+        .iter()
+        .filter(|field| field.field_type != "button")
+        .map(|field| field.key.as_str())
+        .collect();
+    for field in &raw.config {
+        let Some(scope) = &field.scope else {
+            continue;
+        };
+        if field.field_type != "button" {
+            continue;
+        }
+        ensure_distinct(scope, "scope key")?;
+        for key in scope {
+            if !value_keys.contains(key.as_str()) {
+                bail!(
+                    "button config field '{}' scopes unknown config key '{key}'",
+                    field.key
+                );
+            }
+        }
+    }
 
     let quick_action = match raw.quick_action {
         None => None,
@@ -426,6 +471,65 @@ mod tests {
         );
         assert!(manifest(r#"{"id":"a","config":[{"key":"k"},{"key":"k"}]}"#).is_err());
         assert!(manifest(r#"{"id":"a","config":[{"key":"a/b"}]}"#).is_err());
+    }
+
+    #[test]
+    fn validates_button_config_fields() {
+        let parsed = manifest(
+            r#"{"id":"a","config":[
+                {"key":"url","type":"text"},
+                {"key":"test","type":"button","function":"test_connection","scope":["url"]}
+            ]}"#,
+        )
+        .expect("valid");
+        assert_eq!(parsed.config[1].function, "test_connection");
+        assert_eq!(parsed.config[1].scope, Some(vec!["url".to_owned()]));
+
+        assert!(
+            manifest(r#"{"id":"a","config":[{"key":"run","type":"button","function":"run_it","scope":[]}]}"#)
+                .is_ok()
+        );
+        assert!(manifest(r#"{"id":"a","config":[{"key":"run","type":"button"}]}"#).is_err());
+        assert!(
+            manifest(r#"{"id":"a","config":[{"key":"run","type":"button","function":"../bad"}]}"#)
+                .is_err()
+        );
+        assert!(
+            manifest(
+                r#"{"id":"a","config":[{"key":"run","type":"button","function":"run_it","default":"x"}]}"#
+            )
+            .is_err()
+        );
+        assert!(
+            manifest(
+                r#"{"id":"a","config":[{"key":"run","type":"button","function":"run_it","options":["x"]}]}"#
+            )
+            .is_err()
+        );
+        assert!(
+            manifest(
+                r#"{"id":"a","config":[{"key":"run","type":"button","function":"run_it","scope":["missing"]}]}"#
+            )
+            .is_err()
+        );
+        assert!(
+            manifest(
+                r#"{"id":"a","config":[
+                    {"key":"url","type":"text"},
+                    {"key":"test","type":"button","function":"test_connection","scope":["url","url"]}
+                ]}"#
+            )
+            .is_err()
+        );
+        assert!(
+            manifest(
+                r#"{"id":"a","config":[
+                    {"key":"a","type":"button","function":"first"},
+                    {"key":"b","type":"button","function":"second","scope":["a"]}
+                ]}"#
+            )
+            .is_err()
+        );
     }
 
     #[test]

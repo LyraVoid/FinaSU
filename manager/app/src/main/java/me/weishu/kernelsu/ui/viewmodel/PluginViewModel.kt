@@ -10,11 +10,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.Plugin
+import me.weishu.kernelsu.data.model.PluginConfigField
 import me.weishu.kernelsu.data.repository.PluginCommandException
 import me.weishu.kernelsu.data.repository.PluginRepository
 import me.weishu.kernelsu.data.repository.PluginRepositoryImpl
 import me.weishu.kernelsu.modulebanner.ModuleBannerCache
 import me.weishu.kernelsu.modulebanner.PluginBannerSlot
+import me.weishu.kernelsu.ui.screen.plugin.PluginConfigStatus
 import me.weishu.kernelsu.ui.screen.plugin.PluginUiState
 
 /** Exit code reported when a package does not define the requested callback. */
@@ -118,13 +120,15 @@ class PluginViewModel(
     }
 
     fun openConfig(plugin: Plugin) {
-        val defaults = plugin.config.associate { field -> field.key to field.default.orEmpty() }
+        val defaults = plugin.config.filterNot { it.isButton }
+            .associate { field -> field.key to field.default.orEmpty() }
         _uiState.update {
             it.copy(
                 configPlugin = plugin,
                 configValues = defaults,
                 savedConfigValues = defaults,
                 configDeleted = emptySet(),
+                configStatus = null,
                 isLoadingConfig = true,
             )
         }
@@ -132,7 +136,7 @@ class PluginViewModel(
             repo.getConfig(plugin.id)
                 .onSuccess { stored ->
                     _uiState.update { state ->
-                        val merged = state.configValues + stored
+                        val merged = state.configValues + stored.filterKeys { it in defaults }
                         state.copy(configValues = merged, savedConfigValues = merged)
                     }
                 }
@@ -169,10 +173,13 @@ class PluginViewModel(
         val plugin = state.configPlugin ?: return
         val deleted = state.configDeleted
         val values = state.configValues
+        val fields = plugin.config.filterNot { it.isButton }
         _uiState.update { it.copy(pending = it.pending + plugin.id) }
         viewModelScope.launch {
-            val failure = values.entries
-                .map { (key, value) ->
+            val failure = fields
+                .map { field ->
+                    val key = field.key
+                    val value = values[key] ?: field.default.orEmpty()
                     if (key in deleted) {
                         repo.deleteConfig(plugin.id, key)
                     } else {
@@ -197,6 +204,7 @@ class PluginViewModel(
                 configValues = emptyMap(),
                 savedConfigValues = emptyMap(),
                 configDeleted = emptySet(),
+                configStatus = null,
             )
         }
     }
@@ -215,6 +223,81 @@ class PluginViewModel(
         }
     }
 
+    fun clearConfigStatus() {
+        _uiState.update { it.copy(configStatus = null) }
+    }
+
+    /**
+     * Saves the button's scope from the open configuration sheet, then runs its
+     * callback. A failed save stops before the callback is invoked.
+     */
+    fun runConfigButton(plugin: Plugin, field: PluginConfigField) {
+        val callback = field.function.takeIf { it.isNotBlank() } ?: return
+        val state = _uiState.value
+        if (state.isLoadingConfig || plugin.id in state.running || plugin.id in state.pending) return
+        _uiState.update { it.copy(running = it.running + plugin.id, configStatus = null) }
+        viewModelScope.launch {
+            val current = _uiState.value
+            val valueFields = plugin.config.filterNot { it.isButton }.associateBy { it.key }
+            val keys = field.scope ?: valueFields.keys.toList()
+            val applied = mutableMapOf<String, String>()
+            var failure: Throwable? = null
+            for (key in keys) {
+                val valueField = valueFields[key] ?: continue
+                val value = current.configValues[key] ?: valueField.default.orEmpty()
+                val result = if (key in current.configDeleted) {
+                    repo.deleteConfig(plugin.id, key)
+                } else {
+                    repo.setConfig(plugin.id, key, value)
+                }
+                if (result.isFailure) {
+                    failure = result.exceptionOrNull()
+                    break
+                }
+                applied[key] = value
+            }
+            if (applied.isNotEmpty()) {
+                _uiState.update { state ->
+                    state.copy(
+                        savedConfigValues = state.savedConfigValues + applied,
+                        configDeleted = state.configDeleted - applied.keys,
+                    )
+                }
+            }
+            val saveError = failure
+            if (saveError != null) {
+                _uiState.update {
+                    it.copy(
+                        configStatus = PluginConfigStatus(
+                            error = saveError.message ?: saveError.toString(),
+                        ),
+                    )
+                }
+            } else {
+                repo.run(plugin.id, callback)
+                    .onSuccess {
+                        _uiState.update {
+                            it.copy(configStatus = PluginConfigStatus(notice = R.string.plugin_run_done))
+                        }
+                    }
+                    .onFailure { error -> reportConfigRunFailure(plugin, error) }
+            }
+            _uiState.update { state -> state.copy(running = state.running - plugin.id) }
+        }
+    }
+
+    private suspend fun reportConfigRunFailure(plugin: Plugin, error: Throwable) {
+        if ((error as? PluginCommandException)?.code == MISSING_CALLBACK_CODE) {
+            _uiState.update {
+                it.copy(configStatus = PluginConfigStatus(notice = R.string.plugin_run_missing))
+            }
+            return
+        }
+        _uiState.update {
+            it.copy(configStatus = PluginConfigStatus(error = failureReason(plugin, error)))
+        }
+    }
+
     /**
      * Reports why a callback stopped. A callback writes its own message to the
      * plugin log, so the last line of it explains the exit code.
@@ -224,12 +307,17 @@ class PluginViewModel(
             _uiState.update { it.copy(notice = R.string.plugin_run_missing) }
             return
         }
-        val reason = repo.getLog(plugin.id)
+        val reason = failureReason(plugin, error)
+        reportError(reason)
+    }
+
+    private suspend fun failureReason(plugin: Plugin, error: Throwable): String =
+        repo.getLog(plugin.id)
             .getOrNull()
             ?.lineSequence()
             ?.lastOrNull { line -> line.isNotBlank() }
-        reportError(reason ?: error.message ?: error.toString())
-    }
+            ?: error.message
+            ?: error.toString()
 
     fun clearNotice() {
         _uiState.update { it.copy(notice = null) }

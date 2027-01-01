@@ -11,7 +11,12 @@ data class PluginConfigField(
     val type: String,
     val default: String?,
     val options: List<String>,
-)
+    val function: String = "",
+    /** Configuration keys saved before the button callback runs; null means every value field. */
+    val scope: List<String>? = null,
+) {
+    val isButton: Boolean get() = type.equals("button", ignoreCase = true)
+}
 
 /** The callback a plugin exposes as its quick action. */
 @Immutable

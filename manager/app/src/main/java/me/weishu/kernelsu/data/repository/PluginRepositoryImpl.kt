@@ -120,6 +120,8 @@ private fun JSONArray?.toConfigFields(): List<PluginConfigField> {
             type = field.optString("type"),
             default = if (field.isNull("default")) null else field.opt("default")?.toString(),
             options = field.optJSONArray("options").toStringList(),
+            function = field.optString("function"),
+            scope = field.optJSONArray("scope")?.toStringList(),
         )
     }
 }

@@ -77,6 +77,8 @@ fun PluginPager(
             onResetConfigValue = viewModel::resetConfigValue,
             onSaveConfig = viewModel::saveConfig,
             onDismissConfig = viewModel::dismissConfig,
+            onRunConfigButton = viewModel::runConfigButton,
+            onClearConfigStatus = viewModel::clearConfigStatus,
             onRun = viewModel::runCallback,
             onNoticeShown = viewModel::clearNotice,
             onErrorShown = viewModel::clearError,

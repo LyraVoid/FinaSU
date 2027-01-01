@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -43,6 +45,7 @@ import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -90,6 +93,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.Plugin
@@ -200,6 +204,12 @@ fun PluginPagerMaterial(
         val message = notice ?: return@LaunchedEffect
         snackBarHost.showSnackbar(message)
         actions.onNoticeShown()
+    }
+
+    LaunchedEffect(uiState.configStatus) {
+        if (uiState.configStatus == null) return@LaunchedEffect
+        delay(4_000)
+        actions.onClearConfigStatus()
     }
 
     ExpressiveScaffold(
@@ -558,6 +568,8 @@ private fun PluginConfigSheet(
     val plugin = uiState.configPlugin ?: return
     val fields = plugin.config
     if (fields.isEmpty()) return
+    val status = uiState.configStatus
+    val statusText = status?.error ?: status?.notice?.let { stringResource(it) }
 
     ModalBottomSheet(
         onDismissRequest = actions.onDismissConfig,
@@ -583,6 +595,9 @@ private fun PluginConfigSheet(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (statusText != null) {
+                ConfigStatusMaterial(text = statusText, isError = status?.error != null)
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -594,11 +609,15 @@ private fun PluginConfigSheet(
                         PluginConfigRow(
                             field = field,
                             value = uiState.configValues[field.key] ?: field.default.orEmpty(),
-                            enabled = plugin.id !in uiState.pending,
+                            enabled = !uiState.isLoadingConfig &&
+                                plugin.id !in uiState.pending &&
+                                plugin.id !in uiState.running,
+                            running = plugin.id in uiState.running,
                             onValueChange = { value ->
                                 actions.onChangeConfigValue(field.key, value)
                             },
                             onReset = { actions.onResetConfigValue(field.key) },
+                            onTrigger = { actions.onRunConfigButton(plugin, field) },
                         )
                     }
                 }
@@ -623,6 +642,30 @@ private fun PluginConfigSheet(
     }
 }
 
+@Composable
+private fun ConfigStatusMaterial(text: String, isError: Boolean) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (isError) {
+            MaterialTheme.colorScheme.onErrorContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                color = if (isError) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                shape = MaterialTheme.shapes.small,
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    )
+}
+
 /**
  * One configuration row. A boolean is a switch, a declared list of options is a
  * menu, and any other value is edited in place.
@@ -632,8 +675,10 @@ private fun PluginConfigRow(
     field: PluginConfigField,
     value: String,
     enabled: Boolean,
+    running: Boolean,
     onValueChange: (String) -> Unit,
     onReset: () -> Unit,
+    onTrigger: () -> Unit,
 ) {
     val title = field.labels.pluginLocalizedOrNull() ?: field.label.ifBlank { field.key }
     val summary = field.key.takeIf { title != field.key }
@@ -641,6 +686,46 @@ private fun PluginConfigRow(
     val resettable = field.default != null && value != default
 
     when {
+        field.isButton -> SegmentedItemContainer {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = title, style = MaterialTheme.typography.bodyMedium)
+                    if (summary != null) {
+                        Text(
+                            text = summary,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                FolkFilledTonalButton(
+                    onClick = onTrigger,
+                    enabled = enabled,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    if (running) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Outlined.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(stringResource(R.string.plugin_run))
+                    }
+                }
+            }
+        }
+
         field.type.equals("bool", ignoreCase = true) -> SegmentedSwitchItem(
             title = title,
             summary = summary,

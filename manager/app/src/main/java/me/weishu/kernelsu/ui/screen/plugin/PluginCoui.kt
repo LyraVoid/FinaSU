@@ -53,7 +53,9 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -100,6 +102,7 @@ import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.textfield.UnderlinedTextField
 import com.itos.coui.theme.CouiTheme
+import kotlinx.coroutines.delay
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.Plugin
 import me.weishu.kernelsu.data.model.PluginConfigField
@@ -213,6 +216,12 @@ fun PluginPagerCoui(
         val message = notice ?: return@LaunchedEffect
         snackBarHost.showSnackbar(message)
         actions.onNoticeShown()
+    }
+
+    LaunchedEffect(uiState.configStatus) {
+        if (uiState.configStatus == null) return@LaunchedEffect
+        delay(4_000)
+        actions.onClearConfigStatus()
     }
 
     ExpressiveScaffold(
@@ -770,11 +779,13 @@ private fun PluginConfigSheetCoui(
 ) {
     val visible = remember { mutableStateOf(true) }
     val changed = uiState.configValues != uiState.savedConfigValues || uiState.configDeleted.isNotEmpty()
+    val status = uiState.configStatus
+    val statusText = status?.error ?: status?.notice?.let { stringResource(it) }
 
     BottomSheet(
         visible = visible,
         onDismissRequest = actions.onDismissConfig,
-        scrollableContent = true,
+        scrollableContent = false,
         titleContent = {
             Text(
                 text = plugin.name.ifBlank { plugin.id },
@@ -796,14 +807,28 @@ private fun PluginConfigSheetCoui(
                 .fillMaxWidth()
                 .padding(bottom = 16.dp),
         ) {
-            plugin.config.forEach { field ->
-                PluginConfigRowCoui(
-                    field = field,
-                    value = uiState.configValues[field.key] ?: field.default.orEmpty(),
-                    enabled = plugin.id !in uiState.pending,
-                    onValueChange = { value -> actions.onChangeConfigValue(field.key, value) },
-                    onReset = { actions.onResetConfigValue(field.key) },
-                )
+            if (statusText != null) {
+                ConfigStatusCoui(text = statusText, isError = status?.error != null)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                plugin.config.forEach { field ->
+                    PluginConfigRowCoui(
+                        field = field,
+                        value = uiState.configValues[field.key] ?: field.default.orEmpty(),
+                        enabled = !uiState.isLoadingConfig &&
+                            plugin.id !in uiState.pending &&
+                            plugin.id !in uiState.running,
+                        running = plugin.id in uiState.running,
+                        onValueChange = { value -> actions.onChangeConfigValue(field.key, value) },
+                        onReset = { actions.onResetConfigValue(field.key) },
+                        onTrigger = { actions.onRunConfigButton(plugin, field) },
+                    )
+                }
             }
         }
     }
@@ -814,8 +839,10 @@ private fun PluginConfigRowCoui(
     field: PluginConfigField,
     value: String,
     enabled: Boolean,
+    running: Boolean,
     onValueChange: (String) -> Unit,
     onReset: () -> Unit,
+    onTrigger: () -> Unit,
 ) {
     val title = field.labels.pluginLocalizedOrNull() ?: field.label.ifBlank { field.key }
     val summary = field.key.takeIf { title != field.key }
@@ -825,6 +852,18 @@ private fun PluginConfigRowCoui(
     val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
 
     when {
+        field.isButton -> Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                ConfigLabel(title = title, summary = summary)
+            }
+            PluginConfigRunButtonCoui(enabled = enabled, running = running, onClick = onTrigger)
+        }
+
         field.type.equals("bool", ignoreCase = true) -> Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -927,6 +966,59 @@ private fun PluginConfigRowCoui(
             },
         )
     }
+}
+
+@Composable
+private fun PluginConfigRunButtonCoui(
+    enabled: Boolean,
+    running: Boolean,
+    onClick: () -> Unit,
+) {
+    ManagerActionButton(
+        onClick = onClick,
+        enabled = enabled,
+        style = CouiButtonStyle.Secondary,
+        colors = CouiButtonDefaults.secondaryColors(),
+        contentPadding = PaddingValues(
+            horizontal = CouiButtonDefaults.horizontalPadding,
+            vertical = 4.dp,
+        ),
+        modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 40.dp),
+    ) {
+        if (running) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                color = LocalContentColor.current,
+                strokeWidth = 2.dp,
+            )
+        } else {
+            Icon(
+                imageVector = Icons.Outlined.PlayArrow,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(7.dp))
+            Text(stringResource(R.string.plugin_run), style = FolkType.Caption)
+        }
+    }
+}
+
+@Composable
+private fun ConfigStatusCoui(text: String, isError: Boolean) {
+    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
+    Text(
+        text = text,
+        style = rememberCouiTextStyle(CouiTextKind.ItemSummary),
+        color = if (isError) MaterialTheme.colorScheme.onErrorContainer else colors.title,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .background(
+                color = if (isError) MaterialTheme.colorScheme.errorContainer else colors.card,
+                shape = CouiPageDefaults.shape,
+            )
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    )
 }
 
 @Composable

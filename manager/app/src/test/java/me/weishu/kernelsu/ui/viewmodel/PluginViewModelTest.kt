@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.weishu.kernelsu.data.model.Plugin
+import me.weishu.kernelsu.data.model.PluginConfigField
 import me.weishu.kernelsu.data.repository.PluginRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -104,10 +105,119 @@ class PluginViewModelTest {
         assertEquals(2, repo.loads)
     }
 
+    @Test fun configButtonSavesScopeThenRunsCallback() = runTest(dispatcher) {
+        val repo = Repository()
+        repo.config = mapOf("url" to "old", "token" to "old-token")
+        val model = PluginViewModel(repo)
+        val button = PluginConfigField(
+            key = "test", label = "Test", type = "button", default = null,
+            options = emptyList(), function = "test_connection", scope = listOf("url"),
+        )
+        val configurable = plugin.copy(
+            config = listOf(
+                PluginConfigField("url", "URL", type = "text", default = "", options = emptyList()),
+                PluginConfigField("token", "Token", type = "text", default = "", options = emptyList()),
+                button,
+            ),
+        )
+        model.openConfig(configurable)
+        advanceUntilIdle()
+        assertTrue("test" !in model.uiState.value.configValues)
+        model.updateConfigValue("url", "new")
+        model.updateConfigValue("token", "new-token")
+        model.runConfigButton(configurable, button)
+        advanceUntilIdle()
+        assertEquals(listOf("url" to "new"), repo.sets)
+        assertEquals(emptyList<String>(), repo.deletes)
+        assertEquals(listOf("test_connection"), repo.runs)
+        assertEquals("old-token", model.uiState.value.savedConfigValues["token"])
+        assertEquals("new", model.uiState.value.savedConfigValues["url"])
+        assertTrue(model.uiState.value.configStatus?.notice != null)
+        model.clearConfigStatus()
+        assertEquals(null, model.uiState.value.configStatus)
+    }
+
+    @Test fun configButtonWithoutScopeSavesEveryValueField() = runTest(dispatcher) {
+        val repo = Repository()
+        val model = PluginViewModel(repo)
+        val button = PluginConfigField(
+            key = "run", label = "Run", type = "button", default = null,
+            options = emptyList(), function = "run_now",
+        )
+        val configurable = plugin.copy(
+            config = listOf(
+                PluginConfigField("a", "A", type = "text", default = "1", options = emptyList()),
+                PluginConfigField("b", "B", type = "bool", default = "false", options = emptyList()),
+                button,
+            ),
+        )
+        model.openConfig(configurable)
+        advanceUntilIdle()
+        model.runConfigButton(configurable, button)
+        advanceUntilIdle()
+        assertEquals(setOf("a" to "1", "b" to "false"), repo.sets.toSet())
+        assertEquals(listOf("run_now"), repo.runs)
+    }
+
+    @Test fun configButtonStopsWhenSavingFails() = runTest(dispatcher) {
+        val repo = Repository()
+        val model = PluginViewModel(repo)
+        val button = PluginConfigField(
+            key = "run", label = "Run", type = "button", default = null,
+            options = emptyList(), function = "run_now",
+        )
+        val configurable = plugin.copy(
+            config = listOf(
+                PluginConfigField("a", "A", type = "text", default = "1", options = emptyList()),
+                button,
+            ),
+        )
+        model.openConfig(configurable)
+        advanceUntilIdle()
+        repo.failSet = true
+        model.runConfigButton(configurable, button)
+        advanceUntilIdle()
+        assertEquals(emptyList<String>(), repo.runs)
+        assertTrue(model.uiState.value.configStatus?.error != null)
+        assertTrue(model.uiState.value.running.isEmpty())
+        assertEquals("1", model.uiState.value.savedConfigValues["a"])
+    }
+
+    @Test fun configButtonFlushesResetKeysFromItsScope() = runTest(dispatcher) {
+        val repo = Repository()
+        repo.config = mapOf("url" to "stored")
+        val model = PluginViewModel(repo)
+        val button = PluginConfigField(
+            key = "test", label = "Test", type = "button", default = null,
+            options = emptyList(), function = "test_connection", scope = listOf("url"),
+        )
+        val configurable = plugin.copy(
+            config = listOf(
+                PluginConfigField("url", "URL", type = "text", default = "fallback", options = emptyList()),
+                button,
+            ),
+        )
+        model.openConfig(configurable)
+        advanceUntilIdle()
+        model.resetConfigValue("url")
+        model.runConfigButton(configurable, button)
+        advanceUntilIdle()
+        assertEquals(listOf("url"), repo.deletes)
+        assertEquals(emptyList<Pair<String, String>>(), repo.sets)
+        assertEquals(listOf("test_connection"), repo.runs)
+        assertEquals("fallback", model.uiState.value.savedConfigValues["url"])
+        assertTrue(model.uiState.value.configDeleted.isEmpty())
+    }
+
     private class Repository : PluginRepository {
         var loads = 0
         var result: Result<List<Plugin>> = Result.success(emptyList())
         var gate: CompletableDeferred<Unit>? = null
+        var config: Map<String, String> = emptyMap()
+        var failSet = false
+        val sets = mutableListOf<Pair<String, String>>()
+        val deletes = mutableListOf<String>()
+        val runs = mutableListOf<String>()
         override suspend fun getPlugins(): Result<List<Plugin>> {
             loads++
             gate?.await()
@@ -117,10 +227,20 @@ class PluginViewModelTest {
         override suspend fun install(path: String) = Result.success(Unit)
         override suspend fun uninstall(id: String) = Result.success(Unit)
         override suspend fun getLog(id: String) = Result.success("")
-        override suspend fun getConfig(id: String) = Result.success(emptyMap<String, String>())
-        override suspend fun setConfig(id: String, key: String, value: String) = Result.success(Unit)
-        override suspend fun deleteConfig(id: String, key: String) = Result.success(Unit)
-        override suspend fun run(id: String, callback: String) = Result.success(Unit)
+        override suspend fun getConfig(id: String) = Result.success(config)
+        override suspend fun setConfig(id: String, key: String, value: String): Result<Unit> {
+            if (failSet) return Result.failure(IllegalStateException("busy"))
+            sets += key to value
+            return Result.success(Unit)
+        }
+        override suspend fun deleteConfig(id: String, key: String): Result<Unit> {
+            deletes += key
+            return Result.success(Unit)
+        }
+        override suspend fun run(id: String, callback: String): Result<Unit> {
+            runs += callback
+            return Result.success(Unit)
+        }
     }
 
     private val plugin = Plugin(

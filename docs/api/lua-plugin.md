@@ -103,7 +103,25 @@ Example `config` field:
 }
 ```
 
-Configuration types support `text` (default), `number`, `bool`, and `select`; `select` must have non-empty `options`, and configuration keys cannot be duplicated. The `default` in the manifest is a field description, and **`get_config` will not automatically fall back to this default value**. The Lua configuration interface always reads and writes strings, and does not validate values according to the types or options in the manifest.
+Configuration types support `text` (default), `number`, `bool`, `select`, and `button`; `select` must have non-empty `options`, and configuration keys cannot be duplicated. The `default` in the manifest is a field description, and **`get_config` will not automatically fall back to this default value**. The Lua configuration interface always reads and writes strings, and does not validate values according to the types or options in the manifest.
+
+A `button` field is a one-shot action rather than a stored value:
+
+```json
+{
+  "key": "test",
+  "label": "Test connection",
+  "labels": { "zh-CN": "测试连接" },
+  "type": "button",
+  "function": "test_connection",
+  "scope": ["url", "token"]
+}
+```
+
+- `function` is required and follows the callback name rules; the button cannot declare `default` or `options`.
+- `scope` is an optional list of configuration keys whose current Manager values are saved before the callback runs. Omitting `scope` saves every value field, while an empty list saves nothing. Each scope key must name a non-button field declared in the same manifest and cannot be repeated.
+- A button has no value: it is never read from or written to `config.json`, and `get_config` returns `""` for its key.
+- The Manager invokes the callback with the same `plugin run` rules as a custom invocation (300-second deadline, fresh interpreter, output in the plugin log). If saving a scope key fails, the callback does not start and the error is reported. The callback can also be invoked directly with `plugin run <id> <function>`.
 
 The manifest's `callbacks` is not a whitelist for ordinary invocation: `plugin run` actually resolves the specified function from the table returned by the entry point. Declaring `quick_action.function` does not change the behavior of `plugin action`; the latter always calls `action`.
 
@@ -116,6 +134,7 @@ The manifest's `callbacks` is not a whitelist for ordinary invocation: `plugin r
 | Boot boot-completed | `boot_completed` | Executed in dependency order during automatic scheduling |
 | Resident task | `main` | After the manifest declares `main`, it is started as a daemon during service scheduling, waiting 1 second between rounds |
 | Action button / CLI action | `action` | Called by `plugin action <id>` |
+| Configuration button | Function named by a button field's `function` | Invoked from the Manager configuration sheet, then via `plugin run` semantics |
 | Custom invocation | Custom function name | Called by `plugin run <id> <callback>` |
 
 Automatic scheduling requires the plugin to be enabled, the manifest to be valid, dependencies to be satisfied, and the installed content to have been confirmed by the host. Confirm the current content via `plugin install` or `plugin enable`; after externally replacing plugin content, the original confirmation may become invalid. Missing optional boot callbacks are skipped.

@@ -4,6 +4,13 @@ import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import me.weishu.kernelsu.data.model.Plugin
+import me.weishu.kernelsu.data.model.PluginConfigField
+
+@Immutable
+data class PluginConfigStatus(
+    val notice: Int? = null,
+    val error: String? = null,
+)
 
 @Stable
 data class PluginUiState(
@@ -21,6 +28,7 @@ data class PluginUiState(
     /** Keys whose stored value is dropped so the package default applies again. */
     val configDeleted: Set<String> = emptySet(),
     val isLoadingConfig: Boolean = false,
+    val configStatus: PluginConfigStatus? = null,
     val running: Set<String> = emptySet(),
     /** A string resource shown once the operation it reports finished. */
     val notice: Int? = null,
@@ -43,6 +51,8 @@ data class PluginActions(
     val onResetConfigValue: (String) -> Unit,
     val onSaveConfig: () -> Unit,
     val onDismissConfig: () -> Unit,
+    val onRunConfigButton: (Plugin, PluginConfigField) -> Unit,
+    val onClearConfigStatus: () -> Unit,
     val onRun: (Plugin) -> Unit,
     val onNoticeShown: () -> Unit,
     val onErrorShown: () -> Unit,
