@@ -61,7 +61,18 @@ class SuiPermissionsViewModelTest {
     @Test fun shizukuFilterKeepsTheAppsSuiItselfLists() {
         // Alpha is allowed, Beta only asks for Shizuku, Gamma has a denying rule.
         assertEquals(listOf(10001, 10002), visibleSuiApps(apps, onlyShizukuApps = true).map { it.uid })
-        assertEquals(listOf(10001, 10002, 10003), visibleSuiApps(apps, onlyShizukuApps = false).map { it.uid })
+        assertEquals(listOf(10001, 10003, 10002), visibleSuiApps(apps, onlyShizukuApps = false).map { it.uid })
+    }
+
+    @Test fun nonDefaultAppsComeBeforeDefaultOnes() {
+        val listed = listOf(
+            app(uid = 10001, packageName = "a", label = "A", mode = SuiApp.MODE_DEFAULT),
+            app(uid = 10002, packageName = "b", label = "B", mode = SuiApp.MODE_SHELL),
+            app(uid = 10003, packageName = "c", label = "C", mode = SuiApp.MODE_DEFAULT),
+            app(uid = 10004, packageName = "d", label = "D", mode = SuiApp.MODE_HIDE, requestsShizuku = true),
+        )
+        assertEquals(listOf(10002, 10004, 10001, 10003), visibleSuiApps(listed, onlyShizukuApps = false).map { it.uid })
+        assertEquals(listOf(10002, 10004), visibleSuiApps(listed, onlyShizukuApps = true).map { it.uid })
     }
 
     @Test fun searchMatchesLabelAndPackageIgnoringCase() {
@@ -80,7 +91,7 @@ class SuiPermissionsViewModelTest {
         advanceUntilIdle()
 
         val state = model.uiState.value
-        assertEquals(listOf(10001, 10002, 10003), state.visible.map { it.uid })
+        assertEquals(listOf(10001, 10003, 10002), state.visible.map { it.uid })
         assertEquals(SuiMode.SHELL, state.defaultMode)
         assertEquals(2, state.hiddenCount)
         assertTrue(state.ksuNoEscape)
@@ -167,6 +178,7 @@ class SuiPermissionsViewModelTest {
 
         assertEquals(10002 to SuiApp.MODE_HIDE, repo.writes.single())
         assertEquals(SuiMode.HIDDEN, model.uiState.value.visible.first { it.uid == 10002 }.suiMode)
+        assertEquals(listOf(10001, 10002, 10003), model.uiState.value.visible.map { it.uid })
         assertEquals(false, model.uiState.value.busy)
     }
 

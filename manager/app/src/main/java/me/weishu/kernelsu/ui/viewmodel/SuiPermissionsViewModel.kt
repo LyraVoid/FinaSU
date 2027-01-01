@@ -48,9 +48,11 @@ data class SuiPermissionsUiState(
         get() = settingsFlags?.let(SuiAdbRootMode::of) ?: SuiAdbRootMode.OFF
 }
 
-/** The list Sui's own manager shows for "Show only Shizuku apps". */
-internal fun visibleSuiApps(apps: List<SuiApp>, onlyShizukuApps: Boolean): List<SuiApp> =
-    if (onlyShizukuApps) apps.filter { it.isShizukuApp } else apps
+/** The list Sui's own manager shows for "Show only Shizuku apps", with explicit rules first. */
+internal fun visibleSuiApps(apps: List<SuiApp>, onlyShizukuApps: Boolean): List<SuiApp> {
+    val visible = if (onlyShizukuApps) apps.filter { it.isShizukuApp } else apps
+    return visible.sortedBy { if (it.suiMode.isExplicit) 0 else 1 }
+}
 
 internal fun searchSuiApps(apps: List<SuiApp>, query: String): List<SuiApp> {
     if (query.isBlank()) return apps
