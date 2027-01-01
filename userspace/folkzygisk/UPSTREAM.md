@@ -17,7 +17,7 @@ code is imported by this integration.
 ## Pinned sources
 
 - ReZygisk: https://github.com/PerformanC/ReZygisk
-  commit `d85664854a109e74d15e39d61fa71aca870b832c`.
+  commit `9c6b5cfdc39bbbdf9c7c45b811ed31e7dda77ac3`.
   Imported loader, zygiskd, common.mk, LICENSE and NOTICE.
 - CSOLoader: https://github.com/ThePedroo/CSOLoader
   commit `89c1e9b3d05b4d37533941e52d892b9cf0784076`.
@@ -39,7 +39,7 @@ include that change yet. CSOLoader is AGPLv3, so don't describe the combined
 engine as GPL-only. Keep both license texts and the original notices; binary
 releases need matching modified source, vendored dependencies and build
 instructions. FinaSU modifications below date from 2026-10-11, last updated
-2026-12-20.
+2027-01-02.
 
 ## FinaSU modifications
 

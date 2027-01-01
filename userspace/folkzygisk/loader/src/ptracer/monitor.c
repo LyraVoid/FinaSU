@@ -535,6 +535,7 @@ static bool ensure_daemon_created(bool is_64bit) {
                                                                       \
       tracing_state = STOPPING;                                       \
       monitor_stop_reason = "Zygote crashed";                         \
+      update_status(NULL);                                            \
       ptrace(PTRACE_INTERRUPT, 1, 0, 0);                              \
                                                                       \
       break;                                                          \
@@ -545,6 +546,7 @@ static bool ensure_daemon_created(bool is_64bit) {
                                                                       \
       tracing_state = STOPPING;                                       \
       monitor_stop_reason = "ReZygiskd not running";                  \
+      update_status(NULL);                                            \
       ptrace(PTRACE_INTERRUPT, 1, 0, 0);                              \
                                                                       \
       break;                                                          \
@@ -565,6 +567,7 @@ static bool ensure_daemon_created(bool is_64bit) {
                                                                    \
       tracing_state = STOPPING;                                    \
       monitor_stop_reason = "Zygote crashed";                      \
+      update_status(NULL);                                         \
       ptrace(PTRACE_INTERRUPT, 1, 0, 0);                           \
                                                                    \
       break;                                                       \
@@ -575,6 +578,7 @@ static bool ensure_daemon_created(bool is_64bit) {
                                                                    \
       tracing_state = STOPPING;                                    \
       monitor_stop_reason = "ReZygiskd not running";               \
+      update_status(NULL);                                         \
       ptrace(PTRACE_INTERRUPT, 1, 0, 0);                           \
                                                                    \
       break;                                                       \
