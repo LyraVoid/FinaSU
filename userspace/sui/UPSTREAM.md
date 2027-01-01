@@ -40,6 +40,10 @@ FinaSU is GPL-3.0, so the combined work is redistributable.
   queries a root-only bridge action for actual routing membership and binder state.
 - `SUI_FOREGROUND=1` keeps the starter attached to its supervisor for child reaping.
   Standalone startup retains the original daemon behavior.
+- Permission confirmations are shown by the FinaSU manager's transparent prompt
+  activity, started by the root server with the request in its Intent. Answers
+  return over the existing management channel, and the in-process host remains
+  as the fallback when the activity cannot be started.
 - The repository build driver accepts `SUI_BUILD_TYPE=debug` to retain Java and
   native diagnostics; release remains the default with log stripping unchanged.
 

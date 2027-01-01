@@ -42,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
@@ -69,7 +70,9 @@ private const val TAP_GUARD_MS = 500L
 /** Hosts Sui's permission prompts wherever the user happens to be in the app. */
 @Composable
 fun SuiPermissionRequestDialog(tapGuardMs: Long = TAP_GUARD_MS) {
-    val pending by SuiPermissionHost.pending.collectAsStateWithLifecycle()
+    val pending by SuiPermissionHost.pending.collectAsStateWithLifecycle(
+        minActiveState = Lifecycle.State.RESUMED,
+    )
     val request = pending ?: return
     var ready by remember(request) { mutableStateOf(false) }
     LaunchedEffect(request) {

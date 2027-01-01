@@ -118,6 +118,12 @@ public final class FinasuManagerGate {
         return previousUid;
     }
 
+    /** The registered manager package, or an empty string when it is missing or no longer signed. */
+    public static synchronized String registeredPackage() {
+        load();
+        return uid >= 0 && verify(packageName) ? packageName : "";
+    }
+
     public static synchronized void apply(String name, int registeredUid, String certificate) {
         if (Process.myUid() != 1000) {
             throw new SecurityException("Identity snapshots belong to system_server");

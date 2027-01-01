@@ -93,7 +93,7 @@ object SuiPermissionHost {
 
     /** Waits behind other apps' requests; a newer request from the same app replaces its older one. */
     @Synchronized
-    private fun enqueue(request: SuiPermissionRequest) {
+    fun enqueue(request: SuiPermissionRequest) {
         val previous = queue.firstOrNull()
         val index = queue.indexOfFirst { it.uid == request.uid && it.packageName == request.packageName }
         if (index < 0) queue += request else queue[index] = request

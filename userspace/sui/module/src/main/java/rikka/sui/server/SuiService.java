@@ -1256,6 +1256,15 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
     @Override
     public void showPermissionConfirmation(
             int requestCode, @NonNull ClientRecord clientRecord, int callingUid, int callingPid, int userId) {
+        String managerPackage = FinasuManagerGate.registeredPackage();
+        if (!managerPackage.isEmpty() && clientRecord.packageName != null) {
+            markPendingPermissionConfirmation(callingUid, callingPid, requestCode);
+            if (FinasuPermissionPrompt.launch(
+                    managerPackage, callingUid, callingPid, clientRecord.packageName, requestCode, userId)) {
+                return;
+            }
+            consumePendingPermissionConfirmation(callingUid, callingPid, requestCode);
+        }
         if (systemUiApplication != null) {
             markPendingPermissionConfirmation(callingUid, callingPid, requestCode);
             try {

@@ -98,12 +98,14 @@ fun KernelSUTheme(
     appSettings: AppSettings = ThemeController.getAppSettings(),
     preview: ThemePreviewSnapshot? = null,
     skin: String = UiSkin.MATERIAL,
+    transparentBackground: Boolean = false,
     content: @Composable () -> Unit
 ) {
     MaterialKernelSUTheme(
         appSettings = appSettings,
         preview = preview,
         skin = skin,
+        transparentBackground = transparentBackground,
         content = content
     )
 }

@@ -88,6 +88,14 @@ public class AppLaunchUtils {
                 LOGGER.w(e, "Failed to resolve explicit ComponentName for %s", packageName);
             }
 
+            startActivityAsUser(intent, userId);
+        } catch (Throwable e) {
+            LOGGER.w(e, "Failed to start package %s", packageName);
+        }
+    }
+
+    public static boolean startActivityAsUser(Intent intent, int userId) {
+        try {
             Object iActivityManager;
             if (Build.VERSION.SDK_INT >= 29) {
                 iActivityManager = Class.forName("android.app.ActivityTaskManager")
@@ -156,11 +164,12 @@ public class AppLaunchUtils {
                 }
                 Object res = targetMethod.invoke(iActivityManager, args);
                 LOGGER.i("startActivityAsUser returned: " + res);
-            } else {
-                LOGGER.w("startActivityAsUser method not found on IActivityManager/IActivityTaskManager");
+                return res instanceof Integer && (Integer) res >= 0;
             }
+            LOGGER.w("startActivityAsUser method not found on IActivityManager/IActivityTaskManager");
         } catch (Throwable e) {
-            LOGGER.w(e, "Failed to invoke startActivityAsUser dynamically for package %s", packageName);
+            LOGGER.w(e, "Failed to invoke startActivityAsUser dynamically for %s", intent.getComponent());
         }
+        return false;
     }
 }

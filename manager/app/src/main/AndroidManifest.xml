@@ -129,6 +129,16 @@
             android:theme="@style/Theme.KernelSU" />
 
         <activity
+            android:name=".ui.screen.sui.SuiPermissionActivity"
+            android:autoRemoveFromRecents="true"
+            android:configChanges="density|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|locale|layoutDirection|fontScale|keyboard|keyboardHidden"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.suiprompt"
+            android:theme="@style/Theme.KernelSU.SuiPrompt" />
+
+        <activity
             android:name=".ui.GeometryLauncherActivity"
             android:exported="false"
             android:theme="@style/Theme.KernelSU.Starting.Geometry"

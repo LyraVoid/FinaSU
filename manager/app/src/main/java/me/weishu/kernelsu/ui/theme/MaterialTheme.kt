@@ -53,6 +53,7 @@ fun MaterialKernelSUTheme(
     appSettings: AppSettings,
     preview: ThemePreviewSnapshot? = null,
     skin: String = UiSkin.MATERIAL,
+    transparentBackground: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -229,7 +230,7 @@ fun MaterialKernelSUTheme(
                                 .fillMaxSize()
                                 .then(windowSource)
                                 .then(
-                                    if (wallpaperActive) Modifier
+                                    if (wallpaperActive || transparentBackground) Modifier
                                     else Modifier.background(pageScheme.background)
                                 )
                         ) {
