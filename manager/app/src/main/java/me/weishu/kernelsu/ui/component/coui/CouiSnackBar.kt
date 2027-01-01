@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.theme.CouiTheme
+import kotlinx.coroutines.delay
 
 /**
  * The COUI stand-in for a snackbar: one inverted capsule of text over the page, with the action on
@@ -44,6 +46,13 @@ internal fun CouiSnackBarHost(
         if (data == null) return@LaunchedEffect
         message = data.visuals.message
         actionLabel = data.visuals.actionLabel
+        val timeout = when (data.visuals.duration) {
+            SnackbarDuration.Short -> 4_000L
+            SnackbarDuration.Long -> 10_000L
+            SnackbarDuration.Indefinite -> return@LaunchedEffect
+        }
+        delay(timeout)
+        data.dismiss()
     }
     val colors = CouiTheme.colorScheme
     AnimatedVisibility(
