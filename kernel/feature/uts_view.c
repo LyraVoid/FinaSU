@@ -1,3 +1,5 @@
+#include "compat/sched.h"
+
 #include <linux/build_bug.h>
 #include <linux/atomic.h>
 #include <linux/cred.h>
@@ -9,7 +11,6 @@
 #include <linux/printk.h>
 #include <linux/rwsem.h>
 #include <linux/sched.h>
-#include <linux/sched/signal.h>
 #include <linux/string.h>
 #include <linux/syscalls.h>
 #include <linux/utsname.h>

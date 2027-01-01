@@ -1,10 +1,11 @@
+#include "compat/sched.h"
+
 #ifdef __aarch64__
 
 #include "../syscall_hook.h"
 
 #include <linux/kallsyms.h>
 #include <linux/mutex.h>
-#include <linux/sched/task_stack.h>
 #include <asm/cacheflush.h>
 #include "infra/symbol_resolver.h"
 #include "../patch_memory.h"

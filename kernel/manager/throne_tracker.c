@@ -2,7 +2,7 @@
 #include "linux/cred.h"
 #include "util.h"
 #include <linux/err.h>
-#include <linux/fs.h>
+#include "compat/file_io.h"
 #include <linux/list.h>
 #include <linux/mutex.h>
 #include <linux/slab.h>
@@ -358,7 +358,7 @@ static int read_package_uid(struct file *fp, loff_t line_start, loff_t line_end,
     /* Keep the complete package and u32 UID, but ignore optional trailing fields. */
     char buf[KSU_MAX_PACKAGE_NAME + 12];
     size_t len = min_t(loff_t, line_end - line_start, sizeof(buf) - 1);
-    ssize_t count = kernel_read(fp, buf, len, &line_start);
+    ssize_t count = ksu_kernel_read(fp, buf, len, &line_start);
     struct uid_data *data;
     char *tmp, *package, *uid;
     u32 res;
@@ -405,7 +405,7 @@ static void do_track_throne(bool prune_only)
     loff_t line_start = 0;
     bool parse_ok = true;
     for (;;) {
-        ssize_t count = kernel_read(fp, &chr, sizeof(chr), &pos);
+        ssize_t count = ksu_kernel_read(fp, &chr, sizeof(chr), &pos);
         if (count < 0) {
             parse_ok = false;
             break; // read error: the list is incomplete

@@ -4,7 +4,7 @@
 #include <linux/elf.h>
 #include <linux/fcntl.h>
 #include <linux/file.h>
-#include <linux/fs.h>
+#include "compat/file_io.h"
 #include <linux/limits.h>
 #include <linux/moduleparam.h>
 #include <linux/overflow.h>
@@ -102,7 +102,7 @@ static int reader_read(struct module_reader *reader, loff_t offset, void *buf, s
 
     {
         loff_t pos = offset;
-        ssize_t read = kernel_read(reader->file, buf, len, &pos);
+        ssize_t read = ksu_kernel_read(reader->file, buf, len, &pos);
 
         if (read < 0)
             return read;

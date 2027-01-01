@@ -71,6 +71,24 @@ endif
 endif
 
 ksu-fs-header := $(srctree)/include/linux/fs.h
+ksu-read-offset-pattern := \bkernel_read[[:space:]]*\([[:space:]]*struct file[[:space:]]*\*[[:space:]]*[[:alnum:]_]*[[:space:]]*,[[:space:]]*loff_t([[:space:]]+[[:alnum:]_]+)?[[:space:]]*,
+ksu-write-offset-pattern := \bkernel_write[[:space:]]*\([^;]*,[[:space:]]*loff_t([[:space:]]+[[:alnum:]_]+)?[[:space:]]*\);
+ksu-fs-declarations = tr '\n' ' ' < $(ksu-fs-header) | grep -oE '\bkernel_(read|write)[[:space:]]*[^;]*;'
+ifneq ($(shell $(ksu-fs-declarations) | grep -E '$(ksu-read-offset-pattern)' >/dev/null && echo y),)
+ccflags-y += -DKSU_KERNEL_READ_OFFSET_VALUE
+endif
+ifneq ($(shell $(ksu-fs-declarations) | grep -E '$(ksu-write-offset-pattern)' >/dev/null && echo y),)
+ccflags-y += -DKSU_KERNEL_WRITE_OFFSET_VALUE
+endif
+
+$(foreach header,SIGNAL TASK TASK_STACK USER,\
+    $(if $(wildcard $(srctree)/include/linux/sched/$(shell echo $(header) | tr A-Z a-z).h),,\
+        $(eval ccflags-y += -DKSU_NO_SCHED_$(header)_HEADER)))
+
+ifeq ($(shell grep -qw kvmalloc $(srctree)/include/linux/mm.h $(srctree)/include/linux/slab.h && echo y),)
+ccflags-y += -DKSU_LEGACY_KVMALLOC
+endif
+
 ksu-file-wrapper := $(shell (grep -qw security_inode_init_security_anon $(srctree)/include/linux/security.h || \
     grep -Eq 'anon_inode_(getfile_secure|create_getfile)' $(srctree)/include/linux/anon_inodes.h) && \
     grep -Eq '[(][*][[:space:]]*iopoll[[:space:]]*[)]' $(ksu-fs-header) && \

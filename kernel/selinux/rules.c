@@ -1,3 +1,5 @@
+#include "compat/alloc.h"
+
 #include "linux/rcupdate.h"
 #include "security.h"
 #include <linux/uaccess.h>

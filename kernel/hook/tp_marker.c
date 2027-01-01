@@ -1,9 +1,10 @@
+#include "compat/sched.h"
+
 #include "hook/tp_marker.h"
 
 #include <linux/cred.h>
 #include <linux/spinlock.h>
 #include <linux/version.h>
-#include <linux/sched/signal.h>
 
 #include "policy/allowlist.h"
 #include "selinux/selinux.h"

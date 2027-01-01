@@ -1,14 +1,14 @@
 #include "feature/selinux_hide.h"
 #include <linux/rcupdate.h>
 #include <linux/slab.h>
-#include <linux/mm.h>
+#include "compat/alloc.h"
 #include <asm/current.h>
 #include <linux/compat.h>
 #include <linux/cred.h>
 #include <linux/dcache.h>
 #include <linux/err.h>
 #include <linux/file.h>
-#include <linux/fs.h>
+#include "compat/file_io.h"
 #include <linux/version.h>
 #include <linux/input-event-codes.h>
 #include <linux/kprobes.h>
@@ -272,7 +272,7 @@ static void load_module_rc_once(void)
         goto out_close_file;
     }
 
-    r = kernel_read(f, module_rc_buf, fsize, &pos);
+    r = ksu_kernel_read(f, module_rc_buf, fsize, &pos);
 
     if (r <= 0) {
         pr_err("module rc: read failed: %zd\n", r);

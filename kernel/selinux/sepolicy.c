@@ -1,3 +1,5 @@
+#include "compat/alloc.h"
+
 #include "ss/avtab.h"
 #include "ss/constraint.h"
 #include "ss/ebitmap.h"

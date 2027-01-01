@@ -1,7 +1,7 @@
 #include <linux/compiler.h>
 #include <linux/cred.h>
 #include <linux/errno.h>
-#include <linux/fs.h>
+#include "compat/file_io.h"
 #include <linux/hashtable.h>
 #include <linux/init.h>
 #include <linux/kernel.h>
@@ -661,11 +661,11 @@ static void do_persist_dynamic_manager(struct callback_head *_cb)
         goto out;
     }
 
-    if (kernel_write(fp, &magic, sizeof(magic), &off) != sizeof(magic)) {
+    if (ksu_kernel_write(fp, &magic, sizeof(magic), &off) != sizeof(magic)) {
         pr_err("dynamic_manager: write magic failed\n");
         goto close_file;
     }
-    if (kernel_write(fp, &version, sizeof(version), &off) != sizeof(version)) {
+    if (ksu_kernel_write(fp, &version, sizeof(version), &off) != sizeof(version)) {
         pr_err("dynamic_manager: write version failed\n");
         goto close_file;
     }
@@ -680,8 +680,8 @@ static void do_persist_dynamic_manager(struct callback_head *_cb)
             grant_count++;
     }
 
-    if (kernel_write(fp, &flags, sizeof(flags), &off) != sizeof(flags) ||
-        kernel_write(fp, &grant_count, sizeof(grant_count), &off) != sizeof(grant_count)) {
+    if (ksu_kernel_write(fp, &flags, sizeof(flags), &off) != sizeof(flags) ||
+        ksu_kernel_write(fp, &grant_count, sizeof(grant_count), &off) != sizeof(grant_count)) {
         pr_err("dynamic_manager: write grants header failed\n");
         mutex_unlock(&dynamic_manager_lock);
         goto close_file;
@@ -691,7 +691,7 @@ static void do_persist_dynamic_manager(struct callback_head *_cb)
         if (!app->granted)
             continue;
         appid = app->appid;
-        if (kernel_write(fp, &appid, sizeof(appid), &off) != sizeof(appid)) {
+        if (ksu_kernel_write(fp, &appid, sizeof(appid), &off) != sizeof(appid)) {
             pr_err("dynamic_manager: write grant failed\n");
             break;
         }
@@ -704,7 +704,7 @@ static void do_persist_dynamic_manager(struct callback_head *_cb)
         };
 
         strscpy(disk.hash, sign->hash, sizeof(disk.hash));
-        kernel_write(fp, &disk, sizeof(disk), &off);
+        ksu_kernel_write(fp, &disk, sizeof(disk), &off);
     }
     mutex_unlock(&dynamic_manager_lock);
 
@@ -763,12 +763,12 @@ void ksu_dynamic_manager_load(void)
         return;
     }
 
-    if (kernel_read(fp, &magic, sizeof(magic), &off) != sizeof(magic) || magic != DYNAMIC_MANAGER_FILE_MAGIC) {
+    if (ksu_kernel_read(fp, &magic, sizeof(magic), &off) != sizeof(magic) || magic != DYNAMIC_MANAGER_FILE_MAGIC) {
         pr_err("dynamic_manager: invalid file magic\n");
         goto exit;
     }
 
-    if (kernel_read(fp, &version, sizeof(version), &off) != sizeof(version) ||
+    if (ksu_kernel_read(fp, &version, sizeof(version), &off) != sizeof(version) ||
         (version != 1 && version != DYNAMIC_MANAGER_FILE_VERSION)) {
         pr_err("dynamic_manager: invalid file version\n");
         goto exit;
@@ -779,8 +779,8 @@ void ksu_dynamic_manager_load(void)
      * legacy permissive mode until userspace pushes its own list.
      */
     if (version >= 2) {
-        if (kernel_read(fp, &flags, sizeof(flags), &off) != sizeof(flags) ||
-            kernel_read(fp, &grant_count, sizeof(grant_count), &off) != sizeof(grant_count)) {
+        if (ksu_kernel_read(fp, &flags, sizeof(flags), &off) != sizeof(flags) ||
+            ksu_kernel_read(fp, &grant_count, sizeof(grant_count), &off) != sizeof(grant_count)) {
             pr_err("dynamic_manager: truncated grants header\n");
             goto exit;
         }
@@ -789,7 +789,7 @@ void ksu_dynamic_manager_load(void)
             goto exit;
         }
         for (i = 0; i < grant_count; i++) {
-            if (kernel_read(fp, &grants[i], sizeof(grants[i]), &off) != sizeof(grants[i]) ||
+            if (ksu_kernel_read(fp, &grants[i], sizeof(grants[i]), &off) != sizeof(grants[i]) ||
                 grants[i] >= KSU_PER_USER_RANGE) {
                 pr_err("dynamic_manager: invalid grant entry\n");
                 goto exit;
@@ -805,7 +805,7 @@ void ksu_dynamic_manager_load(void)
         struct dynamic_manager_sign *sign;
         char normalized_hash[65];
 
-        if (kernel_read(fp, &disk, sizeof(disk), &off) != sizeof(disk))
+        if (ksu_kernel_read(fp, &disk, sizeof(disk), &off) != sizeof(disk))
             break;
 
         if (!disk.size || !normalize_hash(normalized_hash, disk.hash))

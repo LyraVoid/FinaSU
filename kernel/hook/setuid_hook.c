@@ -1,3 +1,5 @@
+#include "compat/sched.h"
+
 #include <linux/compiler.h>
 #include <linux/version.h>
 #include <linux/slab.h>
@@ -6,7 +8,6 @@
 #include <linux/seccomp.h>
 #include <linux/printk.h>
 #include <linux/sched.h>
-#include <linux/sched/signal.h>
 #include <linux/string.h>
 #include <linux/types.h>
 #include <linux/uaccess.h>

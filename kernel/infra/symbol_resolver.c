@@ -1,8 +1,9 @@
+#include "compat/sched.h"
+
 #include <linux/bsearch.h>
 #include <linux/kallsyms.h>
 #include <linux/module.h>
-#include <linux/mm.h>
-#include <linux/sched/signal.h>
+#include "compat/alloc.h"
 #include <linux/slab.h>
 #include <linux/sort.h>
 #include <linux/string.h>

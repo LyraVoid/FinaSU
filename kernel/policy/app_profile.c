@@ -1,11 +1,11 @@
+#include "compat/sched.h"
+
 #include "hook/patch_memory.h"
 #include "infra/symbol_resolver.h"
 #include "linux/kallsyms.h"
 #include <linux/capability.h>
 #include <linux/cred.h>
 #include <linux/sched.h>
-#include <linux/sched/user.h>
-#include <linux/sched/signal.h>
 #include <linux/seccomp.h>
 #include <linux/slab.h>
 #include <linux/thread_info.h>

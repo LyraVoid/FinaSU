@@ -1,7 +1,9 @@
+#include "compat/sched.h"
+
 #include "linux/file.h"
 #include "linux/fcntl.h"
 #include "linux/namei.h"
-#include <linux/compiler_types.h>
+#include <linux/compiler.h>
 #include <linux/preempt.h>
 #include <linux/printk.h>
 #include <linux/mm.h>
@@ -11,7 +13,6 @@
 #include <linux/fs.h>
 #include <linux/types.h>
 #include <linux/version.h>
-#include <linux/sched/task_stack.h>
 #include <linux/ptrace.h>
 #ifdef CONFIG_KSU_SUSFS
 #include <linux/susfs_def.h>

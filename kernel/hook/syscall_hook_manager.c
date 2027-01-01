@@ -1,3 +1,5 @@
+#include "compat/sched.h"
+
 #include "linux/printk.h"
 #include <linux/module.h>
 #include <linux/kprobes.h>
@@ -8,7 +10,6 @@
 #include <trace/events/syscalls.h>
 
 #include <linux/version.h>
-#include <linux/sched/task_stack.h>
 #include <linux/compat.h>
 
 #include "arch.h"
