@@ -1,8 +1,6 @@
 package rikka.shizuku.server;
 
 import android.app.ActivityThread;
-import android.app.Application;
-import android.app.Instrumentation;
 import android.content.Context;
 import android.content.ContextHidden;
 import android.ddm.DdmHandleAppName;
@@ -14,8 +12,6 @@ import android.util.Pair;
 import androidx.annotation.Nullable;
 import dev.rikka.tools.refine.Refine;
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 public class UserService {
 
@@ -56,7 +52,7 @@ public class UserService {
             ActivityThread activityThread = ActivityThread.systemMain();
             Context systemContext = activityThread.getSystemContext();
 
-            DdmHandleAppName.setAppName(name != null ? name : pkg + ":user_service", userId);
+            DdmHandleAppName.setAppName(name != null ? name : pkg + ":user_service", 0);
 
             //noinspection InstantiationOfUtilityClass
             UserHandle userHandle;
@@ -71,25 +67,7 @@ public class UserService {
                     .createPackageContextAsUser(
                             pkg, Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY, userHandle);
 
-            Application application = null;
-            try {
-                Field mPackageInfo = context.getClass().getDeclaredField("mPackageInfo");
-                mPackageInfo.setAccessible(true);
-                Object loadedApk = mPackageInfo.get(context);
-                Method makeApplication =
-                        loadedApk.getClass().getDeclaredMethod("makeApplication", boolean.class, Instrumentation.class);
-                application = (Application) makeApplication.invoke(loadedApk, true, null);
-                Field mInitialApplication = activityThread.getClass().getDeclaredField("mInitialApplication");
-                mInitialApplication.setAccessible(true);
-                mInitialApplication.set(activityThread, application);
-            } catch (Throwable e) {
-                // Catch any errors initializing the application, and use the old Context method as a fallback instead
-                // Especially relevant for MediaTek devices, see GitHub issue 1171
-                Log.w(TAG, "Failed to initialize Application, using Context as fallback", e);
-                application = null;
-            }
-
-            ClassLoader classLoader = (application != null ? application.getClassLoader() : context.getClassLoader());
+            ClassLoader classLoader = context.getClassLoader();
             Class<?> serviceClass = classLoader.loadClass(cls);
             Constructor<?> constructorWithContext = null;
             try {
@@ -97,7 +75,7 @@ public class UserService {
             } catch (NoSuchMethodException | SecurityException ignored) {
             }
             if (constructorWithContext != null) {
-                service = (IBinder) constructorWithContext.newInstance(application != null ? application : context);
+                service = (IBinder) constructorWithContext.newInstance(context);
             } else {
                 service = (IBinder) serviceClass.getConstructor().newInstance();
             }

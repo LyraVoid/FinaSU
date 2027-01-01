@@ -40,6 +40,7 @@ public class Starter {
     }
 
     public static void main(String[] args) {
+        LOGGER.i("Starter.main pid=%d uid=%d", android.os.Process.myPid(), android.os.Process.myUid());
         Thread.UncaughtExceptionHandler existingHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             LOGGER.e(e, "Uncaught exception on thread %s", t.getName());
@@ -50,7 +51,9 @@ public class Starter {
         });
 
         String filesPath = null;
+        String shellDir = null;
         boolean isShell = false;
+        boolean ksuNoEscapeUnsupported = false;
 
         for (String arg : args) {
             if (arg.equals("--debug")) {
@@ -58,18 +61,25 @@ public class Starter {
             } else if (arg.startsWith("--files-path=")) {
                 filesPath = arg.substring("--files-path=".length());
                 SuiUserServiceManager.setStartDex(filesPath + "/sui.dex");
+            } else if (arg.startsWith("--shell-dir=")) {
+                shellDir = arg.substring("--shell-dir=".length());
             } else if (arg.equals("--shell")) {
                 isShell = true;
+            } else if (arg.equals("--ksu-no-escape-unsupported")) {
+                ksuNoEscapeUnsupported = true;
             }
         }
 
         Objects.requireNonNull(filesPath, "--files-path not set");
+        if (!isShell) {
+            Objects.requireNonNull(shellDir, "--shell-dir not set");
+        }
 
         waitSystemService("package");
         waitSystemService("activity");
         waitSystemService(Context.USER_SERVICE);
         waitSystemService(Context.APP_OPS_SERVICE);
 
-        SuiService.main(filesPath, isShell);
+        SuiService.main(filesPath, shellDir, isShell, ksuNoEscapeUnsupported);
     }
 }

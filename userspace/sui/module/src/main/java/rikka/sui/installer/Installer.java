@@ -24,44 +24,63 @@ import android.os.Looper;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.Locale;
+import rikka.sui.server.ServerConstants;
+import rikka.sui.util.Log;
 import rikka.sui.util.SystemPackages;
+import rikka.sui.util.SystemPackages.PackageSet;
 import rikka.sui.util.SystemPackages.SystemPackage;
 
 public class Installer {
 
     private static final int PACKAGE_INFO_RETRY_COUNT = 120;
 
-    private static boolean saveApplicationInfoToFile(
-            String path, String fileName, String name, SystemPackage systemPackage) throws IOException {
-        if (systemPackage == null) {
-            System.out.println("! Can't resolve the " + name + " package");
-            return false;
+    private static void info(String message) {
+        // The installer also runs from a native supervisor with stdio closed.
+        // Keep stdout for module installation and logcat for runtime diagnosis.
+        System.out.println(message);
+        Log.i("Installer", message);
+    }
+
+    private static void savePackagesToFile(String directory, SystemPackage systemUi, SystemPackage settings)
+            throws IOException {
+        info("- SystemUI: packageName=" + systemUi.packageName + ", uid=" + systemUi.uid + ", processName="
+                + systemUi.processName);
+        info("- Settings: packageName=" + settings.packageName + ", uid=" + settings.uid + ", processName="
+                + settings.processName);
+
+        File dir = new File(directory);
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("Can't create " + dir);
         }
-
-        System.out.println("- " + name + ": packageName=" + systemPackage.packageName + ", uid=" + systemPackage.uid
-                + ", processName=" + systemPackage.processName);
-
-        File file = new File(path, fileName);
-        File temporaryFile = new File(path, fileName + ".new." + android.os.Process.myPid());
+        File file = new File(dir, SystemPackages.PACKAGES_FILE);
+        File temporaryFile = new File(dir, SystemPackages.PACKAGES_FILE + ".new." + android.os.Process.myPid());
         if (temporaryFile.exists() && !temporaryFile.delete()) {
             throw new IOException("Can't delete " + temporaryFile);
         }
 
-        try (FileWriter writer = new FileWriter(temporaryFile)) {
-            writer.write(String.format(
-                    Locale.ENGLISH,
-                    "%s\n%d\n%s",
-                    systemPackage.packageName,
-                    systemPackage.uid,
-                    systemPackage.processName));
-        }
-
-        if (!temporaryFile.renameTo(file)) {
+        try {
+            try (FileWriter writer = new FileWriter(temporaryFile)) {
+                writer.write(SystemPackages.formatPackages(systemUi, settings));
+            }
+            android.system.Os.chmod(temporaryFile.getAbsolutePath(), 0600);
+            PackageSet saved = SystemPackages.readPackages(temporaryFile);
+            if (saved == null
+                    || !systemUi.packageName.equals(saved.systemUi.packageName)
+                    || systemUi.uid != saved.systemUi.uid
+                    || !systemUi.processName.equals(saved.systemUi.processName)
+                    || !settings.packageName.equals(saved.settings.packageName)
+                    || settings.uid != saved.settings.uid
+                    || !settings.processName.equals(saved.settings.processName)) {
+                throw new IOException("Invalid package metadata in " + temporaryFile);
+            }
+            if (!temporaryFile.renameTo(file)) {
+                throw new IOException("Can't replace " + file);
+            }
+        } catch (android.system.ErrnoException e) {
+            throw new IOException("Can't chmod " + temporaryFile, e);
+        } finally {
             temporaryFile.delete();
-            throw new IOException("Can't replace " + file);
         }
-        return true;
     }
 
     private static SystemPackage[] resolvePackages(Context context) throws InterruptedException {
@@ -80,8 +99,7 @@ public class Installer {
             }
 
             if (attempt == 0 || (attempt + 1) % 10 == 0) {
-                System.out.println(
-                        "- Waiting for PackageManager (" + (attempt + 1) + "/" + PACKAGE_INFO_RETRY_COUNT + ")");
+                info("- Waiting for PackageManager (" + (attempt + 1) + "/" + PACKAGE_INFO_RETRY_COUNT + ")");
             }
             Thread.sleep(1000);
         }
@@ -91,7 +109,7 @@ public class Installer {
 
     @SuppressWarnings("deprecation")
     public static void main(String[] args) throws IOException, InterruptedException {
-        System.out.println("- AppProcess: main");
+        info("- AppProcess: main");
 
         if (Looper.getMainLooper() == null) {
             Looper.prepareMainLooper();
@@ -100,17 +118,13 @@ public class Installer {
         SystemPackage[] packages = resolvePackages(context);
 
         if (packages[0] == null || packages[1] == null) {
-            System.out.println("! PackageManager did not resolve all required packages");
+            info("! PackageManager did not resolve all required packages");
             System.exit(1);
             return;
         }
 
-        if (!saveApplicationInfoToFile(args[0], "system_ui", "SystemUI", packages[0])
-                || !saveApplicationInfoToFile(args[0], "settings", "Settings", packages[1])) {
-            System.out.println("! Failed to save package metadata");
-            System.exit(1);
-            return;
-        }
-        System.out.println("- AppProcess: exit");
+        String directory = args.length > 0 ? args[0] : ServerConstants.DATA_DIR;
+        savePackagesToFile(directory, packages[0], packages[1]);
+        info("- AppProcess: exit");
     }
 }

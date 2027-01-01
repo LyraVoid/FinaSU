@@ -19,8 +19,11 @@
 
 #include <selinux.h>
 #include <android/api-level.h>
+#define SUI_LOG_COMPONENT "PolicyCheck"
 #include <logging.h>
+#include <config.h>
 #include <cstring>
+#include <initializer_list>
 #include <unistd.h>
 
 bool check() {
@@ -94,6 +97,22 @@ bool check() {
         goto cleanup;
     }
 
+    for (const char* perm : {"connectto", "getattr", "getopt", "read", "write"}) {
+        if (selinux_check_access("u:r:adbd:s0", curr_con, "unix_stream_socket", perm, nullptr) !=
+            0) {
+            PLOGE("u:r:adbd:s0 %s unix_stream_socket %s not allowed", curr_con, perm);
+            goto cleanup;
+        }
+    }
+
+    for (const char* perm : {"getattr", "getopt", "read", "write"}) {
+        if (selinux_check_access(curr_con, "u:r:adbd:s0", "unix_stream_socket", perm, nullptr) !=
+            0) {
+            PLOGE("%s u:r:adbd:s0 unix_stream_socket %s not allowed", curr_con, perm);
+            goto cleanup;
+        }
+    }
+
     if (selinux_check_access("u:r:adbd:s0", data_adb_con, "dir", "search", nullptr) != 0) {
         PLOGE("u:r:adbd:s0 %s dir search not allowed", data_adb_con);
         goto cleanup;
@@ -136,9 +155,9 @@ bool check() {
         goto cleanup;
     }
 
-    if (access("/data/adb/sui", F_OK) == 0) {
-        if (getfilecon_raw("/data/adb/sui", &sui_dir_con) < 0) {
-            PLOGE("getfilecon_raw /data/adb/sui");
+    if (access(SUI_DATA_DIR, F_OK) == 0) {
+        if (getfilecon_raw(SUI_DATA_DIR, &sui_dir_con) < 0) {
+            PLOGE("getfilecon_raw %s", SUI_DATA_DIR);
             goto cleanup;
         }
 
@@ -153,9 +172,9 @@ bool check() {
         }
     }
 
-    if (access("/data/adb/sui/seclabel", F_OK) == 0) {
-        if (getfilecon_raw("/data/adb/sui/seclabel", &seclabel_con) < 0) {
-            PLOGE("getfilecon_raw /data/adb/sui/seclabel");
+    if (access(SUI_SECLABEL_FILE, F_OK) == 0) {
+        if (getfilecon_raw(SUI_SECLABEL_FILE, &seclabel_con) < 0) {
+            PLOGE("getfilecon_raw %s", SUI_SECLABEL_FILE);
             goto cleanup;
         }
 

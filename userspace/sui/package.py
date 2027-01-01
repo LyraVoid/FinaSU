@@ -25,9 +25,12 @@ ABI_ELF = {
 
 PRIMARY_FILES = (
     ("bin/sui", "libmain.so", 0o755),
+    ("bin/adbd_wrapper", "libadbd_wrapper.so", 0o755),
     ("bin/sepolicy_checker", "libsepolicy_checker.so", 0o755),
     ("librish.so", "librish.so", 0o644),
     ("zygisk.so", "libsui.so", 0o644),
+    ("lib/libadbd_preload.so", "libadbd_preload.so", 0o644),
+    ("lib/libadbd_inject.so", "libadbd_inject.so", 0o644),
 )
 
 SHARED_FILES = (

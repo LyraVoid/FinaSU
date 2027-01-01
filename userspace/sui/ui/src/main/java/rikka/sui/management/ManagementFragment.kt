@@ -18,6 +18,7 @@
  */
 package rikka.sui.management
 
+import android.content.DialogInterface
 import android.content.res.Configuration
 import android.graphics.Typeface
 import android.os.Bundle
@@ -39,6 +40,9 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.PopupWindow
 import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
@@ -48,11 +52,14 @@ import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.get
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.core.view.size
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DefaultItemAnimator
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import rikka.sui.BuildConfig
 import rikka.sui.R
 import rikka.sui.app.AppFragment
@@ -62,14 +69,19 @@ import rikka.sui.model.AppInfo
 import rikka.sui.server.SuiConfig
 import rikka.sui.util.BridgeServiceClient
 import rikka.sui.util.EdgeDragFastScroller
+import rikka.sui.util.Log
+import rikka.sui.util.MaterialPullToRefresh
 import rikka.sui.util.MiuixBounceEdgeEffectFactory
 import rikka.sui.util.MiuixPopupDimOverlay
 import rikka.sui.util.MiuixPressHelper
 import rikka.sui.util.MiuixPullToRefreshView
 import rikka.sui.util.MiuixSmoothCardDrawable
 import rikka.sui.util.MiuixSquircleUtils
+import rikka.sui.util.MiuixTonalColors
+import rikka.sui.util.UiStyleSettings
 import rikka.sui.util.applyMiuixPopupStyle
 import rikka.sui.widget.MiuixBottomSheetDialog
+import rikka.sui.widget.showMaterialMenu
 
 class ManagementFragment : AppFragment() {
 
@@ -79,19 +91,85 @@ class ManagementFragment : AppFragment() {
     private val viewModel by lazy {
         ViewModelProvider(this)[ManagementViewModel::class.java]
     }
-    private val adapter by lazy { ManagementAdapter(requireContext()) }
+    private val adapter by lazy { ManagementAdapter(requireContext(), viewModel.isUiDebugMode) }
 
     private val bounceEdgeEffectFactory by lazy {
         MiuixBounceEdgeEffectFactory {
             context?.let { viewModel.reload(it) }
         }
     }
+    private val materialPullToRefresh by lazy {
+        MaterialPullToRefresh(
+            onProgress = { progress, refreshing -> updateMaterialPull(progress, refreshing) },
+            onRefresh = { context?.let(viewModel::reload) },
+        )
+    }
 
     private var lastMenuClickTime = 0L
     private var lastPopupDismissTime = 0L
     private var overflowPopupMenu: PopupMenu? = null
+    private var materialOverflowPopup: PopupWindow? = null
+    private val materialUi get() = UiStyleSettings.isMaterial(requireContext())
+
+    private fun setMaterialLoadingCentered(center: Boolean) {
+        val indicator = _binding?.materialLoadingIndicator ?: return
+        val params = indicator.layoutParams as FrameLayout.LayoutParams
+        val gravity = if (center) Gravity.CENTER else Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        if (params.gravity != gravity) {
+            params.gravity = gravity
+            indicator.layoutParams = params
+        }
+        if (center) {
+            indicator.translationY = 0f
+            indicator.scaleX = 1f
+            indicator.scaleY = 1f
+            indicator.alpha = 1f
+        }
+    }
+
+    private fun updateMaterialPull(progress: Float, refreshing: Boolean) {
+        val indicator = _binding?.materialLoadingIndicator ?: return
+        indicator.isVisible = progress > 0f || refreshing
+        if (!indicator.isVisible) return
+
+        setMaterialLoadingCentered(false)
+        val fraction = progress.coerceIn(0f, 1f)
+        val height = indicator.containerHeight.toFloat()
+        val restingOffset = 40f * resources.displayMetrics.density
+        // Slide the contained indicator down from above the list; do not translate the list.
+        indicator.translationY = -height + (height + restingOffset) * fraction
+        indicator.scaleX = 1f
+        indicator.scaleY = 1f
+        indicator.alpha = fraction.coerceAtLeast(0.15f)
+    }
+
+    private fun Lifecycle.canHandleMenu(anchor: View): Boolean = currentState.isAtLeast(Lifecycle.State.RESUMED) && anchor.isAttachedToWindow
+
+    private fun PopupMenu.showForUi(
+        anchorView: View,
+        trailingCheckIds: Set<Int> = emptySet(),
+        onDismiss: () -> Unit = {},
+    ) {
+        if (materialUi) {
+            showMaterialMenu(anchorView, endInsetDp = 20, onDismiss = onDismiss)
+        } else {
+            applyMiuixPopupStyle(trailingCheckIds = trailingCheckIds)
+        }
+    }
+
+    private fun popupContext(overflow: Boolean = false): android.content.Context = when {
+        materialUi -> requireContext()
+        overflow -> ContextThemeWrapper(requireContext(), R.style.Theme_Sui_PopupMenu_OverflowRightOffset)
+        else -> ContextThemeWrapper(requireContext(), R.style.Theme_Sui_PopupMenu)
+    }
 
     private fun cancelRefreshForFastScroll() {
+        if (materialUi) {
+            if (!materialPullToRefresh.isRefreshing && viewModel.appList.value?.status != Status.LOADING) return
+            materialPullToRefresh.finishRefresh()
+            viewModel.cancelReload()
+            return
+        }
         if (!bounceEdgeEffectFactory.isRefreshActive() && viewModel.appList.value?.status != Status.LOADING) {
             return
         }
@@ -110,6 +188,7 @@ class ManagementFragment : AppFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val menuLifecycle = viewLifecycleOwner.lifecycle
         val menuHost: MenuHost = requireActivity()
         menuHost.addMenuProvider(
             object : MenuProvider {
@@ -123,6 +202,7 @@ class ManagementFragment : AppFragment() {
                     searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                         override fun onQueryTextSubmit(query: String?): Boolean = false
                         override fun onQueryTextChange(newText: String?): Boolean {
+                            if (menuLifecycle.currentState == Lifecycle.State.DESTROYED) return true
                             if (!isSearchViewInitialized && newText.isNullOrEmpty()) {
                                 isSearchViewInitialized = true
                                 return true
@@ -132,9 +212,14 @@ class ManagementFragment : AppFragment() {
                         }
                     })
                     val overflowItem = menu.findItem(R.id.action_overflow)
-                    requireActivity().findViewById<View>(R.id.toolbar)?.post {
+                    if (materialUi) {
+                        overflowItem.setIcon(R.drawable.ic_more_vert_material_24)
+                    }
+                    val toolbar = requireActivity().findViewById<View>(R.id.toolbar) ?: return
+                    toolbar.post {
+                        if (!isAdded || _binding?.root !== view) return@post
                         val searchButtonView = requireActivity().findViewById<View>(R.id.action_search)
-                        if (searchButtonView != null) {
+                        if (searchButtonView != null && !materialUi) {
                             searchButtonView.background = ContextCompat.getDrawable(requireContext(), R.drawable.miuix_action_icon_bg)
                             searchButtonView.setOnLongClickListener { true }
                             searchButtonView.setOnTouchListener(MiuixPressHelper())
@@ -142,15 +227,18 @@ class ManagementFragment : AppFragment() {
 
                         val overflowButtonView = requireActivity().findViewById<View>(R.id.action_overflow)
                         if (overflowButtonView != null) {
-                            overflowButtonView.background = ContextCompat.getDrawable(requireContext(), R.drawable.miuix_action_icon_bg)
-                            overflowButtonView.setOnLongClickListener { true }
-                            overflowButtonView.setOnTouchListener(MiuixPressHelper())
+                            if (!materialUi) {
+                                overflowButtonView.background = ContextCompat.getDrawable(requireContext(), R.drawable.miuix_action_icon_bg)
+                                overflowButtonView.setOnLongClickListener { true }
+                                overflowButtonView.setOnTouchListener(MiuixPressHelper())
+                            }
                             overflowButtonView.setOnClickListener { anchorView ->
-                                showOverflowPopupMenu(anchorView)
+                                if (menuLifecycle.canHandleMenu(anchorView)) showOverflowPopupMenu(anchorView)
                             }
                         } else {
                             overflowItem.setOnMenuItemClickListener {
-                                showOverflowPopupMenu(requireActivity().findViewById(R.id.toolbar))
+                                if (!menuLifecycle.canHandleMenu(toolbar)) return@setOnMenuItemClickListener false
+                                showOverflowPopupMenu(toolbar)
                                 true
                             }
                         }
@@ -181,7 +269,10 @@ class ManagementFragment : AppFragment() {
         }
         val density = requireContext().resources.displayMetrics.density
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+        if (materialUi) binding.pullToRefreshIndicator.isGone = true
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            if (_binding?.root !== root) return@setOnApplyWindowInsetsListener insets
             val navBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
 
             val basePaddingBottom = if (navBars.bottom > 0) (32f * density).toInt() else (16f * density).toInt()
@@ -214,11 +305,16 @@ class ManagementFragment : AppFragment() {
             setHasFixedSize(true)
             adapter = this@ManagementFragment.adapter
             (itemAnimator as DefaultItemAnimator).supportsChangeAnimations = false
-            this.edgeEffectFactory = bounceEdgeEffectFactory
+            if (materialUi) {
+                edgeEffectFactory = materialPullToRefresh.edgeEffectFactory
+                addOnItemTouchListener(materialPullToRefresh)
+            } else {
+                edgeEffectFactory = bounceEdgeEffectFactory
+            }
             this.setItemViewCacheSize(20)
             this.recycledViewPool.setMaxRecycledViews(0, 20)
             EdgeDragFastScroller(this) {
-                cancelRefreshForFastScroll()
+                if (_binding?.list === this) cancelRefreshForFastScroll()
             }
         }
 
@@ -229,6 +325,35 @@ class ManagementFragment : AppFragment() {
                 Status.ERROR -> onError(it.error)
                 else -> {}
             }
+        }
+        viewModel.adbRootState.observe(viewLifecycleOwner) { state ->
+            val message = when (val feedback = state.feedback ?: return@observe) {
+                AdbRootController.Feedback.Saved -> R.string.toast_adb_root_saved
+
+                AdbRootController.Feedback.Unconfirmed -> R.string.toast_adb_root_unconfirmed
+
+                AdbRootController.Feedback.Applied -> R.string.toast_adb_root_applied
+
+                AdbRootController.Feedback.WaitingForAdb -> R.string.toast_adb_root_waiting
+
+                is AdbRootController.Feedback.NotApplied ->
+                    if (feedback.enabled) {
+                        R.string.toast_adb_root_not_applied
+                    } else {
+                        R.string.toast_adb_root_off_not_applied
+                    }
+
+                AdbRootController.Feedback.SaveFailed -> R.string.toast_adb_root_failed
+
+                AdbRootController.Feedback.RebootRequired -> R.string.toast_restart_device
+            }
+            try {
+                // The host application does not share Sui's resource table.
+                Toast.makeText(requireContext().applicationContext, getString(message), Toast.LENGTH_SHORT).show()
+            } catch (e: RuntimeException) {
+                Log.e("ManagementFragment", "Failed to show ADB Root feedback", e)
+            }
+            viewModel.consumeAdbRootFeedback(state.feedbackSeq)
         }
         if (savedInstanceState == null) {
             viewModel.reload(requireContext())
@@ -241,29 +366,38 @@ class ManagementFragment : AppFragment() {
         }
         lastMenuClickTime = currentTime
 
+        if (materialOverflowPopup != null) {
+            materialOverflowPopup?.dismiss()
+            materialOverflowPopup = null
+            return
+        }
         if (overflowPopupMenu != null) {
             overflowPopupMenu?.dismiss()
             overflowPopupMenu = null
             return
         }
 
-        val contextWrapper = ContextThemeWrapper(requireContext(), R.style.Theme_Sui_PopupMenu_OverflowRightOffset)
-        val popupMenu = PopupMenu(contextWrapper, anchorView, Gravity.END)
-        overflowPopupMenu = popupMenu
+        val menuLifecycle = viewLifecycleOwner.lifecycle
+        val popupMenu = PopupMenu(popupContext(overflow = true), anchorView, Gravity.END)
+        if (!materialUi) overflowPopupMenu = popupMenu
         popupMenu.inflate(R.menu.overflow_popup_menu)
 
         anchorView.isActivated = true
         popupMenu.setOnDismissListener {
-            MiuixPopupDimOverlay.hide()
+            if (menuLifecycle.currentState != Lifecycle.State.DESTROYED) MiuixPopupDimOverlay.hide()
             anchorView.isActivated = false
             lastPopupDismissTime = SystemClock.elapsedRealtime()
             if (overflowPopupMenu === popupMenu) {
                 overflowPopupMenu = null
             }
         }
-        MiuixPopupDimOverlay.show(requireActivity())
+        if (!materialUi) MiuixPopupDimOverlay.show(requireActivity())
 
-        val highlightColor = requireContext().theme.resolveColor(R.attr.colorPrimary)
+        val highlightColor = if (materialUi) {
+            requireContext().theme.resolveColor(R.attr.colorPrimary)
+        } else {
+            MiuixTonalColors.primaryForTheme(requireContext())
+        }
         val filterItem = popupMenu.menu.findItem(R.id.action_filter_shizuku)
         val isChecked = viewModel.showOnlyShizukuApps
         filterItem?.isChecked = isChecked
@@ -285,7 +419,7 @@ class ManagementFragment : AppFragment() {
         }
 
         val monetItem = popupMenu.menu.findItem(R.id.action_monet)
-        val isMonetEnabled = viewModel.isMonetEnabled
+        val isMonetEnabled = if (materialUi) UiStyleSettings.isMaterialDynamicColorEnabled(requireContext()) else viewModel.isMonetEnabled
         monetItem?.isChecked = isMonetEnabled
 
         monetItem?.title?.let { title ->
@@ -347,7 +481,7 @@ class ManagementFragment : AppFragment() {
         val adbRootItem = popupMenu.menu.findItem(R.id.action_adb_root)
         adbRootItem?.title?.let { title ->
             val plainTitle = title.toString()
-            adbRootItem.title = if (viewModel.adbRootMode != ManagementViewModel.ADB_ROOT_OFF) {
+            adbRootItem.title = if (viewModel.isAdbRootEnabled == true) {
                 val ssb = SpannableString(plainTitle)
                 ssb.setSpan(
                     ForegroundColorSpan(highlightColor),
@@ -362,6 +496,7 @@ class ManagementFragment : AppFragment() {
         }
 
         popupMenu.setOnMenuItemClickListener { menuItem ->
+            if (!menuLifecycle.canHandleMenu(anchorView)) return@setOnMenuItemClickListener false
             when (menuItem.itemId) {
                 R.id.action_filter_shizuku -> {
                     val newState = !viewModel.showOnlyShizukuApps
@@ -380,12 +515,14 @@ class ManagementFragment : AppFragment() {
                 }
 
                 R.id.action_add_shortcut -> {
-                    try {
-                        BridgeServiceClient.requestPinnedShortcut()
-                        Toast.makeText(requireContext(), R.string.toast_request_shortcut, Toast.LENGTH_SHORT).show()
-                    } catch (e: Throwable) {
-                        android.util.Log.e("SuiShortcutRPC", "Failed to request pinned shortcut via RPC", e)
-                        Toast.makeText(requireContext(), getString(R.string.toast_request_shortcut_failed, e.message), Toast.LENGTH_LONG).show()
+                    if (!viewModel.isUiDebugMode) {
+                        try {
+                            BridgeServiceClient.requestPinnedShortcut()
+                            Toast.makeText(requireContext(), R.string.toast_request_shortcut, Toast.LENGTH_SHORT).show()
+                        } catch (e: Throwable) {
+                            Log.e("SuiShortcutRPC", "Failed to request pinned shortcut via RPC", e)
+                            Toast.makeText(requireContext(), getString(R.string.toast_request_shortcut_failed, e.message), Toast.LENGTH_LONG).show()
+                        }
                     }
                     true
                 }
@@ -397,13 +534,30 @@ class ManagementFragment : AppFragment() {
 
                 R.id.action_monet -> {
                     val context = requireContext()
-                    viewModel.toggleMonetSetting(context) { success ->
-                        if (success) {
-                            activity?.recreate()
-                        } else {
-                            android.widget.Toast.makeText(context, "Failed to toggle Monet", android.widget.Toast.LENGTH_SHORT).show()
+                    if (materialUi) {
+                        val enabled = !UiStyleSettings.isMaterialDynamicColorEnabled(context)
+                        viewModel.saveUiAppearance(context, UiStyleSettings.MATERIAL, enabled) { success ->
+                            if (success) {
+                                UiStyleSettings.setMaterialDynamicColorEnabled(context, enabled)
+                                activity?.recreate()
+                            } else {
+                                Toast.makeText(context, "Failed to update UI settings", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } else {
+                        viewModel.toggleMonetSetting(context) { success ->
+                            if (success) {
+                                activity?.recreate()
+                            } else {
+                                android.widget.Toast.makeText(context, "Failed to toggle Monet", android.widget.Toast.LENGTH_SHORT).show()
+                            }
                         }
                     }
+                    true
+                }
+
+                R.id.action_ui_style -> {
+                    showUiStyleOptionsMenu(anchorView)
                     true
                 }
 
@@ -445,31 +599,100 @@ class ManagementFragment : AppFragment() {
                 else -> false
             }
         }
-        popupMenu.applyMiuixPopupStyle()
+        if (materialUi) {
+            materialOverflowPopup = popupMenu.showMaterialMenu(anchorView, endInsetDp = 20) {
+                anchorView.isActivated = false
+                lastPopupDismissTime = SystemClock.elapsedRealtime()
+                materialOverflowPopup = null
+            }
+        } else {
+            popupMenu.applyMiuixPopupStyle(setOf(R.id.action_batch_unconfigured, R.id.action_ui_style, R.id.action_adb_root))
+        }
+    }
+
+    private fun showUiStyleOptionsMenu(anchorView: View) {
+        val menuLifecycle = viewLifecycleOwner.lifecycle
+        val popupMenu = PopupMenu(popupContext(overflow = true), anchorView, Gravity.END)
+        popupMenu.inflate(R.menu.ui_style_options_menu)
+        val selectedId = if (materialUi) R.id.action_ui_material else R.id.action_ui_miuix
+        if (materialUi) {
+            popupMenu.menu.findItem(R.id.action_ui_miuix)?.isCheckable = true
+            popupMenu.menu.findItem(R.id.action_ui_material)?.isCheckable = true
+            popupMenu.menu.findItem(selectedId)?.isCheckable = true
+            popupMenu.menu.findItem(selectedId)?.isChecked = true
+        } else {
+            val item = requireNotNull(popupMenu.menu.findItem(selectedId))
+            item.title = SpannableString(item.title).apply {
+                setSpan(ForegroundColorSpan(MiuixTonalColors.primaryForTheme(requireContext())), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
+        anchorView.isActivated = true
+        if (!materialUi) MiuixPopupDimOverlay.show(requireActivity())
+        popupMenu.setOnDismissListener {
+            if (menuLifecycle.currentState != Lifecycle.State.DESTROYED) MiuixPopupDimOverlay.hide()
+            anchorView.isActivated = false
+        }
+        popupMenu.setOnMenuItemClickListener { item ->
+            if (!menuLifecycle.canHandleMenu(anchorView)) return@setOnMenuItemClickListener false
+            val style = when (item.itemId) {
+                R.id.action_ui_miuix -> UiStyleSettings.MIUIX
+                R.id.action_ui_material -> UiStyleSettings.MATERIAL
+                else -> return@setOnMenuItemClickListener false
+            }
+            if (UiStyleSettings.getStyle(requireContext()) != style) {
+                val context = requireContext()
+                viewModel.saveUiAppearance(context, style, UiStyleSettings.isMaterialDynamicColorEnabled(context)) { success ->
+                    if (success) {
+                        UiStyleSettings.setStyle(context, style)
+                        activity?.recreate()
+                    } else {
+                        Toast.makeText(context, "Failed to update UI settings", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            true
+        }
+        popupMenu.showForUi(anchorView, trailingCheckIds = if (materialUi) emptySet() else setOf(selectedId)) {
+            anchorView.isActivated = false
+        }
     }
 
     private fun showAdbRootOptionsMenu(anchorView: View) {
-        val contextWrapper = ContextThemeWrapper(requireContext(), R.style.Theme_Sui_PopupMenu_OverflowRightOffset)
-        val popupMenu = PopupMenu(contextWrapper, anchorView, Gravity.END)
+        val menuLifecycle = viewLifecycleOwner.lifecycle
+        val popupMenu = PopupMenu(popupContext(overflow = true), anchorView, Gravity.END)
         popupMenu.inflate(R.menu.adb_root_options_menu)
 
         anchorView.isActivated = true
         popupMenu.setOnDismissListener {
-            MiuixPopupDimOverlay.hide()
+            if (menuLifecycle.currentState != Lifecycle.State.DESTROYED) MiuixPopupDimOverlay.hide()
             anchorView.isActivated = false
         }
-        MiuixPopupDimOverlay.show(requireActivity())
+        if (!materialUi) MiuixPopupDimOverlay.show(requireActivity())
 
-        when (viewModel.adbRootMode) {
-            ManagementViewModel.ADB_ROOT_ONCE -> popupMenu.menu.findItem(R.id.adb_root_once)?.isChecked = true
-            ManagementViewModel.ADB_ROOT_ALWAYS -> popupMenu.menu.findItem(R.id.adb_root_always)?.isChecked = true
-            else -> popupMenu.menu.findItem(R.id.adb_root_off)?.isChecked = true
+        val confirmed = viewModel.isAdbRootEnabled
+        val state = viewModel.adbRootState.value
+        val selected = if (state?.waitingForAdb == true) state.savedEnabled else confirmed
+        popupMenu.menu.findItem(R.id.adb_root_zn_injection)?.isChecked = viewModel.isAdbRootZnInjectionEnabled
+        popupMenu.menu.findItem(R.id.adb_root_always)?.isChecked = selected == true
+        popupMenu.menu.findItem(R.id.adb_root_off)?.isChecked = selected == false
+        if (state?.waitingForAdb == true) {
+            val selectedItem = if (selected == true) R.id.adb_root_always else R.id.adb_root_off
+            popupMenu.menu.findItem(selectedItem)?.title = getString(
+                R.string.adb_root_waiting,
+                getString(if (selected == true) R.string.adb_root_always else R.string.adb_root_off),
+            )
         }
 
-        val highlightColor = requireContext().theme.resolveColor(R.attr.colorPrimary)
+        val highlightColor = if (materialUi) {
+            requireContext().theme.resolveColor(R.attr.colorPrimary)
+        } else {
+            MiuixTonalColors.primaryForTheme(requireContext())
+        }
         val menu = popupMenu.menu
-        for (i in 0 until menu.size()) {
-            val item = menu.getItem(i)
+        val busy = viewModel.isAdbRootBusy
+        for (i in 0 until menu.size) {
+            val item = menu[i]
+            item.isEnabled = !busy
             if (item.isChecked) {
                 val title = item.title?.toString() ?: continue
                 val spannableTitle = SpannableString(title)
@@ -484,45 +707,42 @@ class ManagementFragment : AppFragment() {
         }
 
         popupMenu.setOnMenuItemClickListener { item ->
-            val mode = when (item.itemId) {
-                R.id.adb_root_once -> ManagementViewModel.ADB_ROOT_ONCE
-                R.id.adb_root_always -> ManagementViewModel.ADB_ROOT_ALWAYS
-                R.id.adb_root_off -> ManagementViewModel.ADB_ROOT_OFF
+            if (!menuLifecycle.canHandleMenu(anchorView)) return@setOnMenuItemClickListener false
+            when (item.itemId) {
+                R.id.adb_root_zn_injection -> viewModel.toggleAdbRootZnInjection()
+                R.id.adb_root_always -> viewModel.setAdbRootEnabled(true)
+                R.id.adb_root_off -> viewModel.setAdbRootEnabled(false)
                 else -> return@setOnMenuItemClickListener false
-            }
-            val context = requireContext()
-            viewModel.setAdbRootMode(mode) { success ->
-                Toast.makeText(
-                    context,
-                    if (success) R.string.toast_restart_device else R.string.toast_adb_root_failed,
-                    Toast.LENGTH_SHORT,
-                ).show()
             }
             true
         }
-        popupMenu.applyMiuixPopupStyle()
+        popupMenu.showForUi(anchorView) { anchorView.isActivated = false }
     }
 
     private fun showBatchOptionsMenu(anchorView: View) {
-        val contextWrapper = ContextThemeWrapper(requireContext(), R.style.Theme_Sui_PopupMenu_OverflowRightOffset)
-        val popupMenu = PopupMenu(contextWrapper, anchorView, Gravity.END)
+        val menuLifecycle = viewLifecycleOwner.lifecycle
+        val popupMenu = PopupMenu(popupContext(overflow = true), anchorView, Gravity.END)
         popupMenu.inflate(R.menu.batch_options_menu)
 
         anchorView.isActivated = true
         popupMenu.setOnDismissListener {
-            MiuixPopupDimOverlay.hide()
+            if (menuLifecycle.currentState != Lifecycle.State.DESTROYED) MiuixPopupDimOverlay.hide()
             anchorView.isActivated = false
         }
-        MiuixPopupDimOverlay.show(requireActivity())
+        if (!materialUi) MiuixPopupDimOverlay.show(requireActivity())
 
         val currentDefaultMode = viewModel.appList.value?.data?.firstOrNull()?.defaultFlags
             ?.and(SuiConfig.MASK_PERMISSION) ?: 0
 
-        val highlightColor = requireContext().theme.resolveColor(R.attr.colorPrimary)
+        val highlightColor = if (materialUi) {
+            requireContext().theme.resolveColor(R.attr.colorPrimary)
+        } else {
+            MiuixTonalColors.primaryForTheme(requireContext())
+        }
 
         val menu = popupMenu.menu
-        for (i in 0 until menu.size()) {
-            val item = menu.getItem(i)
+        for (i in 0 until menu.size) {
+            val item = menu[i]
 
             val isSelected = when (item.itemId) {
                 R.id.batch_allow -> currentDefaultMode == SuiConfig.FLAG_ALLOWED
@@ -552,6 +772,7 @@ class ManagementFragment : AppFragment() {
             }
         }
         popupMenu.setOnMenuItemClickListener { item ->
+            if (!menuLifecycle.canHandleMenu(anchorView)) return@setOnMenuItemClickListener false
             val targetMode = when (item.itemId) {
                 R.id.batch_allow -> SuiConfig.FLAG_ALLOWED
                 R.id.batch_allow_shell -> SuiConfig.FLAG_ALLOWED_SHELL
@@ -566,11 +787,16 @@ class ManagementFragment : AppFragment() {
             }
             true
         }
-        popupMenu.applyMiuixPopupStyle()
+        popupMenu.showForUi(anchorView) { anchorView.isActivated = false }
     }
     private fun performBatchUpdate(targetMode: Int) {
         if (adapter.itemCount == 0) {
-            binding.pullToRefreshIndicator.state = MiuixPullToRefreshView.RefreshState.REFRESHING
+            if (materialUi) {
+                setMaterialLoadingCentered(true)
+                binding.materialLoadingIndicator.isVisible = true
+            } else {
+                binding.pullToRefreshIndicator.state = MiuixPullToRefreshView.RefreshState.REFRESHING
+            }
         }
         viewModel.batchUpdate(targetMode, requireContext())
     }
@@ -633,7 +859,49 @@ class ManagementFragment : AppFragment() {
             append(spannableContributors)
         }
 
-        val contentView = layoutInflater.inflate(R.layout.miuix_about_bottom_sheet, null)
+        if (materialUi) {
+            val dialog = MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Sui")
+                .setMessage(message)
+                .setPositiveButton(R.string.about_button_ok, null)
+                .create()
+            // Window animations are resolved by the system using the host package.
+            // In Settings, Sui's private style IDs do not belong to that package.
+            dialog.window?.setWindowAnimations(0)
+            val decor = dialog.window?.decorView
+            decor?.apply {
+                alpha = 0f
+                scaleX = 0.94f
+                scaleY = 0.94f
+            }
+            dialog.show()
+            decor?.animate()
+                ?.alpha(1f)
+                ?.scaleX(1f)
+                ?.scaleY(1f)
+                ?.setDuration(220L)
+                ?.setInterpolator(DecelerateInterpolator())
+                ?.start()
+
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE)?.setOnClickListener {
+                if (decor == null) {
+                    dialog.dismiss()
+                } else {
+                    decor.animate().cancel()
+                    decor.animate()
+                        .alpha(0f)
+                        .scaleX(0.98f)
+                        .scaleY(0.98f)
+                        .setDuration(160L)
+                        .withEndAction { dialog.dismiss() }
+                        .start()
+                }
+            }
+            dialog.findViewById<android.widget.TextView>(android.R.id.message)?.movementMethod = LinkMovementMethod.getInstance()
+            return
+        }
+
+        val contentView = layoutInflater.inflate(R.layout.miuix_about_bottom_sheet, binding.root, false)
 
         val root = contentView.findViewById<android.widget.LinearLayout>(R.id.miuix_bottom_sheet_root)
         val titleView = contentView.findViewById<android.widget.TextView>(R.id.text_title)
@@ -641,14 +909,18 @@ class ManagementFragment : AppFragment() {
         val buttonOk = contentView.findViewById<android.widget.TextView>(R.id.button_ok)
         val density = requireContext().resources.displayMetrics.density
 
-        val sheetColor = ContextCompat.getColor(requireContext(), R.color.miuix_bottom_sheet_bg_color)
+        val primaryColor = MiuixTonalColors.primaryForTheme(requireContext())
+        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val isMonetEnabled = viewModel.isMonetEnabled
+        val sheetColor = if (isMonetEnabled) {
+            val accent = requireContext().theme.resolveColor(androidx.appcompat.R.attr.colorAccent)
+            MiuixTonalColors.fromAccent(accent, isNight).surfaceContainerHigh
+        } else {
+            ContextCompat.getColor(requireContext(), R.color.miuix_bottom_sheet_bg_color)
+        }
         val baseRadiusPx = MiuixSquircleUtils.getBottomCornerRadius(requireContext())
         val dynamicRadiusPx = baseRadiusPx + 12f * density
         root?.background = MiuixSmoothCardDrawable(dynamicRadiusPx, sheetColor, topCornersOnly = false)
-
-        val primaryColor = requireContext().theme.resolveColor(R.attr.colorPrimary)
-        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val isMonetEnabled = viewModel.isMonetEnabled
 
         val btnColor = if (isMonetEnabled) {
             if (isNight) {
@@ -685,7 +957,7 @@ class ManagementFragment : AppFragment() {
             }
         }
 
-        titleView?.text = "Sui"
+        titleView?.setText(R.string.about_title)
         textView?.text = message
         textView?.movementMethod = LinkMovementMethod.getInstance()
 
@@ -698,6 +970,14 @@ class ManagementFragment : AppFragment() {
     }
 
     override fun onDestroyView() {
+        if (materialUi) {
+            binding.list.removeOnItemTouchListener(materialPullToRefresh)
+            materialPullToRefresh.finishRefresh()
+        }
+        overflowPopupMenu?.dismiss()
+        overflowPopupMenu = null
+        materialOverflowPopup?.dismiss()
+        materialOverflowPopup = null
         super.onDestroyView()
         MiuixPopupDimOverlay.cleanUp()
         _binding = null
@@ -706,15 +986,21 @@ class ManagementFragment : AppFragment() {
     private fun onLoading() {
         if (adapter.itemCount == 0) {
             binding.list.isGone = true
-            binding.pullToRefreshIndicator.apply {
-                state = MiuixPullToRefreshView.RefreshState.REFRESHING
-                pullProgress = 1f
+            if (materialUi) {
+                setMaterialLoadingCentered(true)
+                binding.materialLoadingIndicator.isVisible = true
+            }
+            if (!materialUi) {
+                binding.pullToRefreshIndicator.apply {
+                    state = MiuixPullToRefreshView.RefreshState.REFRESHING
+                    pullProgress = 1f
 
-                post {
-                    val targetOffset = (parent as? View)?.height?.toFloat() ?: (resources.displayMetrics.heightPixels.toFloat() * 0.8f)
-                    thresholdOffset = targetOffset
-                    dragOffset = targetOffset
-                    invalidate()
+                    post {
+                        val targetOffset = (parent as? View)?.height?.toFloat() ?: (resources.displayMetrics.heightPixels.toFloat() * 0.8f)
+                        thresholdOffset = targetOffset
+                        dragOffset = targetOffset
+                        invalidate()
+                    }
                 }
             }
         }
@@ -722,14 +1008,22 @@ class ManagementFragment : AppFragment() {
 
     private fun onError(e: Throwable?) {
         binding.list.isVisible = true
-        bounceEdgeEffectFactory.finishRefresh()
-        binding.pullToRefreshIndicator.state = MiuixPullToRefreshView.RefreshState.IDLE
+        if (materialUi) materialPullToRefresh.finishRefresh()
+        binding.materialLoadingIndicator.isGone = true
+        if (!materialUi) {
+            bounceEdgeEffectFactory.finishRefresh()
+            binding.pullToRefreshIndicator.state = MiuixPullToRefreshView.RefreshState.IDLE
+        }
     }
 
     private fun onSuccess(data: Resource<List<AppInfo>?>) {
         binding.list.isVisible = true
-        bounceEdgeEffectFactory.finishRefresh()
-        binding.pullToRefreshIndicator.state = MiuixPullToRefreshView.RefreshState.IDLE
+        if (materialUi) materialPullToRefresh.finishRefresh()
+        binding.materialLoadingIndicator.isGone = true
+        if (!materialUi) {
+            bounceEdgeEffectFactory.finishRefresh()
+            binding.pullToRefreshIndicator.state = MiuixPullToRefreshView.RefreshState.IDLE
+        }
 
         data.data?.let {
             adapter.updateData(it)

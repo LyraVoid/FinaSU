@@ -17,7 +17,7 @@
   ~
   ~ Copyright (c) 2026 Sui Contributors
   -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
   <string name="permission_warning_template"><![CDATA[<b>%1$s</b> に「%2$s」を許可しますか？]]></string>
   <string name="permission_description">デバイスへの完全なアクセス権</string>
   <string name="grant_dialog_button_allow_always">常に許可 (root)</string>
@@ -39,21 +39,29 @@
   <string name="action_batch_unconfigured">デフォルト値を変更</string>
   <string name="action_filter_shizuku_apps">Shizuku アプリのみ表示</string>
    <string name="action_monet">Monet ダナミックカラー</string>
+    <string name="action_ui_style">UI スタイル</string>
     <string name="action_legacy_shizuku_binder_compat">旧式 Shizuku 互換</string>
     <string name="action_ksu_no_escape">Shell の昇格を禁止 (KSU)</string>
     <string name="toast_ksu_no_escape_failed">KSU 昇格保護の設定に失敗しました</string>
     <string name="action_adb_root">ADB Root</string>
+    <string name="adb_root_zn_injection">ZN インジェクション</string>
     <string name="adb_root_off">無効</string>
-    <string name="adb_root_once">次回起動時のみ有効</string>
     <string name="adb_root_always">常に有効</string>
     <string name="toast_restart_device">端末の再起動後に有効になりますにゃ</string>
-    <string name="toast_adb_root_failed">ADB Root 設定を更新できませんでした</string>
+    <string name="toast_adb_root_saved">保存しましたにゃ</string>
+    <string name="toast_adb_root_unconfirmed">保存しましたが、反映は未確認ですにゃ</string>
+    <string name="toast_adb_root_applied">適用されましたにゃ</string>
+    <string name="toast_adb_root_waiting">保存しました。システムの ADB が有効になるまで待機しますにゃ</string>
+    <string name="adb_root_waiting">%1$s（システムの ADB を待機中）</string>
+    <string name="toast_adb_root_not_applied">有効にできませんでしたにゃ</string>
+    <string name="toast_adb_root_off_not_applied">無効にできませんでしたにゃ</string>
+    <string name="toast_adb_root_failed">設定を更新できませんでしたにゃ</string>
   <string name="about_version">v%1$s</string>
   <string name="about_license_part1">このプロジェクトは GPLv3 に基づいています</string>
   <string name="about_license_part2">GitHub</string>
-  <string name="about_license_part3">オープンソース\nCopyright (c) 2021-2026 Sui Contributors</string>
+  <string name="about_license_part3" tools:ignore="TypographyOther,TypographyDashes">オープンソース\nCopyright (c) 2021-2026 Sui Contributors</string>
   <string name="about_contributors">貢献者: %1$s</string>
-  <string name="toast_request_shortcut">作成しようとしています...</string>
+  <string name="toast_request_shortcut" tools:ignore="TypographyEllipsis">作成しようとしています...</string>
    <string name="toast_request_shortcut_failed">作成に失敗しました: %1$s</string>
    <string name="toast_legacy_shizuku_binder_compat_failed">互換モードの更新に失敗しました</string>
 </resources>

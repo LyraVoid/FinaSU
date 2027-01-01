@@ -11,7 +11,7 @@ public abstract class IIntentSenderAdaptor extends IIntentSender.Stub {
     public abstract void send(Intent intent);
 
     @Override
-    public int send(
+    public void send(
             int code,
             Intent intent,
             String resolvedType,
@@ -19,7 +19,6 @@ public abstract class IIntentSenderAdaptor extends IIntentSender.Stub {
             String requiredPermission,
             Bundle options) {
         send(intent);
-        return 0;
     }
 
     @Override

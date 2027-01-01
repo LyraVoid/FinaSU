@@ -19,6 +19,7 @@
 package rikka.sui.management
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import androidx.core.content.edit
@@ -35,18 +36,29 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.sui.model.AppInfo
 import rikka.sui.util.AppInfoComparator
-import rikka.sui.util.AppLabelCache
 import rikka.sui.util.BridgeServiceClient
+import rikka.sui.util.Log
+import rikka.sui.util.UiDebugMode
+import rikka.sui.util.UiStyleSettings
 
 class ManagementViewModel : ViewModel() {
 
-    private val uiDebugMode = false
+    private val uiDebugMode = UiDebugMode.ENABLED
+    val isUiDebugMode get() = uiDebugMode
+    private val previewPrefs = "sui_debug_preview"
+    private var previewSettings: SharedPreferences? = null
     private val fullList = ArrayList<AppInfo>()
     var showOnlyShizukuApps = false
     var isMonetEnabled = false
     var isLegacyShizukuBinderCompatEnabled = false
     var isKsuNoEscapeEnabled = false
-    var adbRootMode = ADB_ROOT_OFF
+    val adbRootState get() = AdbRootController.state
+    val isAdbRootEnabled: Boolean?
+        get() = adbRootState.value?.confirmedEnabled
+    val isAdbRootZnInjectionEnabled: Boolean
+        get() = adbRootState.value?.znInjectionEnabled ?: false
+    val isAdbRootBusy: Boolean
+        get() = adbRootState.value?.busy == true
     private var hasLoadedGlobalSettings = false
     val appList = MutableLiveData<Resource<List<AppInfo>?>?>(null)
     private var currentQuery: String? = null
@@ -54,11 +66,12 @@ class ManagementViewModel : ViewModel() {
 
     private fun buildDisplayList(): List<AppInfo> {
         var tempSequence = fullList.asSequence()
-        if (!currentQuery.isNullOrBlank()) {
+        val query = currentQuery
+        if (!query.isNullOrBlank()) {
             tempSequence = tempSequence.filter { appInfo ->
                 val appName = appInfo.label ?: ""
                 val packageName = appInfo.packageInfo.packageName
-                appName.contains(currentQuery!!, ignoreCase = true) || packageName.contains(currentQuery!!, ignoreCase = true)
+                appName.contains(query, ignoreCase = true) || packageName.contains(query, ignoreCase = true)
             }
         }
         return tempSequence.sortedWith(AppInfoComparator()).toList()
@@ -80,14 +93,19 @@ class ManagementViewModel : ViewModel() {
             return
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val currentFlags = BridgeServiceClient.getGlobalSettings()
-            val newFlags = if (enable) {
-                currentFlags or BridgeServiceClient.FLAG_SHOW_ONLY_SHIZUKU_APPS
-            } else {
-                currentFlags and BridgeServiceClient.FLAG_SHOW_ONLY_SHIZUKU_APPS.inv()
+        if (uiDebugMode) {
+            showOnlyShizukuApps = enable
+            context.getSharedPreferences(previewPrefs, Context.MODE_PRIVATE).edit {
+                putBoolean("show_only_shizuku", enable)
             }
-            val success = BridgeServiceClient.setGlobalSettings(newFlags)
+            displayList()
+            onResult(true)
+            return
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val mask = BridgeServiceClient.FLAG_SHOW_ONLY_SHIZUKU_APPS
+            val success = BridgeServiceClient.updateGlobalSettings(mask, if (enable) mask else 0)
 
             withContext(Dispatchers.Main) {
                 if (success) {
@@ -102,21 +120,35 @@ class ManagementViewModel : ViewModel() {
     fun toggleMonetSetting(context: Context, onResult: (Boolean) -> Unit) {
         val newState = !isMonetEnabled
 
+        if (uiDebugMode) {
+            isMonetEnabled = newState
+            UiStyleSettings.setMonetEnabled(context, newState)
+            onResult(true)
+            return
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
-            val currentFlags = BridgeServiceClient.getGlobalSettings()
-            val newFlags = if (!newState) {
-                currentFlags or BridgeServiceClient.FLAG_MONET_DISABLED
-            } else {
-                currentFlags and BridgeServiceClient.FLAG_MONET_DISABLED.inv()
-            }
-            val success = BridgeServiceClient.setGlobalSettings(newFlags)
+            val mask = BridgeServiceClient.FLAG_MONET_DISABLED
+            val success = BridgeServiceClient.updateGlobalSettings(mask, if (newState) 0 else mask)
 
             withContext(Dispatchers.Main) {
                 if (success) {
                     isMonetEnabled = newState
-                    val prefs = context.getSharedPreferences("sui_settings", Context.MODE_PRIVATE)
-                    prefs.edit { putBoolean("monet_enabled", newState) }
+                    UiStyleSettings.setMonetEnabled(context, newState)
                 }
+                onResult(success)
+            }
+        }
+    }
+
+    fun saveUiAppearance(context: Context, style: String, materialDynamicColor: Boolean, onResult: (Boolean) -> Unit) {
+        if (uiDebugMode) {
+            onResult(true)
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val success = UiStyleSettings.updateServer(style, materialDynamicColor)
+            withContext(Dispatchers.Main) {
                 onResult(success)
             }
         }
@@ -124,15 +156,16 @@ class ManagementViewModel : ViewModel() {
 
     fun toggleLegacyShizukuBinderCompat(onResult: (Boolean) -> Unit) {
         val newState = !isLegacyShizukuBinderCompatEnabled
+        if (uiDebugMode) {
+            isLegacyShizukuBinderCompatEnabled = newState
+            previewSettings?.edit { putBoolean("legacy_compat", newState) }
+            onResult(true)
+            return
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val currentFlags = BridgeServiceClient.getGlobalSettings()
-            val newFlags = if (newState) {
-                currentFlags or BridgeServiceClient.FLAG_LEGACY_SHIZUKU_BINDER_COMPAT
-            } else {
-                currentFlags and BridgeServiceClient.FLAG_LEGACY_SHIZUKU_BINDER_COMPAT.inv()
-            }
-            val success = BridgeServiceClient.setGlobalSettings(newFlags)
+            val mask = BridgeServiceClient.FLAG_LEGACY_SHIZUKU_BINDER_COMPAT
+            val success = BridgeServiceClient.updateGlobalSettings(mask, if (newState) mask else 0)
 
             withContext(Dispatchers.Main) {
                 if (success) {
@@ -145,15 +178,16 @@ class ManagementViewModel : ViewModel() {
 
     fun toggleKsuNoEscape(onResult: (Boolean) -> Unit) {
         val newState = !isKsuNoEscapeEnabled
+        if (uiDebugMode) {
+            isKsuNoEscapeEnabled = newState
+            previewSettings?.edit { putBoolean("ksu_no_escape", newState) }
+            onResult(true)
+            return
+        }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val currentFlags = BridgeServiceClient.getGlobalSettings()
-            val newFlags = if (newState) {
-                currentFlags or BridgeServiceClient.FLAG_KSU_NO_ESCAPE
-            } else {
-                currentFlags and BridgeServiceClient.FLAG_KSU_NO_ESCAPE.inv()
-            }
-            val success = BridgeServiceClient.setGlobalSettings(newFlags)
+            val mask = BridgeServiceClient.FLAG_KSU_NO_ESCAPE
+            val success = BridgeServiceClient.updateGlobalSettings(mask, if (newState) mask else 0)
 
             withContext(Dispatchers.Main) {
                 if (success) {
@@ -164,31 +198,41 @@ class ManagementViewModel : ViewModel() {
         }
     }
 
-    fun setAdbRootMode(mode: Int, onResult: (Boolean) -> Unit) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val currentFlags = BridgeServiceClient.getGlobalSettings()
-            var newFlags = currentFlags and
-                (BridgeServiceClient.FLAG_ADB_ROOT_ONCE or BridgeServiceClient.FLAG_ADB_ROOT_ALWAYS).inv()
-            newFlags = when (mode) {
-                ADB_ROOT_ONCE -> newFlags or BridgeServiceClient.FLAG_ADB_ROOT_ONCE
-                ADB_ROOT_ALWAYS -> newFlags or BridgeServiceClient.FLAG_ADB_ROOT_ALWAYS
-                else -> newFlags
+    fun setAdbRootEnabled(enabled: Boolean) {
+        if (uiDebugMode) {
+            previewSettings?.edit {
+                putInt("adb_root_mode", if (enabled) PREVIEW_ADB_ROOT_ALWAYS else 0)
             }
-            val success = BridgeServiceClient.setGlobalSettings(newFlags)
-
-            withContext(Dispatchers.Main) {
-                if (success) {
-                    adbRootMode = mode
-                }
-                onResult(success)
-            }
+            AdbRootController.setPreviewState(enabled, isAdbRootZnInjectionEnabled)
+            return
         }
+        AdbRootController.setEnabled(enabled)
+    }
+
+    fun toggleAdbRootZnInjection() {
+        val newState = !isAdbRootZnInjectionEnabled
+        if (uiDebugMode) {
+            previewSettings?.edit { putBoolean("adb_root_zn_injection", newState) }
+            AdbRootController.setPreviewState(isAdbRootEnabled == true, newState)
+            return
+        }
+        AdbRootController.setZnInjection(newState)
+    }
+
+    fun consumeAdbRootFeedback(seq: Long) {
+        AdbRootController.consumeFeedback(seq)
     }
 
     fun batchUpdate(targetMode: Int, context: Context) {
         viewModelScope.launch(Dispatchers.IO) {
             if (uiDebugMode) {
-                fullList.forEach { it.defaultFlags = targetMode }
+                previewSettings?.edit { putInt("default_mode", targetMode) }
+                fullList.forEach {
+                    it.defaultFlags = targetMode
+                    if (it.flags and rikka.sui.server.SuiConfig.MASK_PERMISSION == 0) {
+                        it.effectiveFlags = targetMode
+                    }
+                }
                 displayList()
                 return@launch
             }
@@ -196,7 +240,7 @@ class ManagementViewModel : ViewModel() {
             try {
                 BridgeServiceClient.batchUpdateUnconfigured(targetMode)
             } catch (e: Throwable) {
-                android.util.Log.e("SuiViewModel", "update failed", e)
+                Log.e("SuiViewModel", "update failed", e)
                 appList.postValue(Resource.error(e, null))
                 return@launch
             }
@@ -209,6 +253,16 @@ class ManagementViewModel : ViewModel() {
         appList.postValue(Resource.loading(null))
 
         if (uiDebugMode) {
+            val prefs = context.getSharedPreferences(previewPrefs, Context.MODE_PRIVATE)
+            previewSettings = prefs
+            showOnlyShizukuApps = prefs.getBoolean("show_only_shizuku", showOnlyShizukuApps)
+            isMonetEnabled = UiStyleSettings.isMonetEnabled(context)
+            isLegacyShizukuBinderCompatEnabled = prefs.getBoolean("legacy_compat", false)
+            isKsuNoEscapeEnabled = prefs.getBoolean("ksu_no_escape", false)
+            AdbRootController.setPreviewState(
+                prefs.getInt("adb_root_mode", 0) == PREVIEW_ADB_ROOT_ALWAYS,
+                prefs.getBoolean("adb_root_zn_injection", false),
+            )
             reloadJob = viewModelScope.launch(Dispatchers.IO) {
                 val fakeData = createFakeAppList()
                 fullList.clear()
@@ -221,19 +275,29 @@ class ManagementViewModel : ViewModel() {
         reloadJob = viewModelScope.launch(Dispatchers.IO) {
             val pm = context.packageManager
             try {
-                if (!hasLoadedGlobalSettings) {
-                    val flags = BridgeServiceClient.getGlobalSettings()
-                    showOnlyShizukuApps = (flags and BridgeServiceClient.FLAG_SHOW_ONLY_SHIZUKU_APPS) != 0
-                    isMonetEnabled = (flags and BridgeServiceClient.FLAG_MONET_DISABLED) == 0
-                    isLegacyShizukuBinderCompatEnabled =
-                        (flags and BridgeServiceClient.FLAG_LEGACY_SHIZUKU_BINDER_COMPAT) != 0
-                    isKsuNoEscapeEnabled = (flags and BridgeServiceClient.FLAG_KSU_NO_ESCAPE) != 0
-                    adbRootMode = when {
-                        (flags and BridgeServiceClient.FLAG_ADB_ROOT_ALWAYS) != 0 -> ADB_ROOT_ALWAYS
-                        (flags and BridgeServiceClient.FLAG_ADB_ROOT_ONCE) != 0 -> ADB_ROOT_ONCE
-                        else -> ADB_ROOT_OFF
+                val settingsGeneration = withContext(Dispatchers.Main.immediate) {
+                    AdbRootController.beginSettingsRefresh()
+                }
+                if (!hasLoadedGlobalSettings || settingsGeneration != null) {
+                    val flags = BridgeServiceClient.getGlobalSettingsOrNull()
+                    if (flags != null && !hasLoadedGlobalSettings) {
+                        showOnlyShizukuApps = (flags and BridgeServiceClient.FLAG_SHOW_ONLY_SHIZUKU_APPS) != 0
+                        isMonetEnabled = (flags and BridgeServiceClient.FLAG_MONET_DISABLED) == 0
+                        isLegacyShizukuBinderCompatEnabled =
+                            (flags and BridgeServiceClient.FLAG_LEGACY_SHIZUKU_BINDER_COMPAT) != 0
+                        isKsuNoEscapeEnabled = (flags and BridgeServiceClient.FLAG_KSU_NO_ESCAPE) != 0
+                        hasLoadedGlobalSettings = true
                     }
-                    hasLoadedGlobalSettings = true
+                    if (settingsGeneration != null) {
+                        val confirmed = if (flags == null) {
+                            BridgeServiceClient.ADB_ROOT_CONFIRMED_UNKNOWN
+                        } else {
+                            BridgeServiceClient.getAdbRootConfirmedEnabled()
+                        }
+                        withContext(Dispatchers.Main.immediate) {
+                            AdbRootController.onSettingsLoaded(settingsGeneration, flags, confirmed)
+                        }
+                    }
                 }
 
                 val result = BridgeServiceClient.getApplications(-1, showOnlyShizukuApps)
@@ -243,7 +307,13 @@ class ManagementViewModel : ViewModel() {
                         result.mapNotNull { app ->
                             val applicationInfo = app?.packageInfo?.applicationInfo ?: return@mapNotNull null
                             async(labelDispatcher) {
-                                app.label = AppLabelCache.loadLabel(pm, applicationInfo)
+                                app.label = try {
+                                    applicationInfo.loadLabel(pm)
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: RuntimeException) {
+                                    applicationInfo.packageName
+                                }
                             }
                         }.awaitAll()
                     }
@@ -255,8 +325,8 @@ class ManagementViewModel : ViewModel() {
                 displayList()
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Throwable) {
-                android.util.Log.e("SuiViewModel", "THE SMOKING GUN! The final error is:", e)
+            } catch (e: Exception) {
+                Log.e("SuiViewModel", "Failed to load application list", e)
                 appList.postValue(Resource.error(e, null))
             }
         }
@@ -295,14 +365,14 @@ class ManagementViewModel : ViewModel() {
                 label = name
                 flags = 0
                 effectiveFlags = 0
-                defaultFlags = 0
+                defaultFlags = previewSettings?.getInt("default_mode", 0) ?: 0
+                effectiveFlags = defaultFlags
             }
         }
     }
 
     companion object {
-        const val ADB_ROOT_OFF = 0
-        const val ADB_ROOT_ONCE = 1
-        const val ADB_ROOT_ALWAYS = 2
+        // Preserve the preview preference value; the removed next-boot mode was 1.
+        private const val PREVIEW_ADB_ROOT_ALWAYS = 2
     }
 }

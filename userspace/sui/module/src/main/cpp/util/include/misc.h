@@ -20,8 +20,12 @@
 #ifndef _MISC_H
 #define _MISC_H
 
+#include <functional>
 #include <string>
 #include <sys/types.h>
+
+std::string read_small_file(const std::string& path, size_t limit = 4096);
+std::string read_proc_start_time(pid_t pid);
 
 int mkdirs(const char* pathname, mode_t mode);
 int ensure_dir(const char* path, mode_t mode);
@@ -31,7 +35,7 @@ ssize_t read_eintr(int fd, void* out, size_t len);
 int read_full(int fd, void* buf, size_t count);
 int write_full(int fd, const void* buf, size_t count);
 
-using foreach_proc_function = bool(pid_t);
-void foreach_proc(foreach_proc_function* func);
+// Return false when /proc cannot be scanned, including readdir errors.
+bool foreach_proc(const std::function<bool(pid_t)>& func);
 
 #endif  // _MISC_H

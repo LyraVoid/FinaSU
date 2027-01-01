@@ -42,19 +42,25 @@ public class SuiConfigManager extends ConfigManager {
     private static final int FLAG_MONET_DISABLED = 1 << 1;
     public static final int FLAG_LEGACY_SHIZUKU_BINDER_COMPAT = 1 << 2;
     private static final int FLAG_KSU_NO_ESCAPE = 1 << 3;
-    private static final int FLAG_ADB_ROOT_ONCE = 1 << 4;
+    private static final int FLAG_RETIRED_ADB_ROOT_MODE = 1 << 4; // Ignore the old one-boot setting.
     private static final int FLAG_ADB_ROOT_ALWAYS = 1 << 5;
-    private static final File KSU_NO_ESCAPE_MARKER = new File("/data/adb/sui/ksu_no_escape");
-    private static final File ADB_ROOT_ONCE_MARKER = new File("/data/adb/sui/enable_adb_root_once");
-    private static final File ADB_ROOT_ALWAYS_MARKER = new File("/data/adb/sui/enable_adb_root");
-    private static final String LEGACY_SHELL_DIR = "/data/local/tmp/sui_shell";
-    private static final String SHELL_BASE_DIR = "/data/local/tmp";
-    private static final String SHELL_DIR_MARKER = "/data/adb/sui/shell_dir_name";
+    private static final int FLAG_ADB_ROOT_ZN_INJECTION = 1 << 8;
+    public static final int MASK_UI_APPEARANCE = (1 << 6) | (1 << 7);
+    private static final File SETTINGS_CONFIG = new File(ServerConstants.SETTINGS_CONF);
+    private static final File LEGACY_KSU_NO_ESCAPE_MARKER = new File(ServerConstants.DATA_DIR, "ksu_no_escape");
+    private static final File ADB_ROOT_APPLY_STATUS = new File(ServerConstants.ADB_ROOT_APPLY_STATUS);
+    private static final File LEGACY_SHORTCUT_TOKEN = new File(ServerConstants.DATA_DIR, "shortcut_token");
+    private static final File LEGACY_ADB_ROOT_ENABLED = new File(ServerConstants.DATA_DIR, "enable_adb_root");
+    private static final File LEGACY_ADB_ROOT_INJECTION =
+            new File(ServerConstants.DATA_DIR, "enable_adb_root_injection");
+    private static final File LEGACY_ADB_ROOT_OFF_REQUEST = new File(ServerConstants.DATA_DIR, "adb_root_off_request");
+    private static final File BOOT_ID = new File("/proc/sys/kernel/random/boot_id");
     private static final String SHELL_CONFIG_FILENAME = "sui_uids.txt";
-    private static final String SHELL_DIR_PREFIX = "sui_shell_";
+    private static final String SHORTCUT_TOKEN_KEY = "shortcut_token";
     private static final long SHELL_SYNC_DEBOUNCE_MS = 200;
     private static final long SHELL_SYNC_WAIT_TIMEOUT_MS = 5000;
     private static final String SHELL_TRANSITION_PREFIX = "#transition:";
+    private static final String SHELL_COUNT_PREFIX = "#count:";
     private static final HandlerThread SHELL_SYNC_THREAD = new HandlerThread("sui-shell-sync");
     private static final Handler SHELL_SYNC_HANDLER;
     private static final AtomicLong SHELL_TRANSITION_COUNTER =
@@ -65,37 +71,6 @@ public class SuiConfigManager extends ConfigManager {
     static {
         SHELL_SYNC_THREAD.start();
         SHELL_SYNC_HANDLER = new Handler(SHELL_SYNC_THREAD.getLooper());
-    }
-
-    private static boolean isValidShellDirName(String name) {
-        if ("sui_shell".equals(name)) {
-            return true;
-        }
-        if (!name.startsWith(SHELL_DIR_PREFIX)) {
-            return false;
-        }
-        for (int i = 0; i < name.length(); i++) {
-            char c = name.charAt(i);
-            boolean ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || c == '_' || c == '-';
-            if (!ok) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static File resolveShellDirFromMarkerValue(String value) {
-        if (value.startsWith(SHELL_BASE_DIR + "/")) {
-            String name = value.substring(SHELL_BASE_DIR.length() + 1);
-            if (isValidShellDirName(name)) {
-                return new File(value);
-            }
-            return null;
-        }
-        if (isValidShellDirName(value)) {
-            return new File(SHELL_BASE_DIR, value);
-        }
-        return null;
     }
 
     private static SuiConfigManager instance;
@@ -161,61 +136,27 @@ public class SuiConfigManager extends ConfigManager {
             rebuildPackageIndexLocked();
         }
         if (SuiService.isShellMode()) {
-            reloadShellConfigFromFile(0);
             if (shellConfigObserver == null) {
                 shellConfigObserver = createShellConfigObserver();
                 shellConfigObserver.startWatching();
             }
+            reloadShellConfigFromFile(0);
         } else {
-            long lastTransitionId = readShellTransitionId();
-            long current;
-            do {
-                current = SHELL_TRANSITION_COUNTER.get();
-                if (current >= lastTransitionId) {
-                    break;
+            Settings initial = readSettings();
+            if (SuiService.isKsuNoEscapeUnsupported() && initial.ksuNoEscape) {
+                LOGGER.w("KernelSU no-escape is unsupported; disabling the option");
+                try {
+                    setGlobalSettings(getGlobalSettings(initial) & ~FLAG_KSU_NO_ESCAPE, null, initial);
+                } catch (IllegalStateException e) {
+                    LOGGER.w(e, "Failed to disable unsupported KernelSU no-escape option");
                 }
-            } while (!SHELL_TRANSITION_COUNTER.compareAndSet(current, lastTransitionId));
+            }
             syncUidsToShellFile(nextShellTransitionId());
         }
     }
 
-    private long readShellTransitionId() {
-        try (BufferedReader br = new BufferedReader(new FileReader(getShellConfigFile()))) {
-            String line = br.readLine();
-            if (line != null && line.startsWith(SHELL_TRANSITION_PREFIX)) {
-                return Long.parseLong(line.substring(SHELL_TRANSITION_PREFIX.length()));
-            }
-        } catch (Throwable e) {
-            LOGGER.w(e, "Failed to read previous shell transition id");
-        }
-        return 0;
-    }
-
     private File getShellDir() {
-        String runtimePath = SuiService.isShellMode() ? SuiService.getFilesPath() : null;
-        if (runtimePath != null && !runtimePath.isEmpty()) {
-            return new File(runtimePath);
-        }
-
-        File marker = new File(SHELL_DIR_MARKER);
-        if (marker.exists() && marker.length() > 0) {
-            try (BufferedReader br = new BufferedReader(new FileReader(marker))) {
-                String line = br.readLine();
-                if (line != null) {
-                    String value = line.trim();
-                    if (!value.isEmpty()) {
-                        File resolved = resolveShellDirFromMarkerValue(value);
-                        if (resolved != null) {
-                            return resolved;
-                        }
-                        LOGGER.w("Invalid shell dir marker content: %s", value);
-                    }
-                }
-            } catch (Throwable e) {
-                LOGGER.w(e, "Failed to read shell dir marker, fallback to legacy path");
-            }
-        }
-        return new File(LEGACY_SHELL_DIR);
+        return new File(SuiService.isShellMode() ? SuiService.getFilesPath() : SuiService.getShellFilesPath());
     }
 
     private File getShellConfigFile() {
@@ -247,21 +188,24 @@ public class SuiConfigManager extends ConfigManager {
             java.io.File file = getShellConfigFile();
             if (!file.exists()) return ShellReloadResult.notApplied(expectedTransitionId);
 
-            long transitionId = 0;
+            long transitionId;
             java.util.List<SuiConfig.PackageEntry> packages = new java.util.ArrayList<>();
-            try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(file))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    if (line.startsWith(SHELL_TRANSITION_PREFIX)) {
-                        transitionId = Long.parseLong(line.substring(SHELL_TRANSITION_PREFIX.length()));
-                        continue;
-                    }
-                    String[] parts = line.split(":");
-                    if (parts.length == 2) {
-                        int uid = Integer.parseInt(parts[0]);
-                        int flags = Integer.parseInt(parts[1]);
-                        packages.add(new SuiConfig.PackageEntry(uid, flags));
-                    }
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                String line = br.readLine();
+                if (line == null || !line.startsWith(SHELL_TRANSITION_PREFIX)) {
+                    throw new IOException("Missing shell config transition");
+                }
+                transitionId = Long.parseLong(line.substring(SHELL_TRANSITION_PREFIX.length()));
+                if (transitionId <= 0) throw new IOException("Invalid shell config transition");
+                while ((line = br.readLine()) != null && !line.startsWith(SHELL_COUNT_PREFIX)) {
+                    int separator = line.indexOf(':');
+                    if (separator <= 0) throw new IOException("Invalid shell config entry");
+                    int uid = Integer.parseInt(line.substring(0, separator));
+                    int flags = Integer.parseInt(line.substring(separator + 1));
+                    packages.add(new SuiConfig.PackageEntry(uid, flags));
+                }
+                if (!(SHELL_COUNT_PREFIX + packages.size()).equals(line) || br.readLine() != null) {
+                    throw new IOException("Incomplete shell config");
                 }
             }
 
@@ -323,6 +267,7 @@ public class SuiConfigManager extends ConfigManager {
                 for (SuiConfig.PackageEntry entry : config.packages) {
                     sb.append(entry.uid).append(":").append(entry.flags).append("\n");
                 }
+                sb.append(SHELL_COUNT_PREFIX).append(config.packages.size()).append("\n");
             }
             java.io.File dir = getShellDir();
             if (!dir.exists()) dir.mkdirs();
@@ -330,13 +275,14 @@ public class SuiConfigManager extends ConfigManager {
             java.io.File tempFile = new java.io.File(dir, SHELL_CONFIG_FILENAME + ".tmp");
             try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile)) {
                 fos.write(sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                // The shell observer may open the snapshot as soon as rename publishes it.
+                android.system.Os.fchmod(fos.getFD(), 0644);
                 fos.getFD().sync();
             }
             if (!tempFile.renameTo(file)) {
                 LOGGER.w("Failed to atomically replace shell config file");
                 return false;
             }
-            android.system.Os.chmod(file.getAbsolutePath(), 0644);
             return true;
         } catch (Throwable e) {
             LOGGER.e(e, "sync uids to shell");
@@ -390,86 +336,276 @@ public class SuiConfigManager extends ConfigManager {
         };
     }
 
-    public int getGlobalSettings() {
-        synchronized (this) {
-            SuiConfig.PackageEntry entry = findLocked(UID_GLOBAL_SETTINGS);
-            int flags = entry != null ? entry.flags & ~FLAG_GLOBAL_SETTINGS_INITIALIZED : FLAG_MONET_DISABLED;
-            if (entry == null || (entry.flags & FLAG_GLOBAL_SETTINGS_INITIALIZED) == 0) {
-                flags |= FLAG_MONET_DISABLED;
+    private static boolean isValidRequestToken(String value) {
+        if (value == null || value.length() != 36) return false;
+        for (int i = 0; i < 36; i++) {
+            char c = value.charAt(i);
+            if (i == 8 || i == 13 || i == 18 || i == 23) {
+                if (c != '-') return false;
+            } else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+                return false;
             }
-            // The marker is authoritative for this boot-time native option. In
-            // particular, native removes it when the running KernelSU does not
-            // implement DISABLE_ESCAPE_TO_ROOT, which makes the UI automatically
-            // fall back to the disabled state without making sui_shell unavailable.
-            if (KSU_NO_ESCAPE_MARKER.exists()) {
-                flags |= FLAG_KSU_NO_ESCAPE;
-            } else {
-                flags &= ~FLAG_KSU_NO_ESCAPE;
-            }
-            flags &= ~(FLAG_ADB_ROOT_ONCE | FLAG_ADB_ROOT_ALWAYS);
-            if (ADB_ROOT_ALWAYS_MARKER.exists()) {
-                flags |= FLAG_ADB_ROOT_ALWAYS;
-            } else if (ADB_ROOT_ONCE_MARKER.exists()) {
-                flags |= FLAG_ADB_ROOT_ONCE;
-            }
-            return flags;
+        }
+        return true;
+    }
+
+    private static final class Settings {
+        final boolean adbRootEnabled;
+        final boolean adbRootZn;
+        final String adbRootRequest;
+        final boolean ksuNoEscape;
+
+        Settings() {
+            this(false, false, "", false);
+        }
+
+        Settings(boolean adbRootEnabled, boolean adbRootZn, String adbRootRequest, boolean ksuNoEscape) {
+            this.adbRootEnabled = adbRootEnabled;
+            this.adbRootZn = adbRootZn;
+            this.adbRootRequest = adbRootRequest;
+            this.ksuNoEscape = ksuNoEscape;
+        }
+
+        boolean sameAs(Settings other) {
+            return adbRootEnabled == other.adbRootEnabled
+                    && adbRootZn == other.adbRootZn
+                    && adbRootRequest.equals(other.adbRootRequest)
+                    && ksuNoEscape == other.ksuNoEscape;
         }
     }
 
-    public void setGlobalSettings(int flags) {
-        boolean enableKsuNoEscape = (flags & FLAG_KSU_NO_ESCAPE) != 0;
-        try {
-            if (enableKsuNoEscape) {
-                File parent = KSU_NO_ESCAPE_MARKER.getParentFile();
-                if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                    throw new java.io.IOException("cannot create " + parent);
-                }
-                if (!KSU_NO_ESCAPE_MARKER.exists() && !KSU_NO_ESCAPE_MARKER.createNewFile()) {
-                    throw new java.io.IOException("cannot create " + KSU_NO_ESCAPE_MARKER);
-                }
-                android.system.Os.chmod(KSU_NO_ESCAPE_MARKER.getAbsolutePath(), 0600);
-            } else if (KSU_NO_ESCAPE_MARKER.exists() && !KSU_NO_ESCAPE_MARKER.delete()) {
-                throw new java.io.IOException("cannot delete " + KSU_NO_ESCAPE_MARKER);
+    private static @Nullable Settings parseSettings(File file) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            if (!"v1".equals(reader.readLine())) return null;
+            String enabledLine = reader.readLine();
+            String znLine = reader.readLine();
+            String requestLine = reader.readLine();
+            String ksuLine = reader.readLine();
+            if (enabledLine == null
+                    || znLine == null
+                    || requestLine == null
+                    || ksuLine == null
+                    || reader.readLine() != null) {
+                return null;
             }
-        } catch (java.io.IOException | android.system.ErrnoException e) {
-            throw new IllegalStateException("Failed to update KernelSU no-escape setting", e);
+            if (!"adb_root_enabled=0".equals(enabledLine) && !"adb_root_enabled=1".equals(enabledLine)) return null;
+            if (!"adb_root_zn=0".equals(znLine) && !"adb_root_zn=1".equals(znLine)) return null;
+            if (!requestLine.startsWith("adb_root_request=")) return null;
+            if (!"ksu_no_escape=0".equals(ksuLine) && !"ksu_no_escape=1".equals(ksuLine)) return null;
+            String request = requestLine.substring("adb_root_request=".length());
+            if (!request.isEmpty() && !isValidRequestToken(request)) return null;
+            return new Settings(
+                    "adb_root_enabled=1".equals(enabledLine),
+                    "adb_root_zn=1".equals(znLine),
+                    request,
+                    "ksu_no_escape=1".equals(ksuLine));
         }
+    }
 
-        boolean enableAdbRootOnce = (flags & FLAG_ADB_ROOT_ONCE) != 0;
-        boolean enableAdbRootAlways = (flags & FLAG_ADB_ROOT_ALWAYS) != 0;
+    private static void writeSettings(Settings settings) throws IOException, android.system.ErrnoException {
+        String content = "v1\nadb_root_enabled="
+                + (settings.adbRootEnabled ? 1 : 0)
+                + "\nadb_root_zn="
+                + (settings.adbRootZn ? 1 : 0)
+                + "\nadb_root_request="
+                + settings.adbRootRequest
+                + "\nksu_no_escape="
+                + (settings.ksuNoEscape ? 1 : 0)
+                + "\n";
+        File temp = File.createTempFile(SETTINGS_CONFIG.getName() + ".", ".tmp", new File(ServerConstants.DATA_DIR));
         try {
-            File parent = ADB_ROOT_ALWAYS_MARKER.getParentFile();
-            if (parent != null && !parent.exists() && !parent.mkdirs()) {
-                throw new java.io.IOException("cannot create " + parent);
+            android.system.Os.chmod(temp.getAbsolutePath(), 0600);
+            try (java.io.FileOutputStream output = new java.io.FileOutputStream(temp)) {
+                output.write(content.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                output.getFD().sync();
             }
-            if (enableAdbRootAlways) {
-                if (ADB_ROOT_ONCE_MARKER.exists() && !ADB_ROOT_ONCE_MARKER.delete()) {
-                    throw new java.io.IOException("cannot delete " + ADB_ROOT_ONCE_MARKER);
-                }
-                if (!ADB_ROOT_ALWAYS_MARKER.exists() && !ADB_ROOT_ALWAYS_MARKER.createNewFile()) {
-                    throw new java.io.IOException("cannot create " + ADB_ROOT_ALWAYS_MARKER);
-                }
-                android.system.Os.chmod(ADB_ROOT_ALWAYS_MARKER.getAbsolutePath(), 0600);
-            } else if (enableAdbRootOnce) {
-                if (ADB_ROOT_ALWAYS_MARKER.exists() && !ADB_ROOT_ALWAYS_MARKER.delete()) {
-                    throw new java.io.IOException("cannot delete " + ADB_ROOT_ALWAYS_MARKER);
-                }
-                if (!ADB_ROOT_ONCE_MARKER.exists() && !ADB_ROOT_ONCE_MARKER.createNewFile()) {
-                    throw new java.io.IOException("cannot create " + ADB_ROOT_ONCE_MARKER);
-                }
-                android.system.Os.chmod(ADB_ROOT_ONCE_MARKER.getAbsolutePath(), 0600);
+            android.system.Os.rename(temp.getAbsolutePath(), SETTINGS_CONFIG.getAbsolutePath());
+        } finally {
+            temp.delete();
+        }
+    }
+
+    private static void cleanupLegacySettingsFiles() {
+        LEGACY_ADB_ROOT_ENABLED.delete();
+        LEGACY_ADB_ROOT_INJECTION.delete();
+        LEGACY_ADB_ROOT_OFF_REQUEST.delete();
+        LEGACY_KSU_NO_ESCAPE_MARKER.delete();
+    }
+
+    private static boolean fileExists(File file) throws IOException {
+        try {
+            android.system.Os.stat(file.getPath());
+            return true;
+        } catch (android.system.ErrnoException e) {
+            if (e.errno == android.system.OsConstants.ENOENT) return false;
+            throw new IOException(e);
+        }
+    }
+
+    private static Settings readSettings() {
+        return readSettings(false);
+    }
+
+    private static Settings readSettings(boolean forUpdate) {
+        Settings settings;
+        try {
+            if (fileExists(SETTINGS_CONFIG)) {
+                settings = parseSettings(SETTINGS_CONFIG);
+                if (settings != null) return settings;
+                LOGGER.e("Failed to parse %s; restoring defaults", SETTINGS_CONFIG);
+                settings = new Settings();
             } else {
-                if (ADB_ROOT_ONCE_MARKER.exists() && !ADB_ROOT_ONCE_MARKER.delete()) {
-                    throw new java.io.IOException("cannot delete " + ADB_ROOT_ONCE_MARKER);
-                }
-                if (ADB_ROOT_ALWAYS_MARKER.exists() && !ADB_ROOT_ALWAYS_MARKER.delete()) {
-                    throw new java.io.IOException("cannot delete " + ADB_ROOT_ALWAYS_MARKER);
-                }
+                boolean enabled = fileExists(LEGACY_ADB_ROOT_ENABLED);
+                settings = new Settings(
+                        enabled,
+                        fileExists(LEGACY_ADB_ROOT_INJECTION),
+                        enabled ? UUID.randomUUID().toString() : "",
+                        fileExists(LEGACY_KSU_NO_ESCAPE_MARKER));
             }
-        } catch (java.io.IOException | android.system.ErrnoException e) {
-            throw new IllegalStateException("Failed to update adb root setting", e);
+        } catch (IOException e) {
+            if (forUpdate) throw new IllegalStateException("Failed to read settings", e);
+            LOGGER.w(e, "Failed to read %s", SETTINGS_CONFIG);
+            return new Settings();
+        }
+        try {
+            writeSettings(settings);
+            cleanupLegacySettingsFiles();
+        } catch (IOException | android.system.ErrnoException e) {
+            if (forUpdate) throw new IllegalStateException("Failed to initialize settings", e);
+            LOGGER.w(e, "Failed to initialize %s", SETTINGS_CONFIG);
+        }
+        return settings;
+    }
+
+    public synchronized int getGlobalSettings() {
+        return getGlobalSettings(readSettings());
+    }
+
+    private int getGlobalSettings(Settings settings) {
+        SuiConfig.PackageEntry entry = findLocked(UID_GLOBAL_SETTINGS);
+        int flags = entry != null ? entry.flags & ~FLAG_GLOBAL_SETTINGS_INITIALIZED : FLAG_MONET_DISABLED;
+        if (entry == null || (entry.flags & FLAG_GLOBAL_SETTINGS_INITIALIZED) == 0) {
+            flags |= FLAG_MONET_DISABLED;
+        }
+        if (settings.ksuNoEscape) {
+            flags |= FLAG_KSU_NO_ESCAPE;
+        } else {
+            flags &= ~FLAG_KSU_NO_ESCAPE;
+        }
+        flags &= ~(FLAG_RETIRED_ADB_ROOT_MODE | FLAG_ADB_ROOT_ALWAYS | FLAG_ADB_ROOT_ZN_INJECTION);
+        if (settings.adbRootZn) {
+            flags |= FLAG_ADB_ROOT_ZN_INJECTION;
+        }
+        if (settings.adbRootEnabled) {
+            flags |= FLAG_ADB_ROOT_ALWAYS;
+        }
+        return flags;
+    }
+
+    public synchronized void setGlobalSettings(int flags) {
+        setGlobalSettings(flags, null, readSettings(true));
+    }
+
+    private void setGlobalSettings(int flags, @Nullable String adbRootRequest, Settings previous) {
+        flags &= ~FLAG_RETIRED_ADB_ROOT_MODE;
+        boolean enabled = (flags & FLAG_ADB_ROOT_ALWAYS) != 0;
+        boolean zn = (flags & FLAG_ADB_ROOT_ZN_INJECTION) != 0;
+        // Old callers have no request token: record one when switching the backend while
+        // enabled, or when clearing the flag so confirmation does not treat the change as
+        // a fresh install.
+        if (adbRootRequest == null && previous.adbRootEnabled && (!enabled || zn != previous.adbRootZn)) {
+            adbRootRequest = UUID.randomUUID().toString();
+        }
+        if (adbRootRequest == null) {
+            adbRootRequest = enabled == previous.adbRootEnabled ? previous.adbRootRequest : "";
+        }
+        Settings next = new Settings(enabled, zn, adbRootRequest, (flags & FLAG_KSU_NO_ESCAPE) != 0);
+        if (!next.sameAs(previous)) {
+            try {
+                writeSettings(next);
+            } catch (java.io.IOException | android.system.ErrnoException e) {
+                throw new IllegalStateException("Failed to update settings", e);
+            }
         }
         update(UID_GLOBAL_SETTINGS, 0xFFFFFFFF, flags | FLAG_GLOBAL_SETTINGS_INITIALIZED);
+    }
+
+    @Nullable public synchronized String setAdbRootEnabled(boolean enabled) {
+        Settings settings = readSettings(true);
+        int current = getGlobalSettings(settings);
+        String request = UUID.randomUUID().toString();
+        if (settings.adbRootEnabled == enabled) {
+            if (!settings.adbRootRequest.isEmpty()
+                    && Integer.valueOf(AdbRootConstants.ADB_ROOT_APPLY_ACTIVE)
+                            .equals(readAdbRootApplyResult(settings.adbRootRequest))) {
+                return null;
+            }
+        }
+        setGlobalSettings(
+                enabled ? current | FLAG_ADB_ROOT_ALWAYS : current & ~FLAG_ADB_ROOT_ALWAYS, request, settings);
+        return request;
+    }
+
+    /**
+     * Saves the backend selection. While ADB Root is enabled this becomes a new request so the
+     * supervisor switches backend; returns the request token, or null when no apply is needed.
+     */
+    @Nullable public synchronized String setAdbRootZnInjection(boolean enabled) {
+        Settings settings = readSettings(true);
+        int current = getGlobalSettings(settings);
+        if (((current & FLAG_ADB_ROOT_ZN_INJECTION) != 0) == enabled) return null;
+        String request = settings.adbRootEnabled ? UUID.randomUUID().toString() : null;
+        setGlobalSettings(
+                enabled ? current | FLAG_ADB_ROOT_ZN_INJECTION : current & ~FLAG_ADB_ROOT_ZN_INJECTION,
+                request,
+                settings);
+        return request;
+    }
+
+    public synchronized int getAdbRootConfirmedEnabled() {
+        Settings settings = readSettings();
+        // Missing or unreadable request token cannot confirm any state.
+        if (settings.adbRootRequest.isEmpty()) return -1;
+        // Only an active status confirms the saved state; "failed" does not confirm the opposite.
+        Integer result = readAdbRootApplyResult(settings.adbRootRequest);
+        if (Integer.valueOf(AdbRootConstants.ADB_ROOT_APPLY_WAITING).equals(result)) {
+            return AdbRootConstants.ADB_ROOT_APPLY_WAITING;
+        }
+        return Integer.valueOf(AdbRootConstants.ADB_ROOT_APPLY_ACTIVE).equals(result)
+                ? (settings.adbRootEnabled ? 1 : 0)
+                : -1;
+    }
+
+    synchronized boolean isCurrentAdbRootRequest(String request, boolean enabled) {
+        Settings settings = readSettings();
+        return settings.adbRootEnabled == enabled && request.equals(settings.adbRootRequest);
+    }
+
+    @Nullable Integer readAdbRootApplyResult(String request) {
+        try (BufferedReader boot = new BufferedReader(new FileReader(BOOT_ID));
+                BufferedReader result = new BufferedReader(new FileReader(ADB_ROOT_APPLY_STATUS))) {
+            String bootId = boot.readLine();
+            if (bootId == null
+                    || !"v1".equals(result.readLine())
+                    || !request.equals(result.readLine())
+                    || !bootId.equals(result.readLine())) return null;
+            String status = result.readLine();
+            if (result.readLine() != null) return null;
+            if ("active".equals(status)) return AdbRootConstants.ADB_ROOT_APPLY_ACTIVE;
+            if ("failed".equals(status)) return AdbRootConstants.ADB_ROOT_APPLY_FAILED;
+            if ("waiting_adb".equals(status)) return AdbRootConstants.ADB_ROOT_APPLY_WAITING;
+        } catch (IOException ignored) {
+        }
+        return null;
+    }
+
+    public synchronized boolean updateGlobalSettings(int mask, int value) {
+        Settings settings = readSettings(true);
+        int current = getGlobalSettings(settings);
+        int updated = (current & ~mask) | (value & mask);
+        if (current == updated) return false;
+        setGlobalSettings(updated, null, settings);
+        return true;
     }
 
     private SuiConfig.PackageEntry findLocked(int uid) {
@@ -664,35 +800,43 @@ public class SuiConfigManager extends ConfigManager {
         }
     }
 
-    public synchronized String getShortcutToken() {
+    private static String readLegacyShortcutToken() throws IOException {
+        if (!fileExists(LEGACY_SHORTCUT_TOKEN)) return null;
+        try (BufferedReader reader = new BufferedReader(new FileReader(LEGACY_SHORTCUT_TOKEN))) {
+            String token = reader.readLine();
+            return token != null && !token.isEmpty() ? token : null;
+        }
+    }
+
+    @Nullable public synchronized String getShortcutToken() {
         if (shortcutToken != null) {
             return shortcutToken;
         }
 
-        File tokenFile = new File("/data/adb/sui/shortcut_token");
-        if (tokenFile.exists() && tokenFile.length() > 0) {
-            try (BufferedReader reader = new BufferedReader(new FileReader(tokenFile))) {
-                shortcutToken = reader.readLine();
-                if (shortcutToken != null && !shortcutToken.isEmpty()) {
-                    return shortcutToken;
-                }
+        String token = SuiDatabase.getMetadata(SHORTCUT_TOKEN_KEY);
+        boolean migrated = false;
+        if (token == null || token.isEmpty()) {
+            String legacy;
+            try {
+                legacy = readLegacyShortcutToken();
             } catch (IOException e) {
-                LOGGER.e(e, "Failed to read shortcut token");
+                LOGGER.w(e, "Failed to read legacy shortcut token");
+                return null;
             }
-        }
-
-        shortcutToken = UUID.randomUUID().toString();
-        File tempFile = new File(tokenFile.getPath() + ".tmp");
-        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(tempFile)) {
-            fos.write(shortcutToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            fos.getFD().sync();
-            fos.close();
-            if (!tempFile.renameTo(tokenFile)) {
-                throw new IOException("Rename failed");
+            String candidate = legacy != null ? legacy : UUID.randomUUID().toString();
+            SuiDatabase.putMetadataIfMissingOrEmpty(SHORTCUT_TOKEN_KEY, candidate);
+            token = SuiDatabase.getMetadata(SHORTCUT_TOKEN_KEY);
+            if (token == null || token.isEmpty()) {
+                LOGGER.e("Failed to read shortcut token from database");
+                return null;
             }
-        } catch (IOException e) {
-            LOGGER.e(e, "Failed to write shortcut token atomically");
+            migrated = legacy != null && token.equals(legacy);
         }
+        if (migrated) {
+            LOGGER.i("Migrated shortcut token to database");
+        }
+        if (LEGACY_SHORTCUT_TOKEN.exists()) LEGACY_SHORTCUT_TOKEN.delete();
+        shortcutToken = token;
         return shortcutToken;
     }
 }

@@ -1,14 +1,14 @@
 [versions]
-agp = "9.4.1"
-kotlin = "2.4.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 androidx-annotation = "1.11.0"
-androidx-core = "1.19.1"
+androidx-core = "1.20.0"
 parcelablelist = "2.0.1"
-hidden-api = "4.4.0"
+hidden-api = "4.5.0"
 hidden-api-bypass = "6.2"
 refine = "4.4.0"
-autoresconfig = "1.2.2"
-materialthemebuilder = "1.5.1"
+autoresconfig = "1.3.0"
+materialthemebuilder = "1.6.0"
 
 [libraries]
 androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidx-annotation" }

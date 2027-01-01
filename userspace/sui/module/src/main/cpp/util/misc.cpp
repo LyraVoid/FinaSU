@@ -17,6 +17,7 @@
  * Copyright (c) 2021-2026 Sui Contributors
  */
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <sys/types.h>
@@ -28,6 +29,42 @@
 #include <cstdlib>
 #include <dirent.h>
 #include "misc.h"
+
+std::string read_small_file(const std::string& path, size_t limit) {
+    int fd = open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (fd < 0)
+        return {};
+    std::string result;
+    char buffer[512];
+    while (result.size() < limit) {
+        ssize_t n = read_eintr(fd, buffer, std::min(limit - result.size(), sizeof(buffer)));
+        if (n <= 0)
+            break;
+        result.append(buffer, static_cast<size_t>(n));
+    }
+    close(fd);
+    return result;
+}
+
+std::string read_proc_start_time(pid_t pid) {
+    const std::string stat = read_small_file("/proc/" + std::to_string(pid) + "/stat");
+    const size_t paren = stat.rfind(')');
+    if (paren == std::string::npos)
+        return {};
+    size_t begin = paren + 1;
+    for (int field = 3; field <= 22; ++field) {
+        begin = stat.find_first_not_of(' ', begin);
+        if (begin == std::string::npos)
+            return {};
+        const size_t end = stat.find(' ', begin);
+        if (field == 22)
+            return stat.substr(begin, end - begin);
+        if (end == std::string::npos)
+            return {};
+        begin = end;
+    }
+    return {};
+}
 
 int mkdirs(const char* pathname, mode_t mode) {
     char* path = strdup(pathname);
@@ -154,29 +191,27 @@ int write_full(int fd, const void* buf, size_t count) {
     return 0;
 }
 
-int is_num(const char* s) {
-    for (; *s; ++s)
-        if (*s < '0' || *s > '9')
-            return 0;
-    return 1;
-}
-
-void foreach_proc(foreach_proc_function* func) {
-    DIR* dir;
-    struct dirent* entry;
-
-    if (!(dir = opendir("/proc")))
-        return;
-
-    while ((entry = readdir(dir))) {
-        if (entry->d_type != DT_DIR)
+bool foreach_proc(const std::function<bool(pid_t)>& func) {
+    DIR* dir = opendir("/proc");
+    if (!dir)
+        return false;
+    bool ok = true;
+    for (;;) {
+        errno = 0;
+        auto* entry = readdir(dir);
+        if (!entry) {
+            ok = errno == 0;
+            break;
+        }
+        if (entry->d_type != DT_DIR && entry->d_type != DT_UNKNOWN)
             continue;
-        if (!is_num(entry->d_name))
+        char* end = nullptr;
+        long pid = strtol(entry->d_name, &end, 10);
+        if (pid <= 0 || *end || errno == ERANGE)
             continue;
-        pid_t pid = atoi(entry->d_name);
-        if (func(pid))
+        if (func(static_cast<pid_t>(pid)))
             break;
     }
-
     closedir(dir);
+    return ok;
 }

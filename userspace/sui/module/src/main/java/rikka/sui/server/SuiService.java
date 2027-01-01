@@ -39,11 +39,13 @@ import android.net.Uri;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.Parcel;
 import android.os.ParcelFileDescriptor;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.system.ErrnoException;
 import android.system.Os;
 import androidx.annotation.NonNull;
@@ -69,7 +71,6 @@ import rikka.sui.util.AppLaunchUtils;
 import rikka.sui.util.BridgeConstants;
 import rikka.sui.util.OsUtils;
 import rikka.sui.util.SystemPackages;
-import rikka.sui.util.SystemPackages.SystemPackage;
 import rikka.sui.util.UserHandleCompat;
 
 @OptIn(markerClass = androidx.core.os.BuildCompat.PrereleaseSdkCheck.class)
@@ -77,9 +78,55 @@ import rikka.sui.util.UserHandleCompat;
 public class SuiService extends Service<SuiUserServiceManager, SuiClientManager, SuiConfigManager> {
 
     private static final long DELEGATED_PERMISSION_CALLBACK_TIMEOUT_MS = 5 * 60 * 1000L;
+    private static final long ADB_ROOT_APPLY_TIMEOUT_MS = 75_000L;
+
+    private static final class AdbRootApplyWorker {
+        private static final Handler HANDLER;
+
+        static {
+            HandlerThread thread = new HandlerThread("sui-adb-root-apply");
+            thread.start();
+            HANDLER = new Handler(thread.getLooper());
+        }
+    }
+
+    private void watchAdbRootApply(String request, boolean enabled, IBinder callback) {
+        Handler worker = AdbRootApplyWorker.HANDLER;
+        long deadline = SystemClock.elapsedRealtime() + ADB_ROOT_APPLY_TIMEOUT_MS;
+        worker.post(new Runnable() {
+            @Override
+            public void run() {
+                if (!callback.isBinderAlive() || !configManager.isCurrentAdbRootRequest(request, enabled)) return;
+                Integer applied = configManager.readAdbRootApplyResult(request);
+                if (applied == null) {
+                    // No final status yet: a timeout does not prove the request was rejected.
+                    if (SystemClock.elapsedRealtime() < deadline) worker.postDelayed(this, 100);
+                    return;
+                }
+                if (!configManager.isCurrentAdbRootRequest(request, enabled)) return;
+                Parcel payload = Parcel.obtain();
+                try {
+                    payload.writeInterfaceToken(AdbRootConstants.ADB_ROOT_RESULT_DESCRIPTOR);
+                    if (applied == AdbRootConstants.ADB_ROOT_APPLY_WAITING) {
+                        callback.transact(
+                                AdbRootConstants.BINDER_TRANSACTION_adbRootWaiting, payload, null, IBinder.FLAG_ONEWAY);
+                    } else {
+                        payload.writeInt(applied);
+                        callback.transact(IBinder.FIRST_CALL_TRANSACTION, payload, null, IBinder.FLAG_ONEWAY);
+                    }
+                } catch (RemoteException ignored) {
+                    // The management process went away before the result was available.
+                } finally {
+                    payload.recycle();
+                }
+            }
+        });
+    }
 
     private static SuiService instance;
     private static String filesPath;
+    private static String shellFilesPath;
+    private static boolean ksuNoEscapeUnsupported;
     private static boolean shellMode = false;
     private final Object uidSyncLock = new Object();
     private final Runnable retryUidSync = () -> syncUidsToSystemServer();
@@ -94,6 +141,7 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
             mainHandler.postDelayed(this, 2000);
         }
     };
+    private volatile boolean bridgeRegistered;
     private final java.util.concurrent.ConcurrentHashMap<String, DelegatedPermissionCallback>
             delegatedPermissionCallbacks = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -448,13 +496,23 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
         return filesPath;
     }
 
-    public static void main(String filesPath, boolean isShell) {
+    public static String getShellFilesPath() {
+        return shellFilesPath;
+    }
+
+    public static boolean isKsuNoEscapeUnsupported() {
+        return ksuNoEscapeUnsupported;
+    }
+
+    public static void main(String filesPath, String shellFilesPath, boolean isShell, boolean ksuNoEscapeUnsupported) {
         LOGGER.i("starting server (isShell=%b)...", isShell);
 
         RishConfig.setLibraryPath(System.getProperty("sui.library.path"));
 
         SuiService.filesPath = filesPath;
+        SuiService.shellFilesPath = shellFilesPath;
         SuiService.shellMode = isShell;
+        SuiService.ksuNoEscapeUnsupported = ksuNoEscapeUnsupported;
 
         Looper.prepareMainLooper();
         if (!isShell && !SuiDatabase.initialize()) {
@@ -783,6 +841,12 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
     private boolean syncUidsToSystemServer() {
         if (shellMode) return false;
         synchronized (uidSyncLock) {
+            // Registration publishes the current snapshot on success. Do not keep
+            // polling an absent bridge independently of the registration retry.
+            if (!bridgeRegistered) {
+                mainHandler.removeCallbacks(retryUidSync);
+                return false;
+            }
             String[] identity = FinasuManagerGate.snapshot();
             int oldUid = Integer.parseInt(managerIdentity[1]);
             if (oldUid < 0) oldUid = FinasuManagerGate.previousUid();
@@ -802,7 +866,7 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
                     (configManager.getGlobalSettings() & SuiConfigManager.FLAG_LEGACY_SHIZUKU_BINDER_COMPAT) != 0,
                     identity);
             mainHandler.removeCallbacks(retryUidSync);
-            if (!applied) {
+            if (!applied && bridgeRegistered) {
                 LOGGER.w("permission snapshot sync failed, retrying");
                 mainHandler.postDelayed(retryUidSync, 1000);
             }
@@ -978,52 +1042,29 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
         mainHandler.postDelayed(callback, DELEGATED_PERMISSION_CALLBACK_TIMEOUT_MS);
     }
 
-    private int waitForPackage(String packageName, boolean forever) {
-        return waitForPackage(new String[] {packageName}, forever);
-    }
-
-    private SystemPackage waitForPackageMetadata(String name, String fileName) {
+    private SystemPackages.PackageSet waitForPackages() {
+        String directory = shellMode ? filesPath : ServerConstants.DATA_DIR;
         for (int attempt = 0; attempt < 5; ++attempt) {
-            SystemPackage systemPackage = SystemPackages.readPackageMetadata(filesPath, fileName);
-            if (systemPackage != null) {
+            SystemPackages.PackageSet packages = SystemPackages.readPackages(directory);
+            if (packages != null) {
                 LOGGER.i(
-                        "%s package is %s (uid=%d, process=%s)",
-                        name, systemPackage.packageName, systemPackage.uid, systemPackage.processName);
-                return systemPackage;
+                        "SystemUI package is %s (uid=%d, process=%s)",
+                        packages.systemUi.packageName, packages.systemUi.uid, packages.systemUi.processName);
+                LOGGER.i(
+                        "Settings package is %s (uid=%d, process=%s)",
+                        packages.settings.packageName, packages.settings.uid, packages.settings.processName);
+                return packages;
             }
 
-            LOGGER.w("can't read %s package metadata, wait 1s", name);
-
+            LOGGER.w("can't read package metadata, wait 1s");
             try {
                 //noinspection BusyWait
                 Thread.sleep(1000);
             } catch (InterruptedException ignored) {
             }
         }
-        LOGGER.i("%s package metadata is absent; its injected UI stays disabled", name);
-        return SystemPackages.empty();
-    }
-
-    private int waitForPackage(String[] packageNames, boolean forever) {
-        while (true) {
-            for (String packageName : packageNames) {
-                ApplicationInfo ai = PackageManagerApis.getApplicationInfoNoThrow(packageName, 0, 0);
-                if (ai != null) {
-                    LOGGER.i("uid for %s is %d", packageName, ai.uid);
-                    return ai.uid;
-                }
-            }
-
-            LOGGER.w("can't find %s, wait 1s", java.util.Arrays.toString(packageNames));
-
-            if (!forever) return -1;
-
-            try {
-                //noinspection BusyWait
-                Thread.sleep(1000);
-            } catch (InterruptedException ignored) {
-            }
-        }
+        LOGGER.i("package metadata is absent; its injected UI stays disabled");
+        return SystemPackages.emptyPackages();
     }
 
     private int[] getRootUidsWithSystem() {
@@ -1036,35 +1077,35 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
         return result;
     }
 
+    private static final long MAX_BRIDGE_RETRY_MS = 60_000;
+    private long bridgeRetryMs = 1000;
+
     private final Runnable registerTask = new Runnable() {
         @Override
         public void run() {
-            BridgeServiceClient.send(new BridgeServiceClient.Listener() {
-                @Override
-                public void onSystemServerRestarted() {
-                    LOGGER.w("system restarted, re-registering...");
-                    mainHandler.post(registerTask);
-                }
-
-                @Override
-                public void onResponseFromBridgeService(boolean response) {
-                    if (response) {
-                        LOGGER.i("SUCCESS: Service binder sent to bridge.");
-                        // Only the root server manages UID lists.
-                        // The shell server must NOT call syncUids, or it would overwrite
-                        // the root server's rootUids/shellUids with its empty config.
-                        if (!shellMode) {
-                            syncUidsToSystemServer();
-                        }
-                    } else {
-                        LOGGER.w("FAILURE: No response from bridge. Retrying in 1s...");
-                        // dumpSuiProcess();
-                        mainHandler.postDelayed(registerTask, 1000);
-                    }
-                }
-            });
+            if (BridgeServiceClient.send(mainHandler, SuiService.this::onBridgeDied)) {
+                bridgeRegistered = true;
+                bridgeRetryMs = 1000;
+                LOGGER.i("SUCCESS: Service binder sent to bridge.");
+                // Only the root server publishes the UID snapshot.
+                if (!shellMode) syncUidsToSystemServer();
+                return;
+            }
+            bridgeRegistered = false;
+            LOGGER.w("Service binder not ready, retrying in %d ms", bridgeRetryMs);
+            mainHandler.postDelayed(this, bridgeRetryMs);
+            bridgeRetryMs = Math.min(bridgeRetryMs * 2, MAX_BRIDGE_RETRY_MS);
         }
     };
+
+    private void onBridgeDied() {
+        bridgeRegistered = false;
+        bridgeRetryMs = 1000;
+        mainHandler.removeCallbacks(retryUidSync);
+        mainHandler.removeCallbacks(registerTask);
+        LOGGER.w("system restarted, re-registering...");
+        mainHandler.post(registerTask);
+    }
 
     public SuiService() {
         super();
@@ -1077,18 +1118,20 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
         clientManager = getClientManager();
         userServiceManager = getUserServiceManager();
 
-        SystemPackage systemUi = waitForPackageMetadata("SystemUI", SystemPackages.SYSTEM_UI_METADATA_FILE);
-        SystemPackage settings = waitForPackageMetadata("Settings", SystemPackages.SETTINGS_METADATA_FILE);
-        systemUiPackageName = systemUi.packageName;
-        systemUiUid = systemUi.uid;
-        settingsPackageName = settings.packageName;
-        settingsUid = settings.uid;
+        SystemPackages.PackageSet packages = waitForPackages();
+        systemUiPackageName = packages.systemUi.packageName;
+        systemUiUid = packages.systemUi.uid;
+        settingsPackageName = packages.settings.packageName;
+        settingsUid = packages.settings.uid;
 
         // Skip root-only setup when running as shell server
         if (!shellMode) {
-            int gmsUid = waitForPackage("com.google.android.gms", false);
-            if (gmsUid > 0) {
-                configManager.update(gmsUid, SuiConfig.MASK_PERMISSION, SuiConfig.FLAG_HIDDEN);
+            for (String packageName :
+                    new String[] {"com.google.android.gms", "com.eltavine.duckdetector", "icu.nullptr.nativetest"}) {
+                ApplicationInfo applicationInfo = PackageManagerApis.getApplicationInfoNoThrow(packageName, 0, 0);
+                if (applicationInfo != null) {
+                    configManager.update(applicationInfo.uid, SuiConfig.MASK_PERMISSION, SuiConfig.FLAG_HIDDEN);
+                }
             }
         }
 
@@ -1461,6 +1504,7 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
     }
 
     private ParcelFileDescriptor openApk() {
+        // Only injected UI callers may receive the APK FD.
         if (!checkCallerManagerPermission("openApk", Binder.getCallingUid(), Binder.getCallingPid())) {
             LOGGER.w("openApk is allowed to be called only from settings and system ui");
             return null;
@@ -1474,6 +1518,7 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
         }
 
         try {
+            // Binder transfers the FD, not the module path.
             return ParcelFileDescriptor.open(new File(pathname), ParcelFileDescriptor.MODE_READ_ONLY);
         } catch (FileNotFoundException e) {
             throw new IllegalStateException(e);
@@ -1648,6 +1693,7 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
         if (code == ServerConstants.BINDER_TRANSACTION_getGlobalSettings) {
             data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
             try {
+                enforceManagerPermission("getGlobalSettings");
                 int settingFlags = configManager.getGlobalSettings();
                 reply.writeNoException();
                 reply.writeInt(settingFlags);
@@ -1672,6 +1718,74 @@ public class SuiService extends Service<SuiUserServiceManager, SuiClientManager,
             } catch (Throwable e) {
                 LOGGER.w(e, "setGlobalSettings");
                 reply.writeException(new RuntimeException("Failed to set global settings", e));
+            }
+            return true;
+        }
+        if (code == ServerConstants.BINDER_TRANSACTION_updateGlobalSettings) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            int mask = data.readInt();
+            int value = data.readInt();
+            try {
+                enforceManagerPermission("updateGlobalSettings");
+                boolean changed = configManager.updateGlobalSettings(mask, value);
+                if (changed
+                        && (mask & ~SuiConfigManager.MASK_UI_APPEARANCE) != 0
+                        && !shellMode
+                        && !syncUidsToSystemServer()) {
+                    throw new IllegalStateException("global settings saved but system_server sync pending");
+                }
+                reply.writeNoException();
+            } catch (Throwable e) {
+                LOGGER.w(e, "updateGlobalSettings");
+                reply.writeException(new RuntimeException("Failed to update global settings", e));
+            }
+            return true;
+        }
+        if (code == AdbRootConstants.BINDER_TRANSACTION_getAdbRootConfirmedEnabled) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            try {
+                enforceManagerPermission("getAdbRootConfirmedEnabled");
+                if (shellMode) throw new IllegalStateException("ADB Root settings require the root server");
+                int confirmed = configManager.getAdbRootConfirmedEnabled();
+                reply.writeNoException();
+                reply.writeInt(confirmed);
+            } catch (Throwable e) {
+                LOGGER.w(e, "getAdbRootConfirmedEnabled");
+                reply.writeException(new RuntimeException("Failed to read ADB Root state", e));
+            }
+            return true;
+        }
+        if (code == AdbRootConstants.BINDER_TRANSACTION_setAdbRootZnInjection) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            try {
+                enforceManagerPermission("setAdbRootZnInjection");
+                if (shellMode) throw new IllegalStateException("ADB Root settings require the root server");
+                boolean enabled = data.readInt() != 0;
+                IBinder callback = data.readStrongBinder();
+                String request = configManager.setAdbRootZnInjection(enabled);
+                if (request != null && callback != null) watchAdbRootApply(request, true, callback);
+                reply.writeNoException();
+                reply.writeInt(request != null && callback != null ? 1 : 0);
+            } catch (Throwable e) {
+                LOGGER.w(e, "setAdbRootZnInjection");
+                reply.writeException(new RuntimeException("Failed to save ADB Root backend", e));
+            }
+            return true;
+        }
+        if (code == AdbRootConstants.BINDER_TRANSACTION_setAdbRootEnabled) {
+            data.enforceInterface(ShizukuApiConstants.BINDER_DESCRIPTOR);
+            try {
+                enforceManagerPermission("setAdbRootEnabled");
+                if (shellMode) throw new IllegalStateException("ADB Root settings require the root server");
+                boolean enabled = data.readInt() != 0;
+                IBinder callback = data.readStrongBinder();
+                String request = configManager.setAdbRootEnabled(enabled);
+                if (request != null && callback != null) watchAdbRootApply(request, enabled, callback);
+                reply.writeNoException();
+                reply.writeInt(request != null && callback != null ? 1 : 0);
+            } catch (Throwable e) {
+                LOGGER.w(e, "setAdbRootEnabled");
+                reply.writeException(new RuntimeException("Failed to save ADB Root settings", e));
             }
             return true;
         }

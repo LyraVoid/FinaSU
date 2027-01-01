@@ -10,9 +10,9 @@ maintained by FinaSU.
 ## Pinned sources
 
 - Sui: https://github.com/XiaoTong6666/Sui
-  commit `e9674238a0dcfe13d9ea231cbdf866144e660db8` (v13.5.4.3).
+  commit `e79cb0c20832d881f16c24337cf77f8fc953758a` (v13.5.4.3).
 - Shizuku-API (Sui's `api` submodule): https://github.com/XiaoTong6666/Shizuku-API
-  commit `13aeedbc9d83e65b3a4c74b736ca54c768dcb819` (api 13.1.5).
+  commit `5c6977e0f8019c0491dcbfaf1ada69b4378582fa` (api 13.1.6).
 
 ## Acknowledgements
 
@@ -39,18 +39,18 @@ FinaSU is GPL-3.0, so the combined work is redistributable.
 - `SuiDiagnostics` reads the permission database without recovery or writes and
   queries a root-only bridge action for actual routing membership and binder state.
 - `SUI_FOREGROUND=1` keeps the starter attached to its supervisor for child reaping.
-  Standalone startup retains the original daemon behavior.
+  The upstream `--foreground` supervisor argument is also accepted; standalone
+  startup retains the original daemon behavior.
 - Permission confirmations are shown by the FinaSU manager's transparent prompt
   activity, started by the root server with the request in its Intent. Answers
   return over the existing management channel, and the in-process host remains
   as the fallback when the activity cannot be started.
 - The repository build driver accepts `SUI_BUILD_TYPE=debug` to retain Java and
   native diagnostics; release remains the default with log stripping unchanged.
-
-## Backported upstream fixes
-
-- `746c06c`: retry Binder bridge registration without restarting Zygote.
-- `953efa3`: preserve the database and its sidecars when recovery cannot back
-  them up.
-- `9e74267`: query users and installed packages across Android versions with the
-  existing HiddenApi dependency.
+- FinaSU supervises the root and shell servers itself and does not run its
+  supervisor applet, log collector or ADB root helpers. Because no installer
+  writes `/data/adb/sui/packages`, both servers treat absent SystemUI/Settings
+  metadata as disabled injected UI after a bounded wait, and the shell server
+  copies that file only when present.
+- The local package-list fallback was dropped after the upstream HiddenApi
+  upgrade made `PackageManagerApis.getInstalledPackages` handle Android 17.

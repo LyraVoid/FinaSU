@@ -1,29 +1,47 @@
 pluginManagement {
     repositories {
-        google()
-        mavenCentral()
+        google {
+            content {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         mavenLocal()
+        mavenCentral()
     }
 }
 
 plugins {
-    id("com.android.settings") version "9.4.1"
+    id("com.android.settings") version "9.5.3"
 }
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     minSdk = 23
-    targetSdk = 36
-    ndkVersion = "30.0.14904198"
-    buildToolsVersion = "36.0.0"
+    targetSdk {
+        version = release(37)
+    }
+    ndkVersion = "30.0.16248370"
+    buildToolsVersion = "37.0.0"
 }
 
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
-        mavenCentral()
+        google {
+            content {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         mavenLocal()
+        mavenCentral()
     }
 }
 

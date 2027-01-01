@@ -8,7 +8,7 @@ import androidx.annotation.RequiresApi;
 
 public interface IIntentSender extends IInterface {
 
-    int send(
+    void send(
             int code,
             Intent intent,
             String resolvedType,

@@ -17,6 +17,7 @@
  * Copyright (c) 2022-2026 Sui Contributors
  */
 
+#include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <logging.h>
@@ -31,7 +32,8 @@
 #endif
 
 void app_process(const char* dex_path, const char* files_path, const char* main_class,
-                 const char* process_name, const char* extra_arg, bool log_exec) {
+                 const char* process_name, const char* extra_arg, const char* extra_arg2,
+                 bool log_exec) {
     if (setenv("CLASSPATH", dex_path, true)) {
         LOGE("can't set CLASSPATH");
         exit(EXIT_FAILURE);
@@ -94,10 +96,14 @@ void app_process(const char* dex_path, const char* files_path, const char* main_
     if (extra_arg != nullptr) {
         ARG_PUSH(argv, extra_arg)
     }
+    if (extra_arg2 != nullptr) {
+        ARG_PUSH(argv, extra_arg2)
+    }
     ARG_END(argv)
 
     if (log_exec) {
-        LOGI("exec app_process...");
+        LOGI("exec app_process name=%s pid=%d uid=%d main=%s", process_name, getpid(), getuid(),
+             main_class);
     }
     if (execvp((const char*)argv[0], argv)) {
         PLOGE("execvp %s", argv[0]);
@@ -105,7 +111,8 @@ void app_process(const char* dex_path, const char* files_path, const char* main_
     }
 }
 
-void wait_for_zygote() {
+bool wait_for_zygote(unsigned timeout_seconds) {
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeout_seconds);
     while (true) {
         static pid_t zygote_pid;
 
@@ -135,9 +142,13 @@ void wait_for_zygote() {
 
         if (zygote_pid != -1) {
             LOGI("found zygote %d", zygote_pid);
-            break;
+            return true;
         }
 
+        if (timeout_seconds && std::chrono::steady_clock::now() >= deadline) {
+            LOGW("timed out waiting for zygote");
+            return false;
+        }
         LOGV("zygote not started, wait 1s...");
         sleep(1);
     }

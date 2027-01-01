@@ -19,6 +19,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <cerrno>
 #include <chrono>
 #include <fcntl.h>
 #include <unistd.h>
@@ -41,9 +42,11 @@
 #include <shared_mutex>
 
 #include "android.h"
+#define SUI_LOG_COMPONENT "SystemServer"
 #include "logging.h"
 #include "misc.h"
 #include "dex_file.h"
+#include "legacy_dex_runtime.h"
 #include "bridge_service.h"
 #include "binder_hook.h"
 #include "config.h"
@@ -127,6 +130,14 @@ static bool isUidHidden(uid_t uid) {
     return uid != managerUid && isUidHiddenLocked(uid);
 }
 
+static bool isIsolatedAppUid(uid_t uid) {
+    if (uid < 10000)
+        return false;
+    const uid_t appId = uid % 100000;
+    // Includes App Zygote isolated UIDs (90000-98999) and regular isolated UIDs (99000-99999).
+    return appId >= 90000 && appId <= 99999;
+}
+
 static bool shouldSkipLegacy(uid_t uid) {
     std::shared_lock lock(hiddenUidsMutex);
     return !legacyCompatEnabled || isUidHiddenLocked(uid);
@@ -195,10 +206,20 @@ static bool installDex(JNIEnv* env, Dex* dexFile) {
         {"setPermissionSnapshot", "([I[I[I[IZZI)Z", (void*)setPermissionSnapshot},
     };
 
-    if (android_get_device_api_level() < 27) {
-        dexFile->setPre26Paths("/data/system/sui/" DEX_NAME, "/data/system/sui/oat");
+    if (android_get_device_api_level() < 26) {
+        std::string dex_path;
+        std::string oat_dir;
+        // Create both paths as UID 1000 before DexPathList checks OAT permissions.
+        if (!sui::legacy::CreateDexRuntime(dex_path, oat_dir)) {
+            LOGE("cannot prepare private system_server DEX runtime");
+            return false;
+        }
+        dexFile->setPre26Paths(dex_path.c_str(), oat_dir.c_str());
     }
-    dexFile->createClassLoader(env);
+    if (!dexFile->createClassLoader(env)) {
+        LOGE("cannot load system_server DEX");
+        return false;
+    }
 
     localMainClass = dexFile->findClass(env, SYSTEM_PROCESS_CLASSNAME);
     if (!localMainClass) {
@@ -332,9 +353,7 @@ static bool ExecTransact(jboolean* res, JNIEnv* env, jobject obj, va_list args) 
         uid_t uid = getCallingUid(env);
 
         if (uid != (uid_t)-1 && uid >= 10000) {
-            uid_t app_id = uid % 100000;
-
-            if (app_id >= 99000 && app_id <= 99999) {
+            if (isIsolatedAppUid(uid)) {
                 return false;
             }
 
@@ -364,7 +383,7 @@ static bool ExecTransact(jboolean* res, JNIEnv* env, jobject obj, va_list args) 
         if (!legacyCompatFastEnabled.load(std::memory_order_acquire))
             return false;
         uid_t uid = getCallingUid(env);
-        if (uid == (uid_t)-1 || shouldSkipLegacy(uid))
+        if (uid == (uid_t)-1 || isIsolatedAppUid(uid) || shouldSkipLegacy(uid))
             return false;
 
         *res = env->CallStaticBooleanMethod(mainClass, my_execTransactMethodID, obj, code, dataObj,

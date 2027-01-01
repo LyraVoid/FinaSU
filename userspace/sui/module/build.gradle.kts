@@ -41,7 +41,7 @@ val moduleAuthor = extra["moduleAuthor"] as String
 val moduleDescription = extra["moduleDescription"] as String
 val uiProject = project(":ui")
 val outDir = rootProject.file("out")
-val magiskTemplateDir = rootProject.file("template/magisk_module")
+val magiskTemplateDir = rootProject.file("template/module")
 val modulePropValues = mapOf(
     "id" to moduleId,
     "name" to moduleName,
@@ -68,6 +68,9 @@ fun sha256(file: File): String {
 
 android {
     namespace = "rikka.sui"
+    sourceSets {
+        getByName("main").java.directories.add(rootProject.file("module/src/shared/java").absolutePath)
+    }
     defaultConfig {
         minSdk = 23
         versionCode = gitCommitCount

@@ -3,6 +3,7 @@
 #include <termios.h>
 #include <fcntl.h>
 #include <cstdlib>
+#include <atomic>
 #include <android/log.h>
 #include <pthread.h>
 #include "logging.h"
@@ -24,7 +25,7 @@ static int64_t getWindowSize(int fd) {
     return screen_size;
 }
 
-static jbyte RishTerminal_prepare(JNIEnv* env, jclass clazz) {
+static jbyte RishTerminal_prepare(JNIEnv*, jclass) {
     jbyte atty = 0;
     if (isatty(STDIN_FILENO))
         atty |= ATTY_IN;
@@ -46,8 +47,8 @@ static jbyte RishTerminal_prepare(JNIEnv* env, jclass clazz) {
     return atty;
 }
 
-static jint RishTerminal_start(JNIEnv* env, jclass clazz, jbyte tty, jint stdin_pipe,
-                               jint stdout_pipe, jint stderr_pipe) {
+static jint RishTerminal_start(JNIEnv*, jclass, jbyte tty, jint stdin_pipe, jint stdout_pipe,
+                               jint stderr_pipe) {
     int tty_fd;
     bool in_tty = tty & ATTY_IN;
     bool out_tty = tty & ATTY_OUT;
@@ -97,7 +98,7 @@ static jint RishTerminal_start(JNIEnv* env, jclass clazz, jbyte tty, jint stdin_
         transfer_async(stderr_pipe, STDERR_FILENO /*, func*/);
     }
 
-    auto sigwinch_handler = [](int sig) {
+    auto sigwinch_handler = [](int) {
         if (pthread_mutex_unlock(&winch_mutex) != 0) {
             PLOGE("pthread_mutex_unlock");
         }
@@ -108,7 +109,7 @@ static jint RishTerminal_start(JNIEnv* env, jclass clazz, jbyte tty, jint stdin_
     return tty_fd;
 }
 
-static jlong RishTerminal_waitForWindowSizeChange(JNIEnv* env, jclass clazz, jint fd) {
+static jlong RishTerminal_waitForWindowSizeChange(JNIEnv*, jclass, jint fd) {
     if (pthread_mutex_lock(&winch_mutex) != 0) {
         PLOGE("pthread_mutex_lock");
     }
@@ -116,7 +117,7 @@ static jlong RishTerminal_waitForWindowSizeChange(JNIEnv* env, jclass clazz, jin
     return (jlong)getWindowSize(fd);
 }
 
-static void RishTerminal_waitForProcessExit(JNIEnv* env, jclass clazz) {
+static void RishTerminal_waitForProcessExit(JNIEnv*, jclass) {
     if (pthread_mutex_lock(&mutex) != 0) {
         PLOGE("pthread_mutex_lock");
     }

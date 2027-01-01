@@ -2,7 +2,6 @@ import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.credentials.PasswordCredentials
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
-import org.gradle.external.javadoc.StandardJavadocDocletOptions
 import org.gradle.plugins.signing.SigningExtension
 
 plugins {
@@ -22,12 +21,6 @@ val pomLicenceName = "MIT License"
 val pomLicenceUrl = "https://github.com/RikkaApps/Shizuku-API/blob/master/LICENSE"
 val pomDeveloperName = "Rikka"
 val pomDeveloperUrl = "https://github.com/RikkaW"
-
-allprojects {
-    tasks.withType<Javadoc>().configureEach {
-        (options as StandardJavadocDocletOptions).addStringOption("Xdoclint:none", "-quiet")
-    }
-}
 
 subprojects {
     group = groupIdBase
@@ -90,7 +83,7 @@ subprojects {
             repositories {
                 maven {
                     name = "ossrh"
-                    url = uri("https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/")
+                    url = uri("https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/")
                     credentials(PasswordCredentials::class)
                 }
             }
