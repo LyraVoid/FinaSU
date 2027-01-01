@@ -36,7 +36,7 @@ extern int avc_ss_reset(u32 seqno);
 extern int avc_ss_reset(struct selinux_avc *avc, u32 seqno);
 #endif
 // reset avc cache table, otherwise the new rules will not take effect if already denied
-static void reset_avc_cache(u32 seqno)
+static void refresh_policy_caches(u32 seqno)
 {
 #if defined(KSU_SELINUX_GLOBAL_STATE) || LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
     avc_ss_reset(seqno);
@@ -49,6 +49,9 @@ static void reset_avc_cache(u32 seqno)
     selinux_status_update_policyload(&selinux_state, seqno);
 #endif
     selinux_xfrm_notify_policyload();
+#ifdef CONFIG_KSU_SUSFS
+    susfs_set_batch_sid();
+#endif
 }
 
 void apply_kernelsu_rules()
@@ -193,7 +196,7 @@ void apply_kernelsu_rules()
         pr_err("failed to serialize SELinux policy: %d\n", ret);
 #ifdef KSU_LEGACY_SELINUX
     if (!ret)
-        reset_avc_cache(ksu_legacy_policy_install(&transaction));
+        refresh_policy_caches(ksu_legacy_policy_install(&transaction));
     ksu_legacy_policy_end(&transaction);
 #else
     if (ret) {
@@ -212,12 +215,9 @@ void apply_kernelsu_rules()
     ksu_destroy_sepolicy(old_pol);
 
 #ifdef KSU_SUSFS_HAS_TYPE_REGISTRATION
-    reset_avc_cache(0);
+    refresh_policy_caches(0);
 #else
-    reset_avc_cache(pol->latest_granting);
-#endif
-#ifdef CONFIG_KSU_SUSFS
-    susfs_set_batch_sid();
+    refresh_policy_caches(pol->latest_granting);
 #endif
 out_unlock:
     mutex_unlock(&selinux_state.policy_mutex);
@@ -589,7 +589,7 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
     if (ret)
         goto out_drop_new_policy;
 #ifdef KSU_LEGACY_SELINUX
-    reset_avc_cache(ksu_legacy_policy_install(&transaction));
+    refresh_policy_caches(ksu_legacy_policy_install(&transaction));
 #else
 #if !defined(CONFIG_KSU_SUSFS) || !defined(KSU_SUSFS_HAS_TYPE_REGISTRATION)
     pol->latest_granting = old_pol->latest_granting + 1;
@@ -602,12 +602,9 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
     ksu_destroy_sepolicy(old_pol);
 
 #ifdef KSU_SUSFS_HAS_TYPE_REGISTRATION
-    reset_avc_cache(0);
+    refresh_policy_caches(0);
 #else
-    reset_avc_cache(pol->latest_granting);
-#endif
-#ifdef CONFIG_KSU_SUSFS
-    susfs_set_batch_sid();
+    refresh_policy_caches(pol->latest_granting);
 #endif
 #endif
     ret = success_cmd_count;
