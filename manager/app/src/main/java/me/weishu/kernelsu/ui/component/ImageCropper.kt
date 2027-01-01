@@ -45,6 +45,7 @@ import androidx.core.graphics.scale
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.progressbar.LoadingIndicator as CouiLoadingIndicator
 import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -89,7 +90,7 @@ fun SurfaceCropDialog(
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             val image = bitmap
             if (loading) {
-                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                CropSpinner(Modifier.align(Alignment.Center))
             } else if (image != null) {
                 SurfaceCropEditor(
                     bitmap = image,
@@ -193,7 +194,7 @@ private fun SurfaceCropEditor(
                 onClick = onCancel,
                 enabled = !saving,
             )
-            if (saving) CircularProgressIndicator()
+            if (saving) CropSpinner()
             if (failed) {
                 Text(stringResource(R.string.wallpaper_save_failed), color = Color.White, modifier = Modifier.weight(1f))
             }
@@ -204,6 +205,15 @@ private fun SurfaceCropEditor(
                 primary = true,
             )
         }
+    }
+}
+
+@Composable
+private fun CropSpinner(modifier: Modifier = Modifier) {
+    if (LocalUiSkin.current == UiSkin.COUI) {
+        CouiLoadingIndicator(modifier = modifier, dark = true)
+    } else {
+        CircularProgressIndicator(modifier)
     }
 }
 

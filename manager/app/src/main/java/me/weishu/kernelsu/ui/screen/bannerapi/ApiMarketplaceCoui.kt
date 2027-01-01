@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -52,6 +51,7 @@ import coil.request.ImageRequest
 import com.itos.coui.button.Button as CouiButton
 import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.layout.Divider as CouiDivider

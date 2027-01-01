@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import coil.request.ImageRequest
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog as CouiDialog
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind
@@ -250,7 +250,7 @@ private fun WebDavPreviewSheet(
                 .padding(top = 12.dp, bottom = 16.dp),
         ) {
             when {
-                loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                loading -> LoadingIndicator(modifier = Modifier.align(Alignment.Center))
 
                 failure != null -> Text(
                     text = failure.orEmpty(),

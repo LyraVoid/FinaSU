@@ -25,9 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -50,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.pluginstore.StorePlugin
@@ -265,7 +264,7 @@ private fun StorePluginRowCoui(
         trailingContent = {
             ManagerDownloadButton(onClick = onInstall, enabled = !installing) {
                 if (installing) {
-                    CircularWavyProgressIndicator(
+                    LoadingIndicator(
                         modifier = Modifier.size(20.dp),
                     )
                 } else {

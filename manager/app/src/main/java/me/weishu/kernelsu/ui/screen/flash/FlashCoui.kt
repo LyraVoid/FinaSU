@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -34,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.theme.CouiTheme
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.component.KeyEventBlocker
@@ -98,7 +98,7 @@ internal fun FlashScreenCoui(
                     expanded = !state.actionInProgress,
                     icon = {
                         if (state.actionInProgress) {
-                            CircularWavyProgressIndicator(modifier = Modifier.size(24.dp))
+                            LoadingIndicator(modifier = Modifier.size(24.dp))
                         } else if (isRebootAction) {
                             Icon(Icons.Filled.Refresh, null)
                         } else {

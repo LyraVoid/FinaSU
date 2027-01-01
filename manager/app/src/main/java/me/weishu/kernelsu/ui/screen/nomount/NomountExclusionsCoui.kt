@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Done
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -46,6 +45,7 @@ import com.itos.coui.checkbox.Checkbox as CouiCheckbox
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
@@ -439,7 +439,7 @@ private fun ExclusionContentCoui(
             state.isLoading || (state.appsLoading && state.apps.isEmpty()) -> Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center,
-            ) { CircularProgressIndicator() }
+            ) { LoadingIndicator() }
 
             visibleApps.isEmpty() -> Box(
                 modifier = Modifier.fillMaxSize().padding(24.dp),

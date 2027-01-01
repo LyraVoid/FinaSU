@@ -53,9 +53,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Widgets
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -96,6 +94,7 @@ import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu as CouiMenu
 import com.itos.coui.menu.couiMenuAnchor
 import com.itos.coui.menu.rememberCouiMenuAnchor
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch as CouiSwitch
@@ -986,9 +985,8 @@ private fun PluginConfigRunButtonCoui(
         modifier = Modifier.defaultMinSize(minWidth = 52.dp, minHeight = 40.dp),
     ) {
         if (running) {
-            CircularProgressIndicator(
+            LoadingIndicator(
                 modifier = Modifier.size(16.dp),
-                color = LocalContentColor.current,
                 strokeWidth = 2.dp,
             )
         } else {

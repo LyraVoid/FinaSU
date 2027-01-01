@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Tablet
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -77,6 +76,7 @@ import com.itos.coui.dialog.CouiSingleChoiceItem
 import com.itos.coui.dialog.Dialog as CouiDialog
 import com.itos.coui.dialog.SingleChoiceDialog
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.progressbar.LoadingIndicator
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.text.CouiTextKind

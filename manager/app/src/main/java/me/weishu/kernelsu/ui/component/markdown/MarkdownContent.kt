@@ -14,6 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.itos.coui.progressbar.LoadingIndicator as CouiLoadingIndicator
+import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 
 @Composable
 fun MarkdownContent(
@@ -53,7 +56,11 @@ fun MarkdownContent(
                     .graphicsLayer { this.alpha = placeholderAlpha },
                 contentAlignment = Alignment.Center,
             ) {
-                LoadingIndicator()
+                if (LocalUiSkin.current == UiSkin.COUI) {
+                    CouiLoadingIndicator()
+                } else {
+                    LoadingIndicator()
+                }
             }
         }
     }

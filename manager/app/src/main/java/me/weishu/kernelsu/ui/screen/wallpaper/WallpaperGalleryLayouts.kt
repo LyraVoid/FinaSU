@@ -55,6 +55,7 @@ import coil.request.ImageRequest
 import coil.size.Scale
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.progressbar.LoadingIndicator as CouiLoadingIndicator
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.ui.LocalUiSkin
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -233,7 +234,11 @@ fun WallpaperCard(
                 modifier = Modifier.fillMaxSize(),
             )
             when (state) {
-                is AsyncImagePainter.State.Loading -> LoadingIndicator(modifier = Modifier.size(CardIconSize))
+                is AsyncImagePainter.State.Loading -> if (LocalUiSkin.current == UiSkin.COUI) {
+                    CouiLoadingIndicator(modifier = Modifier.size(CardIconSize))
+                } else {
+                    LoadingIndicator(modifier = Modifier.size(CardIconSize))
+                }
                 is AsyncImagePainter.State.Error -> Icon(
                     Icons.Outlined.BrokenImage,
                     contentDescription = stringResource(R.string.wallpaper_gallery_retry),
