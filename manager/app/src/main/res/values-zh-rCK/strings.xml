@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">内嵌 LKM 有新版本，点一下换新</string>
     <string name="home_lkm_custom">自个儿配</string>
     <string name="home_unsupported">不认</string>
-    <string name="home_unsupported_reason">KernelSU 眼下只认 GKI 秘酱料，不过 GKI 灶具的镜像还是能补的</string>
+    <string name="home_unsupported_reason">KernelSU 眼下没在你的秘酱料里找到驱动，不过部分旧版 ARM64 秘酱料能从源码把 Built-In 直接拌进去</string>
     <string name="home_device_model">灶具型号</string>
     <string name="home_kernel">秘酱料版本</string>
     <string name="home_kernel_full_version">秘酱料全谱</string>

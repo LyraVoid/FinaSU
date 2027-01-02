@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">يتوفر إصدار أحدث من LKM المضمّن. اضغط للتحديث.</string>
     <string name="home_lkm_custom">مُخصّص</string>
     <string name="home_unsupported">غير مدعوم</string>
-    <string name="home_unsupported_reason">KernelSU يدعم GKI kernels فقط</string>
+    <string name="home_unsupported_reason">لم يتم اكتشاف برنامج تشغيل KernelSU في النواة الحالية. يمكن لبعض أنوية ARM64 القديمة استخدام تكامل Built-In من الكود المصدري.</string>
     <string name="home_device_model">طراز الجهاز</string>
     <string name="home_kernel">إصدار النواة</string>
     <string name="home_kernel_full_version">بناء النواة الكامل</string>

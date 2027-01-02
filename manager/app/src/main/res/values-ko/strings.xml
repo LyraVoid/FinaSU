@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">내장 LKM의 새 버전을 사용할 수 있습니다. 탭하여 업데이트하세요.</string>
     <string name="home_lkm_custom">사용자 지정</string>
     <string name="home_unsupported">지원되지 않음</string>
-    <string name="home_unsupported_reason">KernelSU는 현재 GKI 커널만 지원합니다.</string>
+    <string name="home_unsupported_reason">커널에서 KernelSU 드라이버가 감지되지 않았습니다. 일부 이전 ARM64 커널은 소스 코드에서 Built-In 통합을 사용할 수 있습니다.</string>
     <string name="home_device_model">기기 모델</string>
     <string name="home_kernel">커널 버전</string>
     <string name="home_kernel_full_version">커널 빌드</string>

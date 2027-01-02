@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">Доступна новая версия встроенного LKM. Нажмите, чтобы обновить.</string>
     <string name="home_lkm_custom">Пользовательский</string>
     <string name="home_unsupported">Не поддерживается</string>
-    <string name="home_unsupported_reason">Теперь KernelSU поддерживает только ядра GKI, однако вы всё ещё можете пропатчить образ для GKI-устройств.</string>
+    <string name="home_unsupported_reason">В ядре не обнаружен драйвер KernelSU. Некоторые старые ядра ARM64 могут использовать интеграцию Built-In из исходного кода.</string>
     <string name="home_device_model">Модель устройства</string>
     <string name="home_kernel">Версия ядра</string>
     <string name="home_kernel_full_version">Сборка ядра</string>

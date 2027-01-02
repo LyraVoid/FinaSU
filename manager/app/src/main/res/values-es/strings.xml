@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">Hay disponible un LKM incluido más reciente. Toca para actualizar.</string>
     <string name="home_lkm_custom">Personalizado</string>
     <string name="home_unsupported">Sin soporte</string>
-    <string name="home_unsupported_reason">KernelSU solo admite kernels GKI ahora, pero puedes parchear la imagen para dispositivos GKI.</string>
+    <string name="home_unsupported_reason">No se detectó el controlador de KernelSU en tu kernel. Algunos kernels ARM64 antiguos pueden usar la integración Built-In desde el código fuente.</string>
     <string name="home_device_model">Modelo del dispositivo</string>
     <string name="home_kernel">Versión del kernel</string>
     <string name="home_kernel_full_version">Compilación del kernel</string>

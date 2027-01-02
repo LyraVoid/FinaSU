@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">Versi LKM bawaan yang lebih baru tersedia. Ketuk untuk memperbarui.</string>
     <string name="home_lkm_custom">Kustom</string>
     <string name="home_unsupported">Tidak didukung</string>
-    <string name="home_unsupported_reason">KernelSU sekarang hanya mendukung kernel GKI, tetapi Anda dapat menambal image untuk perangkat GKI.</string>
+    <string name="home_unsupported_reason">Driver KernelSU tidak terdeteksi di kernel Anda. Beberapa kernel ARM64 lama dapat menggunakan integrasi Built-In dari kode sumber.</string>
     <string name="home_device_model">Model perangkat</string>
     <string name="home_kernel">Versi kernel</string>
     <string name="home_kernel_full_version">Build kernel lengkap</string>

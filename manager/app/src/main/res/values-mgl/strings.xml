@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">内嵌 LKM 有新的星辉，点击更新</string>
     <string name="home_lkm_custom">自定义</string>
     <string name="home_unsupported">不支持</string>
-    <string name="home_unsupported_reason">KernelSU 现在只支持 GKI 心之契约，但你可以为 GKI 法器补丁镜像</string>
+    <string name="home_unsupported_reason">KernelSU 现在没在你的心之契约里找到驱动，不过部分旧版 ARM64 法器可以用源码结下 Built-In 契约</string>
     <string name="home_device_model">法器型号</string>
     <string name="home_kernel">心之契约版本</string>
     <string name="home_kernel_full_version">心之契约全貌</string>

@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">Uma versão mais recente do LKM integrado está disponível. Toque para atualizar.</string>
     <string name="home_lkm_custom">Personalizado</string>
     <string name="home_unsupported">Sem suporte</string>
-    <string name="home_unsupported_reason">KernelSU suporta apenas kernels GKI agora</string>
+    <string name="home_unsupported_reason">Nenhum driver do KernelSU foi detectado no seu kernel. Alguns kernels ARM64 mais antigos podem usar a integração Built-In a partir do código-fonte.</string>
     <string name="home_device_model">Modelo do dispositivo</string>
     <string name="home_kernel">Versão do kernel</string>
     <string name="home_kernel_full_version">Compilação do kernel</string>

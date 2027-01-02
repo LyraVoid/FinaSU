@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">Hiện có phiên bản LKM tích hợp mới hơn. Nhấn để cập nhật.</string>
     <string name="home_lkm_custom">Tuỳ chỉnh</string>
     <string name="home_unsupported">Không được hỗ trợ!</string>
-    <string name="home_unsupported_reason">KernelSU hiện tại chỉ hỗ trợ Kernel GKI, nhưng bạn có thể patch file .img của thiết bị GKI mà bạn cần.</string>
+    <string name="home_unsupported_reason">Không phát hiện trình điều khiển KernelSU trên kernel của bạn. Một số kernel ARM64 cũ có thể sử dụng tích hợp Built-In từ mã nguồn.</string>
     <string name="home_device_model">Mẫu thiết bị</string>
     <string name="home_kernel">Phiên bản Kernel</string>
     <string name="home_kernel_full_version">Bản dựng kernel</string>

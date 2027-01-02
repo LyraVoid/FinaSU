@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">Yerleşik LKM\'nin daha yeni bir sürümü mevcut. Güncellemek için dokunun.</string>
     <string name="home_lkm_custom">Özel</string>
     <string name="home_unsupported">Desteklenmiyor</string>
-    <string name="home_unsupported_reason">KernelSU şimdilik sadece GKI çekirdeklerini destekliyor</string>
+    <string name="home_unsupported_reason">Çekirdeğinizde KernelSU sürücüsü algılanmadı. Bazı eski ARM64 çekirdekleri kaynak koddan Built-In entegrasyonunu kullanabilir.</string>
     <string name="home_device_model">Cihaz modeli</string>
     <string name="home_kernel">Çekirdek Versiyonu</string>
     <string name="home_kernel_full_version">Çekirdek derlemesi</string>

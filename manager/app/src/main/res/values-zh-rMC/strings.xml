@@ -41,7 +41,7 @@
     <string name="home_lkm_update_available">内嵌 LKM 有可用更新，点击更新</string>
     <string name="home_lkm_custom">自定义</string>
     <string name="home_unsupported">不支持</string>
-    <string name="home_unsupported_reason">KernelSU 现在只支持 GKI 基岩核心，但是你可以为 GKI 设备补丁镜像</string>
+    <string name="home_unsupported_reason">KernelSU 现在没在你的基岩核心中找到驱动，不过部分旧版 ARM64 基岩核心可以通过源码集成 Built-In 驱动</string>
     <string name="home_device_model">设备型号</string>
     <string name="home_kernel">基岩核心版本</string>
     <string name="home_kernel_full_version">基岩核心全貌</string>
