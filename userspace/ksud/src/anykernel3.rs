@@ -282,9 +282,7 @@ mod android {
             "ZIP is missing tools"
         );
         ensure!(
-            !names
-                .iter()
-                .any(|(_, name)| name == "module.prop" || name.ends_with("/module.prop")),
+            !names.iter().any(|(_, name)| name == "module.prop"),
             "module ZIPs are not AnyKernel3 packages"
         );
         let index = select_update_binary(names.iter().map(|(index, name)| (*index, name)))?;
@@ -468,15 +466,13 @@ mod android {
             let script = b"#!/system/bin/sh\nchmod -R 755 tools bin;\n";
             let file = fixture(script, None);
             assert_eq!(read_update_binary(file.path()).unwrap(), script);
-            for name in [
-                "../escape",
-                "/absolute",
-                "module.prop",
-                "nested/module.prop",
-            ] {
+            for name in ["../escape", "/absolute", "module.prop"] {
                 let file = fixture(script, Some(name));
                 assert!(read_update_binary(file.path()).is_err(), "accepted {name}");
             }
+            // AK3 packages may bundle companion modules in subdirectories.
+            let nested = fixture(script, Some("module/module.prop"));
+            assert!(read_update_binary(nested.path()).is_ok());
         }
 
         #[test]
