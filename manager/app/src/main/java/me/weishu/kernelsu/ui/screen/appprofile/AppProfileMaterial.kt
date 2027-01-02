@@ -9,6 +9,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -47,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -60,6 +64,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.SuiMode
 import me.weishu.kernelsu.ui.component.AppIconImage
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.ExpressiveToggleButton
@@ -73,7 +78,10 @@ import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.profile.AppProfileConfig
 import me.weishu.kernelsu.ui.component.profile.RootProfileConfig
 import me.weishu.kernelsu.ui.component.profile.TemplateConfig
+import me.weishu.kernelsu.ui.component.profile.dialogs.SingleSelectDialog
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
+import me.weishu.kernelsu.ui.screen.sui.SuiModeTag
+import me.weishu.kernelsu.ui.screen.sui.labelRes
 import me.weishu.kernelsu.ui.util.ownerNameForUid
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
 
@@ -146,6 +154,11 @@ fun AppProfileScreenMaterial(
             compatSummary = state.compatSummary,
             onCompatClick = actions.onCompatClick,
             onDynamicManagerChange = actions.onDynamicManagerChange,
+            suiAvailable = state.suiAvailable,
+            suiMode = state.suiMode,
+            suiRequestsShizuku = state.suiRequestsShizuku,
+            suiBusy = state.suiBusy,
+            onSuiModeChange = actions.onSuiModeChange,
         )
     }
 }
@@ -174,6 +187,11 @@ private fun AppProfileInner(
     onCompatClick: () -> Unit = {},
     onDynamicManagerChange: (Boolean) -> Unit = {},
     rulesLoaded: Boolean = true,
+    suiAvailable: Boolean = false,
+    suiMode: SuiMode = SuiMode.DEFAULT,
+    suiRequestsShizuku: Boolean = false,
+    suiBusy: Boolean = false,
+    onSuiModeChange: (SuiMode) -> Unit = {},
 ) {
     val isRootGranted = !isSpecialApp && profile.allowSu
     val userId = appUid / 100000
@@ -192,94 +210,149 @@ private fun AppProfileInner(
     val nonRootMode = if (profile.nonRootUseDefault) Mode.Default else Mode.Custom
     val mode = if (isRootGranted) rootMode else nonRootMode
 
-    Column(modifier = modifier) {
-        SegmentedColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            content = buildList<@Composable () -> Unit> {
-                add {
-                    SegmentedListItem(
-                        headlineContent = { Text(appLabel) },
-                        supportingContent = {
-                            Column {
-                                if (isSpecialApp) {
-                                    Text(packageName, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                } else if (!isUidGroup) {
-                                    Text("$appVersionName ($appVersionCode)", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(packageName, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                } else {
-                                    if (sharedUserId.isNotEmpty()) {
-                                        Text(text = sharedUserId, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Text(
-                                        text = stringResource(R.string.group_contains_apps, affectedApps.size),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        },
-                        leadingContent = appIcon,
-                        trailingContent = {
-                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (userId != 0) {
-                                    StatusTag(
-                                        label = "USER $userId",
-                                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
-                                    )
-                                    StatusTag(
-                                        label = "UID $appId",
-                                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
-                                    )
-                                } else {
-                                    StatusTag(
-                                        label = "UID $appUid",
-                                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                        backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
-                                    )
-                                }
-                            }
+    var selectedTab by rememberSaveable { mutableStateOf(ProfileTab.Superuser) }
+    val tab = if (suiAvailable) selectedTab else ProfileTab.Superuser
+    var showSuiDialog by rememberSaveable { mutableStateOf(false) }
+
+    val headerItem: @Composable () -> Unit = {
+        SegmentedListItem(
+            headlineContent = { Text(appLabel) },
+            supportingContent = {
+                Column {
+                    if (isSpecialApp) {
+                        Text(packageName, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else if (!isUidGroup) {
+                        Text("$appVersionName ($appVersionCode)", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(packageName, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        if (sharedUserId.isNotEmpty()) {
+                            Text(text = sharedUserId, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                    )
+                        Text(
+                            text = stringResource(R.string.group_contains_apps, affectedApps.size),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                if (!isSpecialApp) add {
-                    SegmentedSwitchItem(
-                        icon = Icons.Filled.Security,
-                        title = stringResource(id = R.string.superuser),
-                        checked = isRootGranted,
-                        onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
-                    )
-                }
-                if (showDynamicManagerSwitch) add {
-                    SegmentedSwitchItem(
-                        icon = Icons.Filled.AdminPanelSettings,
-                        title = stringResource(id = R.string.set_as_dynamic_manager),
-                        summary = stringResource(id = R.string.set_as_dynamic_manager_summary),
-                        checked = isDynamicManager,
-                        enabled = dynamicManagerEnabled,
-                        onCheckedChange = onDynamicManagerChange,
-                    )
-                }
-                if (showDynamicManagerSwitch && isDynamicManager && compatSummary != null) add {
-                    SegmentedListItem(
-                        headlineContent = { Text(stringResource(R.string.dynamic_compat)) },
-                        supportingContent = { Text(compatSummary) },
-                        leadingContent = { Icon(Icons.Filled.Tune, null) },
-                        onClick = onCompatClick,
-                        enabled = dynamicManagerEnabled,
-                    )
-                }
-                add {
-                    SegmentedListItem(
-                        headlineContent = { Text(stringResource(R.string.profile)) },
-                        supportingContent = { Text(mode.text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-                        leadingContent = { Icon(Icons.Filled.AccountCircle, null) },
-                    )
+            },
+            leadingContent = appIcon,
+            trailingContent = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (userId != 0) {
+                        StatusTag(
+                            label = "USER $userId",
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                        StatusTag(
+                            label = "UID $appId",
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                    } else {
+                        StatusTag(
+                            label = "UID $appUid",
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            backgroundColor = MaterialTheme.colorScheme.tertiaryContainer
+                        )
+                    }
                 }
             }
         )
+    }
+
+    fun MutableList<@Composable () -> Unit>.addSuperuserRows() {
+        if (!isSpecialApp) add {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.Security,
+                title = stringResource(id = R.string.superuser),
+                checked = isRootGranted,
+                onCheckedChange = { onProfileChange(profile.copy(allowSu = it)) },
+            )
+        }
+        if (showDynamicManagerSwitch) add {
+            SegmentedSwitchItem(
+                icon = Icons.Filled.AdminPanelSettings,
+                title = stringResource(id = R.string.set_as_dynamic_manager),
+                summary = stringResource(id = R.string.set_as_dynamic_manager_summary),
+                checked = isDynamicManager,
+                enabled = dynamicManagerEnabled,
+                onCheckedChange = onDynamicManagerChange,
+            )
+        }
+        if (showDynamicManagerSwitch && isDynamicManager && compatSummary != null) add {
+            SegmentedListItem(
+                headlineContent = { Text(stringResource(R.string.dynamic_compat)) },
+                supportingContent = { Text(compatSummary) },
+                leadingContent = { Icon(Icons.Filled.Tune, null) },
+                onClick = onCompatClick,
+                enabled = dynamicManagerEnabled,
+            )
+        }
+    }
+
+    Column(modifier = modifier) {
+        if (!suiAvailable) {
+            SegmentedColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                content = buildList<@Composable () -> Unit> {
+                    add(headerItem)
+                    addSuperuserRows()
+                    add {
+                        SegmentedListItem(
+                            headlineContent = { Text(stringResource(R.string.profile)) },
+                            supportingContent = { Text(mode.text, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            leadingContent = { Icon(Icons.Filled.AccountCircle, null) },
+                        )
+                    }
+                }
+            )
+        } else {
+            SegmentedColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                content = buildList<@Composable () -> Unit> {
+                    add(headerItem)
+                }
+            )
+
+            ProfileTabSwitcher(
+                selected = tab,
+                onSelect = {
+                    showSuiDialog = false
+                    selectedTab = it
+                },
+            )
+
+            SegmentedColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                content = buildList<@Composable () -> Unit> {
+                    if (tab == ProfileTab.Superuser) {
+                        addSuperuserRows()
+                    } else {
+                        add {
+                            SegmentedListItem(
+                                onClick = { showSuiDialog = true },
+                                enabled = !suiBusy,
+                                headlineContent = { Text(stringResource(R.string.sui_app_permission)) },
+                                supportingContent = if (suiRequestsShizuku) {
+                                    null
+                                } else {
+                                    { Text(stringResource(R.string.sui_app_not_requesting)) }
+                                },
+                                leadingContent = { Icon(Icons.Filled.WaterDrop, null) },
+                                trailingContent = { SuiModeTag(suiMode, suiMode.labelRes) },
+                            )
+                        }
+                    }
+                }
+            )
+        }
 
         Crossfade(targetState = isRootGranted, label = "") { current ->
             Column(
@@ -360,6 +433,72 @@ private fun AppProfileInner(
                         title = stringResource(R.string.app_profile_affects_following_apps),
                         content = appItems
                     )
+                }
+            }
+        }
+    }
+
+    if (suiAvailable && tab == ProfileTab.Sui && showSuiDialog) {
+        val modeLabels = SuiMode.entries.associateWith { stringResource(it.labelRes) }
+        SingleSelectDialog(
+            title = appLabel,
+            items = SuiMode.entries,
+            selectedItem = suiMode,
+            itemTitle = { modeLabels.getValue(it) },
+            onConfirm = {
+                onSuiModeChange(it)
+                showSuiDialog = false
+            },
+            onDismiss = { showSuiDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun ProfileTabSwitcher(
+    selected: ProfileTab,
+    onSelect: (ProfileTab) -> Unit,
+) {
+    val haptic = LocalHapticFeedback.current
+    val options = listOf(
+        Triple(ProfileTab.Superuser, Icons.Filled.Security, stringResource(R.string.superuser)),
+        Triple(ProfileTab.Sui, Icons.Filled.WaterDrop, stringResource(R.string.sui_title)),
+    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        options.forEachIndexed { index, (value, icon, label) ->
+            ExpressiveToggleButton(
+                checked = selected == value,
+                onCheckedChange = { checked ->
+                    if (checked) {
+                        haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onSelect(value)
+                    }
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { role = Role.RadioButton },
+                shapes = when (index) {
+                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                },
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

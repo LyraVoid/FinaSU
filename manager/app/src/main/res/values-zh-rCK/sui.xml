@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">下次开火只来一次</string>
     <string name="sui_adb_root_always">一直开着</string>
     <string name="sui_mode_ask">问一嘴</string>
+    <string name="sui_app_permission">Sui 权限</string>
+    <string name="sui_app_not_requesting">这应用没声明 Shizuku 权限</string>
 </resources>

@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">下次啟動僅一次</string>
     <string name="sui_adb_root_always">始終開啟</string>
     <string name="sui_mode_ask">詢問</string>
+    <string name="sui_app_permission">Sui 權限</string>
+    <string name="sui_app_not_requesting">此應用程式未宣告 Shizuku 權限</string>
 </resources>

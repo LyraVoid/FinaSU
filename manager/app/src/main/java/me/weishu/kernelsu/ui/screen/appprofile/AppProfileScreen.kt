@@ -23,6 +23,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.data.model.SuiMode
 import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.LocalUiSkin
@@ -89,6 +90,27 @@ fun AppProfileScreen(uid: Int) {
     // Dynamic manager (§5): flags come from the kernel, the switch is gated by the
     // capability probe (§6.1) plus the advanced "allow any app" preference.
     val settingsRepo = remember { SettingsRepositoryImpl() }
+
+    var suiAvailable by remember(uid) { mutableStateOf(false) }
+    var suiMode by remember(uid) { mutableStateOf(SuiMode.DEFAULT) }
+    var suiRequestsShizuku by remember(uid) { mutableStateOf(false) }
+    var suiBusy by remember(uid) { mutableStateOf(false) }
+    val suiRequestPackages = remember(uid, packageName, appGroup) {
+        appGroup.apps.map { it.packageName }.ifEmpty { listOf(primaryAppInfo.packageName) }
+    }
+    LaunchedEffect(uid, packageName, primaryAppInfo.special) {
+        if (primaryAppInfo.special) return@LaunchedEffect
+        val loaded = withContext(Dispatchers.IO) {
+            if (settingsRepo.suiProbeManagement().isFailure) return@withContext null
+            val mode = settingsRepo.suiAppMode(uid).getOrNull() ?: return@withContext null
+            val requests = suiRequestPackages.any { settingsRepo.suiRequestsShizuku(it) }
+            SuiMode.of(mode) to requests
+        } ?: return@LaunchedEffect
+        suiMode = loaded.first
+        suiRequestsShizuku = loaded.second
+        suiAvailable = true
+    }
+
     val dynamicManagerAvailable = remember(uid) { Natives.isDynamicManagerEnabled() }
     val allowAnyDynamicManager = remember(uid) { settingsRepo.allowAnyDynamicManager }
     var dynamicManagerFlags by rememberSaveable(uid) { mutableIntStateOf(0) }
@@ -110,6 +132,7 @@ fun AppProfileScreen(uid: Int) {
     val failToUpdateAppProfile = stringResource(R.string.failed_to_update_app_profile).format(primaryAppInfo.label)
     val failToUpdateSepolicy = stringResource(R.string.failed_to_update_sepolicy).format(primaryAppInfo.label)
     val suNotAllowed = stringResource(R.string.su_not_allowed).format(primaryAppInfo.label)
+    val suiWriteFailed = stringResource(R.string.sui_write_failed)
     val failedToSetDynamicManager = stringResource(R.string.dynamic_manager_set_failed).format(primaryAppInfo.label)
     val failedToDelDynamicManager = stringResource(R.string.dynamic_manager_del_failed).format(primaryAppInfo.label)
     val dynamicManagerSignatureUnavailable = stringResource(R.string.dynamic_manager_signature_unavailable).format(primaryAppInfo.label)
@@ -134,6 +157,10 @@ fun AppProfileScreen(uid: Int) {
         dynamicManagerEnabled = !dynamicManagerBusy,
         compatSummary = compat?.first,
         rulesLoaded = rulesLoaded,
+        suiAvailable = suiAvailable,
+        suiMode = suiMode,
+        suiRequestsShizuku = suiRequestsShizuku,
+        suiBusy = suiBusy,
     )
 
     val actions = AppProfileActions(
@@ -231,6 +258,20 @@ fun AppProfileScreen(uid: Int) {
                     // disturb the shell: re-read identity and re-probe root so the home layout and
                     // navigation stay consistent without restarting the app.
                     CapabilityRepository.refresh()
+                }
+            }
+        },
+        onSuiModeChange = { mode ->
+            if (!suiBusy && suiMode != mode) {
+                scope.launch {
+                    suiBusy = true
+                    val result = withContext(Dispatchers.IO) { settingsRepo.setSuiAppMode(uid, mode.flags) }
+                    suiBusy = false
+                    if (result.isSuccess) {
+                        suiMode = mode
+                    } else {
+                        showMessage(suiWriteFailed)
+                    }
                 }
             }
         },

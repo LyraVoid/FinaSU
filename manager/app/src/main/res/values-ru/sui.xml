@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">Включить один раз при следующей загрузке</string>
     <string name="sui_adb_root_always">Включать всегда</string>
     <string name="sui_mode_ask">Спрашивать</string>
+    <string name="sui_app_permission">Права Sui</string>
+    <string name="sui_app_not_requesting">Это приложение не заявляет доступ к Shizuku</string>
 </resources>

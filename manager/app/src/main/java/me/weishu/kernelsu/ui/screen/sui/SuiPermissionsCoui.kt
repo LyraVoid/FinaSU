@@ -454,7 +454,7 @@ private fun SuiAppItemCoui(
 }
 
 @Composable
-private fun SuiModeTagCoui(mode: SuiMode, @StringRes labelRes: Int) {
+internal fun SuiModeTagCoui(mode: SuiMode, @StringRes labelRes: Int) {
     val scheme = CouiTheme.colorScheme
     val material = MaterialTheme.colorScheme
     val (background, content) = when (mode) {

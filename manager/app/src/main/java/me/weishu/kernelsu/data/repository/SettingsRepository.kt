@@ -122,6 +122,8 @@ interface SettingsRepository {
     suspend fun repairSui(): Result<Unit>
     suspend fun suiProbeManagement(): Result<String>
     suspend fun suiAppPermissions(): Result<List<SuiApp>>
+    suspend fun suiAppMode(uid: Int): Result<Int>
+    fun suiRequestsShizuku(packageName: String): Boolean
     suspend fun suiLaunchableAppCount(): Result<Int>
     suspend fun suiDefaultMode(): Result<Int>
     suspend fun setSuiDefaultMode(mode: Int): Result<Unit>

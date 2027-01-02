@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">次回起動時に一度だけ有効化</string>
     <string name="sui_adb_root_always">常に有効化</string>
     <string name="sui_mode_ask">毎回確認</string>
+    <string name="sui_app_permission">Sui の権限</string>
+    <string name="sui_app_not_requesting">このアプリは Shizuku へのアクセスを宣言していません</string>
 </resources>

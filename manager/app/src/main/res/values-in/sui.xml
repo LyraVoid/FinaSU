@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">Aktifkan sekali pada boot berikutnya</string>
     <string name="sui_adb_root_always">Selalu aktifkan</string>
     <string name="sui_mode_ask">Tanya</string>
+    <string name="sui_app_permission">Izin Sui</string>
+    <string name="sui_app_not_requesting">Aplikasi ini tidak mendeklarasikan akses Shizuku</string>
 </resources>

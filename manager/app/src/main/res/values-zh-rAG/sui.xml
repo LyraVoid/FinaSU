@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">下次启动只开一次喵</string>
     <string name="sui_adb_root_always">一直开着喵</string>
     <string name="sui_mode_ask">问一下喵</string>
+    <string name="sui_app_permission">Sui 权限喵</string>
+    <string name="sui_app_not_requesting">这个应用没声明 Shizuku 权限喵</string>
 </resources>

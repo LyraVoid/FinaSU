@@ -502,6 +502,16 @@ class SettingsRepositoryImpl : SettingsRepository {
         }
     }
 
+    override suspend fun suiAppMode(uid: Int): Result<Int> = withContext(Dispatchers.IO) {
+        runCatching {
+            val service = SuiBridge.service() ?: error("sui_bridge_unavailable")
+            service.getFlagsForUid(uid, SuiApp.MODE_MASK)
+        }
+    }
+
+    override fun suiRequestsShizuku(packageName: String): Boolean =
+        requestsShizuku(ksuApp.packageManager, packageName)
+
     override suspend fun setSuiAppMode(uid: Int, mode: Int): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
             val service = SuiBridge.service() ?: error("sui_bridge_unavailable")

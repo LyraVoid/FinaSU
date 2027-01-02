@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">Bật một lần ở lần khởi động tới</string>
     <string name="sui_adb_root_always">Luôn bật</string>
     <string name="sui_mode_ask">Hỏi</string>
+    <string name="sui_app_permission">Quyền Sui</string>
+    <string name="sui_app_not_requesting">Ứng dụng này không khai báo quyền truy cập Shizuku</string>
 </resources>

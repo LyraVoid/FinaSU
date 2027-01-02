@@ -516,7 +516,7 @@ private fun SuiAppItem(
 }
 
 @Composable
-private fun SuiModeTag(mode: SuiMode, @StringRes labelRes: Int) {
+internal fun SuiModeTag(mode: SuiMode, @StringRes labelRes: Int) {
     val (background, content) = when (mode) {
         SuiMode.ROOT -> colorScheme.primary to colorScheme.onPrimary
         SuiMode.SHELL -> colorScheme.tertiary to colorScheme.onTertiary

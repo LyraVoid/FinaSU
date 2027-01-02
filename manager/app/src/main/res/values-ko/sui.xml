@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">다음 부팅에 한 번만 사용</string>
     <string name="sui_adb_root_always">항상 사용</string>
     <string name="sui_mode_ask">묻기</string>
+    <string name="sui_app_permission">Sui 권한</string>
+    <string name="sui_app_not_requesting">이 앱은 Shizuku 접근을 선언하지 않았습니다</string>
 </resources>

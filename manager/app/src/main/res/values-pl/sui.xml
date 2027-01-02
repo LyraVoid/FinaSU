@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">Włącz raz przy następnym rozruchu</string>
     <string name="sui_adb_root_always">Zawsze włączaj</string>
     <string name="sui_mode_ask">Pytaj</string>
+    <string name="sui_app_permission">Uprawnienie Sui</string>
+    <string name="sui_app_not_requesting">Ta aplikacja nie deklaruje dostępu do Shizuku</string>
 </resources>

@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">Sonraki önyüklemede bir kez etkinleştir</string>
     <string name="sui_adb_root_always">Her zaman etkinleştir</string>
     <string name="sui_mode_ask">Sor</string>
+    <string name="sui_app_permission">Sui izni</string>
+    <string name="sui_app_not_requesting">Bu uygulama Shizuku erişimi bildirmiyor</string>
 </resources>

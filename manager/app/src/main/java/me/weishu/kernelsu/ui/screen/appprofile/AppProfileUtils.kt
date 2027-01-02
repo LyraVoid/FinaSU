@@ -13,3 +13,8 @@ enum class Mode(@field:StringRes private val res: Int) {
     val text: String
         @Composable get() = stringResource(res)
 }
+
+enum class ProfileTab {
+    Superuser,
+    Sui,
+}

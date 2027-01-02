@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">下次觉醒只开一次</string>
     <string name="sui_adb_root_always">一直开着</string>
     <string name="sui_mode_ask">询问</string>
+    <string name="sui_app_permission">Sui 权限</string>
+    <string name="sui_app_not_requesting">这个应用没有请求 Shizuku 权限</string>
 </resources>

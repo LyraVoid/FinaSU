@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">تفعيل مرة واحدة عند الإقلاع التالي</string>
     <string name="sui_adb_root_always">تفعيل دائمًا</string>
     <string name="sui_mode_ask">السؤال</string>
+    <string name="sui_app_permission">إذن Sui</string>
+    <string name="sui_app_not_requesting">هذا التطبيق لا يعلن عن الوصول إلى Shizuku</string>
 </resources>

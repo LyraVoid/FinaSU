@@ -89,4 +89,6 @@
     <string name="sui_adb_root_once">Enable for next boot once</string>
     <string name="sui_adb_root_always">Always enable</string>
     <string name="sui_mode_ask">Ask</string>
+    <string name="sui_app_permission">Sui permission</string>
+    <string name="sui_app_not_requesting">This app does not declare Shizuku access</string>
 </resources>
