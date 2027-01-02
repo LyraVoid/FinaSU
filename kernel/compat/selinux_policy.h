@@ -28,6 +28,7 @@ struct ksu_selinux_fs_info {
 
 struct ksu_legacy_policy {
     struct policydb db;
+    struct policydb *old_db;
     struct mutex *mutex;
 #ifdef KSU_SELINUX_GLOBAL_STATE
     rwlock_t *rwlock;
@@ -60,6 +61,7 @@ static int ksu_legacy_policy_begin(struct ksu_legacy_policy *transaction)
     db = &selinux_state.ss->policydb;
 #endif
     mutex_lock(transaction->mutex);
+    transaction->old_db = db;
     memset(&transaction->db, 0, sizeof(transaction->db));
     ret = ksu_copy_policydb(&transaction->db, db);
     if (ret)
@@ -70,15 +72,14 @@ static int ksu_legacy_policy_begin(struct ksu_legacy_policy *transaction)
 static u32 ksu_legacy_policy_install(struct ksu_legacy_policy *transaction)
 {
 #ifdef KSU_SELINUX_GLOBAL_STATE
-    struct policydb *db = &policydb;
     rwlock_t *rwlock = transaction->rwlock;
     u32 *latest_granting = transaction->latest_granting;
 #else
     struct selinux_ss *ss = selinux_state.ss;
-    struct policydb *db = &ss->policydb;
     rwlock_t *rwlock = &ss->policy_rwlock;
     u32 *latest_granting = &ss->latest_granting;
 #endif
+    struct policydb *db = transaction->old_db;
     struct policydb old_db;
     u32 seqno;
 

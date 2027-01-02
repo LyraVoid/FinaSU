@@ -5,12 +5,17 @@
 
 #include "ss/policydb.h"
 
+#ifdef KSU_LEGACY_SELINUX
 int ksu_copy_policydb(struct policydb *new_db, struct policydb *old_db);
-int ksu_update_policydb_len(struct policydb *db);
-
+#else
 struct selinux_policy *ksu_dup_sepolicy(struct selinux_policy *old_pol);
+#endif
 
+int ksu_update_sepolicy_len(struct policydb *db, const struct policydb *old_db);
+
+#ifndef KSU_LEGACY_SELINUX
 void ksu_destroy_sepolicy(struct selinux_policy *orig);
+#endif
 
 // Operation on types
 bool ksu_type(struct policydb *db, const char *name, const char *attr);
