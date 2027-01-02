@@ -69,8 +69,9 @@ package_ksud ksud-x86_64-linux-android android-x86_64
 package_ksud ksud-riscv64-linux-android android-riscv64
 package_ksud ksud-aarch64-unknown-linux-musl linux-arm64
 package_ksud ksud-x86_64-unknown-linux-musl linux-x86_64
-package_ksud ksud-aarch64-apple-darwin macos-arm64
-package_ksud ksud-x86_64-apple-darwin macos-x86_64
+# macOS runners are temporarily unavailable.
+# package_ksud ksud-aarch64-apple-darwin macos-arm64
+# package_ksud ksud-x86_64-apple-darwin macos-x86_64
 package_ksud ksud-x86_64-pc-windows-gnu windows-x86_64.exe
 
 for arch in arm64 x86_64; do
@@ -83,8 +84,8 @@ for arch in arm64 x86_64; do
 done
 
 ksud_count=$(find "$stage/ksud" -maxdepth 1 -type f | wc -l)
-if [ "$ksud_count" -ne 8 ]; then
-    echo "ksud has $ksud_count binaries; expected 8" >&2
+if [ "$ksud_count" -ne 6 ]; then
+    echo "ksud has $ksud_count binaries; expected 6" >&2
     exit 1
 fi
 
