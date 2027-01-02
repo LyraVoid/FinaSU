@@ -302,6 +302,7 @@ Before developing a Metamodule, confirm:
 - There is a recovery path if uninstall or disable is interrupted halfway.
 - An update does not lose user configuration, other modules or the current mount state.
 - The Metamodule's `metamount.sh`, stage scripts and `metauninstall.sh` all return within the boot wait budget; on timeout `ksud` stops waiting and records a failure.
+- `metauninstall.sh` receives the module ID in the `MODULE_ID` environment variable; `ksud` passes no positional arguments. Before deleting files, use `[ -n "$MODULE_ID" ] || exit 1` so an empty ID cannot delete other modules' files.
 - When the Metamodule directory carries a `remove` marker, its mount script and stage scripts are skipped.
 
 Regular feature modules do not need to become a Metamodule. Use one only when you really need to replace the shared install/mount flow.

@@ -302,6 +302,7 @@ MODULE_HOT_RUN_SCRIPT=post-install.sh
 - 卸载、禁用到一半时有可恢复路径。
 - 更新不会把用户配置、其他模块或当前挂载状态覆盖丢失。
 - 元模块的 `metamount.sh`、阶段脚本和 `metauninstall.sh` 都要在启动等待预算内返回；超时后 `ksud` 会停止等待并记录失败。
+- `metauninstall.sh` 从 `MODULE_ID` 环境变量读取待卸载的模块 ID；`ksud` 不传位置参数。删除文件前先用 `[ -n "$MODULE_ID" ] || exit 1` 检查，避免空 ID 导致删除其他模块的文件。
 - 元模块目录带有 `remove` 标记时，其挂载脚本和阶段脚本会被跳过。
 
 普通功能模块不需要成为 metamodule。只有确实要替换公共安装/挂载流程时才使用它。
