@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.screen.colorpalette
 
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -360,7 +361,10 @@ private fun KeyColorPicker(
     ) {
         item(key = 0) {
             KeyColorCircle(
-                label = stringResource(R.string.settings_key_color_default),
+                label = stringResource(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.string.settings_key_color_default
+                    else R.string.profile_default
+                ),
                 displayColor = systemSwatch,
                 selected = currentKeyColor == 0,
                 outlined = true,

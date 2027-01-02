@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.component.coui
 
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,7 +45,11 @@ fun ExpressiveScaffold(
     topBarScrollBehavior: ManagerTopBarScrollBehavior? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val backdrop = rememberCouiBackdrop(parent = LocalCouiWallpaperBackdrop.current)
+    val backdrop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        rememberCouiBackdrop(parent = LocalCouiWallpaperBackdrop.current)
+    } else {
+        null
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -69,7 +74,9 @@ fun ExpressiveScaffold(
             topBarScrollBehavior?.contentPadding(padding, density) ?: padding
         }
         Box(
-            Modifier.fillMaxSize().couiBackdrop(backdrop).background(containerColor)
+            Modifier.fillMaxSize()
+                .then(if (backdrop != null) Modifier.couiBackdrop(backdrop) else Modifier)
+                .background(containerColor)
                 .then(if (topBarScrollBehavior != null) Modifier.consumeWindowInsets(padding) else Modifier),
         ) {
             content(contentPadding)

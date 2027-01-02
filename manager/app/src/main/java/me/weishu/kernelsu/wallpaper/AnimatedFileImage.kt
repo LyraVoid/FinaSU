@@ -5,6 +5,7 @@ import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.widget.ImageView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -75,13 +76,15 @@ fun AnimatedFileImage(
                     setScale(1f - dim, 1f - dim, 1f - dim, 1f)
                 }
             ) else null
-            view.setRenderEffect(
-                if (blurRadiusPx > 0f) {
-                    RenderEffect.createBlurEffect(blurRadiusPx, blurRadiusPx, Shader.TileMode.CLAMP)
-                } else {
-                    null
-                }
-            )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                view.setRenderEffect(
+                    if (blurRadiusPx > 0f) {
+                        RenderEffect.createBlurEffect(blurRadiusPx, blurRadiusPx, Shader.TileMode.CLAMP)
+                    } else {
+                        null
+                    }
+                )
+            }
         },
         onReset = { view -> view.setImageDrawable(null) },
     )

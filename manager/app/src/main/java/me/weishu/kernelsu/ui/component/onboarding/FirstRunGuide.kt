@@ -86,7 +86,8 @@ fun FirstRunGuide(
 ) {
     val skin = LocalUiSkin.current
     var selected by rememberSaveable { mutableStateOf(skin) }
-    val previous = if (currentPage > SkinPickerPage) ({ onPageChange(currentPage - 1) }) else null
+    val firstPage = if (UiSkin.supportsCoui()) SkinPickerPage else 0
+    val previous = if (currentPage > firstPage) ({ onPageChange(currentPage - 1) }) else null
     fun advance(skip: Boolean) {
         if (currentPage == SkinPickerPage) onSkinSelected(selected)
         if (skip || currentPage == GuidePageCount - 1) onDismiss() else onPageChange(currentPage + 1)

@@ -313,8 +313,9 @@ open class MainActivity : FragmentActivity() {
             }
 
             val prefs = remember { ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE) }
+            val guideStartPage = if (UiSkin.supportsCoui()) SkinPickerPage else 0
             var guidePage by rememberSaveable {
-                mutableStateOf(if (prefs.getBoolean("first_run_guide_done", false)) null else SkinPickerPage)
+                mutableStateOf(if (prefs.getBoolean("first_run_guide_done", false)) null else guideStartPage)
             }
             CompositionLocalProvider(
                 LocalUriHandler provides object : UriHandler {
@@ -407,7 +408,7 @@ open class MainActivity : FragmentActivity() {
                             entryDecorators = entryDecorators,
                             entryProvider = entryProvider<NavKey> {
                                 entry<Route.Main> { mainScreenEntry() }
-                                entry<Route.About> { AboutScreen(onShowGuide = { guidePage = SkinPickerPage }) }
+                                entry<Route.About> { AboutScreen(onShowGuide = { guidePage = guideStartPage }) }
                                 entry<Route.Sulog> { SulogScreen() }
                                 entry<Route.Susfs> { me.weishu.kernelsu.ui.screen.SusfsScreen() }
                                 entry<Route.UtsView> {
@@ -531,7 +532,7 @@ open class MainActivity : FragmentActivity() {
                     }
                     guidePage?.let { page ->
                         FirstRunGuide(
-                            currentPage = page,
+                            currentPage = page.coerceAtLeast(guideStartPage),
                             onPageChange = { guidePage = it },
                             onSkinSelected = viewModel::setUiSkin,
                             onDismiss = {

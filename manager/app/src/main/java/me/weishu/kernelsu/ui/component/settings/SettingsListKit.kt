@@ -61,7 +61,7 @@ fun SettingsColumn(
     title: String = "",
     visibleLen: Int = 0,
     content: List<@Composable () -> Unit>,
-    couiDividerStartIndent: Dp = CouiPageDefaults.rowPadding,
+    couiDividerStartIndent: Dp = Dp.Unspecified,
 ) {
     if (coui) {
         CouiSegmentedColumn(
@@ -69,7 +69,11 @@ fun SettingsColumn(
             title = title,
             visibleLen = visibleLen,
             content = content,
-            couiDividerStartIndent = couiDividerStartIndent,
+            couiDividerStartIndent = if (couiDividerStartIndent == Dp.Unspecified) {
+                CouiPageDefaults.rowPadding
+            } else {
+                couiDividerStartIndent
+            },
         )
     } else {
         SegmentedColumn(modifier = modifier, title = title, visibleLen = visibleLen, content = content)

@@ -288,6 +288,17 @@ val settingsSearchIndex: List<SettingsSearchEntry> = buildList {
             aliases = listOf("color", "colour", "palette", "monet", "dynamic color", "amoled", "dark"),
         )
     )
+    if (UiSkin.supportsCoui()) {
+        add(
+            SettingsCategory.APPEARANCE.row(
+                id = "appearance.ui_skin",
+                titleRes = R.string.settings_ui_skin,
+                summaryRes = R.string.settings_ui_skin_summary,
+                icon = Icons.Filled.Layers,
+                aliases = listOf("skin", "interface", "coui", "material"),
+            )
+        )
+    }
     add(
         SettingsCategory.APPEARANCE.page(
             id = "appearance.wallpaper",

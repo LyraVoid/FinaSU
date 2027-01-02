@@ -64,13 +64,18 @@ internal object ThemeSettingsMapping {
         json.put("colorContrast", repo.colorContrast)
     }
 
-    fun writeInterface(json: JSONObject, repo: SettingsRepository = SettingsRepositoryImpl()) {
+    fun writeInterface(
+        json: JSONObject,
+        repo: SettingsRepository = SettingsRepositoryImpl(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ) {
         val mode = ColorMode.fromValue(repo.themeMode)
         json.put("nightModeEnabled", mode.isDark)
         json.put("nightModeFollowSys", mode.isSystem)
         json.put("statsTopLayout", repo.statsTopLayout)
         json.put("isListWorkingCardModeHidden", repo.listWorkingCardModeHidden)
-        json.put(KEY_UI_STYLE, if (repo.uiSkin == UiSkin.COUI) UI_STYLE_NATIVE else UI_STYLE_MATERIAL)
+        val skin = UiSkin.effective(repo.uiSkin, sdkInt)
+        json.put(KEY_UI_STYLE, if (skin == UiSkin.COUI) UI_STYLE_NATIVE else UI_STYLE_MATERIAL)
     }
 
     fun writeLanguage(json: JSONObject) {
@@ -79,9 +84,13 @@ internal object ThemeSettingsMapping {
             else ksuApp.getSharedPreferences("settings", 0).getString("fpt_app_language", ""))
     }
 
-    fun apply(json: JSONObject, repo: SettingsRepository = SettingsRepositoryImpl()) {
+    fun apply(
+        json: JSONObject,
+        repo: SettingsRepository = SettingsRepositoryImpl(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ) {
         applyColors(json, repo)
-        applyInterface(json, repo)
+        applyInterface(json, repo, sdkInt)
     }
 
     fun applyColors(json: JSONObject, repo: SettingsRepository = SettingsRepositoryImpl()) {
@@ -100,7 +109,11 @@ internal object ThemeSettingsMapping {
         if (json.has("colorContrast")) repo.colorContrast = json.getString("colorContrast")
     }
 
-    fun applyInterface(json: JSONObject, repo: SettingsRepository = SettingsRepositoryImpl()) {
+    fun applyInterface(
+        json: JSONObject,
+        repo: SettingsRepository = SettingsRepositoryImpl(),
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ) {
         if (json.has("nightModeEnabled") || json.has("nightModeFollowSys")) {
             val current = ColorMode.fromValue(repo.themeMode)
             repo.themeMode = when {
@@ -111,9 +124,11 @@ internal object ThemeSettingsMapping {
         }
         if (json.has("statsTopLayout")) repo.statsTopLayout = json.getString("statsTopLayout")
         if (json.has("isListWorkingCardModeHidden")) repo.listWorkingCardModeHidden = json.getBoolean("isListWorkingCardModeHidden")
-        repo.uiSkin = when (json.optString(KEY_UI_STYLE)) {
-            UI_STYLE_NATIVE -> UiSkin.COUI
-            else -> UiSkin.MATERIAL
+        if (UiSkin.supportsCoui(sdkInt)) {
+            repo.uiSkin = when (json.optString(KEY_UI_STYLE)) {
+                UI_STYLE_NATIVE -> UiSkin.COUI
+                else -> UiSkin.MATERIAL
+            }
         }
     }
 
@@ -121,7 +136,7 @@ internal object ThemeSettingsMapping {
      * Restores every setting a theme can carry to the app defaults. Layout and the asset files
      * reset through their own assets, so only the preference-backed values live here.
      */
-    fun reset(repo: SettingsRepository = SettingsRepositoryImpl()) {
+    fun reset(repo: SettingsRepository = SettingsRepositoryImpl(), sdkInt: Int = Build.VERSION.SDK_INT) {
         repo.themeMode = ColorMode.SYSTEM.value
         repo.keyColor = 0
         repo.useSystemDynamicColor = true
@@ -131,7 +146,7 @@ internal object ThemeSettingsMapping {
         repo.colorContrast = "STANDARD"
         repo.statsTopLayout = "list"
         repo.listWorkingCardModeHidden = false
-        repo.uiSkin = UiSkin.MATERIAL
+        if (UiSkin.supportsCoui(sdkInt)) repo.uiSkin = UiSkin.MATERIAL
     }
 
     fun applyLanguage(json: JSONObject) {

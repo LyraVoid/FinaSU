@@ -54,7 +54,9 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
 
     override fun onCreate() {
         super.onCreate()
-        Coui.initialize(defaultStyle = CouiMaterial3Style())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Coui.initialize(defaultStyle = CouiMaterial3Style())
+        }
         ksuApp = this
         me.weishu.kernelsu.data.sui.SuiPermissionHost.attach(this)
 

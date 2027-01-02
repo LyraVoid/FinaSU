@@ -1,7 +1,9 @@
 package me.weishu.kernelsu.media
 
 import android.content.Context
+import android.os.Build
 import android.os.VibrationEffect
+import android.os.Vibrator
 import android.os.VibratorManager
 
 object VibrationManager {
@@ -11,7 +13,11 @@ object VibrationManager {
         if (VibrationConfig.vibrationIntensity <= 0f) return
 
         try {
-            val vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
+            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+            } else {
+                context.getSystemService(Vibrator::class.java)
+            } ?: return
 
             if (vibrator.hasVibrator()) {
                 // Map 0.0-1.0 to 1-255

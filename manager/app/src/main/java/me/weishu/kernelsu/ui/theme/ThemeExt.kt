@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.theme
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.ColorScheme
@@ -59,20 +60,21 @@ fun rememberKernelSUColorScheme(
     generationMode: String = "custom",
 ): ColorScheme {
     val context = LocalContext.current
-    if (generationMode == "classic" && seedColor == Color.Unspecified) {
-        return (if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context))
-            .withSemanticError(isDark).amoledBackground(isAmoled)
+    val ambientScheme = if (seedColor == Color.Unspecified) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        } else {
+            if (isDark) darkColorScheme() else lightColorScheme()
+        }
+    } else {
+        null
     }
     if (generationMode == "classic") {
-        FptPalette.scheme(seedColor, isDark)?.let {
+        (ambientScheme ?: FptPalette.scheme(seedColor, isDark))?.let {
             return it.withSemanticError(isDark).amoledBackground(isAmoled)
         }
     }
-    val seed = if (seedColor == Color.Unspecified) {
-        (if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
-    } else {
-        FptPalette.seed(seedColor, isDark)
-    }
+    val seed = ambientScheme?.primary ?: FptPalette.seed(seedColor, isDark)
     return rememberDynamicColorScheme(
         seedColor = seed,
         isDark = isDark,

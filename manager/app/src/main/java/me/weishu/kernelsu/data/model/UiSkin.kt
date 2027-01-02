@@ -1,5 +1,7 @@
 package me.weishu.kernelsu.data.model
 
+import android.os.Build
+
 /**
  * Component skin of the whole manager.
  *
@@ -15,5 +17,15 @@ object UiSkin {
         else -> MATERIAL
     }
 
-    val supported: List<String> = listOf(COUI, MATERIAL)
+    private val allSkins = listOf(COUI, MATERIAL)
+    private val materialOnly = listOf(MATERIAL)
+
+    fun supportsCoui(sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
+        sdkInt >= Build.VERSION_CODES.S
+
+    fun effective(value: String?, sdkInt: Int = Build.VERSION.SDK_INT): String =
+        if (supportsCoui(sdkInt)) fromValue(value) else MATERIAL
+
+    fun supportedForDevice(sdkInt: Int = Build.VERSION.SDK_INT): List<String> =
+        if (supportsCoui(sdkInt)) allSkins else materialOnly
 }

@@ -26,7 +26,6 @@ import me.weishu.kernelsu.data.model.HomeLayoutStyle
 import me.weishu.kernelsu.data.model.HomeBadge
 import me.weishu.kernelsu.data.model.LayoutVariant
 import me.weishu.kernelsu.data.model.SupportLinksStyle
-import me.weishu.kernelsu.data.model.UiSkin
 import me.weishu.kernelsu.data.repository.KEY_CHECK_PATCH_UPDATE
 import me.weishu.kernelsu.data.repository.SETTINGS_PREFS
 import me.weishu.kernelsu.data.repository.SettingsRepository
@@ -475,9 +474,8 @@ class SettingsViewModel(
     }
 
     fun setUiSkin(skin: String) {
-        val normalized = UiSkin.fromValue(skin)
-        repo.uiSkin = normalized
-        _uiState.update { it.copy(uiSkin = normalized) }
+        repo.uiSkin = skin
+        _uiState.update { it.copy(uiSkin = repo.uiSkin) }
     }
 
     fun setHideHomeFingerprint(hidden: Boolean) {

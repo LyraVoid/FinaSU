@@ -242,6 +242,7 @@ private fun AppearanceSettings(uiState: SettingsUiState, actions: SettingsScreen
         }
     }
 
+    val supportedUiSkins = UiSkin.supportedForDevice()
     SettingsColumn(
         modifier = GroupModifier,
         content = buildList {
@@ -256,8 +257,7 @@ private fun AppearanceSettings(uiState: SettingsUiState, actions: SettingsScreen
                     }
                 )
             }
-            add {
-                val supportedUiSkins = UiSkin.supported
+            if (supportedUiSkins.size > 1) add {
                 val uiSkinItems = supportedUiSkins.map { skin ->
                     stringResource(
                         when (skin) {

@@ -435,16 +435,19 @@ private fun AvatarOptionTile(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
-    val coui = LocalUiSkin.current == UiSkin.COUI
-    val colors = CouiPageDefaults.themeColors(CouiTheme.isDark)
+    val colors = if (LocalUiSkin.current == UiSkin.COUI) {
+        CouiPageDefaults.themeColors(CouiTheme.isDark)
+    } else {
+        null
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clip(FolkShape.Corner24)
             .background(
                 when {
-                    coui && selected -> colors.accent.copy(alpha = 0.15f)
-                    coui -> colors.card
+                    colors != null && selected -> colors.accent.copy(alpha = 0.15f)
+                    colors != null -> colors.card
                     selected -> MaterialTheme.colorScheme.secondaryContainer
                     else -> MaterialTheme.colorScheme.surfaceContainerHighest
                 }
@@ -467,7 +470,7 @@ private fun AvatarOptionTile(
                     .alpha(opacity.coerceIn(0f, 1f))
                     .clip(CircleShape)
                     .background(
-                        if (coui) colors.background else MaterialTheme.colorScheme.surfaceContainerHighest
+                        colors?.background ?: MaterialTheme.colorScheme.surfaceContainerHighest
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -479,7 +482,7 @@ private fun AvatarOptionTile(
                         .align(Alignment.BottomEnd)
                         .size(22.dp)
                         .clip(CircleShape)
-                        .background(if (coui) colors.accent else MaterialTheme.colorScheme.primary),
+                        .background(colors?.accent ?: MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -496,8 +499,8 @@ private fun AvatarOptionTile(
             text = label,
             style = FolkType.Summary,
             color = when {
-                coui && selected -> colors.title
-                coui -> colors.summary
+                colors != null && selected -> colors.title
+                colors != null -> colors.summary
                 selected -> MaterialTheme.colorScheme.onSecondaryContainer
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             },

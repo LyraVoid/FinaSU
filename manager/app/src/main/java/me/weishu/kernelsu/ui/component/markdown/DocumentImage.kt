@@ -727,7 +727,7 @@ private suspend fun decodeLocalRaster(bytes: ByteArray): DocumentImageFrame.Rast
 private fun decodeDocumentRaster(bytes: ByteArray, expectedMime: String?): DocumentImageFrame? {
     var width = 0
     var height = 0
-    val drawable = ImageDecoder.decodeDrawable(ImageDecoder.createSource(bytes)) { decoder, info, _ ->
+    val drawable = ImageDecoder.decodeDrawable(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(bytes))) { decoder, info, _ ->
         val type = info.mimeType.normalizedMimeType()
         if (type !in rasterMimeTypes || (expectedMime != null && type != expectedMime)) throw IOException("Unsupported image type")
         width = info.size.width

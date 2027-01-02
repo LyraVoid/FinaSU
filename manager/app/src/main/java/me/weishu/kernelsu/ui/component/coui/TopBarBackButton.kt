@@ -36,6 +36,7 @@ import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
 import com.itos.coui.topappbar.TopAppBarButton
 import kotlinx.coroutines.withTimeoutOrNull
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.material.TopBarBackButton as MaterialTopBarBackButton
 import me.weishu.kernelsu.wallpaper.LocalCouiWallpaperBackdrop
 import me.weishu.kernelsu.wallpaper.LocalFolkWallpaperTokens
 
@@ -190,7 +191,11 @@ fun TopBarBackButton(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
 ) {
-    ManagerTopBarButton(onClick = onClick, modifier = modifier) {
-        Icon(painterResource(R.drawable.manager_coui_back), contentDescription)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        ManagerTopBarButton(onClick = onClick, modifier = modifier) {
+            Icon(painterResource(R.drawable.manager_coui_back), contentDescription)
+        }
+    } else {
+        MaterialTopBarBackButton(onClick, modifier, contentDescription)
     }
 }

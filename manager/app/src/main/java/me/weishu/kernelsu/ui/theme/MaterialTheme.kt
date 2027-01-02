@@ -1,6 +1,7 @@
 package me.weishu.kernelsu.ui.theme
 
 import android.app.Activity
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import com.itos.coui.theme.CouiTheme
 import com.itos.coui.theme.LocalCouiDarkTheme
 import com.materialkolor.PaletteStyle
 import me.weishu.kernelsu.data.model.UiSkin
+import me.weishu.kernelsu.ui.LocalUiSkin
 import me.weishu.kernelsu.ui.coui.CouiCapabilities
 import me.weishu.kernelsu.ui.coui.CouiShapes
 import me.weishu.kernelsu.ui.coui.LocalCouiCapabilities
@@ -57,6 +59,7 @@ fun MaterialKernelSUTheme(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    val effectiveSkin = UiSkin.effective(skin)
     val systemDarkTheme = isSystemInDarkTheme()
     val darkTheme = appSettings.colorMode.isDark || (appSettings.colorMode.isSystem && systemDarkTheme)
     val amoledMode = appSettings.colorMode.isAmoled
@@ -87,7 +90,7 @@ fun MaterialKernelSUTheme(
     }
     val baseSeed = when {
         wallpaperSeed != Color.Unspecified -> wallpaperSeed
-        dynamicColor -> Color.Unspecified
+        dynamicColor || (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && appSettings.keyColor == 0) -> Color.Unspecified
         else -> Color(appSettings.keyColor)
     }
 
@@ -137,7 +140,7 @@ fun MaterialKernelSUTheme(
     // Under the COUI skin the palette is COUI's own preset unless the user picked a key color
     // (Monet) or an active wallpaper supplies the surface tokens.
     val couiMonet = appSettings.keyColor != 0
-    val couiNativeScheme = if (skin == UiSkin.COUI && !wallpaperActive && !couiMonet) {
+    val couiNativeScheme = if (effectiveSkin == UiSkin.COUI && !wallpaperActive && !couiMonet) {
         remember(darkTheme, amoledMode) { nativeCouiColorScheme(darkTheme, amoledMode) }
     } else {
         null
@@ -162,8 +165,8 @@ fun MaterialKernelSUTheme(
     }
 
     // The bundled font would otherwise replace COUI's own sans-serif default.
-    val configuredFontFamily = remember(FontConfig.fontMode, FontConfig.customFontFilename, skin) {
-        if (skin == UiSkin.COUI && FontConfig.fontMode == FontMode.APP_DEFAULT) {
+    val configuredFontFamily = remember(FontConfig.fontMode, FontConfig.customFontFilename, effectiveSkin) {
+        if (effectiveSkin == UiSkin.COUI && FontConfig.fontMode == FontMode.APP_DEFAULT) {
             FontFamily.SansSerif
         } else {
             FontConfig.getFontFamily(context)
@@ -175,7 +178,7 @@ fun MaterialKernelSUTheme(
         colorScheme = pageScheme,
         motionScheme = MotionScheme.expressive(),
         typography = remember(fontFamily) { getTypography(fontFamily) },
-        shapes = if (skin == UiSkin.COUI) CouiShapes else FolkShape.materialShapes,
+        shapes = if (effectiveSkin == UiSkin.COUI) CouiShapes else FolkShape.materialShapes,
         content = {
             // alpha28 has no non-deprecated way to override the ripple alpha, so the constructor is
             // suppressed rather than the alpha left at a value that disappears on near-black.
@@ -186,12 +189,13 @@ fun MaterialKernelSUTheme(
                 LocalRippleConfiguration.current
             }
             CompositionLocalProvider(
+                LocalUiSkin provides effectiveSkin,
                 LocalRippleConfiguration provides rippleConfiguration,
                 LocalWallpaperDim provides renderDim,
                 LocalFolkWallpaperTokens provides wallpaperTokens,
             ) {
                 if (preview == null) MonetColorsProvider.UpdateCss(colorScheme)
-                if (skin == UiSkin.COUI) {
+                if (effectiveSkin == UiSkin.COUI) {
                     val couiDark = if (wallpaperActive) darkNeutral else darkTheme
                     // A wallpaper must not pull the COUI accent back to the M3 palette: the COUI
                     // preset owns the accent unless a key color or the wallpaper itself was chosen.
